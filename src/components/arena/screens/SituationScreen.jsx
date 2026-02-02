@@ -58,7 +58,7 @@ export default function SituationScreen({
 
                 {/* Context Card */}
                 <motion.div
-                    className="nx-panel nx-sharp p-6 mb-4"
+                    className="nx-panel nx-sharp p-4 md:p-6 mb-4"
                     initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.1 }}
@@ -67,12 +67,12 @@ export default function SituationScreen({
                         <Target className={`w-4 h-4 ${styles.accent}`} />
                         <h2 className={`text-sm font-semibold ${styles.accent}`}>SITUASI</h2>
                     </div>
-                    <p className="text-[var(--ink)] leading-relaxed">{problem.context}</p>
+                    <p className="text-[var(--ink)] leading-relaxed text-sm md:text-base">{problem.context}</p>
                 </motion.div>
 
                 {/* Objective Card */}
                 <motion.div
-                    className="nx-panel nx-sharp p-6 mb-4 bg-[rgba(255,106,61,0.08)] border-[rgba(255,106,61,0.35)]"
+                    className="nx-panel nx-sharp p-4 md:p-6 mb-4 bg-[rgba(255,106,61,0.08)] border-[rgba(255,106,61,0.35)]"
                     initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.2 }}
@@ -81,13 +81,13 @@ export default function SituationScreen({
                         <Target className="w-4 h-4 text-[var(--ink)]" />
                         <h2 className="text-sm font-semibold text-[var(--ink)]">YANG HARUS DIPUTUSKAN</h2>
                     </div>
-                    <p className="text-[var(--ink)] leading-relaxed">{problem.objective}</p>
+                    <p className="text-[var(--ink)] leading-relaxed text-sm md:text-base">{problem.objective}</p>
                 </motion.div>
 
                 {/* Constraints */}
                 {problem.constraints && problem.constraints.length > 0 && (
                     <motion.div
-                        className="nx-panel nx-sharp p-6 mb-6 bg-[var(--paper-2)]"
+                        className="nx-panel nx-sharp p-4 md:p-6 mb-6 bg-[var(--paper-2)]"
                         initial={{ opacity: 0, scale: 0.98 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.3 }}
@@ -98,9 +98,9 @@ export default function SituationScreen({
                         </div>
                         <ul className="space-y-2">
                             {problem.constraints.map((c, i) => (
-                                <li key={i} className="text-[var(--ink)] text-sm flex items-start gap-2">
-                                    <span className="text-[var(--acid-orange)]">•</span>
-                                    {c}
+                                <li key={i} className="flex items-start gap-2 text-sm md:text-base text-[var(--ink)]">
+                                    <span className="text-[var(--acid-orange)] mt-1">•</span>
+                                    <span>{c}</span>
                                 </li>
                             ))}
                         </ul>
@@ -109,22 +109,18 @@ export default function SituationScreen({
 
                 {/* Start Button */}
                 <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="text-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                    className="sticky bottom-4 md:relative md:bottom-auto pt-4 md:pt-0"
                 >
-                    <Button
-                        onClick={onStart}
-                        variant="gradient"
-                        className="font-bold px-8 py-6 text-lg nx-sharp"
+                    <Button 
+                        onClick={onStart} 
+                        className={`w-full h-12 md:h-14 text-base md:text-lg nx-sharp ${styles.button}`}
                     >
-                        Mulai Memutuskan
+                        <span>Analisa Situasi</span>
                         <ChevronRight className="w-5 h-5 ml-2" />
                     </Button>
-                    <p className="text-[var(--ink-2)] text-sm mt-3">
-                        Kamu punya waktu terbatas. Gunakan dengan bijak.
-                    </p>
                 </motion.div>
             </div>
         </motion.div>

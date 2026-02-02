@@ -137,6 +137,14 @@ export const entities = {
       const user = await auth.me();
       const response = await apiClient.put(`/profiles/${user.email}`, data);
       return response.data;
+    },
+
+    uploadAvatar: async (imageBase64) => {
+      const user = await auth.me();
+      const response = await apiClient.post(`/profiles/${user.email}/avatar`, {
+        image: imageBase64
+      });
+      return response.data;
     }
   },
 

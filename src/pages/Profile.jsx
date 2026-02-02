@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import apiClient from '@/api/apiClient';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +7,7 @@ import ArchetypeRadar from '@/components/profile/ArchetypeRadar';
 import BadgeDisplay from '@/components/profile/BadgeDisplay';
 import MonthlyProgress from '@/components/profile/MonthlyProgress';
 import { cn } from "@/lib/utils";
+import { Camera } from 'lucide-react';
 
 const IconBars = (props) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
@@ -169,17 +170,44 @@ export default function Profile() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
-          {/* Archetype Icon */}
-          <div className="relative inline-block mb-6">
+          {/* Archetype Icon or Avatar */}
+          <div className="relative inline-block mb-6 group">
+            <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleFileChange} 
+                accept="image/*" 
+                className="hidden" 
+            />
             <motion.div
               className={cn(
-                "w-28 h-28 nx-sharp border border-[rgba(91,220,255,0.3)] bg-[rgba(91,220,255,0.12)] flex items-center justify-center"
+                "w-28 h-28 nx-sharp border border-[rgba(91,220,255,0.3)] bg-[rgba(91,220,255,0.12)] flex items-center justify-center overflow-hidden cursor-pointer relative"
               )}
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2, type: "spring" }}
+              onClick={() => fileInputRef.current.click()}
             >
-              <Icon className="w-14 h-14 text-[var(--ink)]" />
+              {profile.avatar_url ? (
+                  <img 
+                    src={profile.avatar_url.startsWith('http') ? profile.avatar_url : `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}${profile.avatar_url}`} 
+                    alt="Profile" 
+                    className="w-full h-full object-cover" 
+                  />
+              ) : (
+                  <Icon className="w-14 h-14 text-[var(--ink)]" />
+              )}
+              
+              {/* Overlay for upload hint */}
+              <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                 <Camera className="w-8 h-8 text-white" />
+              </div>
+              
+              {isUploading && (
+                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
+                      <IconSpinner className="w-8 h-8 text-white animate-spin" />
+                  </div>
+              )}
             </motion.div>
           </div>
 

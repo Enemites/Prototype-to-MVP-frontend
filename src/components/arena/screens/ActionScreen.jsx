@@ -307,7 +307,7 @@ export default function ActionScreen({
                             <Button
                                 onClick={() => onSubmit({ type: interactionType, value: spectrumValue })}
                                 variant="gradient"
-                                className="px-8 nx-sharp"
+                                className="px-8 w-full md:w-auto nx-sharp"
                             >
                                 Konfirmasi
                             </Button>
@@ -439,7 +439,7 @@ export default function ActionScreen({
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className={cn(
-                        "nx-panel nx-sharp p-5 mb-6",
+                        "nx-panel nx-sharp p-4 md:p-5 mb-6",
                         visualState === VISUAL_STATES.CRITICAL ? "bg-[var(--acid-yellow)]" : ""
                     )}
                 >
@@ -448,7 +448,7 @@ export default function ActionScreen({
                             tone.style === 'direct' ? '🎯' :
                                 tone.style === 'short' ? '⚡' : '🔥'} MENTOR
                     </p>
-                    <p className="text-[var(--ink)] text-lg leading-relaxed italic">
+                    <p className="text-[var(--ink)] text-base md:text-lg leading-relaxed italic">
                         "{currentQuestion}"
                     </p>
                 </motion.div>
@@ -463,7 +463,7 @@ export default function ActionScreen({
                             onClick={handleSubmit}
                             disabled={isSubmitDisabled()}
                             className={cn(
-                                "w-full py-4 text-lg font-bold nx-sharp flex items-center justify-center gap-2",
+                                "w-full py-3 md:py-4 text-lg font-bold nx-sharp flex items-center justify-center gap-2",
                                 isSubmitDisabled() && "opacity-50 cursor-not-allowed"
                             )}
                             variant={
