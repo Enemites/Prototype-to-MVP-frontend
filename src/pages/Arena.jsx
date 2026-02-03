@@ -668,17 +668,17 @@ export default function Arena() {
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-start">
             <motion.div
-              className="nx-panel nx-panel-core nx-sharp px-6 py-7"
+              className="nx-panel nx-panel-core nx-sharp px-4 sm:px-6 py-7"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
             >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-              <div className="inline-flex bg-[rgba(230,237,243,0.04)] nx-sharp p-1 border border-[rgba(230,237,243,0.2)]">
+              <div className="grid w-full grid-cols-2 bg-[rgba(230,237,243,0.04)] nx-sharp p-1 border border-[rgba(230,237,243,0.2)] md:inline-flex md:w-auto">
                 <button
                   onClick={() => setArenaTab('quick')}
                   className={cn(
-                    "relative px-6 py-2.5 nx-sharp text-sm font-semibold transition-colors duration-150",
+                    "relative flex-1 min-w-0 px-3 sm:px-5 md:px-6 py-2.5 nx-sharp text-xs sm:text-sm font-semibold transition-colors duration-150",
                     arenaTab === 'quick' ? "text-[var(--ink)]" : "text-[var(--ink-2)] hover:text-[var(--ink)]"
                   )}
                 >
@@ -689,7 +689,7 @@ export default function Arena() {
                       transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-2">
+                  <span className="relative z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 min-w-0">
                     <IconBolt className="w-4 h-4" />
                     Quick
                     <span className="text-xs opacity-70">4-5 min</span>
@@ -698,7 +698,7 @@ export default function Arena() {
                 <button
                   onClick={() => setArenaTab('standard')}
                   className={cn(
-                    "relative px-6 py-2.5 nx-sharp text-sm font-semibold transition-colors duration-150",
+                    "relative flex-1 min-w-0 px-3 sm:px-5 md:px-6 py-2.5 nx-sharp text-xs sm:text-sm font-semibold transition-colors duration-150",
                     arenaTab === 'standard' ? "text-[var(--ink)]" : "text-[var(--ink-2)] hover:text-[var(--ink)]"
                   )}
                 >
@@ -709,7 +709,7 @@ export default function Arena() {
                       transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-2">
+                  <span className="relative z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 min-w-0">
                     <IconClock className="w-4 h-4" />
                     Standard
                     <span className="text-xs opacity-70">15 min</span>
@@ -819,7 +819,7 @@ export default function Arena() {
             </motion.div>
 
             <motion.div
-              className="nx-panel nx-panel-glass nx-sharp px-6 py-7"
+              className="nx-panel nx-panel-glass nx-sharp px-4 sm:px-6 py-7"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
