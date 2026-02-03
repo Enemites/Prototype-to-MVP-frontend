@@ -609,7 +609,7 @@ export default function Arena() {
     <div className="min-h-screen nx-page nx-bg-wires relative">
       <div className="absolute inset-0 pointer-events-none nx-bg-dots opacity-[0.22]" />
 
-      <div className="nx-stage relative pt-10 md:pt-12">
+      <div className="nx-stage relative pt-10 md:pt-12 pb-24 md:pb-12">
         <div className="space-y-6">
           <motion.div
             className="nx-panel nx-panel-rail nx-sharp px-6 py-7"
@@ -673,7 +673,7 @@ export default function Arena() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
             >
-            <div className="flex items-center justify-between gap-4 mb-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
               <div className="inline-flex bg-[rgba(230,237,243,0.04)] nx-sharp p-1 border border-[rgba(230,237,243,0.2)]">
                 <button
                   onClick={() => setArenaTab('quick')}
@@ -722,7 +722,7 @@ export default function Arena() {
                 disabled={isGenerating || (arenaTab === 'quick' ? !!activeQuickProblem : !!activeStandardProblem)}
                 variant={arenaTab === 'quick' ? 'success' : 'gradient'}
                 size="lg"
-                className="group"
+                className="group w-full md:w-auto justify-center"
               >
                 {isGenerating && generatingMode === arenaTab ? (
                   <>
