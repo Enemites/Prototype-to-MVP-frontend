@@ -11,7 +11,7 @@ build
 .git
 .gitignore
 
-# Environment files (akan di-set via Railway env vars)
+# Environment files (deployment will provide these via env vars)
 .env
 .env.*
 !.env.example

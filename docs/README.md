@@ -8,7 +8,6 @@ This folder contains all project documentation. For easy navigation:
 
 ## 🐳 Deployment
 - [DOCKER-GUIDE.md](./DOCKER-GUIDE.md) - Docker setup and usage
-- [RAILWAY-DEPLOY-GUIDE.md](./RAILWAY-DEPLOY-GUIDE.md) - Railway deployment
 - [README-DEPLOYMENT.md](./README-DEPLOYMENT.md) - General deployment guide
 - [ENV-GUIDE.md](./ENV-GUIDE.md) - Environment variables reference
 
