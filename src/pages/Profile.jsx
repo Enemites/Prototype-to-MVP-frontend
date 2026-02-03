@@ -86,6 +86,8 @@ export default function Profile() {
   const [achievements, setAchievements] = useState([]);
   const [artifacts, setArtifacts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -120,6 +122,55 @@ export default function Profile() {
       console.error('Error loading profile:', error);
       // If authentication failed, redirect to login
       navigate('/login?redirect=/profile');
+    }
+  };
+
+  const handleFileChange = async (event) => {
+    try {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        window.alert('Ukuran file terlalu besar. Maksimal 5MB.');
+        return;
+      }
+
+      setIsUploading(true);
+
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        try {
+          const result = reader.result;
+          if (typeof result !== 'string') return;
+
+          const base64Data = result.split(',')[1] || '';
+          if (!base64Data) return;
+
+          const updatedProfile = await apiClient.entities.UserProfile.uploadAvatar(base64Data);
+
+          setProfile((prev) => {
+            if (!prev) return updatedProfile;
+            return {
+              ...prev,
+              avatar_url: updatedProfile.avatar_url || prev.avatar_url
+            };
+          });
+        } catch (error) {
+          console.error('Failed to upload avatar:', error);
+          window.alert('Gagal meng-upload foto profil. Silakan coba lagi.');
+        } finally {
+          setIsUploading(false);
+        }
+      };
+
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('Avatar upload error:', error);
+      setIsUploading(false);
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
