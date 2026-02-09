@@ -2,6 +2,7 @@
 
 ## Prasyarat
 - ✅ Docker Desktop
+- ✅ Repo backend tersedia di folder sejajar: `../Prototype-to-MVP-backend`
 - ✅ Comet API Key: https://www.cometapi.com
 
 ## Langkah-langkah
@@ -27,6 +28,8 @@ copy .env.example .env
 
 File `.env` frontend hanya untuk config public (API URL), tidak ada secrets.
 
+⚠️ **Catatan build Docker:** `Dockerfile` frontend menjalankan `vite build` dengan `NODE_ENV=production`, sehingga Vite akan membaca `.env.production`. Jika ingin frontend di container menunjuk ke backend lokal, update `VITE_API_BASE_URL` di `.env.production` (contoh: `http://localhost:3001/api`).
+
 ### 3️⃣ Deploy
 ```bash
 # Dari folder frontend
@@ -42,7 +45,7 @@ localStorage.setItem('current_user', JSON.stringify({
 ```
 
 ### 5️⃣ Akses
-http://localhost
+http://localhost:8080
 
 ---
 
@@ -69,7 +72,7 @@ docker-compose restart backend
 
 ### Frontend `.env` (Public - No Secrets)
 ```env
-VITE_API_BASE_URL=http://localhost/api
+VITE_API_BASE_URL=https://prototype-to-mvp-backend-staging.up.railway.app
 ```
 
 ### Backend `.env` (Private - Contains Secrets)

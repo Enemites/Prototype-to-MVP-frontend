@@ -9,10 +9,10 @@ Project ini terdiri dari 2 bagian utama:
 ### Frontend (React + Vite)
 - **Location**: Root directory
 - **Tech**: React, Vite, Tailwind CSS, Framer Motion
-- **Port**: 5173 (dev), 80 (production)
+- **Port**: 5173 (dev), 8080 (docker-compose host)
 
 ### Backend (Node.js + Express)
-- **Location**: `backend-structure/`
+- **Location**: Repo terpisah di `../Prototype-to-MVP-backend`
 - **Tech**: Express, MongoDB, OpenAI via Comet API
 - **Port**: 3001
 
@@ -27,10 +27,10 @@ Project ini terdiri dari 2 bagian utama:
 # Copy template
 copy .env.docker .env
 
-# Edit .env dan isi:
-# OPENAI_API_KEY=your-comet-api-key
-# JWT_SECRET=random-string-min-32-chars
+# .env frontend hanya untuk config public (API URL)
 ```
+
+Backend secrets (`OPENAI_API_KEY`, `JWT_SECRET`, dll) harus diisi di `../Prototype-to-MVP-backend/.env`.
 
 ### 3. Deploy
 ```bash
@@ -45,7 +45,7 @@ docker-compose logs -f
 ```
 
 ### 4. Access
-- Frontend: http://localhost
+- Frontend: http://localhost:8080
 - Backend API: http://localhost:3001
 - MongoDB: localhost:27017
 
@@ -115,7 +115,7 @@ Backend menggunakan **Comet API** sebagai gateway ke OpenAI models:
 - **Compatible**: OpenAI SDK
 - **Models**: GPT-4, GPT-4o, dan lainnya
 
-Setup di `backend-structure/src/config/openai.js`
+Setup di repo backend (`../Prototype-to-MVP-backend/src/config/openai.js`)
 
 ## Database Schema
 
@@ -126,7 +126,7 @@ Setup di `backend-structure/src/config/openai.js`
 4. **achievements** - User achievements
 5. **artifacts** - Solution records
 
-Detail schema ada di `backend-structure/src/models/`
+Detail schema ada di repo backend (`../Prototype-to-MVP-backend/src/models/`)
 
 ## Docker Services
 
@@ -134,7 +134,7 @@ Detail schema ada di `backend-structure/src/models/`
 services:
   - mongodb (port 27017)
   - backend (port 3001)
-  - frontend (port 80)
+  - frontend (port 8080 host -> 80 container)
 ```
 
 Semua services menggunakan health checks dan auto-restart.

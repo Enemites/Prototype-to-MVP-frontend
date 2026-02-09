@@ -8,14 +8,9 @@
 
 ## Quick Start (Menggunakan Docker)
 
-### 1. Pindahkan Backend ke Folder Terpisah
+### 1. Pastikan Backend Ada di Folder Terpisah
 
-Folder `backend-structure` sudah di-copy ke `../Prototype-to-MVP-backend`. Hapus folder `backend-structure` dari frontend:
-
-```bash
-# Dari root frontend project
-rmdir /S /Q backend-structure
-```
+Docker Compose di repo frontend ini mengacu ke backend di path `../Prototype-to-MVP-backend`. Pastikan repo backend tersedia di folder sejajar.
 
 ### 2. Setup Backend Environment Variables
 
@@ -63,10 +58,12 @@ cd ..\Prototype-to-MVP-frontend
 copy .env.example .env
 ```
 
-File `.env` frontend:
+File `.env` frontend (contoh default dari repo):
 ```env
-VITE_API_BASE_URL=http://localhost/api
+VITE_API_BASE_URL=https://prototype-to-mvp-backend-staging.up.railway.app
 ```
+
+**Catatan build Docker:** `Dockerfile` frontend menjalankan `vite build` dengan `NODE_ENV=production`, sehingga Vite membaca `.env.production`. Jika ingin frontend container menunjuk ke backend lokal, ubah `VITE_API_BASE_URL` di `.env.production` (contoh: `http://localhost:3001/api`).
 
 ### 4. Build dan Run dengan Docker Compose
 
@@ -81,7 +78,7 @@ docker-compose ps
 **Services yang akan berjalan:**
 - MongoDB: `localhost:27017`
 - Backend API: `localhost:3001`
-- Frontend: `http://localhost`
+- Frontend: `http://localhost:8080`
 
 ### 4. Verify Deployment
 
@@ -97,7 +94,7 @@ docker-compose logs mongodb
 
 ### 5. Set Mock User (Temporary Auth)
 
-Buka browser ke `http://localhost`, tekan F12 untuk console, jalankan:
+Buka browser ke `http://localhost:8080`, tekan F12 untuk console, jalankan:
 
 ```javascript
 localStorage.setItem('current_user', JSON.stringify({
@@ -110,7 +107,7 @@ Refresh halaman.
 
 ### 6. Test Application
 
-1. Buka http://localhost
+1. Buka http://localhost:8080
 2. Klik "Mulai Kalibrasi"
 3. Pilih bahasa
 4. Jawab pertanyaan kalibrasi
@@ -149,9 +146,8 @@ C:\Users\user\
 # Di folder frontend
 cp .env.docker .env
 
-# Edit .env
-OPENAI_API_KEY=your-comet-api-key
-JWT_SECRET=your-secure-secret
+# Frontend .env hanya untuk config public (API URL)
+# Backend secrets tetap di ../Prototype-to-MVP-backend/.env
 ```
 
 ### 3. Build dan Run
@@ -168,7 +164,7 @@ docker-compose logs frontend
 ```
 
 ### 5. Access
-- Frontend: http://localhost
+- Frontend: http://localhost:8080
 - Backend API: http://localhost:3001
 - MongoDB: localhost:27017
 

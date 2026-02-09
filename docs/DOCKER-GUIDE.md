@@ -8,7 +8,7 @@
 
 ## Struktur Project
 
-Pastikan struktur folder seperti ini:
+Pastikan struktur folder seperti ini (backend berada di repo terpisah):
 
 ```
 C:\Users\user\
@@ -16,12 +16,14 @@ C:\Users\user\
 │   ├── docker-compose.yml      ← Orchestration file
 │   ├── Dockerfile              ← Frontend container
 │   ├── nginx.conf              ← Nginx configuration
-│   ├── .env                    ← Environment variables
+│   ├── .env                    ← Environment variables (public)
+│   ├── .env.production         ← Build-time env untuk Docker
 │   ├── src/
 │   └── ...
 │
 └── Prototype-to-MVP-backend/
     ├── Dockerfile              ← Backend container
+    ├── .env                    ← Backend secrets
     ├── src/
     ├── package.json
     └── ...
@@ -82,10 +84,12 @@ cd C:\Users\user\Prototype-to-MVP-frontend
 copy .env.example .env
 ```
 
-File `.env` frontend:
+File `.env` frontend (contoh default dari repo):
 ```env
-VITE_API_BASE_URL=http://localhost/api
+VITE_API_BASE_URL=https://prototype-to-mvp-backend-staging.up.railway.app
 ```
+
+⚠️ **Catatan build Docker:** `Dockerfile` frontend menjalankan `vite build` dengan `NODE_ENV=production`, jadi Vite membaca `.env.production`. Jika ingin build container menunjuk ke backend lokal, update `VITE_API_BASE_URL` di `.env.production` (contoh: `http://localhost:3001/api`).
 
 ### 4. Build dan Run
 
@@ -113,7 +117,7 @@ docker-compose ps
 # Expected output:
 # NAME                        STATUS      PORTS
 # prototype-mvp-backend       Up          0.0.0.0:3001->3001/tcp
-# prototype-mvp-frontend      Up          0.0.0.0:80->80/tcp
+# prototype-mvp-frontend      Up          127.0.0.1:8080->80/tcp
 # prototype-mvp-mongodb       Up          0.0.0.0:27017->27017/tcp
 ```
 
@@ -135,13 +139,13 @@ docker-compose logs -f mongodb
 
 ### 6. Access Application
 
-- **Frontend**: http://localhost
+- **Frontend**: http://localhost:8080
 - **Backend API**: http://localhost:3001/health
 - **MongoDB**: localhost:27017
 
 ### 7. Set Mock User (Browser Console)
 
-Buka http://localhost, tekan F12, jalankan:
+Buka http://localhost:8080, tekan F12, jalankan:
 
 ```javascript
 localStorage.setItem('current_user', JSON.stringify({
@@ -236,7 +240,7 @@ Expected response:
 
 ### Frontend Health
 ```bash
-curl http://localhost
+curl http://localhost:8080
 ```
 
 Harus return HTML page.

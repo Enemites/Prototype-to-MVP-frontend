@@ -12,8 +12,8 @@
 **File:** `Prototype-to-MVP-frontend/.env`
 
 ```env
-# API Base URL - URL backend API
-VITE_API_BASE_URL=http://localhost:3001/api
+# API Base URL - URL backend API (default repo)
+VITE_API_BASE_URL=https://prototype-to-mvp-backend-staging.up.railway.app
 ```
 
 ### Karakteristik Frontend `.env`:
@@ -85,7 +85,7 @@ backend:
 ```yaml
 frontend:
   # Frontend hanya perlu build-time config
-  # Runtime config di-inject via nginx reverse proxy
+  # Docker build membaca .env.production saat `vite build` berjalan
 ```
 
 ---
@@ -97,6 +97,7 @@ C:\Users\user\
 ├── Prototype-to-MVP-frontend/
 │   ├── .env                    # ← Frontend config (public)
 │   ├── .env.example            # ← Template (commit ke Git)
+│   ├── .env.production         # ← Build-time env untuk Docker
 │   └── docker-compose.yml      # ← References backend .env
 │
 └── Prototype-to-MVP-backend/
@@ -201,7 +202,7 @@ metadata:
 ### Frontend `.env.example`
 ```env
 # Frontend Public Configuration
-VITE_API_BASE_URL=http://localhost:3001/api
+VITE_API_BASE_URL=https://prototype-to-mvp-backend-staging.up.railway.app
 ```
 
 ### Backend `.env.example`
