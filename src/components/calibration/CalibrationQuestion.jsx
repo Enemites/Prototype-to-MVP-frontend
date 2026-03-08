@@ -52,8 +52,8 @@ export default function CalibrationQuestion({
             key={i}
             className={cn(
               "h-1.5 flex-1 nx-sharp transition-colors duration-200",
-              i < currentIndex ? "bg-[rgba(51,209,122,0.7)]" :
-                i === currentIndex ? "bg-[rgba(231,234,240,0.34)]" : "bg-[rgba(231,234,240,0.12)]"
+              i < currentIndex ? "bg-accent-primary/60" :
+                i === currentIndex ? "bg-white/25" : "bg-white/10"
             )}
           >
           </div>
@@ -70,16 +70,16 @@ export default function CalibrationQuestion({
         {canGoBack && onBack && (
           <button
             onClick={onBack}
-            className="flex items-center gap-1 text-[var(--ink-2)] hover:text-[var(--acid-orange)] transition-colors text-sm font-medium"
+            className="flex items-center gap-1 text-ink-2 hover:text-accent-secondary transition-colors text-sm font-medium"
           >
             <ChevronLeft className="w-4 h-4" />
             {language === 'en' ? 'Back' : 'Kembali'}
           </button>
         )}
-        <span className="text-[var(--ink-2)] text-sm font-mono bg-[var(--paper-2)] px-3 py-1.5 nx-sharp border-[2px] border-[var(--ink)]">
+        <span className="text-ink-2 text-sm font-mono bg-surface-2/50 px-3 py-1.5 nx-sharp border border-white/10">
           {String(currentIndex + 1).padStart(2, '0')} / {String(totalQuestions).padStart(2, '0')}
         </span>
-        <div className="h-px flex-1 bg-[rgba(231,234,240,0.12)]" />
+        <div className="h-px flex-1 bg-white/10" />
       </motion.div>
 
       {/* Question text */}
@@ -104,18 +104,18 @@ export default function CalibrationQuestion({
             whileTap={{ scale: 0.98 }}
             onClick={() => handleOptionClick(option.value)}
             className={cn(
-              "group w-full text-left p-4 nx-sharp border border-[rgba(231,234,240,0.18)] transition-colors duration-150",
+              "group w-full text-left p-4 nx-sharp border border-white/10 transition-colors duration-150",
               (selectedOption === option.value || selectedValue === option.value)
-                ? "bg-[rgba(51,209,122,0.08)] border-[rgba(51,209,122,0.45)] text-[var(--ink)]"
-                : "bg-[rgba(231,234,240,0.02)] text-[var(--ink)] hover:bg-[rgba(231,234,240,0.04)] hover:border-[rgba(231,234,240,0.28)]"
+                ? "bg-accent-primary/10 border-accent-primary/35 text-ink-1"
+                : "bg-white/3 text-ink-1 hover:bg-white/5 hover:border-white/14"
             )}
           >
             <div className="relative z-10 flex items-center gap-3">
               <div className={cn(
-                "w-7 h-7 nx-sharp border border-[rgba(231,234,240,0.22)] flex items-center justify-center shrink-0 transition-colors",
+                "w-7 h-7 nx-sharp border border-white/10 flex items-center justify-center shrink-0 transition-colors",
                 (selectedOption === option.value || selectedValue === option.value)
-                  ? "bg-[rgba(51,209,122,0.18)] border-[rgba(51,209,122,0.55)] text-[var(--ink)]"
-                  : "bg-[rgba(231,234,240,0.04)] text-[var(--ink)]"
+                  ? "bg-accent-primary/12 border-accent-primary/40 text-ink-1"
+                  : "bg-white/3 text-ink-1"
               )}>
                 {(selectedOption === option.value || selectedValue === option.value) ? (
                   <Check className="w-4 h-4" />
@@ -140,17 +140,17 @@ export default function CalibrationQuestion({
             transition={{ delay: 0.2 }}
             className="mt-6"
           >
-            <label className="block text-[var(--ink-2)] text-sm mb-2">
+            <label className="block text-ink-2 text-sm mb-2">
               {textInputLabel}
             </label>
             <textarea
               value={textProof}
               onChange={(e) => setTextProof(e.target.value)}
               placeholder={textInputPlaceholder}
-              className="w-full nx-sharp border border-[rgba(231,234,240,0.18)] bg-[rgba(231,234,240,0.02)] p-4 text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[rgba(51,209,122,0.45)] focus:outline-none transition-colors resize-none"
+              className="w-full nx-sharp border border-white/10 bg-surface-1/70 p-4 text-ink-1 placeholder:text-ink-3 focus:border-accent-secondary/60 focus:outline-none focus:ring-2 focus:ring-accent-secondary focus:ring-offset-2 focus:ring-offset-canvas transition-colors resize-none"
               rows={3}
             />
-            <p className="text-[var(--ink-2)] text-xs mt-2">
+            <p className="text-ink-2 text-xs mt-2">
               {language === 'en'
                 ? 'Optional, but helps AI understand your level accurately'
                 : 'Opsional, tapi membantu AI memahami level kamu dengan lebih akurat'}

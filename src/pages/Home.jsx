@@ -4,37 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import apiClient from "@/api/apiClient";
 import { Button } from "@/components/ui/button";
+import { ArrowRight, ShieldCheck, Target, TrendingUp } from "lucide-react";
 
 export default function Home() {
-  const IconArrow = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M5 12h12" />
-      <path d="M13 6l6 6-6 6" />
-    </svg>
-  );
-
-  const IconTarget = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v2M22 12h-2M12 22v-2M2 12h2" />
-    </svg>
-  );
-
-  const IconTrend = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M4 16l6-6 4 4 6-7" />
-      <path d="M18 7h4v4" />
-    </svg>
-  );
-
-  const IconShield = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M12 3l7 3v6c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V6l7-3z" />
-      <path d="M9 12l2 2 4-4" />
-    </svg>
-  );
-
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [hasProfile, setHasProfile] = useState(false);
   const navigate = useNavigate();
@@ -78,9 +50,9 @@ export default function Home() {
     readyBattle: "Ready to battle",
     quote: "Growth engine environment.",
     features: [
-      { icon: IconTarget, title: "Adaptive Personalization", description: "AI matches problems to your archetype + capability level." },
-      { icon: IconTrend, title: "XP = Difficulty", description: "Progress comes from pressure, not grinding." },
-      { icon: IconShield, title: "Scar Badges", description: "Badges prove conflict survived, not only participation." }
+      { icon: Target, title: "Adaptive Personalization", description: "AI matches problems to your archetype + capability level." },
+      { icon: TrendingUp, title: "XP = Difficulty", description: "Progress comes from pressure, not grinding." },
+      { icon: ShieldCheck, title: "Scar Badges", description: "Badges prove conflict survived, not only participation." }
     ]
   };
 
@@ -110,7 +82,7 @@ export default function Home() {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] px-3 py-1.5 nx-mono text-[10px] uppercase tracking-[0.2em]">
+                <div className="border border-white/10 bg-white/3 px-3 py-1.5 nx-mono text-[10px] uppercase tracking-[0.2em] text-ink-2">
                   {t.badge}
                 </div>
               </div>
@@ -120,14 +92,14 @@ export default function Home() {
               <div className="md:col-span-7">
                 <h1 className="text-[42px] md:text-[66px] font-black leading-[0.92] tracking-[-0.06em]">
                   <span className="text-[var(--ink)]">{t.headline1}</span>{" "}
-                  <span className="px-2 bg-[rgba(255,122,69,0.18)] border border-[rgba(255,122,69,0.4)]">
+                  <span className="px-2 bg-accent-primary/15 border border-accent-primary/35 shadow-glowPrimary">
                     {t.headline2}
                   </span>
                 </h1>
 
                 <p className="mt-5 text-[15px] md:text-[17px] nx-ink-muted max-w-xl">
                   {t.subtitle}{" "}
-                  <span className="font-semibold text-[var(--ink)] underline decoration-[var(--acid-orange)] decoration-[3px] underline-offset-4">
+                  <span className="font-semibold text-[var(--ink)] underline decoration-accent-secondary decoration-[3px] underline-offset-4">
                     {t.subtitleHighlight}
                   </span>
                 </p>
@@ -137,7 +109,7 @@ export default function Home() {
                 <div className="nx-panel-static nx-sharp px-5 py-5">
                   <Button onClick={handleStart} variant="gradient" size="xl" className="group w-full justify-between">
                     <span>{hasProfile ? t.ctaArena : t.ctaCalibrate}</span>
-                    <IconArrow className="w-5 h-5 transition-transform duration-150 group-hover:translate-x-1" />
+                    <ArrowRight className="w-5 h-5 transition-transform duration-150 group-hover:translate-x-1" />
                   </Button>
                 </div>
               </div>
@@ -152,7 +124,7 @@ export default function Home() {
                 return (
                   <div
                     key={f.title}
-                    className="border border-[rgba(230,237,243,0.16)] bg-[rgba(230,237,243,0.03)] px-4 py-3"
+                    className="border border-white/10 bg-white/3 px-4 py-3 nx-sharp"
                   >
                     <div className="flex items-center gap-2">
                       <FeatureIcon className="w-4 h-4" />

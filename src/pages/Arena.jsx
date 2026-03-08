@@ -9,6 +9,7 @@ import ArenaResult from '@/components/arena/ArenaResult';
 import { ArenaEntryFlow } from '@/components/arena/entry';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { BarChart3, Boxes, ChevronLeft, Clock, Gauge, Link2, Lock, Sparkles, Target, Zap } from 'lucide-react';
 
 // Session storage keys
 const ARENA_SESSION_KEY = 'arena_active_session';
@@ -41,79 +42,6 @@ export default function Arena() {
   const [activeStandardProblem, setActiveStandardProblem] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
-
-  const IconBack = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M14 6l-6 6 6 6" />
-    </svg>
-  );
-
-  const IconNode = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <rect x="5" y="5" width="14" height="14" />
-      <rect x="3" y="3" width="4" height="4" />
-      <rect x="17" y="17" width="4" height="4" />
-    </svg>
-  );
-
-  const IconLink = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <circle cx="6" cy="6" r="3" />
-      <circle cx="18" cy="18" r="3" />
-      <path d="M8.5 8.5l7 7" />
-      <path d="M18 6a3 3 0 0 0-3 3" />
-    </svg>
-  );
-
-  const IconClock = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v6l4 2" />
-    </svg>
-  );
-
-  const IconBolt = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M13 2L5 14h6l-1 8 9-14h-6z" />
-    </svg>
-  );
-
-  const IconTarget = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v2M22 12h-2M12 22v-2M2 12h2" />
-    </svg>
-  );
-
-  const IconGauge = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M4 16a8 8 0 0 1 16 0" />
-      <path d="M12 12l3-4" />
-      <path d="M7 16h10" />
-    </svg>
-  );
-
-  const IconBars = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M5 18V9" />
-      <path d="M12 18V6" />
-      <path d="M19 18v-4" />
-    </svg>
-  );
-
-  const IconLock = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <rect x="5" y="10" width="14" height="10" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-
-  const IconSpark = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-      <path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z" />
-    </svg>
-  );
 
   const getMonthlyIndicatorFromProfile = (profileData) => {
     const currentMonth = new Date().toISOString().slice(0, 7);
@@ -391,7 +319,7 @@ export default function Arena() {
             <div className="nx-crosshair -top-3 -left-3" />
             <div className="nx-crosshair -bottom-3 -right-3" />
             <div className="w-16 h-16 border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] flex items-center justify-center mx-auto">
-              <IconTarget className="w-8 h-8 text-[var(--ink)]" />
+              <Target className="w-8 h-8 text-ink-1" />
             </div>
             <p className="mt-4 text-[var(--ink-2)] font-semibold">Loading arena...</p>
           </div>
@@ -486,7 +414,7 @@ export default function Arena() {
                     <div className="nx-crosshair -top-3 -left-3" />
                     <div className="nx-crosshair -bottom-3 -right-3" />
                     <div className="nx-icon-frame mb-6">
-                      <IconNode className="w-7 h-7 text-[var(--ink)]" />
+                      <Boxes className="w-7 h-7 text-ink-1" />
                     </div>
 
                     <h3 className="text-2xl font-black text-[var(--ink)] mb-3 tracking-[-0.04em]">
@@ -498,7 +426,7 @@ export default function Arena() {
 
                     <div className="flex items-center gap-2 text-[var(--ink)] font-semibold">
                       <span>Mulai Solo</span>
-                      <IconTarget className="w-4 h-4 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:translate-x-1" />
+                      <Target className="w-4 h-4 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:translate-x-1" />
                     </div>
                   </div>
                 </motion.button>
@@ -513,7 +441,7 @@ export default function Arena() {
                     <div className="nx-crosshair -top-3 -left-3" />
                     <div className="nx-crosshair -bottom-3 -right-3" />
                     <div className="nx-icon-frame mb-6">
-                      <IconLink className="w-7 h-7 text-[var(--ink)]" />
+                      <Link2 className="w-7 h-7 text-ink-1" />
                     </div>
 
                     <div className="flex items-center gap-3 mb-3">
@@ -530,7 +458,7 @@ export default function Arena() {
 
                     <div className="flex items-center gap-2 text-[var(--ink)] font-semibold">
                       <span>Lihat Preview</span>
-                      <IconClock className="w-4 h-4 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:translate-x-1" />
+                      <Clock className="w-4 h-4 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:translate-x-1" />
                     </div>
                   </div>
                 </motion.button>
@@ -560,10 +488,10 @@ export default function Arena() {
               <div className="nx-crosshair -bottom-3 -right-3" />
               <div className="relative inline-block mb-8">
                 <div className="w-24 h-24 bg-[rgba(230,237,243,0.04)] border border-[rgba(230,237,243,0.2)] flex items-center justify-center mx-auto">
-                  <IconLink className="w-12 h-12 text-[var(--ink)]" />
+                  <Link2 className="w-12 h-12 text-ink-1" />
                 </div>
                 <div className="absolute -bottom-3 -right-3 w-11 h-11 bg-[rgba(230,237,243,0.04)] border border-[rgba(230,237,243,0.2)] flex items-center justify-center">
-                  <IconLock className="w-5 h-5 text-[var(--ink)]" />
+                  <Lock className="w-5 h-5 text-ink-1" />
                 </div>
               </div>
 
@@ -576,25 +504,25 @@ export default function Arena() {
 
               <div className="grid grid-cols-2 gap-4 mb-10 max-w-sm mx-auto">
                 <div className="nx-panel-static nx-sharp p-4">
-                  <IconTarget className="w-6 h-6 text-[var(--ink)] mx-auto mb-2" />
+                  <Target className="w-6 h-6 text-ink-1 mx-auto mb-2" />
                   <p className="text-sm nx-ink-muted">1v1 Battle</p>
                 </div>
                 <div className="nx-panel-static nx-sharp p-4">
-                  <IconLink className="w-6 h-6 text-[var(--ink)] mx-auto mb-2" />
+                  <Link2 className="w-6 h-6 text-ink-1 mx-auto mb-2" />
                   <p className="text-sm nx-ink-muted">Team Mode</p>
                 </div>
                 <div className="nx-panel-static nx-sharp p-4">
-                  <IconBars className="w-6 h-6 text-[var(--ink)] mx-auto mb-2" />
+                  <BarChart3 className="w-6 h-6 text-ink-1 mx-auto mb-2" />
                   <p className="text-sm nx-ink-muted">Ranked Match</p>
                 </div>
                 <div className="nx-panel-static nx-sharp p-4">
-                  <IconBolt className="w-6 h-6 text-[var(--ink)] mx-auto mb-2" />
+                  <Zap className="w-6 h-6 text-ink-1 mx-auto mb-2" />
                   <p className="text-sm nx-ink-muted">Quick Match</p>
                 </div>
               </div>
 
               <Button onClick={() => setGameMode(null)} variant="outline" size="lg" className="group">
-                <IconTarget className="w-4 h-4 mr-2 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:-translate-x-1" />
+                <Target className="w-4 h-4 mr-2 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:-translate-x-1" />
                 Kembali ke Mode Selection
               </Button>
             </div>
@@ -621,10 +549,10 @@ export default function Arena() {
                 onClick={() => setGameMode(null)}
                 className="w-10 h-10 nx-sharp bg-[rgba(230,237,243,0.04)] border border-[rgba(230,237,243,0.2)] flex items-center justify-center text-[var(--ink)] transition-colors duration-150 hover:bg-[rgba(230,237,243,0.08)]"
               >
-                <IconBack className="w-5 h-5" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
               <div className="inline-flex items-center gap-2.5 px-4 py-2 nx-sharp bg-[var(--paper)] border border-[rgba(230,237,243,0.2)]">
-                <IconNode className="w-3.5 h-3.5 text-[var(--ink)]" />
+                <Boxes className="w-3.5 h-3.5 text-ink-1" />
                 <span className="text-xs font-semibold text-[var(--ink)] tracking-wider uppercase font-mono">Solo Arena</span>
               </div>
             </div>
@@ -644,7 +572,7 @@ export default function Arena() {
               >
                 <div className="nx-panel-static nx-sharp px-4 py-3 flex items-center gap-3">
                   <div className="w-10 h-10 nx-sharp border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] flex items-center justify-center">
-                    <IconGauge className="w-5 h-5 text-[var(--ink)]" />
+                    <Gauge className="w-5 h-5 text-ink-1" />
                   </div>
                   <div>
                     <p className="text-[var(--ink)] font-mono font-bold text-xl leading-none">
@@ -655,7 +583,7 @@ export default function Arena() {
                 </div>
                 <div className="nx-panel-static nx-sharp px-4 py-3 flex items-center gap-3">
                   <div className="w-10 h-10 nx-sharp border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] flex items-center justify-center">
-                    <IconBolt className="w-5 h-5 text-[var(--ink)]" />
+                    <Zap className="w-5 h-5 text-ink-1" />
                   </div>
                   <div>
                     <p className="text-[var(--ink)] font-mono font-bold text-xl leading-none">{totalXp}</p>
@@ -690,7 +618,7 @@ export default function Arena() {
                     />
                   )}
                   <span className="relative z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 min-w-0">
-                    <IconBolt className="w-4 h-4" />
+                    <Zap className="w-4 h-4" />
                     Quick
                     <span className="text-xs opacity-70">4-5 min</span>
                   </span>
@@ -710,7 +638,7 @@ export default function Arena() {
                     />
                   )}
                   <span className="relative z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 min-w-0">
-                    <IconClock className="w-4 h-4" />
+                    <Clock className="w-4 h-4" />
                     Standard
                     <span className="text-xs opacity-70">15 min</span>
                   </span>
@@ -731,12 +659,12 @@ export default function Arena() {
                   </>
                 ) : (arenaTab === 'quick' ? activeQuickProblem : activeStandardProblem) ? (
                   <>
-                    {arenaTab === 'quick' ? <IconBolt className="w-4 h-4" /> : <IconClock className="w-4 h-4" />}
+                    {arenaTab === 'quick' ? <Zap className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                     <span>Build</span>
                   </>
                 ) : (
                   <>
-                    <IconSpark className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4" />
                     <span>Build</span>
                   </>
                 )}
@@ -768,7 +696,7 @@ export default function Arena() {
                   ) : (
                     <div className="nx-panel nx-sharp p-12 text-center">
                       <div className="w-16 h-16 nx-sharp border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] mx-auto mb-5 flex items-center justify-center">
-                        <IconBolt className="w-8 h-8 text-[var(--acid-lime)]" />
+                        <Zap className="w-8 h-8 text-accent-primary" />
                       </div>
                       <p className="text-lg text-[var(--ink)] mb-2 font-medium">
                         Belum ada Quick problem
@@ -803,7 +731,7 @@ export default function Arena() {
                   ) : (
                     <div className="nx-panel nx-sharp p-12 text-center">
                       <div className="w-16 h-16 nx-sharp border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] mx-auto mb-5 flex items-center justify-center">
-                        <IconTarget className="w-8 h-8 text-[var(--acid-orange)]" />
+                        <Target className="w-8 h-8 text-accent-secondary" />
                       </div>
                       <p className="text-lg text-[var(--ink)] mb-2 font-medium">
                         Belum ada Standard problem

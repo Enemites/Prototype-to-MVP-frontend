@@ -5,17 +5,17 @@ import { Loader2 } from "lucide-react";
 const buttonVariants = {
   variant: {
     default:
-      "bg-[rgba(91,220,255,0.08)] text-[var(--ink)] border border-[rgba(91,220,255,0.35)] hover:bg-[rgba(91,220,255,0.14)] hover:border-[rgba(123,107,255,0.45)]",
+      "bg-surface-2/70 text-ink-1 border border-white/10 hover:bg-surface-2/85 hover:border-white/20",
     gradient:
-      "bg-[linear-gradient(135deg,var(--spatial-violet),var(--spatial-cyan))] text-[#05070f] border border-[rgba(6,9,18,0.8)] hover:brightness-110",
+      "bg-accent-primary text-[#04120b] border border-black/40 shadow-glowPrimary hover:brightness-110",
     outline:
-      "bg-transparent text-[var(--ink)] border border-[rgba(123,107,255,0.3)] hover:bg-[rgba(123,107,255,0.14)] hover:border-[rgba(91,220,255,0.5)]",
+      "bg-transparent text-ink-1 border border-white/14 hover:bg-white/5 hover:border-accent-secondary/60 hover:shadow-glowSecondary",
     ghost:
-      "bg-transparent text-[var(--ink-2)] border border-transparent hover:border-[rgba(91,220,255,0.35)] hover:text-[var(--ink)] hover:bg-[rgba(91,220,255,0.12)]",
+      "bg-transparent text-ink-2 border border-transparent hover:border-white/14 hover:text-ink-1 hover:bg-white/5",
     danger:
-      "bg-[linear-gradient(135deg,var(--spatial-rose),var(--acid-orange))] text-[#05070f] border border-[rgba(6,9,18,0.8)] hover:brightness-110",
+      "bg-accent-danger text-[#16040a] border border-black/40 hover:brightness-110",
     success:
-      "bg-[linear-gradient(135deg,var(--acid-lime),var(--spatial-cyan))] text-[#05070f] border border-[rgba(6,9,18,0.8)] hover:brightness-110"
+      "bg-accent-primary text-[#04120b] border border-black/40 shadow-glowPrimary hover:brightness-110"
   },
   size: {
     sm: "h-8 px-3 text-xs gap-1.5",
@@ -40,7 +40,7 @@ const Button = React.forwardRef(({
       ref={ref}
       disabled={disabled || isLoading}
       className={cn(
-        "inline-flex items-center justify-center font-semibold select-none rounded-[var(--radius-1)] shadow-[0_12px_28px_rgba(7,10,22,0.5)] transition-all duration-150 focus-visible:outline-none focus-visible:ring-0 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center font-semibold select-none rounded-[var(--radius-1)] shadow-panel transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50",
         buttonVariants.variant[variant],
         buttonVariants.size[size],
         className

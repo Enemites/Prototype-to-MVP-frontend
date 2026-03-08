@@ -81,7 +81,7 @@ export default function Layout({ children, currentPageName }) {
                 <img
                   src="/favicon.png"
                   alt="NovaX"
-                  className="w-10 h-10 nx-sharp border border-[rgba(231,234,240,0.22)] transition-transform duration-150 group-hover:-translate-y-0.5"
+                  className="w-10 h-10 nx-sharp border border-white/10 transition-transform duration-150 group-hover:-translate-y-0.5"
                 />
               </div>
               <div className="flex flex-col">
@@ -123,7 +123,7 @@ export default function Layout({ children, currentPageName }) {
             {isAuthenticated && (
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors duration-150 border border-transparent hover:border-[rgba(231,234,240,0.18)]"
+                className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-ink-2 hover:text-ink-1 transition-colors duration-150 border border-transparent hover:border-white/14 hover:bg-white/3 nx-sharp"
               >
                 <LogOut className="w-4 h-4" />
                 <span>{t.nav.logout}</span>
@@ -140,7 +140,7 @@ export default function Layout({ children, currentPageName }) {
             <img
               src="/favicon.png"
               alt="NovaX"
-              className="w-9 h-9 nx-sharp border border-[rgba(231,234,240,0.22)]"
+              className="w-9 h-9 nx-sharp border border-white/10"
             />
             <span className="font-bold text-[var(--ink)] tracking-tight">NOVAX</span>
           </Link>
@@ -148,10 +148,10 @@ export default function Layout({ children, currentPageName }) {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className={cn(
-              "p-2 transition-colors duration-150 border border-[rgba(231,234,240,0.18)]",
+              "p-2 transition-colors duration-150 border border-white/10 nx-sharp",
               mobileMenuOpen
-                ? "bg-[rgba(231,234,240,0.08)] text-[var(--ink)]"
-                : "bg-transparent text-[var(--ink)] hover:bg-[rgba(231,234,240,0.06)]"
+                ? "bg-white/6 text-ink-1"
+                : "bg-transparent text-ink-1 hover:bg-white/5"
             )}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -182,8 +182,8 @@ export default function Layout({ children, currentPageName }) {
                   className={cn(
                     "flex items-center justify-between px-4 py-3 border border-transparent transition-colors duration-150",
                     isActive
-                      ? "bg-[rgba(51,209,122,0.12)] text-[var(--ink)] border-[rgba(51,209,122,0.35)]"
-                      : "text-[var(--ink)] hover:border-[rgba(231,234,240,0.18)] hover:bg-[rgba(231,234,240,0.04)]"
+                      ? "bg-accent-primary/10 text-ink-1 border-accent-primary/35"
+                      : "text-ink-1 hover:border-white/14 hover:bg-white/3"
                   )}
                 >
                   <div className="flex items-center gap-3">
@@ -201,7 +201,7 @@ export default function Layout({ children, currentPageName }) {
                   setMobileMenuOpen(false);
                   handleLogout();
                 }}
-                className="w-full flex items-center gap-3 px-4 py-3 mt-2 border border-[rgba(231,234,240,0.18)] bg-[rgba(255,106,61,0.18)] text-[var(--ink)] transition-colors duration-150 hover:bg-[rgba(255,106,61,0.24)]"
+                className="w-full flex items-center gap-3 px-4 py-3 mt-2 border border-accent-danger/35 bg-accent-danger/10 text-ink-1 transition-colors duration-150 hover:bg-accent-danger/14 nx-sharp"
               >
                 <LogOut className="w-5 h-5" />
                 <span className="font-semibold">{t.nav.logout}</span>
@@ -222,15 +222,15 @@ export default function Layout({ children, currentPageName }) {
                 key={item.page}
                 to={createPageUrl(item.page)}
                 onClick={(e) => handleNavClick(e, item.page)}
-                className="relative flex flex-col items-center justify-center gap-1 py-2 px-5 border border-transparent transition-colors duration-150 hover:border-[rgba(231,234,240,0.18)]"
+                className="relative flex flex-col items-center justify-center gap-1 py-2 px-5 border border-transparent transition-colors duration-150 hover:border-white/14 hover:bg-white/3 nx-sharp"
               >
                 {isActive && (
                   <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-10 h-1 bg-[var(--acid-lime)]" />
                 )}
-                <div className={cn("p-1", isActive ? "bg-[rgba(51,209,122,0.14)] border border-[rgba(51,209,122,0.35)]" : "")}>
-                  <Icon className="w-5 h-5 text-[var(--ink)]" />
+                <div className={cn("p-1", isActive ? "bg-accent-primary/10 border border-accent-primary/35" : "")}>
+                  <Icon className="w-5 h-5 text-ink-1" />
                 </div>
-                <span className={cn("text-[10px] font-semibold", isActive ? "text-[var(--ink)]" : "text-[var(--ink-2)]")}>
+                <span className={cn("text-[10px] font-semibold", isActive ? "text-ink-1" : "text-ink-2")}>
                   {item.name}
                 </span>
               </Link>

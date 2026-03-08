@@ -2,50 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { motion } from 'framer-motion';
-import { Loader2, X } from 'lucide-react';
+import { ArrowRight, KeyRound, Loader2, Lock, Mail, UserRound, X } from 'lucide-react';
 import apiClient from '@/api/apiClient';
 import { getTranslation } from '@/components/utils/translations';
 import { cn } from "@/lib/utils";
 import { createPageUrl } from "@/utils";
 
 export default function Login() {
-    const IconArrow = (props) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-            <path d="M5 12h12" />
-            <path d="M13 6l6 6-6 6" />
-        </svg>
-    );
-
-    const IconKey = (props) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-            <circle cx="8" cy="12" r="4" />
-            <path d="M12 12h8" />
-            <path d="M18 12v3" />
-            <path d="M15 12v2" />
-        </svg>
-    );
-
-    const IconMail = (props) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-            <rect x="3" y="6" width="18" height="12" />
-            <path d="M3 7l9 6 9-6" />
-        </svg>
-    );
-
-    const IconUser = (props) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 20c2-4 14-4 16 0" />
-        </svg>
-    );
-
-    const IconLock = (props) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" {...props}>
-            <rect x="5" y="10" width="14" height="10" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-        </svg>
-    );
-
     const [isRegister, setIsRegister] = useState(true); // Default to register for new users
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -133,8 +96,8 @@ export default function Login() {
                             </p>
                         </div>
                         <div className="nx-panel-static nx-sharp px-7 py-6 md:px-9 md:py-7 flex items-center gap-4">
-                            <div className="w-11 h-11 border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] flex items-center justify-center">
-                                <IconKey className="w-5 h-5 text-[var(--ink)]" />
+                            <div className="w-11 h-11 border border-white/10 bg-white/3 flex items-center justify-center nx-sharp">
+                                <KeyRound className="w-5 h-5 text-ink-1" />
                             </div>
                             <p className="text-xs md:text-sm nx-mono nx-ink-faint">
                                 {t.login.footer}
@@ -153,16 +116,16 @@ export default function Login() {
                             <button
                                 type="button"
                                 onClick={() => navigate(createPageUrl("Home"))}
-                                className="absolute top-4 right-4 w-10 h-10 border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] text-[var(--ink-2)] flex items-center justify-center transition-colors duration-150 hover:text-[var(--ink)] hover:bg-[rgba(230,237,243,0.08)]"
+                                className="absolute top-4 right-4 w-10 h-10 border border-white/10 bg-white/3 text-ink-2 flex items-center justify-center transition-colors duration-150 hover:text-ink-1 hover:bg-white/6 nx-sharp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                                 aria-label="Close"
                             >
                                 <X className="w-5 h-5" />
                             </button>
                             <div className="flex items-center gap-4 mb-8">
-                                <div className="w-11 h-11 border border-[rgba(230,237,243,0.2)] bg-[rgba(230,237,243,0.04)] flex items-center justify-center">
-                                    <IconKey className="w-5 h-5 text-[var(--ink)]" />
+                                <div className="w-11 h-11 border border-white/10 bg-white/3 flex items-center justify-center nx-sharp">
+                                    <KeyRound className="w-5 h-5 text-ink-1" />
                                 </div>
-                                <div className="flex-1 h-px bg-[rgba(230,237,243,0.16)]" />
+                                <div className="flex-1 h-px bg-white/10" />
                             </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
@@ -174,9 +137,9 @@ export default function Login() {
                                 <div className="relative">
                                     <div className={cn(
                                         "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:steps(4,end)]",
-                                        focused === 'name' ? "text-[var(--ink)] -translate-x-0.5" : "text-[var(--ink-3)]"
+                                        focused === 'name' ? "text-ink-1 -translate-x-0.5" : "text-ink-3"
                                     )}>
-                                        <IconUser className="w-5 h-5" />
+                                        <UserRound className="w-5 h-5" />
                                     </div>
                                     <input
                                         type="text"
@@ -184,7 +147,7 @@ export default function Login() {
                                         onChange={(e) => setName(e.target.value)}
                                         onFocus={() => setFocused('name')}
                                         onBlur={() => setFocused(null)}
-                                        className="w-full pl-12 pr-4 py-4 bg-[rgba(231,234,240,0.02)] border border-[rgba(231,234,240,0.16)] text-[var(--ink)] placeholder-[rgba(231,234,240,0.38)] focus:outline-none focus:border-[rgba(174,182,194,0.9)] transition-colors duration-150"
+                                        className="w-full pl-12 pr-4 py-4 bg-surface-1/60 border border-white/10 text-ink-1 placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent-secondary focus:ring-offset-2 focus:ring-offset-canvas focus:border-accent-secondary/60 transition-colors duration-150 nx-sharp"
                                         placeholder={t.login.namePlaceholder}
                                     />
                                 </div>
@@ -198,9 +161,9 @@ export default function Login() {
                             <div className="relative">
                                 <div className={cn(
                                     "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:steps(4,end)]",
-                                    focused === 'email' ? "text-[var(--ink)] -translate-x-0.5" : "text-[var(--ink-3)]"
+                                    focused === 'email' ? "text-ink-1 -translate-x-0.5" : "text-ink-3"
                                 )}>
-                                        <IconMail className="w-5 h-5" />
+                                        <Mail className="w-5 h-5" />
                                 </div>
                                 <input
                                     type="email"
@@ -208,7 +171,7 @@ export default function Login() {
                                     onChange={(e) => setEmail(e.target.value)}
                                     onFocus={() => setFocused('email')}
                                     onBlur={() => setFocused(null)}
-                                    className="w-full pl-12 pr-4 py-4 bg-[rgba(231,234,240,0.02)] border border-[rgba(231,234,240,0.16)] text-[var(--ink)] placeholder-[rgba(231,234,240,0.38)] focus:outline-none focus:border-[rgba(174,182,194,0.9)] transition-colors duration-150"
+                                    className="w-full pl-12 pr-4 py-4 bg-surface-1/60 border border-white/10 text-ink-1 placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent-secondary focus:ring-offset-2 focus:ring-offset-canvas focus:border-accent-secondary/60 transition-colors duration-150 nx-sharp"
                                     placeholder={t.login.emailPlaceholder}
                                     autoFocus={!isRegister}
                                 />
@@ -222,9 +185,9 @@ export default function Login() {
                             <div className="relative">
                                 <div className={cn(
                                     "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:steps(4,end)]",
-                                    focused === 'password' ? "text-[var(--ink)] -translate-x-0.5" : "text-[var(--ink-3)]"
+                                    focused === 'password' ? "text-ink-1 -translate-x-0.5" : "text-ink-3"
                                 )}>
-                                        <IconLock className="w-5 h-5" />
+                                        <Lock className="w-5 h-5" />
                                 </div>
                                 <input
                                     type="password"
@@ -232,21 +195,21 @@ export default function Login() {
                                     onChange={(e) => setPassword(e.target.value)}
                                     onFocus={() => setFocused('password')}
                                     onBlur={() => setFocused(null)}
-                                    className="w-full pl-12 pr-4 py-4 bg-[rgba(231,234,240,0.02)] border border-[rgba(231,234,240,0.16)] text-[var(--ink)] placeholder-[rgba(231,234,240,0.38)] focus:outline-none focus:border-[rgba(174,182,194,0.9)] transition-colors duration-150"
+                                    className="w-full pl-12 pr-4 py-4 bg-surface-1/60 border border-white/10 text-ink-1 placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent-secondary focus:ring-offset-2 focus:ring-offset-canvas focus:border-accent-secondary/60 transition-colors duration-150 nx-sharp"
                                     placeholder={t.login.passwordPlaceholder}
                                 />
                             </div>
                         </div>
 
                         {error && (
-                            <p className="text-[var(--ink)] text-sm bg-[rgba(255,106,61,0.14)] border border-[rgba(255,106,61,0.35)] px-4 py-2">{error}</p>
+                            <p className="text-ink-1 text-sm bg-accent-danger/10 border border-accent-danger/35 px-4 py-2 nx-sharp">{error}</p>
                         )}
 
                         <Button
                             type="submit"
                             variant="gradient"
                             size="xl"
-                            className="w-full mt-4 h-16 text-base md:text-lg font-black tracking-[0.04em] uppercase border-2 border-[var(--ink)] shadow-[6px_6px_0_var(--ink)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-100 [transition-timing-function:steps(4,end)] group"
+                            className="w-full mt-4 h-14 text-base md:text-lg font-black tracking-[0.04em] uppercase group"
                             disabled={loading}
                         >
                             {loading ? (
@@ -257,7 +220,7 @@ export default function Login() {
                             ) : (
                                 <>
                                     {isRegister ? t.login.registerButton : t.login.loginButton}
-                                    <IconArrow className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-150" />
+                                    <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-150" />
                                 </>
                             )}
                         </Button>
