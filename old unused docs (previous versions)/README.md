@@ -1,4 +1,4 @@
-# 📚 NovaX Documentation
+# 📚 enemites Documentation
 
 This folder contains all project documentation. For easy navigation:
 
@@ -17,7 +17,7 @@ This folder contains all project documentation. For easy navigation:
 - [arena_experience_layer_intuitive_high_impact_ux.md](./arena_experience_layer_intuitive_high_impact_ux.md) - UX layer design
 - [arena_first_3_minutes_high_impact_entry_design.md](./arena_first_3_minutes_high_impact_entry_design.md) - Entry flow design
 
-## 🎯 NovaX Design
+## 🎯 enemites Design
 - [nova_x_desain_mode_10_menit.md](./nova_x_desain_mode_10_menit.md) - 5-minute mode design
 - [nova_x_onboarding_arena_pbl_first_match_tutorial.md](./nova_x_onboarding_arena_pbl_first_match_tutorial.md) - Onboarding PBL specs
 - [nova_x_missing_execution_specs_thread_audit.md](./nova_x_missing_execution_specs_thread_audit.md) - Execution specs audit

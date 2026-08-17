@@ -1,4 +1,4 @@
-# NovaX — Missing Execution Specs (Thread Audit)
+# enemites — Missing Execution Specs (Thread Audit)
 
 Dokumen ini berisi **SEMUA hal yang sebelumnya BELUM ADA / BELUM TERFORMALISASI** dalam konteks thread ini, dan **HARUS dieksekusi di level coding**. Tidak ada visi, tidak ada opini. Ini daftar eksekusi murni.
 
@@ -128,7 +128,7 @@ Tekanan bisnis mendorong kompromi aturan.
 
 ## Final Statement
 
-Jika seluruh poin di atas **diimplementasi persis**, NovaX:
+Jika seluruh poin di atas **diimplementasi persis**, enemites:
 - tidak bisa ditiru cepat
 - tidak runtuh saat scale
 - tidak kehilangan kualitas data

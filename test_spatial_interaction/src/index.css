@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-tactical-bg: #0a0c10;
+  --color-tactical-panel: rgba(13, 17, 23, 0.75);
+  --color-tactical-border: rgba(255, 255, 255, 0.1);
+  --color-tactical-cyan: #4ae0c0;
+  --color-tactical-blue: #4287f5;
+  --color-tactical-amber: #e5b539;
+  --color-tactical-red: #f85149;
+  --color-tactical-text-main: #c9d1d9;
+  --color-tactical-text-muted: #8b949e;
+}
+
+body {
+  background-color: var(--color-tactical-bg);
+  color: var(--color-tactical-text-main);
+  font-family: 'Inter', 'Roboto Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Sharp, abstract tactical grid */
+.bg-tactical-grid {
+  background-color: var(--color-tactical-bg);
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  background-position: center center;
+}
+
+/* Panel structural utility */
+.tactical-panel {
+  background: var(--color-tactical-panel);
+  border: 1px solid var(--color-tactical-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Micro-typography for data density */
+.text-micro {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+}
+
+/* Corner Bracket Utilities (Sharp, subtle) */
+.cyber-corner-tl {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid var(--color-tactical-cyan);
+  border-left: 1.5px solid var(--color-tactical-cyan);
+}
+.cyber-corner-tr {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid var(--color-tactical-cyan);
+  border-right: 1.5px solid var(--color-tactical-cyan);
+}
+.cyber-corner-bl {
+  position: absolute;
+  bottom: -1px;
+  left: -1px;
+  width: 6px;
+  height: 6px;
+  border-bottom: 1.5px solid var(--color-tactical-cyan);
+  border-left: 1.5px solid var(--color-tactical-cyan);
+}
+.cyber-corner-br {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-bottom: 1.5px solid var(--color-tactical-cyan);
+  border-right: 1.5px solid var(--color-tactical-cyan);
+}
+
+/* Scrollbar Minimalist */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}

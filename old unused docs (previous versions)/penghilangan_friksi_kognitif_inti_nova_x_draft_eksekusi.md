@@ -1,5 +1,5 @@
 # Tujuan Dokumen
-Dokumen ini merinci **friksi kognitif inti yang BELUM hilang** pada NovaX dan **apa saja yang perlu ADA secara desain & sistem** agar friksi tersebut benar-benar hilang — *tanpa menurunkan kedalaman PBL*.
+Dokumen ini merinci **friksi kognitif inti yang BELUM hilang** pada enemites dan **apa saja yang perlu ADA secara desain & sistem** agar friksi tersebut benar-benar hilang — *tanpa menurunkan kedalaman PBL*.
 
 Dokumen ini bersifat **eksekusi**, bukan teori. Siap dilempar ke Opus.
 
@@ -140,7 +140,7 @@ Jika ini BELUM ada:
 - reward cepat
 
 Maka:
-> NovaX = PBL yang manusiawi
+> enemites = PBL yang manusiawi
 > BUKAN = belajar seperti game
 
 Jika SEMUA ini ada:

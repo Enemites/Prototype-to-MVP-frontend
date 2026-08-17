@@ -40,8 +40,8 @@ export default function Home() {
   };
 
   const t = {
-    badge: "Novax Trial",
-    headline1: "NovaX",
+    badge: "Enemites Trial",
+    headline1: "enemites",
     headline2: "Arena",
     subtitle: "Real-world experiential learning",
     subtitleHighlight: "in your hands.",

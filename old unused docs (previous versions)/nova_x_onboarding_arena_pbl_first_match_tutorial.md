@@ -1,10 +1,10 @@
-# NovaX – Onboarding Arena (Tutorial Instan, Anti‑Friksi)
+# enemites – Onboarding Arena (Tutorial Instan, Anti‑Friksi)
 
-Dokumen ini adalah **spesifikasi eksekusi** untuk Onboarding Arena NovaX yang:
+Dokumen ini adalah **spesifikasi eksekusi** untuk Onboarding Arena enemites yang:
 - **Lebih low-friksi, lebih ringan, lebih instan** dibanding mode Quick 4–5 menit
 - Mendorong user **bertindak sebelum berpikir** (gaya Duolingo): tap dulu → lihat akibat → dapat “klik”
 - Mengambil sinyal **kalibrasi di belakang layar**
-- Memberi user **taste pertama** tentang Arena NovaX lewat “tutorial pembukaan” seperti di game
+- Memberi user **taste pertama** tentang Arena enemites lewat “tutorial pembukaan” seperti di game
 
 Onboarding ini **dihitung sebagai arena pertama yang user selesaikan** (Arena Pembukaan).
 
@@ -49,7 +49,7 @@ Durasi terjadi karena onboarding terdiri dari **kumpulan micro-actions** (sepert
 ## Definisi Produk
 
 Onboarding Arena adalah:
-- Arena tutorial instan untuk membuka pengalaman Arena NovaX
+- Arena tutorial instan untuk membuka pengalaman Arena enemites
 - Arena pertama yang “completed” di progres user
 - Mekanisme kalibrasi prior yang dipakai untuk menyetel pengalaman Arena selanjutnya
 
@@ -222,5 +222,5 @@ User berpikir:
 
 ## Kalimat Pengunci
 
-> **Onboarding NovaX bukan menjelaskan sistem.
+> **Onboarding enemites bukan menjelaskan sistem.
 Ia membuat user berkata: “oh, ini caranya.”**

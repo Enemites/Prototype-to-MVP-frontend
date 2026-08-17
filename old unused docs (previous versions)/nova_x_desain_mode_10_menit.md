@@ -1,6 +1,6 @@
-# NovaX – Desain Mode 5 Menit (Quick Arena)
+# enemites – Desain Mode 5 Menit (Quick Arena)
 
-Dokumen ini menjelaskan desain **Mode 5 Menit** secara rinci: bagaimana alurnya harus terasa **sangat ringan**, **candu secara perilaku**, dan **memberi rasa kemajuan nyata**, sambil tetap efektif secara struktural untuk tujuan jangka panjang NovaX.
+Dokumen ini menjelaskan desain **Mode 5 Menit** secara rinci: bagaimana alurnya harus terasa **sangat ringan**, **candu secara perilaku**, dan **memberi rasa kemajuan nyata**, sambil tetap efektif secara struktural untuk tujuan jangka panjang enemites.
 
 ---
 
@@ -170,7 +170,7 @@ Jika satu saja masuk → mode 5 menit rusak.
 Bukan membuat user pintar hari ini.
 
 Tapi membuat user berkata:
-> “Masuk NovaX sebentar tuh aman.”
+> “Masuk enemites sebentar tuh aman.”
 
 Terutama untuk mempertahankan DAU (Daily Active Users).
 
