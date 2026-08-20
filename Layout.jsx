@@ -80,12 +80,12 @@ export default function Layout({ children, currentPageName }) {
               <div className="relative">
                 <img
                   src="/favicon.png"
-                  alt="enemites"
+                  alt="NovaX"
                   className="w-10 h-10 nx-sharp border border-white/10 transition-transform duration-150 group-hover:-translate-y-0.5"
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-[var(--ink)] text-lg leading-none tracking-tight">ENEMITES</span>
+                <span className="font-bold text-[var(--ink)] text-lg leading-none tracking-tight">NOVAX</span>
                 <span className="text-[10px] nx-mono text-[var(--ink-3)] tracking-[0.28em]">ARENA</span>
               </div>
             </Link>
@@ -139,10 +139,10 @@ export default function Layout({ children, currentPageName }) {
           <Link to={createPageUrl('Home')} className="flex items-center gap-2">
             <img
               src="/favicon.png"
-              alt="enemites"
+              alt="NovaX"
               className="w-9 h-9 nx-sharp border border-white/10"
             />
-            <span className="font-bold text-[var(--ink)] tracking-tight">ENEMITES</span>
+            <span className="font-bold text-[var(--ink)] tracking-tight">NOVAX</span>
           </Link>
 
           <button

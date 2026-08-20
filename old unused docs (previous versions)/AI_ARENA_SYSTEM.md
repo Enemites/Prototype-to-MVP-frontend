@@ -1,4 +1,4 @@
-# EnemitesArena System Implementation Walkthrough
+# NovaxArena System Implementation Walkthrough
 
 ## Overview
 

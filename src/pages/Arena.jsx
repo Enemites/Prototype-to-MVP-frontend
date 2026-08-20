@@ -391,7 +391,7 @@ export default function Arena() {
                 <span className="text-xs font-black tracking-wider uppercase nx-mono text-[var(--ink-2)]">Choose Mode</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-[var(--ink)] mb-4 tracking-[-0.06em]">
-                enemites Arena
+                NovaX Arena
               </h1>
               <p className="text-[var(--ink-2)] text-base leading-relaxed">Pilih arena untuk memulai tantangan</p>
               <div className="mt-8 nx-line-rail" />
@@ -557,7 +557,7 @@ export default function Arena() {
               </div>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-[var(--ink)] mb-2 tracking-[-0.04em]">
-              enemites Arena
+              NovaX Arena
             </h1>
             <p className="text-[var(--ink-2)] text-sm">
               Hadapi masalah. Belajar. Naik level.

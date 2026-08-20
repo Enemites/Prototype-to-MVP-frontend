@@ -59,7 +59,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
               <span className="text-black font-bold text-sm">N</span>
             </div>
-            <span className="text-white font-bold">Enemites Arena</span>
+            <span className="text-white font-bold">Novax Arena</span>
           </Link>
 
           <div className="flex items-center gap-1">
@@ -103,7 +103,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
               <span className="text-black font-bold text-sm">N</span>
             </div>
-            <span className="text-white font-bold">Enemites</span>
+            <span className="text-white font-bold">Novax</span>
           </Link>
 
           <button

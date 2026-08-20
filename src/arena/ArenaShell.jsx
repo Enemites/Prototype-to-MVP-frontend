@@ -1,71 +1,193 @@
-/**
- * ArenaShell — Host Component
- *
- * The arena host system. Renders:
- * - ControlSlot (overlay, z-index 300) — above everything
- * - ExperienceLayer (overlay, z-index 200) — notifications, no layout space
- * - ArenaStep (entire screen) — Function Flow modules
- */
+import { useMemo } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowClockwise,
+  CheckCircle,
+  Flag,
+  Gauge,
+  Plugs,
+  WarningCircle,
+  X,
+} from '@phosphor-icons/react';
+import { ControlSlot } from '../overlays/ControlSlot.jsx';
+import { ExperienceLayer } from '../overlays/ExperienceLayer.jsx';
+import { ArenaStep } from './ArenaStep.jsx';
+import { useArena } from './useArena.js';
 
-import { useArena } from './useArena';
-import { ArenaStep } from './ArenaStep';
-import { ExperienceLayer } from '../overlays/ExperienceLayer';
-import { ControlSlot } from '../overlays/ControlSlot';
+function formatElapsed(startedAt) {
+  if (!startedAt) return '0s';
+  const elapsed = Math.max(0, Date.now() - startedAt);
+  const minutes = Math.floor(elapsed / 60000);
+  const seconds = Math.floor((elapsed % 60000) / 1000);
+  return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+}
 
-const ArenaLoader = () => (
-  <div className="flex min-h-[60vh] items-center justify-center">
-    <div className="flex flex-col items-center gap-4">
-      <div className="relative h-12 w-12">
-        <div className="absolute inset-0 rounded-full border-2 border-[var(--wire)] animate-ping" />
-        <div className="absolute inset-1 rounded-full border-2 border-t-[var(--acid-lime)] border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+function ArenaLoader() {
+  return (
+    <main className="arena-shell center-shell">
+      <div className="loader-panel" role="status">
+        <span className="loader-ring" aria-hidden="true" />
+        <span>Loading arena state</span>
       </div>
-      <span className="text-sm text-[var(--ink-3)] font-mono">Loading arena...</span>
-    </div>
-  </div>
-);
+    </main>
+  );
+}
 
-const ArenaComplete = () => (
-  <div className="flex min-h-[60vh] items-center justify-center">
-    <div className="max-w-md rounded-2xl border border-[var(--wire)] bg-[var(--paper-2)] p-8 text-center shadow-[var(--shadow-depth-2)]">
-      <h2 className="text-xl font-semibold text-[var(--ink)]">Arena Complete</h2>
-    </div>
-  </div>
-);
-
-const ArenaAbandoned = () => (
-  <div className="flex min-h-[60vh] items-center justify-center">
-    <div className="max-w-md rounded-2xl border border-[var(--wire)] bg-[var(--paper-2)] p-8 text-center">
-      <h2 className="text-xl font-semibold text-[var(--ink)]">Arena Abandoned</h2>
-    </div>
-  </div>
-);
-
-export const ArenaShell = ({ arena_instance_id }) => {
-  const { arenaState, currentStep, submitStep } = useArena(arena_instance_id);
-
-  if (!arenaState)                       return <ArenaLoader />;
-  if (arenaState.status === 'completed') return <ArenaComplete />;
-  if (arenaState.status === 'abandoned') return <ArenaAbandoned />;
+function ArenaTerminalState({ status, onBack }) {
+  const isComplete = status === 'completed';
 
   return (
-    <div className="arena-shell">
+    <main className="arena-shell center-shell">
+      <section className="terminal-panel">
+        {isComplete ? <CheckCircle size={32} weight="regular" /> : <Flag size={32} weight="regular" />}
+        <h1>Arena {isComplete ? 'completed' : 'abandoned'}</h1>
+        <p>The backend state is no longer active for this arena instance.</p>
+        <button className="button button-void" type="button" onClick={onBack}>
+          <X size={18} weight="regular" />
+          <span>Close</span>
+        </button>
+      </section>
+    </main>
+  );
+}
 
-      {/* Overlays — tidak mengambil ruang layout */}
-      <ControlSlot
-        stepId={currentStep?.step_id}
-        measurementState={arenaState.measurement_state}
-      />
-      <ExperienceLayer
+function EmptyArenaState({ arenaState, mode, error, onReload, onBack }) {
+  return (
+    <main className="arena-shell center-shell">
+      <section className="empty-arena">
+        <div className="empty-icon" aria-hidden="true">
+          {error ? <WarningCircle size={28} weight="regular" /> : <Plugs size={28} weight="regular" />}
+        </div>
+        <p className="eyebrow">{mode === 'local' ? 'Local preview' : 'Backend arena'}</p>
+        <h1>{error ? 'Arena state unavailable' : 'Waiting for active mission payload'}</h1>
+        <p>
+          {error ||
+            'This arena has no active mission payload yet. Reload after Function Flow inserts modules for the current instance.'}
+        </p>
+        {arenaState ? (
+          <dl className="state-list">
+            <div>
+              <dt>Arena instance</dt>
+              <dd>{arenaState.arena_instance_id}</dd>
+            </div>
+            <div>
+              <dt>Current run</dt>
+              <dd>{arenaState.current_step || 0}</dd>
+            </div>
+          </dl>
+        ) : null}
+        <div className="button-row">
+          <button className="button button-void" type="button" onClick={onReload}>
+            <ArrowClockwise size={18} weight="regular" />
+            <span>Reload</span>
+          </button>
+          <button className="button button-void" type="button" onClick={onBack}>
+            <X size={18} weight="regular" />
+            <span>Exit</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export function ArenaShell({ mode = 'remote' }) {
+  const params = useParams();
+  const navigate = useNavigate();
+  const arenaInstanceId = params.arenaInstanceId;
+  const { arenaState, currentStep, error, isLoading, isSubmitting, reload, submitStep, setStatus } =
+    useArena(arenaInstanceId, { mode });
+
+  const statusItems = useMemo(() => {
+    if (!arenaState) return [];
+    return [
+      { label: 'Run', value: arenaState.current_step || currentStep?.step_number || 0 },
+      { label: 'Modules', value: currentStep?.modules?.length || 0 },
+      { label: 'Outputs', value: arenaState.measurement_state?.total_outputs || 0 },
+      { label: 'Elapsed', value: formatElapsed(arenaState.started_at) },
+    ];
+  }, [arenaState, currentStep]);
+
+  if (isLoading) return <ArenaLoader />;
+
+  if (!arenaState || error) {
+    return (
+      <EmptyArenaState
+        mode={mode}
+        error={error}
         arenaState={arenaState}
-        measurementState={arenaState.measurement_state}
+        onReload={reload}
+        onBack={() => navigate('/arena')}
       />
+    );
+  }
 
-      {/* Seluruh layar = Function Flow */}
+  if (arenaState.status === 'completed' || arenaState.status === 'abandoned') {
+    return <ArenaTerminalState status={arenaState.status} onBack={() => navigate('/arena')} />;
+  }
+
+  if (!currentStep) {
+    return (
+      <EmptyArenaState
+        mode={mode}
+        arenaState={arenaState}
+        onReload={reload}
+        onBack={() => navigate('/arena')}
+      />
+    );
+  }
+
+  return (
+    <main className="arena-shell" data-mode={mode}>
+      <ControlSlot stepId={currentStep.step_id} measurementState={arenaState.measurement_state} />
+      <ExperienceLayer arenaState={arenaState} measurementState={arenaState.measurement_state} />
+
+      <div className="arena-hud" aria-label="Arena status">
+        <div className="arena-hud-title">
+          <span className="brand-mark small" aria-hidden="true">
+            NX
+          </span>
+          <span>NovaX Arena</span>
+        </div>
+        <div className="hud-metrics">
+          {statusItems.map((item) => (
+            <div key={item.label}>
+              <span>{item.label}</span>
+              <strong>{item.value}</strong>
+            </div>
+          ))}
+        </div>
+        <div className="hud-actions">
+          <button className="icon-button" type="button" onClick={reload} aria-label="Reload arena">
+            <ArrowClockwise size={18} weight="regular" />
+          </button>
+          {mode === 'remote' ? (
+            <button
+              className="icon-button danger"
+              type="button"
+              onClick={() => setStatus('abandoned')}
+              aria-label="Abandon arena"
+            >
+              <Flag size={18} weight="regular" />
+            </button>
+          ) : null}
+          <button className="icon-button" type="button" onClick={() => navigate('/arena')} aria-label="Exit arena">
+            <X size={18} weight="regular" />
+          </button>
+        </div>
+      </div>
+
       <ArenaStep
+        arenaState={arenaState}
         step={currentStep}
+        isSubmitting={isSubmitting}
         onSubmit={submitStep}
       />
 
-    </div>
+      <div className="arena-footer-meter" aria-hidden="true">
+        <Gauge size={16} weight="regular" />
+        <span>{mode === 'local' ? 'Local contract preview' : 'Connected to modular arena API'}</span>
+      </div>
+    </main>
   );
-};
+}

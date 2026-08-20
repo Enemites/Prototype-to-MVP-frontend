@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arena Technical Interaction Mocks</title>
+    <style>
+      :root {
+        --void: #0f1117;
+        --panel: #171b28;
+        --panel-2: #202536;
+        --line: #343b52;
+        --bone: #e8e4d9;
+        --muted: #9da3b4;
+        --brand: #d97757;
+        --green: #3ddc84;
+        --amber: #f2a93b;
+        --red: #d4453a;
+        --blue: #7bcdff;
+        --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background:
+          linear-gradient(rgba(123, 205, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(123, 205, 255, 0.05) 1px, transparent 1px),
+          var(--void);
+        background-size: 40px 40px;
+        color: var(--bone);
+        font-family: var(--font);
+        margin: 0;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .page {
+        display: grid;
+        gap: 16px;
+        margin: 0 auto;
+        max-width: 1440px;
+        min-height: 100vh;
+        padding: 18px;
+      }
+
+      .hero,
+      .mock-shell,
+      .panel {
+        background: rgba(15, 17, 23, 0.94);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 10px;
+        padding: 18px;
+      }
+
+      .eyebrow,
+      .mini-label {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0;
+        margin: 0;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(28px, 4vw, 56px);
+        line-height: 1;
+      }
+
+      .muted {
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .mock-shell {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 300px minmax(0, 1fr);
+        padding: 14px;
+      }
+
+      .mock-nav {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+      }
+
+      .mock-nav button,
+      .action,
+      .chip-button,
+      .block,
+      .slot,
+      .component,
+      .case-card,
+      .timeline-event,
+      .state-node,
+      .dep-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--bone);
+        cursor: pointer;
+        display: grid;
+        gap: 5px;
+        padding: 11px;
+        text-align: left;
+        transition: all 0.2s ease;
+        outline: none;
+      }
+
+      .mock-nav button:hover:not(:disabled),
+      .action:hover:not(:disabled),
+      .block:hover:not(:disabled),
+      .slot:hover:not(:disabled),
+      .component:hover:not(:disabled),
+      .case-card:hover:not(:disabled),
+      .timeline-event:hover:not(:disabled),
+      .state-node:hover:not(:disabled),
+      .dep-card:hover:not(:disabled) {
+        background: var(--panel-2);
+        border-color: rgba(217, 119, 87, 0.5);
+      }
+
+      .mock-nav button:focus-visible,
+      .action:focus-visible,
+      .block:focus-visible,
+      .slot:focus-visible,
+      .component:focus-visible,
+      .case-card:focus-visible,
+      .timeline-event:focus-visible,
+      .state-node:focus-visible,
+      .dep-card:focus-visible {
+        box-shadow: 0 0 0 2px var(--void), 0 0 0 4px var(--brand);
+        border-color: var(--brand);
+      }
+
+      .mock-nav button:active:not(:disabled),
+      .action:active:not(:disabled),
+      .block:active:not(:disabled),
+      .slot:active:not(:disabled),
+      .component:active:not(:disabled),
+      .case-card:active:not(:disabled),
+      .timeline-event:active:not(:disabled),
+      .state-node:active:not(:disabled),
+      .dep-card:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .mock-nav button.active,
+      .action.primary,
+      .block.selected,
+      .slot.filled,
+      .component.active,
+      .case-card.active,
+      .state-node.active,
+      .dep-card.active {
+        border-color: var(--brand);
+      }
+
+      .mock-nav span,
+      .block span,
+      .slot span,
+      .component span,
+      .case-card span,
+      .timeline-event span,
+      .state-node span,
+      .dep-card span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .stage {
+        display: grid;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .stage-header {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .stage-header h2 {
+        font-size: 30px;
+        line-height: 1.1;
+      }
+
+      .status {
+        align-content: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 2px;
+        min-width: 170px;
+        padding: 10px;
+      }
+
+      .status strong {
+        color: var(--amber);
+        font-family: var(--mono);
+      }
+
+      .status.pass strong {
+        color: var(--green);
+      }
+
+      .status.fail strong {
+        color: var(--red);
+      }
+
+      .workbench {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: minmax(0, 1fr) 320px;
+      }
+
+      .canvas {
+        background:
+          radial-gradient(circle at 50% 50%, rgba(123, 205, 255, 0.09), transparent 34%),
+          rgba(17, 20, 30, 0.96);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        min-height: 530px;
+        overflow: hidden;
+        padding: 14px;
+        position: relative;
+      }
+
+      .side {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+
+      .panel {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .action {
+        align-items: center;
+        display: inline-flex;
+        gap: 8px;
+        justify-content: center;
+        min-height: 42px;
+        text-align: center;
+      }
+
+      .action.primary {
+        background: rgba(217, 119, 87, 0.15);
+      }
+
+      .action:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .block-grid,
+      .case-grid,
+      .metric-grid {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pipeline {
+        align-items: center;
+        display: grid;
+        gap: 9px;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        min-height: 160px;
+        padding-top: 56px;
+        position: relative;
+      }
+
+      .slot {
+        min-height: 104px;
+        position: relative;
+      }
+
+      .slot::after {
+        color: var(--muted);
+        content: attr(data-index);
+        font-family: var(--mono);
+        font-size: 11px;
+        position: absolute;
+        right: 8px;
+        top: 7px;
+      }
+
+      .packet {
+        background: var(--green);
+        border-radius: 999px;
+        box-shadow: 0 0 0 8px rgba(61, 220, 132, 0.12);
+        color: var(--void);
+        display: none;
+        font-family: var(--mono);
+        font-size: 11px;
+        left: 20px;
+        padding: 8px 10px;
+        position: absolute;
+        top: 14px;
+        transition: transform 500ms ease;
+        z-index: 3;
+      }
+
+      .packet.running {
+        display: block;
+      }
+
+      .trace {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.5;
+        min-height: 112px;
+        padding: 12px;
+      }
+
+      .architecture-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding-top: 20px;
+      }
+
+      .component {
+        min-height: 112px;
+        position: relative;
+      }
+
+      .component.removed {
+        opacity: 0.35;
+        text-decoration: line-through;
+      }
+
+      .component.replaced {
+        border-color: var(--green);
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .metric {
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 4px;
+        padding: 10px;
+      }
+
+      .metric strong {
+        font-family: var(--mono);
+        font-size: 24px;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        min-height: 360px;
+      }
+
+      .lane {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 8px;
+        align-content: start;
+        padding: 10px;
+      }
+
+      .timeline-event {
+        border-left: 4px solid var(--blue);
+      }
+
+      .timeline-event.warning {
+        border-left-color: var(--amber);
+      }
+
+      .timeline-event.danger {
+        border-left-color: var(--red);
+      }
+
+      .state-machine {
+        align-items: center;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        min-height: 190px;
+      }
+
+      .state-node {
+        min-height: 110px;
+      }
+
+      .contract-area {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .payload-box,
+      .output-box {
+        background: #090b10;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        font-family: var(--mono);
+        min-height: 190px;
+        padding: 12px;
+        white-space: pre-wrap;
+      }
+
+      .dependency-map {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .dep-card.missing {
+        border-color: var(--red);
+      }
+
+      .dep-card.ready {
+        border-color: var(--green);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .legend span {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+
+      @media (max-width: 980px) {
+        .mock-shell,
+        .workbench,
+        .contract-area {
+          grid-template-columns: 1fr;
+        }
+
+        .pipeline,
+        .architecture-grid,
+        .state-machine,
+        .dependency-map {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        .stage-header,
+        .pipeline,
+        .architecture-grid,
+        .timeline,
+        .state-machine,
+        .dependency-map,
+        .block-grid,
+        .case-grid,
+        .metric-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">NovaX Arena Interaction Mock</p>
+        <h1>Technical Game Interaction Variants</h1>
+        <p class="muted">
+          Mock ini mengeksplorasi varian interaksi teknis yang operasinya sederhana seperti game puzzle,
+          sementara kontennya tetap bisa dipakai untuk logic, backend, architecture, state, dependency, dan debugging.
+        </p>
+      </section>
+
+      <section class="mock-shell">
+        <nav class="mock-nav" id="mockNav"></nav>
+        <section class="stage" id="stage"></section>
+      </section>
+    </main>
+
+    <script>
+      const mocks = [
+        {
+          id: "packet",
+          name: "Packet Pipeline Lab",
+          short: "Susun pipeline request lalu jalankan packet.",
+          goal: "Buat request sampai tersimpan tanpa duplicate commit.",
+        },
+        {
+          id: "surgery",
+          name: "Architecture Surgery",
+          short: "Potong, ganti, dan sederhanakan sistem rusak.",
+          goal: "Turunkan risk dan cost tanpa merusak reliability.",
+        },
+        {
+          id: "race",
+          name: "Race Timeline",
+          short: "Atur event paralel agar tidak tabrakan.",
+          goal: "Cegah late retry membuat duplicate output.",
+        },
+        {
+          id: "state",
+          name: "State Machine Arena",
+          short: "Bangun lifecycle state dan guard transisi.",
+          goal: "Pastikan arena tidak bisa lompat ke state invalid.",
+        },
+        {
+          id: "contract",
+          name: "Contract Forge",
+          short: "Rakit validator dan mapper dari input ke output.",
+          goal: "Payload valid lolos, payload rusak ditolak jelas.",
+        },
+        {
+          id: "dependency",
+          name: "Dependency Loadout",
+          short: "Pasang komponen berdasarkan dependency teknis.",
+          goal: "Buat loadout arsitektur yang lengkap dan tidak boros.",
+        },
+      ];
+
+      const state = {
+        active: "packet",
+        packetBlocks: [],
+        packetRunning: false,
+        packetStep: 0,
+        surgery: { audit: true, cache: true, lock: false, legacy: true, monitor: false },
+        race: { lock: false, dedupe: false, order: "unsafe" },
+        state: { guardSubmit: false, guardLock: false, activeIndex: 0 },
+        contract: { schema: false, normalize: false, dedupe: false, reject: false, test: "valid" },
+        dependency: { api: true, validator: false, queue: false, worker: false, store: false, monitor: false },
+      };
+
+      const packetOptions = [
+        { id: "receive", label: "Receive", desc: "Request enters the system." },
+        { id: "validate", label: "Validate", desc: "Reject malformed payload." },
+        { id: "dedupe", label: "Dedupe", desc: "Block repeated submit id." },
+        { id: "queue", label: "Queue", desc: "Absorb burst pressure." },
+        { id: "process", label: "Process", desc: "Run decision logic." },
+        { id: "atomic", label: "Atomic Save", desc: "Save and lock together." },
+      ];
+
+      const requiredPacket = ["receive", "validate", "dedupe", "queue", "process", "atomic"];
+
+      function renderNav() {
+        const nav = document.getElementById("mockNav");
+        nav.innerHTML = mocks
+          .map(
+            (mock) => `
+              <button class="${state.active === mock.id ? "active" : ""}" data-id="${mock.id}" ${state.active === mock.id ? 'aria-current="page"' : ''}>
+                <strong>${mock.name}</strong>
+                <span>${mock.short}</span>
+              </button>
+            `
+          )
+          .join("");
+        nav.querySelectorAll("button").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.active = button.dataset.id;
+            render();
+          });
+        });
+      }
+
+      function statusHtml(label, value, tone) {
+        return `<div class="status ${tone || ""}"><span class="mini-label">${label}</span><strong>${value}</strong></div>`;
+      }
+
+      function renderStageShell(mock, status, body, side) {
+        document.getElementById("stage").innerHTML = `
+          <header class="stage-header">
+            <div>
+              <p class="eyebrow">${mock.goal}</p>
+              <h2>${mock.name}</h2>
+            </div>
+            ${status}
+          </header>
+          <div class="workbench">
+            <section class="canvas">${body}</section>
+            <aside class="side">${side}</aside>
+          </div>
+        `;
+      }
+
+      function packetResult() {
+        const ids = state.packetBlocks;
+        const exact = requiredPacket.every((id, index) => ids[index] === id);
+        if (exact) return { label: "PASS", tone: "pass", text: "Packet reaches Atomic Save safely." };
+        if (!ids.length) return { label: "READY", tone: "", text: "Add blocks to the pipeline." };
+        if (!ids.includes("validate")) return { label: "FAIL", tone: "fail", text: "Malformed payload can reach processing." };
+        if (!ids.includes("dedupe")) return { label: "FAIL", tone: "fail", text: "Late retry can duplicate the commit." };
+        if (!ids.includes("atomic")) return { label: "FAIL", tone: "fail", text: "Save can split from lock." };
+        return { label: "WARN", tone: "", text: "Pipeline exists, but order is not ideal." };
+      }
+
+      function renderPacket() {
+        const mock = mocks.find((item) => item.id === "packet");
+        const result = packetResult();
+        const packetTransform = `translateX(${state.packetStep * 155}px)`;
+        const body = `
+          <div class="pipeline">
+            <div class="packet ${state.packetRunning ? "running" : ""}" style="transform:${packetTransform}">packet</div>
+            ${Array.from({ length: 6 })
+              .map((_, index) => {
+                const id = state.packetBlocks[index];
+                const block = packetOptions.find((item) => item.id === id);
+                return `
+                  <button class="slot ${block ? "filled" : ""}" data-slot="${index}" data-index="${index + 1}">
+                    <strong>${block ? block.label : "Empty Slot"}</strong>
+                    <span>${block ? block.desc : "Click block on the right to fill."}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          <div class="trace">${result.text}</div>
+        `;
+        const side = `
+          <section class="panel">
+            <p class="eyebrow">Block Tray</p>
+            <div class="block-grid">
+              ${packetOptions
+                .map(
+                  (block) => `
+                    <button class="block" data-block="${block.id}">
+                      <strong>${block.label}</strong>
+                      <span>${block.desc}</span>
+                    </button>
+                  `
+                )
+                .join("")}
+            </div>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">Actions</p>
+            <div class="button-row">
+              <button class="action primary" id="runPacket">Run Packet</button>
+              <button class="action" id="autoPacket">Auto Safe Path</button>
+              <button class="action" id="clearPacket">Clear</button>
+            </div>
+          </section>
+        `;
+        renderStageShell(mock, statusHtml("Simulation", result.label, result.tone), body, side);
+        document.querySelectorAll("[data-block]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (state.packetBlocks.length < 6) state.packetBlocks.push(button.dataset.block);
+            render();
+          });
+        });
+        document.querySelectorAll("[data-slot]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.packetBlocks.splice(Number(button.dataset.slot), 1);
+            render();
+          });
+        });
+        document.getElementById("clearPacket").onclick = () => {
+          state.packetBlocks = [];
+          state.packetRunning = false;
+          state.packetStep = 0;
+          render();
+        };
+        document.getElementById("autoPacket").onclick = () => {
+          state.packetBlocks = [...requiredPacket];
+          render();
+        };
+        document.getElementById("runPacket").onclick = () => {
+          state.packetRunning = true;
+          state.packetStep = 0;
+          render();
+          let step = 0;
+          const interval = setInterval(() => {
+            step += 1;
+            state.packetStep = Math.min(step, Math.max(state.packetBlocks.length - 1, 0));
+            renderPacket();
+            if (step >= Math.max(state.packetBlocks.length - 1, 0)) {
+              clearInterval(interval);
+              setTimeout(() => {
+                state.packetRunning = false;
+                render();
+              }, 500);
+            }
+          }, 520);
+        };
+      }
+
+      function renderSurgery() {
+        const mock = mocks.find((item) => item.id === "surgery");
+        const s = state.surgery;
+        const risk = 82 - (s.lock ? 24 : 0) - (!s.legacy ? 18 : 0) - (s.monitor ? 10 : 0) + (!s.audit ? 14 : 0);
+        const cost = 78 - (!s.legacy ? 20 : 0) - (!s.cache ? 8 : 0) + (s.monitor ? 6 : 0);
+        const reliability = 42 + (s.lock ? 22 : 0) + (s.monitor ? 12 : 0) + (s.audit ? 10 : 0) - (s.legacy ? 10 : 0);
+        const body = `
+          <div class="architecture-grid">
+            ${[
+              ["audit", "Audit Tap", "Evidence before mutation."],
+              ["cache", "Aggressive Cache", "Fast, but may keep stale state."],
+              ["lock", "State Lock", "Prevents conflicting writes."],
+              ["legacy", "Legacy Mirror", "Copies data twice, high cost."],
+              ["monitor", "Monitor Probe", "Makes failures visible."],
+            ]
+              .map(
+                ([key, label, desc]) => `
+                <button class="component ${s[key] ? "active" : "removed"} ${key === "lock" && s[key] ? "replaced" : ""}" data-surgery="${key}">
+                  <strong>${label}</strong>
+                  <span>${desc}</span>
+                  <span>${s[key] ? "Installed. Click to remove." : "Removed. Click to install."}</span>
+                </button>
+              `
+              )
+              .join("")}
+          </div>
+          <div class="trace">Surgery idea: user edits an existing architecture, removes harmful parts, adds missing protection, then compares metrics.</div>
+        `;
+        const side = `
+          <section class="panel">
+            <p class="eyebrow">System Metrics</p>
+            <div class="metric-grid">
+              <div class="metric"><span>Risk</span><strong>${Math.max(risk, 0)}</strong></div>
+              <div class="metric"><span>Cost</span><strong>${Math.max(cost, 0)}</strong></div>
+              <div class="metric"><span>Reliability</span><strong>${Math.min(reliability, 100)}</strong></div>
+            </div>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">Suggested Play</p>
+            <button class="action primary" id="safeSurgery">Apply Safe Refactor</button>
+            <p class="muted">Good target: remove Legacy Mirror, keep Audit Tap, add State Lock and Monitor Probe.</p>
+          </section>
+        `;
+        const pass = risk < 45 && reliability > 70;
+        renderStageShell(mock, statusHtml("Refactor", pass ? "STABLE" : "UNSTABLE", pass ? "pass" : ""), body, side);
+        document.querySelectorAll("[data-surgery]").forEach((button) => {
+          button.onclick = () => {
+            s[button.dataset.surgery] = !s[button.dataset.surgery];
+            render();
+          };
+        });
+        document.getElementById("safeSurgery").onclick = () => {
+          state.surgery = { audit: true, cache: true, lock: true, legacy: false, monitor: true };
+          render();
+        };
+      }
+
+      function renderRace() {
+        const mock = mocks.find((item) => item.id === "race");
+        const r = state.race;
+        const pass = r.lock && r.dedupe && r.order === "safe";
+        const body = `
+          <div class="timeline">
+            <section class="lane">
+              <p class="eyebrow">User Submit</p>
+              <button class="timeline-event">Validate<span>Payload checked.</span></button>
+              <button class="timeline-event warning">Commit<span>Needs lock before write.</span></button>
+            </section>
+            <section class="lane">
+              <p class="eyebrow">Late Retry</p>
+              <button class="timeline-event danger">Retry Arrives<span>Can duplicate commit if no dedupe.</span></button>
+              <button class="timeline-event">Reject Retry<span>Requires dedupe guard.</span></button>
+            </section>
+            <section class="lane">
+              <p class="eyebrow">Worker</p>
+              <button class="timeline-event">Process<span>Decision runs async.</span></button>
+              <button class="timeline-event warning">Save State<span>Safe only with lock.</span></button>
+            </section>
+          </div>
+          <div class="trace">${pass ? "Simulation passes: retry is rejected and state write is atomic." : "Simulation risk: event order can create duplicate output."}</div>
+        `;
+        const side = `
+          <section class="panel">
+            <p class="eyebrow">Controls</p>
+            <button class="action ${r.lock ? "primary" : ""}" data-race="lock">Toggle State Lock</button>
+            <button class="action ${r.dedupe ? "primary" : ""}" data-race="dedupe">Toggle Dedupe Guard</button>
+            <button class="action ${r.order === "safe" ? "primary" : ""}" data-race="order">Switch Event Order</button>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">Why It Works</p>
+            <p class="muted">This is not free canvas. User focuses on timing, ordering, lock, and retry behavior.</p>
+          </section>
+        `;
+        renderStageShell(mock, statusHtml("Race Test", pass ? "PASS" : "DANGER", pass ? "pass" : "fail"), body, side);
+        document.querySelectorAll("[data-race]").forEach((button) => {
+          button.onclick = () => {
+            const key = button.dataset.race;
+            if (key === "order") r.order = r.order === "safe" ? "unsafe" : "safe";
+            else r[key] = !r[key];
+            render();
+          };
+        });
+      }
+
+      function renderStateMachine() {
+        const mock = mocks.find((item) => item.id === "state");
+        const states = ["Draft", "Submitted", "Processing", "Locked", "Completed"];
+        const s = state.state;
+        const pass = s.guardSubmit && s.guardLock && s.activeIndex === 4;
+        const body = `
+          <div class="state-machine">
+            ${states
+              .map(
+                (label, index) => `
+                <button class="state-node ${s.activeIndex === index ? "active" : ""}" data-state-index="${index}">
+                  <strong>${label}</strong>
+                  <span>${index < states.length - 1 ? "Transition -> " + states[index + 1] : "Final state"}</span>
+                </button>
+              `
+              )
+              .join("")}
+          </div>
+          <div class="trace">${pass ? "Lifecycle is valid and guarded." : "Try adding submit guard, lock guard, then run to Completed."}</div>
+        `;
+        const side = `
+          <section class="panel">
+            <p class="eyebrow">Transition Guards</p>
+            <button class="action ${s.guardSubmit ? "primary" : ""}" id="guardSubmit">Require Valid Submit</button>
+            <button class="action ${s.guardLock ? "primary" : ""}" id="guardLock">Require Lock Before Complete</button>
+            <button class="action primary" id="advanceState">Advance State</button>
+            <button class="action" id="resetState">Reset</button>
+          </section>
+        `;
+        renderStageShell(mock, statusHtml("State", pass ? "VALID" : states[s.activeIndex], pass ? "pass" : ""), body, side);
+        document.getElementById("guardSubmit").onclick = () => {
+          s.guardSubmit = !s.guardSubmit;
+          render();
+        };
+        document.getElementById("guardLock").onclick = () => {
+          s.guardLock = !s.guardLock;
+          render();
+        };
+        document.getElementById("advanceState").onclick = () => {
+          if (s.activeIndex === 0 && !s.guardSubmit) return;
+          if (s.activeIndex === 3 && !s.guardLock) return;
+          s.activeIndex = Math.min(s.activeIndex + 1, 4);
+          render();
+        };
+        document.getElementById("resetState").onclick = () => {
+          s.activeIndex = 0;
+          render();
+        };
+      }
+
+      function renderContract() {
+        const mock = mocks.find((item) => item.id === "contract");
+        const c = state.contract;
+        const payloads = {
+          valid: '{ "arenaId": "A-17", "submitId": "S-91", "answer": "freeze scope" }',
+          malformed: '{ "arenaId": 17, "answer": "" }',
+          duplicate: '{ "arenaId": "A-17", "submitId": "S-91", "answer": "freeze scope" }',
+        };
+        const pass =
+          (c.test === "valid" && c.schema && c.normalize) ||
+          (c.test === "malformed" && c.schema && c.reject) ||
+          (c.test === "duplicate" && c.dedupe && c.reject);
+        const output = pass
+          ? c.test === "valid"
+            ? '{ "status": "accepted", "normalized": true }'
+            : '{ "status": "rejected", "reason": "contract_guard" }'
+          : '{ "status": "risk", "reason": "missing_guard" }';
+        const body = `
+          <div class="contract-area">
+            <pre class="payload-box">${payloads[c.test]}</pre>
+            <pre class="output-box">${output}</pre>
+          </div>
+          <div class="trace">Contract Forge turns technical rules into a clear input -> output puzzle.</div>
+        `;
+        const side = `
+          <section class="panel">
+            <p class="eyebrow">Test Payload</p>
+            <div class="case-grid">
+              ${["valid", "malformed", "duplicate"]
+                .map(
+                  (key) => `<button class="case-card ${c.test === key ? "active" : ""}" data-contract-test="${key}"><strong>${key}</strong><span>Run this payload.</span></button>`
+                )
+                .join("")}
+            </div>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">Contract Blocks</p>
+            <button class="action ${c.schema ? "primary" : ""}" data-contract="schema">Schema Check</button>
+            <button class="action ${c.normalize ? "primary" : ""}" data-contract="normalize">Normalize Output</button>
+            <button class="action ${c.dedupe ? "primary" : ""}" data-contract="dedupe">Dedupe Submit ID</button>
+            <button class="action ${c.reject ? "primary" : ""}" data-contract="reject">Reject Bad Payload</button>
+          </section>
+        `;
+        renderStageShell(mock, statusHtml("Contract", pass ? "PASS" : "RISK", pass ? "pass" : "fail"), body, side);
+        document.querySelectorAll("[data-contract-test]").forEach((button) => {
+          button.onclick = () => {
+            c.test = button.dataset.contractTest;
+            render();
+          };
+        });
+        document.querySelectorAll("[data-contract]").forEach((button) => {
+          button.onclick = () => {
+            c[button.dataset.contract] = !c[button.dataset.contract];
+            render();
+          };
+        });
+      }
+
+      function renderDependency() {
+        const mock = mocks.find((item) => item.id === "dependency");
+        const d = state.dependency;
+        const deps = [
+          ["api", "API Gate", []],
+          ["validator", "Validator", ["api"]],
+          ["queue", "Queue", ["validator"]],
+          ["worker", "Worker", ["queue"]],
+          ["store", "State Store", ["worker"]],
+          ["monitor", "Monitor", ["queue", "store"]],
+        ];
+        const readyCount = deps.filter(([key, , needs]) => d[key] && needs.every((dep) => d[dep])).length;
+        const pass = d.api && d.validator && d.queue && d.worker && d.store;
+        const body = `
+          <div class="dependency-map">
+            ${deps
+              .map(([key, label, needs]) => {
+                const missing = needs.filter((dep) => !d[dep]);
+                const cls = d[key] ? (missing.length ? "missing" : "ready") : "";
+                return `
+                  <button class="dep-card ${cls}" data-dep="${key}">
+                    <strong>${label}</strong>
+                    <span>${needs.length ? "Needs: " + needs.join(", ") : "No dependency"}</span>
+                    <span>${d[key] ? (missing.length ? "Missing " + missing.join(", ") : "Ready") : "Not installed"}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          <div class="trace">Dependency Loadout makes architecture dependencies feel like assembling equipment.</div>
+        `;
+        const side = `
+          <section class="panel">
+            <p class="eyebrow">Loadout</p>
+            <div class="metric-grid">
+              <div class="metric"><span>Ready</span><strong>${readyCount}</strong></div>
+              <div class="metric"><span>Total</span><strong>${deps.length}</strong></div>
+              <div class="metric"><span>Core</span><strong>${pass ? "OK" : "MISS"}</strong></div>
+            </div>
+            <button class="action primary" id="autoDeps">Auto Core Stack</button>
+            <button class="action" id="clearDeps">Clear Optional</button>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">Legend</p>
+            <div class="legend"><span>Green: ready</span><span>Red: missing dependency</span><span>Off: not installed</span></div>
+          </section>
+        `;
+        renderStageShell(mock, statusHtml("Loadout", pass ? "READY" : "INCOMPLETE", pass ? "pass" : ""), body, side);
+        document.querySelectorAll("[data-dep]").forEach((button) => {
+          button.onclick = () => {
+            const key = button.dataset.dep;
+            d[key] = !d[key];
+            render();
+          };
+        });
+        document.getElementById("autoDeps").onclick = () => {
+          state.dependency = { api: true, validator: true, queue: true, worker: true, store: true, monitor: false };
+          render();
+        };
+        document.getElementById("clearDeps").onclick = () => {
+          state.dependency.monitor = false;
+          render();
+        };
+      }
+
+      function render() {
+        renderNav();
+        if (state.active === "packet") renderPacket();
+        if (state.active === "surgery") renderSurgery();
+        if (state.active === "race") renderRace();
+        if (state.active === "state") renderStateMachine();
+        if (state.active === "contract") renderContract();
+        if (state.active === "dependency") renderDependency();
+      }
+
+      render();
+    </script>
+  </body>
+</html>

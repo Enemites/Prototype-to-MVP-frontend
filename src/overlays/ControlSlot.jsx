@@ -1,17 +1,35 @@
-/**
- * ControlSlot — Overlay for conditional controls (Countdown, etc.)
- *
- * Highest z-index — runs above everything including ExperienceLayer.
- * z-index: 300, pointer-events: none except when a control is active.
- */
+import { Timer } from '@phosphor-icons/react';
 
-export const ControlSlot = ({ stepId, measurementState }) => {
-  // Control horseman (Countdown, etc.) implements overlay here at integration time.
+function readCountdownMs(measurementState) {
+  const direct = measurementState?.countdown_ms ?? measurementState?.countdownMs;
+  const nested = measurementState?.control?.countdown_ms ?? measurementState?.countdown?.remaining_ms;
+  const value = Number(direct ?? nested ?? 0);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function formatCountdown(ms) {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+export function ControlSlot({ stepId, measurementState }) {
+  const countdownMs = readCountdownMs(measurementState);
+  if (!countdownMs) return <div data-slot="control" data-step-id={stepId} />;
+
+  const initialMs =
+    Number(measurementState?.countdown_total_ms ?? measurementState?.countdown?.total_ms ?? countdownMs) ||
+    countdownMs;
+  const ratio = countdownMs / initialMs;
+  const statusClass = ratio <= 0.2 ? 'critical' : ratio <= 0.5 ? 'warning' : 'normal';
+
   return (
-    <div
-      data-slot="control"
-      data-step-id={stepId}
-      style={{ position: 'fixed', inset: 0, zIndex: 300, pointerEvents: 'none' }}
-    />
+    <div className="control-slot" data-slot="control" data-step-id={stepId}>
+      <div className={`countdown-chip ${statusClass}`}>
+        <Timer size={18} weight="regular" />
+        <span>{formatCountdown(countdownMs)}</span>
+      </div>
+    </div>
   );
-};
+}

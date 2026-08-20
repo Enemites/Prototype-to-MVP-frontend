@@ -26,8 +26,8 @@ export const translations = {
 
     // Home page
     home: {
-      tagline: 'ENEMITES TRIAL',
-      title: 'enemites',
+      tagline: 'NOVAX TRIAL',
+      title: 'NovaX',
       titleHighlight: 'Arena',
       subtitle: 'Learning happens through real problem arenas.',
       subtitleSecondary: 'Not materials. Not theory.',
@@ -213,8 +213,8 @@ export const translations = {
 
     // Home page
     home: {
-      tagline: 'ENEMITES TRIAL',
-      title: 'enemites',
+      tagline: 'NOVAX TRIAL',
+      title: 'NovaX',
       titleHighlight: 'Arena',
       subtitle: 'Belajar terjadi lewat arena masalah nyata.',
       subtitleSecondary: 'Bukan materi. Bukan teori.',

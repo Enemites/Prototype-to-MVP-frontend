@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaX Arena Interaction Explainer</title>
+    <style>
+      :root {
+        --void: #0f1117;
+        --surface: #171b27;
+        --surface-2: #202637;
+        --line: #343b52;
+        --bone: #e8e4d9;
+        --muted: #9da3b4;
+        --brand: #d97757;
+        --amber: #f2a93b;
+        --green: #3ddc84;
+        --red: #d4453a;
+        --blue: #7bcdff;
+        --ink: #080a0f;
+        --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-data: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--void);
+        color: var(--bone);
+        font-family: var(--font-ui);
+        line-height: 1.5;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .page {
+        display: grid;
+        gap: 24px;
+        margin: 0 auto;
+        max-width: 1480px;
+        padding: 28px;
+      }
+
+      .hero,
+      .section,
+      .feature-detail,
+      .decision-lab {
+        background: rgba(23, 27, 39, 0.94);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 18px;
+        overflow: hidden;
+        padding: 24px;
+        position: relative;
+      }
+
+      .hero::before {
+        background:
+          linear-gradient(rgba(123, 205, 255, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(123, 205, 255, 0.08) 1px, transparent 1px);
+        background-size: 34px 34px;
+        content: "";
+        inset: 0;
+        opacity: 0.46;
+        pointer-events: none;
+        position: absolute;
+      }
+
+      .hero > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .eyebrow,
+      .tag,
+      .micro-label,
+      .feature-id {
+        color: var(--muted);
+        font-family: var(--font-data);
+        font-size: 12px;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(30px, 5vw, 64px);
+        letter-spacing: 0;
+        line-height: 0.98;
+        max-width: 980px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      h3 {
+        font-size: 18px;
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: 17px;
+        max-width: 980px;
+      }
+
+      .scope-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+
+      .scope-card {
+        background: rgba(15, 17, 23, 0.84);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 8px;
+        padding: 14px;
+      }
+
+      .scope-card strong {
+        color: var(--bone);
+      }
+
+      .scope-card p,
+      .section p,
+      .feature-copy p,
+      .criteria-list li,
+      .mechanic-list li {
+        color: var(--muted);
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 9px;
+      }
+
+      .section {
+        display: grid;
+        gap: 16px;
+        padding: 18px;
+      }
+
+      .feature-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+
+      .feature-card {
+        background: var(--void);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--bone);
+        cursor: pointer;
+        display: grid;
+        gap: 10px;
+        min-height: 136px;
+        padding: 14px;
+        text-align: left;
+        transition:
+          background 150ms ease,
+          border-color 150ms ease,
+          transform 150ms ease;
+      }
+
+      .feature-card:hover,
+      .feature-card.active {
+        background: var(--surface-2);
+        border-color: var(--brand);
+        transform: translateY(-1px);
+      }
+
+      .feature-card .summary {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .feature-card .meta {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+      }
+
+      .difficulty {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--bone);
+        font-family: var(--font-data);
+        font-size: 11px;
+        padding: 5px 7px;
+      }
+
+      .detail-layout {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .feature-detail {
+        display: grid;
+        gap: 18px;
+        padding: 18px;
+      }
+
+      .feature-head {
+        align-items: start;
+        display: flex;
+        gap: 14px;
+        justify-content: space-between;
+      }
+
+      .feature-copy {
+        display: grid;
+        gap: 10px;
+      }
+
+      .visual-panel {
+        background:
+          linear-gradient(rgba(123, 205, 255, 0.09) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(123, 205, 255, 0.09) 1px, transparent 1px),
+          radial-gradient(circle at 52% 48%, rgba(123, 205, 255, 0.12), transparent 36%),
+          var(--ink);
+        background-size: 28px 28px, 28px 28px, auto, auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        min-height: 390px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .visual-title {
+        background: rgba(15, 17, 23, 0.9);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        left: 14px;
+        padding: 7px 9px;
+        position: absolute;
+        top: 14px;
+        z-index: 8;
+      }
+
+      .mini-node,
+      .mini-chip,
+      .mini-zone,
+      .mini-token,
+      .mini-panel,
+      .mini-avatar {
+        position: absolute;
+      }
+
+      .mini-node,
+      .mini-zone,
+      .mini-panel {
+        background: rgba(23, 27, 39, 0.92);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 4px;
+        padding: 10px;
+      }
+
+      .mini-node span,
+      .mini-zone span,
+      .mini-panel span,
+      .mini-token span,
+      .mini-avatar span {
+        color: var(--muted);
+        font-family: var(--font-data);
+        font-size: 10px;
+        text-transform: uppercase;
+      }
+
+      .mini-node strong,
+      .mini-zone strong,
+      .mini-panel strong,
+      .mini-token strong {
+        color: var(--bone);
+        font-size: 13px;
+      }
+
+      .mini-chip {
+        background: var(--bone);
+        border-radius: 999px;
+        color: var(--void);
+        font-family: var(--font-data);
+        font-size: 11px;
+        padding: 6px 8px;
+      }
+
+      .mini-token {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 4px;
+        padding: 9px;
+      }
+
+      .mini-avatar {
+        align-items: center;
+        background: var(--surface);
+        border: 2px solid rgba(232, 228, 217, 0.22);
+        border-radius: 999px;
+        display: flex;
+        height: 56px;
+        justify-content: center;
+        width: 56px;
+      }
+
+      .mini-avatar.active {
+        border-color: var(--brand);
+      }
+
+      .pulse-dot {
+        animation: pulse 1.4s ease-in-out infinite;
+        background: var(--brand);
+        border-radius: 999px;
+        box-shadow: 0 0 0 10px rgba(217, 119, 87, 0.14);
+        height: 14px;
+        position: absolute;
+        width: 14px;
+      }
+
+      .route-line,
+      .circuit-line,
+      .domino-line {
+        height: 4px;
+        position: absolute;
+        transform-origin: left center;
+      }
+
+      .route-line {
+        background: linear-gradient(90deg, var(--green), var(--amber));
+        border-radius: 999px;
+      }
+
+      .circuit-line {
+        background: var(--green);
+        box-shadow: 0 0 14px rgba(61, 220, 132, 0.35);
+      }
+
+      .domino-line {
+        background: rgba(232, 228, 217, 0.34);
+      }
+
+      .progress-track {
+        background: var(--surface-2);
+        border-radius: 999px;
+        height: 10px;
+        overflow: hidden;
+      }
+
+      .progress-track span {
+        background: linear-gradient(90deg, var(--brand), var(--amber));
+        display: block;
+        height: 100%;
+      }
+
+      .detail-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+
+      .detail-box {
+        background: var(--void);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .detail-box h3 {
+        font-size: 15px;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      code {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--bone);
+        font-family: var(--font-data);
+        font-size: 12px;
+        padding: 2px 5px;
+      }
+
+      .backend-shape {
+        background: #090b10;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: #d8e6f3;
+        font-family: var(--font-data);
+        font-size: 12px;
+        line-height: 1.55;
+        margin: 0;
+        overflow: auto;
+        padding: 12px;
+      }
+
+      .decision-lab {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .matrix {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+
+      .matrix-card {
+        background: var(--void);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .matrix-card.keep {
+        border-color: rgba(61, 220, 132, 0.45);
+      }
+
+      .matrix-card.cut {
+        border-color: rgba(212, 69, 58, 0.45);
+      }
+
+      .matrix-card.test {
+        border-color: rgba(242, 169, 59, 0.45);
+      }
+
+      .two-column {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+
+      .mapping-table {
+        border: 1px solid var(--line);
+        border-collapse: collapse;
+        overflow: hidden;
+        width: 100%;
+      }
+
+      .mapping-table th,
+      .mapping-table td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .mapping-table th {
+        background: var(--void);
+        color: var(--bone);
+        font-family: var(--font-data);
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      .mapping-table td {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .mapping-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .legend {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .legend span {
+        align-items: center;
+        color: var(--muted);
+        display: inline-flex;
+        font-size: 12px;
+        gap: 6px;
+      }
+
+      .legend i {
+        border-radius: 999px;
+        display: inline-block;
+        height: 10px;
+        width: 10px;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+
+        50% {
+          transform: scale(1.26);
+        }
+      }
+
+      @media (min-width: 760px) {
+        .scope-grid,
+        .matrix,
+        .detail-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .feature-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1100px) {
+        .detail-layout {
+          grid-template-columns: 420px minmax(0, 1fr);
+        }
+
+        .feature-grid {
+          grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+
+        .two-column {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">NovaX Arena / Interaction explainer</p>
+        <h1>Kandidat interaksi non-Confluence untuk arena yang lebih hidup</h1>
+        <p class="lead">
+          Halaman ini menjelaskan fitur interaksi baru yang bukan bagian dari mapping Confluence.
+          Tujuannya: memberi konteks fungsi, tujuan, logic, dan kemungkinan mekanisme backend sebelum fitur dipilih,
+          digabung, atau dibuang.
+        </p>
+        <div class="scope-grid">
+          <div class="scope-card">
+            <strong>Yang dibahas</strong>
+            <p>10 kandidat baru/non-Confluence. Local preview arena sekarang juga memasukkan output dan input feature dari Confluence, tetapi text output tidak dibuat menjadi screen khusus karena teks bisa muncul di dalam modul mana pun.</p>
+          </div>
+          <div class="scope-card">
+            <strong>Koreksi mapping Confluence</strong>
+            <p>Confluence punya dua mapping: Output -> Feature dan Input -> Feature. Preview arena memasukkan keduanya sebagai screen eksplorasi, kecuali text output yang tidak dijadikan feature khusus. Text Input tetap termasuk input Confluence.</p>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag">UI concept</span>
+          <span class="tag">Backend thinking aid</span>
+          <span class="tag">Feature pruning</span>
+          <span class="tag">Arena feel review</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <div>
+          <p class="eyebrow">Confluence EFR mapping</p>
+          <h2>Output dan input adalah dua kategori berbeda</h2>
+          <p>
+            Feature Confluence tidak dihitung sebagai satu daftar datar. Ada feature untuk konten yang ditampilkan atau
+            dipersiapkan sistem, dan ada feature untuk input yang diminta dari user. Teks output tidak dipisahkan sebagai
+            feature karena semua module bisa membawa teks.
+          </p>
+        </div>
+        <div class="two-column">
+          <div class="detail-box">
+            <h3>Output -> Feature / 6 baris</h3>
+            <table class="mapping-table">
+              <thead>
+                <tr>
+                  <th>Jenis konten</th>
+                  <th>Feature</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Implikasi sudah terjadi</td><td>Implikasi</td></tr>
+                <tr><td>Hint sebelum keputusan</td><td>Fast Implication</td></tr>
+                <tr><td>Stimulasi, pertanyaan, jawaban</td><td>Text output, bukan screen khusus di preview</td></tr>
+                <tr><td>Situasi/perubahan perlu divisualisasikan</td><td>Data</td></tr>
+                <tr><td>Struktur/desain diagram awal</td><td>Flow output</td></tr>
+                <tr><td>Beban perlu didistribusikan</td><td>Auto Assignment</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="detail-box">
+            <h3>Input -> Feature / 9 baris</h3>
+            <table class="mapping-table">
+              <thead>
+                <tr>
+                  <th>Jenis keputusan user</th>
+                  <th>Feature</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Refleksi ringan</td><td>Selection</td></tr>
+                <tr><td>Refleksi mendalam</td><td>Text input</td></tr>
+                <tr><td>Alokasi numerik</td><td>Adjustable Bar</td></tr>
+                <tr><td>Alokasi banyak resource</td><td>Drag and Drop</td></tr>
+                <tr><td>Keputusan struktural / desain</td><td>Flow input</td></tr>
+                <tr><td>Keputusan eliminasi</td><td>Swipe</td></tr>
+                <tr><td>Keputusan pilihan</td><td>Selection</td></tr>
+                <tr><td>Konsensus multiplayer</td><td>Voting</td></tr>
+                <tr><td>Pengalihan tugas/peran</td><td>Manual Assignment</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="detail-layout">
+        <aside class="section">
+          <div>
+            <p class="eyebrow">Feature index</p>
+            <h2>Pilih kandidat</h2>
+          </div>
+          <div id="featureGrid" class="feature-grid"></div>
+        </aside>
+
+        <section class="feature-detail">
+          <div class="feature-head">
+            <div>
+              <p id="featureId" class="feature-id"></p>
+              <h2 id="featureName"></h2>
+            </div>
+            <span id="featureDifficulty" class="difficulty"></span>
+          </div>
+
+          <div class="two-column">
+            <div id="visualPanel" class="visual-panel" aria-label="Visual explanation"></div>
+            <div class="feature-copy">
+              <p id="featureSummary" class="lead"></p>
+              <div class="tag-row" id="featureTags"></div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <h3>Fungsi</h3>
+                  <p id="featureFunction"></p>
+                </div>
+                <div class="detail-box">
+                  <h3>Tujuan learning / gameplay</h3>
+                  <p id="featureGoal"></p>
+                </div>
+                <div class="detail-box">
+                  <h3>Mekanisme user</h3>
+                  <ul id="featureMechanics" class="mechanic-list"></ul>
+                </div>
+                <div class="detail-box">
+                  <h3>Kapan tidak perlu</h3>
+                  <ul id="featureAvoid" class="criteria-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-column">
+            <div class="detail-box">
+              <h3>Logic backend yang mungkin</h3>
+              <ul id="backendLogic" class="criteria-list"></ul>
+            </div>
+            <div class="detail-box">
+              <h3>Output minimal</h3>
+              <pre id="backendShape" class="backend-shape"></pre>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="decision-lab">
+        <div>
+          <p class="eyebrow">Decision aid</p>
+          <h2>Cara menilai apakah fitur dipakai atau dibuang</h2>
+        </div>
+        <div class="matrix">
+          <div class="matrix-card keep">
+            <h3>Keep</h3>
+            <p>Fitur layak dipakai jika memberi bentuk interaksi yang benar-benar berbeda, membuat user berpikir dengan cara baru, dan output backend bisa dinilai tanpa terlalu banyak interpretasi bebas.</p>
+          </div>
+          <div class="matrix-card test">
+            <h3>Prototype lagi</h3>
+            <p>Fitur perlu diuji lagi jika seru secara visual, tetapi logic backend belum jelas, terlalu mirip fitur lain, atau sulit diukur tanpa banyak aturan tambahan.</p>
+          </div>
+          <div class="matrix-card cut">
+            <h3>Cut</h3>
+            <p>Fitur sebaiknya dibuang jika hanya mengganti tampilan tombol, tidak menambah jenis berpikir baru, atau bisa diwakili oleh module baseline dengan lebih sederhana.</p>
+          </div>
+          <div class="matrix-card">
+            <h3>Gabungkan</h3>
+            <p>Jika dua fitur punya logic backend yang sama, pertimbangkan untuk menjadikannya satu module dengan varian visual, bukan dua module berbeda.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const features = [
+        {
+          id: "visual_mission_board",
+          name: "Visual Mission Board",
+          summary: "Shared mission surface: peta hidup yang menyatukan ping, teammate, token, crisis, dan replay dalam satu board.",
+          difficulty: "High orchestration",
+          tags: ["visual board", "multi-signal", "team feel"],
+          functionText: "Menjadi layar operasi utama saat situasi punya banyak sinyal yang berubah bersamaan. Ini bukan satu pertanyaan, tapi satu ruang kerja visual.",
+          goal: "Melatih user membaca kondisi kompleks, memilih prioritas, dan menggabungkan sinyal dari peta, teammate, dan konsekuensi.",
+          mechanics: [
+            "User memilih role view atau mode pandang.",
+            "User klik ping, zona, token, atau teammate untuk membaca sinyal.",
+            "User deploy object ke zona tertentu.",
+            "User membuka replay atau crisis panel untuk melihat perubahan state."
+          ],
+          avoid: [
+            "Jika masalah hanya butuh satu pilihan sederhana.",
+            "Jika backend belum punya entity map, pings, atau state visual yang stabil.",
+            "Jika tampilannya lebih membingungkan daripada membantu."
+          ],
+          backend: [
+            "Backend menyimpan board entities: zones, pings, teammates, tokens, crisis options.",
+            "AI/runtime bisa memilih subset yang tampil per screen.",
+            "Scoring bisa melihat deployment, selected ping, selected teammate, dan response terhadap crisis.",
+            "Board state bisa menjadi container untuk beberapa interaction kecil."
+          ],
+          shape: {
+            module_type: "visual_mission_board",
+            action_data: {
+              active_view: "risk",
+              selected_ping_id: "market-ping",
+              deployments: [{ token_id: "qa-shield", zone_id: "qa" }],
+              crisis_response: "freeze",
+              replay_open: true
+            }
+          },
+          visual: "mission"
+        },
+        {
+          id: "crisis_interrupt",
+          name: "Crisis Interrupt",
+          summary: "Event mendadak yang memaksa user mengganti prioritas atau memilih respons cepat.",
+          difficulty: "Medium",
+          tags: ["urgent event", "pressure", "adaptation"],
+          functionText: "Memasukkan gangguan ke arena agar user tidak hanya mengikuti rencana awal. Cocok untuk melatih adaptasi saat constraint berubah.",
+          goal: "Melatih respons terhadap perubahan kondisi, tradeoff cepat, dan keberanian memilih saat informasi belum lengkap.",
+          mechanics: [
+            "Arena memunculkan event baru di tengah run.",
+            "User memilih satu respons dari beberapa opsi.",
+            "Setiap respons punya konsekuensi langsung yang terlihat.",
+            "Respons bisa mengubah pressure, resource, atau module berikutnya."
+          ],
+          avoid: [
+            "Jika terlalu sering muncul sampai user merasa dipaksa secara random.",
+            "Jika konsekuensinya tidak nyata pada screen berikutnya.",
+            "Jika semua opsi punya hasil yang sama."
+          ],
+          backend: [
+            "Backend menyimpan interrupt event, allowed responses, dan consequence mapping.",
+            "Timer opsional bisa mengukur delay keputusan.",
+            "Output response dapat mempengaruhi prompt/module berikutnya.",
+            "AI dapat memilih crisis dari template, bukan generate dari nol setiap kali."
+          ],
+          shape: {
+            module_type: "crisis_interrupt",
+            action_data: {
+              event_id: "reviewer-pressure",
+              selected_response_id: "freeze",
+              response_time_ms: 8300,
+              consequence_key: "stability_up_scope_down"
+            }
+          },
+          visual: "crisis"
+        },
+        {
+          id: "pulse_lock",
+          name: "Pulse Lock",
+          summary: "Interaksi timing: user mengunci momen ketika sinyal berada di window yang benar.",
+          difficulty: "Medium",
+          tags: ["timing", "focus", "rhythm"],
+          functionText: "Membuat arena terasa hidup melalui elemen ritme. User tidak hanya membaca, tapi harus menangkap timing.",
+          goal: "Melatih attention control, tempo, dan sinkronisasi keputusan dengan tekanan yang bergerak.",
+          mechanics: [
+            "Beberapa lane punya pulse yang bergerak.",
+            "User menekan lock saat pulse mendekati target window.",
+            "Setiap lock menghasilkan akurasi.",
+            "Arena bisa mengubah difficulty lewat speed atau window size."
+          ],
+          avoid: [
+            "Jika learning goal murni reasoning panjang.",
+            "Jika device/input user tidak nyaman untuk timing.",
+            "Jika timing hanya gimmick dan tidak terhubung ke konsekuensi."
+          ],
+          backend: [
+            "Backend mengirim lane, target window, speed, dan required locks.",
+            "Frontend mengirim timestamp atau normalized lock position.",
+            "Scoring menghitung distance dari target window.",
+            "Hasil bisa menjadi signal focus/tempo, bukan benar-salah konsep."
+          ],
+          shape: {
+            module_type: "pulse_lock",
+            action_data: {
+              locked_lanes: ["scope", "team", "demo"],
+              accuracy_score: 82,
+              total_attempts: 3
+            }
+          },
+          visual: "pulse"
+        },
+        {
+          id: "stake_wager",
+          name: "Stake Wager",
+          summary: "User menyatakan confidence/risk sebelum atau sesudah memilih keputusan.",
+          difficulty: "Low",
+          tags: ["confidence", "risk", "metacognition"],
+          functionText: "Menambahkan lapisan keyakinan pada keputusan. Bukan hanya apa yang dipilih, tapi seberapa yakin user terhadap pilihannya.",
+          goal: "Melatih kalibrasi diri: membedakan keputusan yang kuat, tebakan, dan keputusan yang perlu dicari buktinya.",
+          mechanics: [
+            "User memilih level stake atau confidence.",
+            "UI menampilkan risiko dan reward dari stake tersebut.",
+            "Stake bisa dikunci sebelum keputusan besar.",
+            "Setelah outcome, sistem bisa membandingkan confidence vs hasil."
+          ],
+          avoid: [
+            "Jika tidak ada outcome yang bisa dibandingkan.",
+            "Jika user akan selalu memilih aman karena tidak ada insentif.",
+            "Jika stake tidak mempengaruhi feedback atau scoring."
+          ],
+          backend: [
+            "Backend menyimpan confidence level dan risk tier.",
+            "Scoring bisa mengukur calibration gap.",
+            "Stake dapat menjadi multiplier untuk reward/penalty.",
+            "Output bisa dipakai untuk memilih level bantuan berikutnya."
+          ],
+          shape: {
+            module_type: "stake_wager",
+            action_data: {
+              stake_id: "high",
+              confidence: 88,
+              risk_tier: "high"
+            }
+          },
+          visual: "stake"
+        },
+        {
+          id: "constraint_switchboard",
+          name: "Constraint Switchboard",
+          summary: "User menyalakan constraint dan melihat tradeoff berubah langsung.",
+          difficulty: "Medium",
+          tags: ["constraint", "tradeoff", "systems"],
+          functionText: "Mengubah constraint dari teks pasif menjadi kontrol aktif. User bisa mencoba kombinasi batasan dan melihat efeknya.",
+          goal: "Melatih berpikir tradeoff: waktu, kualitas, resource, stakeholder, risk, dan scope tidak bisa semuanya maksimal.",
+          mechanics: [
+            "User toggle beberapa constraint.",
+            "UI menghitung pressure/tradeoff yang berubah.",
+            "Constraint bisa saling konflik atau saling mendukung.",
+            "User mengunci kombinasi constraint yang dipilih."
+          ],
+          avoid: [
+            "Jika constraint tidak punya efek yang jelas.",
+            "Jika semua toggle hanya kosmetik.",
+            "Jika jumlah constraint terlalu banyak untuk satu screen."
+          ],
+          backend: [
+            "Backend mengirim daftar constraint, weight, conflict, dan derived effect.",
+            "Frontend bisa menghitung preview sederhana dari rules.",
+            "Backend tetap bisa validasi kombinasi saat submit.",
+            "Output berisi active constraint IDs dan derived pressure."
+          ],
+          shape: {
+            module_type: "constraint_switchboard",
+            action_data: {
+              active_constraints: ["time", "quality"],
+              pressure_score: 7,
+              dominant_tradeoff: "speed_vs_quality"
+            }
+          },
+          visual: "switchboard"
+        },
+        {
+          id: "consequence_domino",
+          name: "Consequence Domino",
+          summary: "User menyusun atau menebak urutan chain reaction dari sebuah keputusan.",
+          difficulty: "Medium",
+          tags: ["causality", "sequence", "consequence"],
+          functionText: "Membuat konsekuensi terlihat sebagai rantai sebab-akibat, bukan hanya feedback satu kalimat.",
+          goal: "Melatih prediksi dampak: keputusan A memicu B, lalu B mengubah C, lalu outcome akhir bergeser.",
+          mechanics: [
+            "User memilih domino dari bank.",
+            "User menyusun urutan konsekuensi.",
+            "UI memberi feedback apakah chain sudah lengkap.",
+            "Setelah commit, arena bisa membandingkan predicted chain vs actual chain."
+          ],
+          avoid: [
+            "Jika domain tidak punya urutan sebab-akibat yang masuk akal.",
+            "Jika hanya ada satu konsekuensi langsung.",
+            "Jika expected order terlalu subjektif tanpa rubrik."
+          ],
+          backend: [
+            "Backend menyimpan consequence graph atau expected order.",
+            "Scoring bisa memakai exact order, partial order, atau graph distance.",
+            "Output user sequence bisa dipakai untuk diagnosis mental model.",
+            "AI dapat generate chain candidates dari template domain."
+          ],
+          shape: {
+            module_type: "consequence_domino",
+            action_data: {
+              ordered_ids: ["trim", "morale", "demo", "investor"],
+              match_score: 75
+            }
+          },
+          visual: "domino"
+        },
+        {
+          id: "alternate_timeline",
+          name: "Replay / Alternate Timeline",
+          summary: "Setelah keputusan dikunci, user melihat jalur lain yang mungkin terjadi.",
+          difficulty: "Medium",
+          tags: ["replay", "reflection", "what-if"],
+          functionText: "Memberi ruang refleksi setelah commit. Ini bukan bocoran sebelum memilih, tapi alat untuk memahami konsekuensi pilihan.",
+          goal: "Melatih counterfactual thinking: memahami mengapa pilihan yang tidak diambil mungkin lebih baik, lebih buruk, atau hanya berbeda.",
+          mechanics: [
+            "User melihat actual timeline.",
+            "User memilih satu alternate path untuk dibandingkan.",
+            "UI menampilkan impact dan lesson.",
+            "User mengunci learning signal dari perbandingan tersebut."
+          ],
+          avoid: [
+            "Jika ditampilkan sebelum keputusan sehingga menjadi hint langsung.",
+            "Jika alternate timeline terlalu halusinatif dan tidak punya guardrail.",
+            "Jika tidak ada keputusan penting yang layak direplay."
+          ],
+          backend: [
+            "Backend menyimpan actual path dan alternate path candidates.",
+            "Alternate dapat dibuat dari cached scenario template.",
+            "Output menyimpan selected alternate dan learning signal.",
+            "Replay bisa dipakai setelah run untuk debrief."
+          ],
+          shape: {
+            module_type: "alternate_timeline",
+            action_data: {
+              selected_alternate_id: "split-team",
+              learning_signal: "stability_over_breadth",
+              reflection_locked: true
+            }
+          },
+          visual: "timeline"
+        },
+        {
+          id: "bot_council",
+          name: "Bot Council",
+          summary: "Beberapa teammate/bot memberi argumen berbeda, user memilih siapa yang diikuti atau menolak semuanya.",
+          difficulty: "Medium",
+          tags: ["team", "debate", "framing"],
+          functionText: "Membuat arena terasa seperti teamwork. User tidak sendirian, tetapi tetap harus menilai kualitas argumen.",
+          goal: "Melatih evaluasi perspektif, framing masalah, dan kemampuan menolak saran yang terdengar meyakinkan tetapi lemah.",
+          mechanics: [
+            "Bot/advisor memberi argumen singkat dengan role berbeda.",
+            "User memilih satu advisor atau reject all.",
+            "UI menampilkan consequence dari trust decision.",
+            "Advisor bisa muncul lagi jika dipilih/direject secara konsisten."
+          ],
+          avoid: [
+            "Jika bot hanya memberi teks panjang tanpa konflik nyata.",
+            "Jika semua advisor selalu benar atau selalu salah.",
+            "Jika user tidak punya alasan untuk memilih selain preferensi personal."
+          ],
+          backend: [
+            "Backend menyimpan advisor role, stance, argument, confidence, dan bias.",
+            "Output menyimpan selected advisor atau reject_all.",
+            "Scoring dapat menilai alignment antara advisor signal dan outcome.",
+            "Advisor memory bisa dipakai untuk team relationship over time."
+          ],
+          shape: {
+            module_type: "bot_council",
+            action_data: {
+              selected_advisor_id: "ops",
+              rejected_all: false,
+              rationale_tag: "stability"
+            }
+          },
+          visual: "council"
+        },
+        {
+          id: "spatial_route_command",
+          name: "Spatial Route Command",
+          summary: "Route optimizer untuk jarak, waktu, fuel, risk, wilayah, penempatan unit, dan logistik.",
+          difficulty: "High logic",
+          tags: ["spatial", "route optimizer", "logistics"],
+          functionText: "Dipakai saat masalah berhubungan dengan jarak, posisi, route choice, supply path, movement, territory, atau strategi penempatan. Mekanismenya bukan memilih satu garis atau drag token, tapi mengatur trajectory vector, menyusun route chain, lalu menjalankan simulation.",
+          goal: "Melatih spatial reasoning dan optimization: user belajar bahwa jalan terbaik tergantung target optimasi, constraint resource, exposure risk, dan titik penempatan.",
+          mechanics: [
+            "User memilih optimization target seperti fastest ETA, fuel safe, atau low risk.",
+            "User mengatur launch vector, burn power, dan shield bias seperti flight console.",
+            "User menyusun route segment berurutan dari origin sampai destination.",
+            "UI menghitung total distance, ETA, fuel, risk, dan route score secara langsung.",
+            "User menjalankan dispatch/ETA simulation sebelum route dianggap valid.",
+            "User memilih unit atau asset.",
+            "User deploy unit ke drop zone.",
+            "User memilih command stance seperti safe arc, fast push, atau hold line."
+          ],
+          avoid: [
+            "Jika domain tidak punya konsep jarak atau posisi.",
+            "Jika map hanya dekorasi dan semua route sama.",
+            "Jika backend belum bisa menilai path, risk, atau placement."
+          ],
+          backend: [
+            "Backend menyimpan graph: nodes, route segments, distance, ETA, risk, fuel, capacity, optimization target, dan vector controls.",
+            "Scoring bisa memakai route chain validity, total cost, risk exposure, simulation result, dan deployment fit.",
+            "Pathfinding bisa deterministic, AI hanya memilih scenario.",
+            "Output memberi selected_segment_ids, route_path, route_totals, optimizer, unit, drop zone, stance, dan simulation flag."
+          ],
+          shape: {
+            module_type: "spatial_route_command",
+            action_data: {
+              selected_segment_ids: ["low-orbit-sling", "hazard-cut", "direct-strike"],
+              route_path: ["earth-dock", "luna-relay", "asteroid-gap", "titan-gate"],
+              optimizer_id: "fastest",
+              launch_vector: 42,
+              burn_power: 62,
+              shield_bias: 38,
+              route_totals: { distance: 4.5, eta: 39, fuel: 98, risk: 62 },
+              simulation_run: true,
+              deployed_unit: { unit_id: "cargo-runner", zone_id: "relay-cache" },
+              stance_id: "fast-push"
+            }
+          },
+          visual: "spatial"
+        },
+        {
+          id: "system_circuit_console",
+          name: "System Circuit Console",
+          summary: "Technical logic console untuk diagnosis arsitektur, component mode, assertions, dan test packet simulation.",
+          difficulty: "High logic",
+          tags: ["architecture", "logic", "technical"],
+          functionText: "Dipakai untuk masalah teknis yang butuh melihat komponen, dependency, trace, safeguard, mode logic, dan validasi perilaku sistem. Bedanya dengan flow: user tidak menggambar diagram bebas, tapi mengoperasikan logic gate console dengan switch, packet clock, assertions, dan simulation.",
+          goal: "Melatih technical reasoning: user memilih konfigurasi arsitektur, menguji asumsi, dan menjalankan test packet sebelum menyatakan sistem stabil.",
+          mechanics: [
+            "User memilih test packet seperti late retry atau burst load.",
+            "User mengatur mode komponen seperti strict gate, dedupe buffer, idempotent worker, atau atomic write.",
+            "User menyalakan logic switches seperti dedupe gate, atomic lock, retry guard, dan telemetry mirror.",
+            "User mengatur packet clock phase.",
+            "User mengaktifkan trace yang perlu dipatch.",
+            "User menggerakkan signal packet lewat komponen sebagai execution path.",
+            "User menyalakan safeguard.",
+            "User memilih logic assertions lalu menjalankan simulation."
+          ],
+          avoid: [
+            "Jika masalah teknis lebih cocok dijelaskan sebagai flow bebas.",
+            "Jika komponen dan dependency belum jelas.",
+            "Jika backend tidak punya rule untuk required trace atau safeguard."
+          ],
+          backend: [
+            "Backend menyimpan components, component modes, traces, required traces, test packets, logic switches, packet clock, assertions, safeguards, dan scoring weights.",
+            "Frontend bisa preview stability score, backend validasi saat submit.",
+            "Signal path bisa dibandingkan dengan expected architecture path.",
+            "Simulation result bisa deterministic berdasarkan trace, mode, assertion, dan packet."
+          ],
+          shape: {
+            module_type: "system_circuit_console",
+            action_data: {
+              active_trace_ids: ["gate-validate", "validate-queue", "queue-worker"],
+              signal_path: ["gateway", "validator", "queue", "worker"],
+              component_modes: { queue: "dedupe", worker: "idempotent", store: "atomic" },
+              active_logic_switch_ids: ["dedupe-gate", "atomic-lock"],
+              clock_phase: 58,
+              active_assertion_ids: ["no-duplicate-commit", "schema-before-worker"],
+              selected_packet_id: "late-retry",
+              simulation_run: true,
+              active_safeguards: ["rate-limit"],
+              stability_score: 92
+            }
+          },
+          visual: "circuit"
+        }
+      ];
+
+      const visualTemplates = {
+        mission: `
+          <div class="visual-title micro-label">Shared mission board</div>
+          <div class="mini-zone" style="left: 42%; top: 42%;"><span>Core zone</span><strong>Build Loop</strong></div>
+          <div class="mini-zone" style="left: 68%; top: 56%;"><span>Risk zone</span><strong>QA Shield</strong></div>
+          <div class="mini-zone" style="left: 20%; top: 62%;"><span>Signal</span><strong>Market</strong></div>
+          <div class="route-line" style="left: 31%; top: 55%; width: 240px; transform: rotate(-10deg);"></div>
+          <div class="pulse-dot" style="left: 61%; top: 38%;"></div>
+          <div class="mini-avatar active" style="left: 10%; top: 14%;"><span>OPS</span></div>
+          <div class="mini-avatar" style="right: 10%; top: 15%;"><span>QA</span></div>
+          <div class="mini-token" style="left: 54%; bottom: 18%;"><span>Deploy</span><strong>Research Probe</strong></div>
+        `,
+        crisis: `
+          <div class="visual-title micro-label">Crisis Interrupt</div>
+          <div class="mini-panel" style="left: 12%; top: 20%; width: 76%;"><span>Incoming event</span><strong>Reviewer asks for proof now</strong></div>
+          <div class="mini-node" style="left: 12%; bottom: 18%;"><span>Response A</span><strong>Freeze scope</strong></div>
+          <div class="mini-node" style="left: 42%; bottom: 18%;"><span>Response B</span><strong>Split team</strong></div>
+          <div class="mini-node" style="right: 10%; bottom: 18%;"><span>Response C</span><strong>Ask constraint</strong></div>
+          <div class="pulse-dot" style="right: 18%; top: 34%; background: var(--red);"></div>
+        `,
+        pulse: `
+          <div class="visual-title micro-label">Pulse Lock</div>
+          <div class="mini-panel" style="left: 10%; top: 22%; width: 80%;"><span>Scope pulse</span><div class="progress-track"><span style="width: 42%;"></span></div></div>
+          <div class="mini-panel" style="left: 10%; top: 44%; width: 80%;"><span>Team pulse</span><div class="progress-track"><span style="width: 67%;"></span></div></div>
+          <div class="mini-panel" style="left: 10%; top: 66%; width: 80%;"><span>Demo pulse</span><div class="progress-track"><span style="width: 54%;"></span></div></div>
+          <div class="mini-chip" style="right: 12%; top: 12%;">Lock window</div>
+        `,
+        stake: `
+          <div class="visual-title micro-label">Stake Wager</div>
+          <div class="mini-panel" style="left: 12%; top: 24%; width: 76%;"><span>Confidence</span><strong>Medium stake</strong><div class="progress-track"><span style="width: 62%;"></span></div></div>
+          <div class="mini-node" style="left: 14%; bottom: 18%;"><span>Safe</span><strong>Low</strong></div>
+          <div class="mini-node" style="left: 42%; bottom: 18%; border-color: var(--brand);"><span>Balanced</span><strong>Medium</strong></div>
+          <div class="mini-node" style="right: 14%; bottom: 18%;"><span>Risk</span><strong>High</strong></div>
+        `,
+        switchboard: `
+          <div class="visual-title micro-label">Constraint Switchboard</div>
+          <div class="mini-token" style="left: 13%; top: 22%; border-color: var(--green);"><span>On</span><strong>Time box</strong></div>
+          <div class="mini-token" style="left: 42%; top: 22%; border-color: var(--brand);"><span>On</span><strong>Quality gate</strong></div>
+          <div class="mini-token" style="right: 12%; top: 22%;"><span>Off</span><strong>Stakeholder</strong></div>
+          <div class="mini-panel" style="left: 18%; bottom: 22%; width: 64%;"><span>Live tradeoff</span><strong>Speed rises, explanation quality drops</strong></div>
+        `,
+        domino: `
+          <div class="visual-title micro-label">Consequence Domino</div>
+          <div class="mini-node" style="left: 10%; top: 44%;"><span>1</span><strong>Scope trim</strong></div>
+          <div class="domino-line" style="left: 27%; top: 52%; width: 120px;"></div>
+          <div class="mini-node" style="left: 39%; top: 44%;"><span>2</span><strong>Morale wobble</strong></div>
+          <div class="domino-line" style="left: 56%; top: 52%; width: 120px;"></div>
+          <div class="mini-node" style="right: 10%; top: 44%;"><span>3</span><strong>Demo narrows</strong></div>
+          <div class="pulse-dot" style="left: 18%; top: 25%; background: var(--amber);"></div>
+        `,
+        timeline: `
+          <div class="visual-title micro-label">Alternate Timeline</div>
+          <div class="mini-panel" style="left: 12%; top: 18%; width: 32%;"><span>Your path</span><strong>Freeze scope</strong></div>
+          <div class="route-line" style="left: 44%; top: 27%; width: 210px;"></div>
+          <div class="mini-panel" style="right: 12%; top: 18%; width: 32%;"><span>Outcome</span><strong>Stable demo</strong></div>
+          <div class="mini-panel" style="left: 12%; bottom: 18%; width: 32%; border-color: var(--brand);"><span>What if</span><strong>Split team</strong></div>
+          <div class="route-line" style="left: 44%; bottom: 28%; width: 210px; background: linear-gradient(90deg, var(--red), var(--amber));"></div>
+          <div class="mini-panel" style="right: 12%; bottom: 18%; width: 32%;"><span>Alternate</span><strong>Fragile demo</strong></div>
+        `,
+        council: `
+          <div class="visual-title micro-label">Bot Council</div>
+          <div class="mini-avatar active" style="left: 14%; top: 18%;"><span>OPS</span></div>
+          <div class="mini-avatar" style="left: 44%; top: 18%;"><span>RSR</span></div>
+          <div class="mini-avatar" style="right: 14%; top: 18%;"><span>STR</span></div>
+          <div class="mini-panel" style="left: 10%; bottom: 18%; width: 80%;"><span>Selected signal</span><strong>Lock the smallest stable proof path</strong></div>
+        `,
+        spatial: `
+          <div class="visual-title micro-label">Spatial Route Command</div>
+          <div class="mini-node" style="left: 9%; top: 63%;"><span>Origin</span><strong>Earth Dock</strong></div>
+          <div class="mini-node" style="left: 34%; top: 30%;"><span>Relay</span><strong>Luna</strong></div>
+          <div class="mini-node" style="left: 58%; top: 56%;"><span>Hazard</span><strong>Asteroid</strong></div>
+          <div class="mini-node" style="right: 10%; top: 42%;"><span>Destination</span><strong>Titan Gate</strong></div>
+          <div class="route-line" style="left: 24%; top: 52%; width: 230px; transform: rotate(-32deg);"></div>
+          <div class="route-line" style="left: 48%; top: 39%; width: 260px; transform: rotate(8deg); background: linear-gradient(90deg, var(--amber), var(--red));"></div>
+          <div class="route-line" style="left: 61%; top: 54%; width: 220px; transform: rotate(-13deg); background: linear-gradient(90deg, var(--red), var(--brand));"></div>
+          <div class="mini-panel" style="left: 12%; bottom: 12%; width: 36%;"><span>Trajectory vector</span><strong>42deg / burn 62</strong></div>
+          <div class="mini-token" style="left: 52%; bottom: 18%;"><span>Unit</span><strong>Cargo Runner</strong></div>
+          <div class="mini-chip" style="right: 12%; bottom: 17%;">ETA simulation</div>
+        `,
+        circuit: `
+          <div class="visual-title micro-label">System Circuit Console</div>
+          <div class="mini-node" style="left: 8%; top: 44%;"><span>Ingress</span><strong>API Gate</strong></div>
+          <div class="mini-node" style="left: 32%; top: 24%;"><span>Guard</span><strong>Validator</strong></div>
+          <div class="mini-node" style="left: 49%; top: 50%;"><span>Buffer</span><strong>Queue</strong></div>
+          <div class="mini-node" style="right: 12%; top: 30%;"><span>Compute</span><strong>Worker</strong></div>
+          <div class="mini-panel" style="left: 9%; top: 12%; width: 38%; border-color: var(--red);"><span>Fault</span><strong>Retry duplicate</strong></div>
+          <div class="circuit-line" style="left: 25%; top: 46%; width: 140px; transform: rotate(-25deg);"></div>
+          <div class="circuit-line" style="left: 45%; top: 42%; width: 140px; transform: rotate(29deg);"></div>
+          <div class="circuit-line" style="left: 61%; top: 49%; width: 160px; transform: rotate(-27deg);"></div>
+          <div class="mini-chip" style="left: 10%; bottom: 18%;">Dedupe ON</div>
+          <div class="mini-chip" style="left: 35%; bottom: 18%;">Clock 58%</div>
+          <div class="mini-chip" style="left: 58%; bottom: 18%;">Assertions 2/3</div>
+          <div class="mini-chip" style="right: 10%; bottom: 18%;">Simulation passed</div>
+        `
+      };
+
+      const featureGrid = document.getElementById("featureGrid");
+      const featureId = document.getElementById("featureId");
+      const featureName = document.getElementById("featureName");
+      const featureDifficulty = document.getElementById("featureDifficulty");
+      const featureSummary = document.getElementById("featureSummary");
+      const featureTags = document.getElementById("featureTags");
+      const featureFunction = document.getElementById("featureFunction");
+      const featureGoal = document.getElementById("featureGoal");
+      const featureMechanics = document.getElementById("featureMechanics");
+      const featureAvoid = document.getElementById("featureAvoid");
+      const backendLogic = document.getElementById("backendLogic");
+      const backendShape = document.getElementById("backendShape");
+      const visualPanel = document.getElementById("visualPanel");
+
+      function renderList(target, items) {
+        target.innerHTML = items.map((item) => `<li>${item}</li>`).join("");
+      }
+
+      function selectFeature(featureIdValue) {
+        const feature = features.find((item) => item.id === featureIdValue) || features[0];
+        document.querySelectorAll(".feature-card").forEach((card) => {
+          card.classList.toggle("active", card.dataset.featureId === feature.id);
+        });
+
+        featureId.textContent = feature.id;
+        featureName.textContent = feature.name;
+        featureDifficulty.textContent = feature.difficulty;
+        featureSummary.textContent = feature.summary;
+        featureFunction.textContent = feature.functionText;
+        featureGoal.textContent = feature.goal;
+        featureTags.innerHTML = feature.tags.map((tag) => `<span class="tag">${tag}</span>`).join("");
+        renderList(featureMechanics, feature.mechanics);
+        renderList(featureAvoid, feature.avoid);
+        renderList(backendLogic, feature.backend);
+        backendShape.textContent = JSON.stringify(feature.shape, null, 2);
+        visualPanel.innerHTML = visualTemplates[feature.visual] || "";
+      }
+
+      featureGrid.innerHTML = features
+        .map(
+          (feature, index) => `
+            <button class="feature-card" data-feature-id="${feature.id}" type="button">
+              <div class="meta">
+                <span class="feature-id">${String(index + 1).padStart(2, "0")}</span>
+                <span class="difficulty">${feature.difficulty}</span>
+              </div>
+              <h3>${feature.name}</h3>
+              <p class="summary">${feature.summary}</p>
+            </button>
+          `
+        )
+        .join("");
+
+      featureGrid.addEventListener("click", (event) => {
+        const card = event.target.closest(".feature-card");
+        if (!card) return;
+        selectFeature(card.dataset.featureId);
+      });
+
+      selectFeature(features[0].id);
+    </script>
+  </body>
+</html>
