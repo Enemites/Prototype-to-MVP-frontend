@@ -12,9 +12,9 @@ async function fetchArenaState(arenaInstanceId) {
   return res.data;
 }
 
-async function postStepOutput(arenaInstanceId, stepNumber, moduleOutputs) {
-  const res = await axios.post(`${API_BASE}/${arenaInstanceId}/step`, {
-    step_number: stepNumber,
+async function postScreenOutput(arenaInstanceId, screenNumber, moduleOutputs) {
+  const res = await axios.post(`${API_BASE}/${arenaInstanceId}/screen`, {
+    screen_number: screenNumber,
     module_outputs: moduleOutputs,
   });
   return res.data;
@@ -22,21 +22,21 @@ async function postStepOutput(arenaInstanceId, stepNumber, moduleOutputs) {
 
 export const useArena = (arena_instance_id) => {
   const [arenaState, setArenaState] = useState(null);
-  const [currentStep, setCurrentStep] = useState(null);
+  const [currentScreen, setCurrentScreen] = useState(null);
 
   useEffect(() => {
     fetchArenaState(arena_instance_id).then((state) => {
       setArenaState(state);
-      setCurrentStep(state.step_history.at(-1) ?? null);
+      setCurrentScreen(state.screen_history.at(-1) ?? null);
     });
   }, [arena_instance_id]);
 
-  const submitStep = async (module_outputs) => {
-    await postStepOutput(arena_instance_id, currentStep.step_number, module_outputs);
+  const submitScreen = async (module_outputs) => {
+    await postScreenOutput(arena_instance_id, currentScreen.screen_number, module_outputs);
     const updated = await fetchArenaState(arena_instance_id);
     setArenaState(updated);
-    setCurrentStep(updated.step_history.at(-1) ?? null);
+    setCurrentScreen(updated.screen_history.at(-1) ?? null);
   };
 
-  return { arenaState, currentStep, submitStep };
+  return { arenaState, currentScreen, submitScreen };
 };

@@ -23,8 +23,8 @@ Implement the components and interactive flows for Milestone M3 (Tactical Action
    - Disable actions when insufficient AP remains.
 
 2. **`src/components/Modals/PlanOverlay.jsx`**:
-   - Modal overlay for multi-step tactical route planning (`build_plan` mode).
-   - Display ordered list of waypoints (e.g., `C4 -> E4 -> E6`), total step distance, accumulated AP cost vs available AP.
+   - Modal overlay for multi-screen tactical route planning (`build_plan` mode).
+   - Display ordered list of waypoints (e.g., `C4 -> E4 -> E6`), total screen distance, accumulated AP cost vs available AP.
    - Include `EXECUTE ROUTE` and `CLEAR PLAN` action buttons.
    - Trigger animated node path execution on execute.
 
@@ -48,7 +48,7 @@ DO NOT CHEAT. All implementations must be genuine. DO NOT hardcode test results,
 ## Handoff Requirements
 Create `handoff.md` in your working directory documenting:
 - Files modified/created
-- Visual & interactive features implemented
+- Visual & interactive modules implemented
 - Build and test execution output
 - Confirmation of pass status
 Send your report summary to parent `031ca090-faa8-48e8-a94a-38e5f478e346` via `send_message`.

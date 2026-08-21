@@ -195,7 +195,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* Multi-Step Tactical Route Plan Overlay Modal */}
+      {/* Multi-Screen Tactical Route Plan Overlay Modal */}
       <PlanOverlay
         isOpen={isPlanModalOpen}
         planQueue={state.planQueue}

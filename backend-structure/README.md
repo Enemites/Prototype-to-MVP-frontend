@@ -2,7 +2,7 @@
 
 Backend API untuk platform Prototype to MVP yang menggunakan AI untuk generate masalah bisnis dan mengevaluasi solusi user.
 
-## Features
+## Modules
 
 - **AI-Powered Problem Generation**: Generate masalah bisnis real-world menggunakan OpenAI via Comet API
 - **Solution Evaluation**: Evaluasi solusi user dengan AI mentor

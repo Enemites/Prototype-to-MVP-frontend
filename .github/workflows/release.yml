@@ -12,7 +12,7 @@ jobs:
     permissions:
       contents: write
       
-    steps:
+    screens:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
@@ -40,7 +40,7 @@ jobs:
       contents: read
       packages: write
       
-    steps:
+    screens:
     - name: Checkout code
       uses: actions/checkout@v4
       
@@ -64,7 +64,7 @@ jobs:
         context: .
         push: true
         tags: |
-          ghcr.io/${{ github.repository }}:${{ steps.version.outputs.VERSION }}
+          ghcr.io/${{ github.repository }}:${{ screens.version.outputs.VERSION }}
           ghcr.io/${{ github.repository }}:latest
         cache-from: type=gha
         cache-to: type=gha,mode=max

@@ -11,7 +11,7 @@
 
 > **Design Read**: Reading this as a **Cyberpunk / Sci-Fi Strategy Game HUD** for an EdTech Spatial Interaction Simulation. A high-tech dark mode aesthetic (`#0b0f19` obsidian canvas), ultra-saturated neon accents (Cyan `#00f0ff`, Magenta `#ff0055`, Bio-Green `#39ff14`, Tactical Amber `#ffe600`), chamfered sci-fi panel frames, vector spatial node graph, procedural Web Audio sound feedback, and real-time state telemetry.
 
-This report delivers the complete visual design system, UI/UX architecture, component hierarchy, Web Audio synthesis rules, and step-by-step happy-path interaction flow for the **Spatial Interaction** feature prototype.
+This report delivers the complete visual design system, UI/UX architecture, component hierarchy, Web Audio synthesis rules, and screen-by-screen happy-path interaction flow for the **Spatial Interaction** module prototype.
 
 ---
 
@@ -25,7 +25,7 @@ This report delivers the complete visual design system, UI/UX architecture, comp
   2. Dark mode palette, scanlines, grid overlays, glow effects, futuristic chamfered borders/corner brackets, tactical node icons, vector path lines with animated packet flow.
   3. Synthesized sound and visual feedback mechanisms (zero external asset dependency).
   4. Action panel layout (`build_plan`, `nav_node`, `deploy_node`, `execute_operation`) and node stat panels.
-  5. Detailed step-by-step user interaction flow for happy-path (`Player Node` -> `build_plan` -> `Destination Node` -> `Path Line` -> `execute_operation` -> `Animations & Stat Updates`).
+  5. Detailed screen-by-screen user interaction flow for happy-path (`Player Node` -> `build_plan` -> `Destination Node` -> `Path Line` -> `execute_operation` -> `Animations & Stat Updates`).
 
 ---
 
@@ -326,7 +326,7 @@ The Node Stat Panel floats in the top-right corner of the HUD when a node is sel
 
 ---
 
-## 3. Step-by-Step Happy-Path User Interaction Flow Design
+## 3. Screen-by-Screen Happy-Path User Interaction Flow Design
 
 Below is the detailed state transition matrix and sequence flow for the happy path.
 
@@ -346,16 +346,16 @@ Below is the detailed state transition matrix and sequence flow for the happy pa
   └──────────────┘                      └──────────────┘                        └───────────────────┘
 ```
 
-### Detailed Interaction Steps Matrix
+### Detailed Interaction Screens Matrix
 
-| Step | User Action | UI / Visual Animation Response | Sound Effect | State Update |
+| Screen | User Action | UI / Visual Animation Response | Sound Effect | State Update |
 | :--- | :--- | :--- | :--- | :--- |
-| **Step 1** | User clicks on **Player Core Node** (`NODE_ALPHA_01`) | Node selection ring snaps onto node with rotating cyan tick marks. Camera smoothly pans to center node. Top-right Node Stat Panel slides in with typewriter scanning text. | `UI_SELECT` (Chirp blip) | `selectedNodeId = 'NODE_ALPHA_01'`, `hudMode = 'INSPECTING'` |
-| **Step 2** | User clicks **`build_plan`** button on Action Panel | Action Panel highlights `build_plan` in Tactical Amber (`#ffe600`). Canvas grid highlights valid targets with pulsing golden reticles. Instruction toast appears: `"SELECT DESTINATION NODE"`. Cursor changes to target crosshair. | `BUILD_PLAN` (Arming chirp) | `hudMode = 'PLANNING'`, `planSourceId = 'NODE_ALPHA_01'` |
-| **Step 3** | User clicks **Destination Node** (`NODE_RELAY_04`) | Target reticle locks onto `NODE_RELAY_04` with a double bracket pulse animation. Destination stat card popover appears showing energy requirement (`25 Energy`). | `TARGET_LOCK` (Lock sweep) | `planTargetId = 'NODE_RELAY_04'` |
-| **Step 4** | System draws dynamic **Vector Path Line** | An SVG neon Cyan curved path renders between `NODE_ALPHA_01` and `NODE_RELAY_04` with animated dashed flow (`stroke-dashoffset`). Telemetry panel shows transit time (`1.5s`). `execute_operation` button turns active Bio-Green (`#39ff14`) with glowing pulse. | `UI_SELECT` (Subtle click) | `pathActive = true`, `canExecute = true` |
-| **Step 5** | User clicks **`execute_operation`** button | A glowing green energy pulse particle (`<circle>`) travels along the SVG path line from source to target over 1.5 seconds. Progress indicator fills `0% -> 100%`. Action panel buttons temporarily disable during transit. | `EXECUTE_PULSE` (Low frequency rumble) | `hudMode = 'EXECUTING'`, `isTransmitting = true` |
-| **Step 6** | Packet arrives at `NODE_RELAY_04` | Destination node emits a radial green shockwave pulse (`scale 1.0 -> 2.5, opacity 1 -> 0`). Node color transitions from Neutral Gray/Amber to Synced Cyan/Green. Telemetry stats update (Energy +25, Network Link +500 Mbps). System event log prints: `"[14:58:40] OPERATION SUCCESS: NODE_RELAY_04 SYNCHRONIZED"`. | `OPERATION_COMPLETE` (Harmonic C-major chord) | `nodeStates['NODE_RELAY_04'].owner = 'PLAYER'`, `hudMode = 'IDLE'` |
+| **Screen 1** | User clicks on **Player Core Node** (`NODE_ALPHA_01`) | Node selection ring snaps onto node with rotating cyan tick marks. Camera smoothly pans to center node. Top-right Node Stat Panel slides in with typewriter scanning text. | `UI_SELECT` (Chirp blip) | `selectedNodeId = 'NODE_ALPHA_01'`, `hudMode = 'INSPECTING'` |
+| **Screen 2** | User clicks **`build_plan`** button on Action Panel | Action Panel highlights `build_plan` in Tactical Amber (`#ffe600`). Canvas grid highlights valid targets with pulsing golden reticles. Instruction toast appears: `"SELECT DESTINATION NODE"`. Cursor changes to target crosshair. | `BUILD_PLAN` (Arming chirp) | `hudMode = 'PLANNING'`, `planSourceId = 'NODE_ALPHA_01'` |
+| **Screen 3** | User clicks **Destination Node** (`NODE_RELAY_04`) | Target reticle locks onto `NODE_RELAY_04` with a double bracket pulse animation. Destination stat card popover appears showing energy requirement (`25 Energy`). | `TARGET_LOCK` (Lock sweep) | `planTargetId = 'NODE_RELAY_04'` |
+| **Screen 4** | System draws dynamic **Vector Path Line** | An SVG neon Cyan curved path renders between `NODE_ALPHA_01` and `NODE_RELAY_04` with animated dashed flow (`stroke-dashoffset`). Telemetry panel shows transit time (`1.5s`). `execute_operation` button turns active Bio-Green (`#39ff14`) with glowing pulse. | `UI_SELECT` (Subtle click) | `pathActive = true`, `canExecute = true` |
+| **Screen 5** | User clicks **`execute_operation`** button | A glowing green energy pulse particle (`<circle>`) travels along the SVG path line from source to target over 1.5 seconds. Progress indicator fills `0% -> 100%`. Action panel buttons temporarily disable during transit. | `EXECUTE_PULSE` (Low frequency rumble) | `hudMode = 'EXECUTING'`, `isTransmitting = true` |
+| **Screen 6** | Packet arrives at `NODE_RELAY_04` | Destination node emits a radial green shockwave pulse (`scale 1.0 -> 2.5, opacity 1 -> 0`). Node color transitions from Neutral Gray/Amber to Synced Cyan/Green. Telemetry stats update (Energy +25, Network Link +500 Mbps). System event log prints: `"[14:58:40] OPERATION SUCCESS: NODE_RELAY_04 SYNCHRONIZED"`. | `OPERATION_COMPLETE` (Harmonic C-major chord) | `nodeStates['NODE_RELAY_04'].owner = 'PLAYER'`, `hudMode = 'IDLE'` |
 
 ---
 

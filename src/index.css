@@ -26,8 +26,8 @@
   --spatial-blue: #7AA7FF;
   --wire: rgba(255, 255, 255, 0.06);
   --wire-2: rgba(255, 255, 255, 0.12);
-  --steps-fast: 120ms cubic-bezier(0.18, 0.7, 0.2, 1);
-  --steps-base: 180ms cubic-bezier(0.18, 0.7, 0.2, 1);
+  --screens-fast: 120ms cubic-bezier(0.18, 0.7, 0.2, 1);
+  --screens-base: 180ms cubic-bezier(0.18, 0.7, 0.2, 1);
 
   /* Typography */
   --font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
@@ -123,7 +123,7 @@ body::before {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-2);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), var(--shadow-depth-2);
-  transition: transform var(--steps-fast), background var(--steps-fast), border-color var(--steps-fast), box-shadow var(--steps-fast);
+  transition: transform var(--screens-fast), background var(--screens-fast), border-color var(--screens-fast), box-shadow var(--screens-fast);
 }
 
 .nx-panel:hover {
@@ -369,7 +369,7 @@ body::before {
 ::-webkit-scrollbar-thumb {
   background: rgba(91, 220, 255, 0.18);
   border-radius: 999px;
-  transition: background var(--steps-fast);
+  transition: background var(--screens-fast);
 }
 
 ::-webkit-scrollbar-thumb:hover {

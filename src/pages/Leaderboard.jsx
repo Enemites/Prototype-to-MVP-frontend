@@ -336,7 +336,7 @@ export default function Leaderboard() {
                 <div className="relative bg-[rgba(231,234,240,0.03)] border-b border-[rgba(231,234,240,0.18)] p-6">
                   <button
                     onClick={() => setSelectedProfile(null)}
-                    className="absolute top-4 right-4 w-10 h-10 nx-sharp border-2 border-[var(--ink)] bg-[var(--paper)] flex items-center justify-center text-[var(--ink)] transition-transform duration-100 [transition-timing-function:steps(4,end)] hover:-translate-x-0.5 hover:-translate-y-0.5"
+                    className="absolute top-4 right-4 w-10 h-10 nx-sharp border-2 border-[var(--ink)] bg-[var(--paper)] flex items-center justify-center text-[var(--ink)] transition-transform duration-100 [transition-timing-function:screens(4,end)] hover:-translate-x-0.5 hover:-translate-y-0.5"
                   >
                     <X className="w-4 h-4" />
                   </button>

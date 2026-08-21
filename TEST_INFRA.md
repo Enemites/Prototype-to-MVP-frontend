@@ -3,7 +3,7 @@
 ## Overview
 This document details the test framework architecture, environment configuration, command-line instructions, and 4-tier test methodology for the **Spatial Interaction Cyberpunk HUD Prototype** (`test_spatial_interaction`).
 
-The test suite is constructed as a **Requirement-Driven Opaque-Box E2E Test Suite**, operating on interface contracts, state reducer actions, boundary conditions, cross-feature interactions, and real-world tactical gameplay scenarios.
+The test suite is constructed as a **Requirement-Driven Opaque-Box E2E Test Suite**, operating on interface contracts, state reducer actions, boundary conditions, cross-module interactions, and real-world tactical gameplay scenarios.
 
 ---
 
@@ -54,9 +54,9 @@ node --test test_spatial_interaction/src/tests/spatial.test.js
 
 | Tier | Category | Minimum Requirement | Actual Implemented | Focus Area |
 |------|----------|----------------------|--------------------|------------|
-| **Tier 1** | Feature Coverage | >=5 tests / feature (16 features) | **80 Tests** | Primary behavior & contract validation for Features F1–F16 |
+| **Tier 1** | Module Coverage | >=5 tests / module (16 modules) | **80 Tests** | Primary behavior & contract validation for Modules F1–F16 |
 | **Tier 2** | Boundary & Edge Cases | 20+ tests | **25 Tests** | Extreme grid coordinates, 0 AP, 0 HP, AP caps, duplicate waypoints, invalid targets |
-| **Tier 3** | Cross-Feature Combinations | 10+ tests | **15 Tests** | Multi-component state integration, persistence across scenario switches, HUD updates |
+| **Tier 3** | Cross-Module Combinations | 10+ tests | **15 Tests** | Multi-component state integration, persistence across scenario switches, HUD updates |
 | **Tier 4** | Real-World E2E Scenarios | 3+ scenarios | **5 Scenarios** | Multi-turn tactical operations ("Data Heist", "Perimeter Breach", "Core Assault", path stress) |
 | **Total** | **Full Suite** | **110+ Tests** | **141 Tests** | **100% Pass Rate across all 4 tiers** |
 
@@ -71,7 +71,7 @@ The test suite validates opaque-box requirements against state contracts specifi
    - `SET_ACTION_MODE`: Toggle action modes (`nav_node`, `execute_operation`, `build_plan`, `deploy_node`).
    - `NAV_NODE`: Grid movement calculation (Manhattan distance), AP deduction, enemy alert radius checks.
    - `EXECUTE_OPERATION`: Distance/range validation, damage calculation, HP clamping, payload extraction.
-   - `ADD_PLAN_WAYPOINT` / `CLEAR_PLAN` / `EXECUTE_PLAN`: Multi-step waypoint queueing, cost preview, sequential movement.
+   - `ADD_PLAN_WAYPOINT` / `CLEAR_PLAN` / `EXECUTE_PLAN`: Multi-screen waypoint queueing, cost preview, sequential movement.
    - `DEPLOY_NODE`: Spatial cell collision check, support unit creation, AP deduction.
    - `END_TURN`: AP restoration, turn counter increment, log output.
    - `LOAD_SCENARIO`: Scenario loading ("Perimeter Breach", "Core Assault", "Data Heist"), state reset, setting persistence.

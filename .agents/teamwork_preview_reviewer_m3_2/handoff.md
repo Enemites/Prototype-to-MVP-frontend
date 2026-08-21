@@ -6,7 +6,7 @@
 - **E2E Test Execution (`node src/tests/e2e_runner.js`)**:
   - Executed inside `test_spatial_interaction`.
   - Result: **141 tests executed, 141 PASSED, 0 FAILED** (Duration: 468ms).
-  - All test suites across Tier 1 (Feature Coverage), Tier 2 (Boundary & Edge Cases), Tier 3 (Cross-Feature Integration), and Tier 4 (Real-World E2E Scenarios) passed without error.
+  - All test suites across Tier 1 (Module Coverage), Tier 2 (Boundary & Edge Cases), Tier 3 (Cross-Module Integration), and Tier 4 (Real-World E2E Scenarios) passed without error.
 - **Production Build Execution (`npm run build`)**:
   - Executed inside `test_spatial_interaction`.
   - Result: **Exit Code 0** (Vite v5.4.21, 1494 modules transformed, built in 8.06s).
@@ -17,8 +17,8 @@
   - Disables action triggers when current AP is insufficient (`isNavDisabled`, `isExecDisabled`, `isDeployDisabled`, `isPlanDisabled`).
   - Styled with Cyberpunk neon color palette (Cyan `#00f0ff`, Threat Pink `#ff0055`, Amber `#ffe600`, Bio Green `#39ff14`), corner brackets (`cyber-corner-tl/tr/bl/br`), glassmorphism backdrop blur, active state glow animations, and hover/click audio triggers via `soundEngine`.
 - **`src/components/Modals/PlanOverlay.jsx`**:
-  - Modal overlay for multi-step route planning displaying ordered waypoint sequences (e.g. `C4 (START) -> E4 (WP1) -> E6 (WP2)`).
-  - Calculates Manhattan distance per step and total accumulated AP cost. Displays validation status (`ROUTE READY` vs `EXCEEDS AP CAPACITY`).
+  - Modal overlay for multi-screen route planning displaying ordered waypoint sequences (e.g. `C4 (START) -> E4 (WP1) -> E6 (WP2)`).
+  - Calculates Manhattan distance per screen and total accumulated AP cost. Displays validation status (`ROUTE READY` vs `EXCEEDS AP CAPACITY`).
   - Disables execution when total cost exceeds available AP or plan queue is empty.
 - **`src/components/Modals/DeployModal.jsx`**:
   - Instantiation matrix offering 3 distinct unit blueprints: `Drone Relay Alpha` (Support), `Firewall Shield Node` (Defense), and `Intel Probe Unit` (Recon).

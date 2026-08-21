@@ -29,9 +29,9 @@
     Passed:               141 ✅
     Failed:               0 ❌
     Tier Breakdown:
-     - Tier 1: Feature Coverage      (80 Tests across 16 features)
+     - Tier 1: Module Coverage      (80 Tests across 16 modules)
      - Tier 2: Boundary & Edge Cases (25 Tests)
-     - Tier 3: Cross-Feature Integration (15 Tests)
+     - Tier 3: Cross-Module Integration (15 Tests)
      - Tier 4: Real-World E2E Scenarios (5 Scenarios)
     ===================================================================
     ```
@@ -45,9 +45,9 @@
 1. **Build Verification**: Executing `npm run build` transformed 1487 modules and emitted production assets in `dist/` without errors (Exit Code 0). This confirms that all JSX, CSS, and module imports are syntactically valid and free of build-time failures.
 2. **Test Execution Verification**: Running `node test_spatial_interaction/src/tests/e2e_runner.js` executed the native Node test suite (`spatial.test.js`). 141 total test pass events were recorded with 0 failures and exit code 0.
 3. **Requirement & Contract Alignment**:
-   - Tier 1 validates all 16 features (80 tests).
+   - Tier 1 validates all 16 modules (80 tests).
    - Tier 2 tests boundary & edge cases (grid limits, AP bounds, invalid targets, out-of-range operations).
-   - Tier 3 tests cross-feature interaction flow.
+   - Tier 3 tests cross-module interaction flow.
    - Tier 4 tests full real-world scenarios ("Data Heist", "Perimeter Breach", "Core Assault", path planning, settings stress testing).
 4. **Conclusion Derivation**: Since both required commands succeeded with exit code 0 and all 141 test assertions passed without failure, the criteria for Milestone M1 Iteration 2 Gate Verification are completely satisfied.
 

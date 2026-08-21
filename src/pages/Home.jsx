@@ -49,7 +49,7 @@ export default function Home() {
     ctaArena: "Enter Arena",
     readyBattle: "Ready to battle",
     quote: "Growth engine environment.",
-    features: [
+    modules: [
       { icon: Target, title: "Adaptive Personalization", description: "AI matches problems to your archetype + capability level." },
       { icon: TrendingUp, title: "XP = Difficulty", description: "Progress comes from pressure, not grinding." },
       { icon: ShieldCheck, title: "Scar Badges", description: "Badges prove conflict survived, not only participation." }
@@ -119,15 +119,15 @@ export default function Home() {
           <div className="nx-panel nx-panel-glass nx-sharp px-6 py-6">
             <div className="text-[18px] font-black leading-[1.05]">{t.quote}</div>
             <div className="mt-4 space-y-3">
-              {t.features.map((f) => {
-                const FeatureIcon = f.icon;
+              {t.modules.map((f) => {
+                const ModuleIcon = f.icon;
                 return (
                   <div
                     key={f.title}
                     className="border border-white/10 bg-white/3 px-4 py-3 nx-sharp"
                   >
                     <div className="flex items-center gap-2">
-                      <FeatureIcon className="w-4 h-4" />
+                      <ModuleIcon className="w-4 h-4" />
                       <div className="font-bold">{f.title}</div>
                     </div>
                     <div className="mt-1 text-[13px] nx-ink-muted">{f.description}</div>

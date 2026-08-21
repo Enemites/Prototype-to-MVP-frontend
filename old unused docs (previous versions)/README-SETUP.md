@@ -250,7 +250,7 @@ docker run -d -p 27017:27017 --name mongo mongo:7
 
 ---
 
-## Next Steps
+## Next Screens
 
 1. **Dapatkan Comet API Key** dari https://www.cometapi.com
 2. **Implement Authentication**: Backend sudah ada struktur JWT, tinggal implement login/register

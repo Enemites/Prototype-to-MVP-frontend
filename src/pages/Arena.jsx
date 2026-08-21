@@ -421,12 +421,12 @@ export default function Arena() {
                       Solo Arena
                     </h3>
                     <p className="text-[var(--ink-2)] mb-6 leading-relaxed">
-                      Hadapi masalah secara mandiri. Generate problem yang sesuai dengan level dan archetype-mu. Tingkatkan skill step-by-step.
+                      Hadapi masalah secara mandiri. Generate problem yang sesuai dengan level dan archetype-mu. Tingkatkan skill screen-by-screen.
                     </p>
 
                     <div className="flex items-center gap-2 text-[var(--ink)] font-semibold">
                       <span>Mulai Solo</span>
-                      <Target className="w-4 h-4 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:translate-x-1" />
+                      <Target className="w-4 h-4 transition-transform duration-100 [transition-timing-function:screens(4,end)] group-hover:translate-x-1" />
                     </div>
                   </div>
                 </motion.button>
@@ -458,7 +458,7 @@ export default function Arena() {
 
                     <div className="flex items-center gap-2 text-[var(--ink)] font-semibold">
                       <span>Lihat Preview</span>
-                      <Clock className="w-4 h-4 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:translate-x-1" />
+                      <Clock className="w-4 h-4 transition-transform duration-100 [transition-timing-function:screens(4,end)] group-hover:translate-x-1" />
                     </div>
                   </div>
                 </motion.button>
@@ -522,7 +522,7 @@ export default function Arena() {
               </div>
 
               <Button onClick={() => setGameMode(null)} variant="outline" size="lg" className="group">
-                <Target className="w-4 h-4 mr-2 transition-transform duration-100 [transition-timing-function:steps(4,end)] group-hover:-translate-x-1" />
+                <Target className="w-4 h-4 mr-2 transition-transform duration-100 [transition-timing-function:screens(4,end)] group-hover:-translate-x-1" />
                 Kembali ke Mode Selection
               </Button>
             </div>

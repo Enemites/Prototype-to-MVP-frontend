@@ -72,7 +72,7 @@ Onboarding Arena bukan:
 
 ---
 
-## Step 0 — Input Minimum (≤10–15 detik)
+## Screen 0 — Input Minimum (≤10–15 detik)
 
 ### Input yang dikumpulkan
 - Umur (range)
@@ -87,7 +87,7 @@ Onboarding Arena bukan:
 
 ---
 
-## Step 1 — Enter Tutorial (0–5 detik)
+## Screen 1 — Enter Tutorial (0–5 detik)
 
 ### UX
 - 1 tombol utama: **Mulai Arena Pembukaan**
@@ -99,7 +99,7 @@ Onboarding Arena bukan:
 
 ---
 
-## Step 2 — Micro-Loop (Inti Duolingo-Style)
+## Screen 2 — Micro-Loop (Inti Duolingo-Style)
 
 Onboarding Arena berjalan sebagai loop micro-actions. Prinsipnya: **bukan 1 pertanyaan besar**, tapi kumpulan sub‑problem kecil yang semuanya bisa dikerjakan cepat.
 
@@ -126,7 +126,7 @@ Setiap micro-round terdiri dari:
 
 ---
 
-## Step 3 — Insight Mikro (Menempel ke Pola Pilihan)
+## Screen 3 — Insight Mikro (Menempel ke Pola Pilihan)
 
 ### Prinsip insight
 - 1–2 kalimat
@@ -136,7 +136,7 @@ Setiap micro-round terdiri dari:
 
 ---
 
-## Step 4 — Reward & Unlock
+## Screen 4 — Reward & Unlock
 
 ### Elemen
 - XP kecil (+)
@@ -151,7 +151,7 @@ Setiap micro-round terdiri dari:
 
 ---
 
-## Step 5 — Kalibrasi Diam‑Diam (Backend)
+## Screen 5 — Kalibrasi Diam‑Diam (Backend)
 
 ### Yang dikalibrasi (prior, bukan label final)
 - Entry difficulty seed

@@ -22,7 +22,7 @@ Direct observations from codebase inspection and implementation verification:
      - SVG vector canvas (`viewBox="0 0 100 100"`) mapping grid coordinates to SVG percentages.
      - SVG drop shadow glow filters (`#svg-glow-cyan`, `#svg-glow-red`, `#svg-glow-amber`).
      - Renders curved quadratic Bezier vector lines connecting active routes with animated dash pulses (`stroke-dashoffset`).
-     - Renders multi-step `planQueue` route lines with numbered waypoint indicators (`WP1`, `WP2`, etc.).
+     - Renders multi-screen `planQueue` route lines with numbered waypoint indicators (`WP1`, `WP2`, etc.).
 
    - `src/components/Canvas/SpatialCanvas.jsx`:
      - 10x10 tactical grid viewport with A..J column markers and 1..10 row markers.

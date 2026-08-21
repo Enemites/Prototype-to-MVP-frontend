@@ -4,11 +4,11 @@
  * The arena host system. Renders:
  * - ControlSlot (overlay, z-index 300) — above everything
  * - ExperienceLayer (overlay, z-index 200) — notifications, no layout space
- * - ArenaStep (entire screen) — Function Flow modules
+ * - ArenaScreen (entire screen) — Function Flow modules
  */
 
 import { useArena } from './useArena';
-import { ArenaStep } from './ArenaStep';
+import { ArenaScreen } from './ArenaScreen';
 import { ExperienceLayer } from '../overlays/ExperienceLayer';
 import { ControlSlot } from '../overlays/ControlSlot';
 
@@ -41,7 +41,7 @@ const ArenaAbandoned = () => (
 );
 
 export const ArenaShell = ({ arena_instance_id }) => {
-  const { arenaState, currentStep, submitStep } = useArena(arena_instance_id);
+  const { arenaState, currentScreen, submitScreen } = useArena(arena_instance_id);
 
   if (!arenaState)                       return <ArenaLoader />;
   if (arenaState.status === 'completed') return <ArenaComplete />;
@@ -52,7 +52,7 @@ export const ArenaShell = ({ arena_instance_id }) => {
 
       {/* Overlays — tidak mengambil ruang layout */}
       <ControlSlot
-        stepId={currentStep?.step_id}
+        screenId={currentScreen?.screen_id}
         measurementState={arenaState.measurement_state}
       />
       <ExperienceLayer
@@ -61,9 +61,9 @@ export const ArenaShell = ({ arena_instance_id }) => {
       />
 
       {/* Seluruh layar = Function Flow */}
-      <ArenaStep
-        step={currentStep}
-        onSubmit={submitStep}
+      <ArenaScreen
+        screen={currentScreen}
+        onSubmit={submitScreen}
       />
 
     </div>

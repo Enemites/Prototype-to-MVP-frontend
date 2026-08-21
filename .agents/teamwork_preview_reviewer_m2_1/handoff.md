@@ -22,7 +22,7 @@
   - Pure SVG vector layer (`viewBox="0 0 100 100"`) mapping grid positions `(x, y)` to center coordinates `(x * 10 + 5, y * 10 + 5)`.
   - Calculates quadratic Bezier curves (`M p1 Q cx cy p2`) for node connections.
   - Renders CSS stroke-dashoffset animation keyframes (`@keyframes svgDashPulse`) for animated neon pulses along path lines.
-  - Color-coded path types: Cyan (`#00f0ff`) for player/nav routes, Red (`#ff0055`) for attack vectors with SVG arrowhead markers (`url(#arrow-red)`), and Amber (`#ffe600`) for multi-step `planQueue` routes with numbered waypoint badges (`WP1`, `WP2`).
+  - Color-coded path types: Cyan (`#00f0ff`) for player/nav routes, Red (`#ff0055`) for attack vectors with SVG arrowhead markers (`url(#arrow-red)`), and Amber (`#ffe600`) for multi-screen `planQueue` routes with numbered waypoint badges (`WP1`, `WP2`).
 
 - **`NodeEntity.jsx`**: (`src/components/Canvas/NodeEntity.jsx`, lines 1-193)
   - Renders Player (`#00f0ff`), Enemy (`#ff0055`), and NPC (`#39ff14`) tactical node cards positioned absolutely via percentage style (`left: ${x * 10}%`, `top: ${y * 10}%`).
@@ -61,9 +61,9 @@
   Passed:               141 ✅
   Failed:               0 ❌
   Tier Breakdown:
-   - Tier 1: Feature Coverage      (80 Tests across 16 features)
+   - Tier 1: Module Coverage      (80 Tests across 16 modules)
    - Tier 2: Boundary & Edge Cases (25 Tests)
-   - Tier 3: Cross-Feature Integration (15 Tests)
+   - Tier 3: Cross-Module Integration (15 Tests)
    - Tier 4: Real-World E2E Scenarios (5 Scenarios)
   ===================================================================
   ```
@@ -121,7 +121,7 @@
   cd "c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\test_spatial_interaction"
   node src/tests/e2e_runner.js
   ```
-  *Expected Output*: 141 tests passing (125 suite tests + 16 feature coverage summary checks).
+  *Expected Output*: 141 tests passing (125 suite tests + 16 module coverage summary checks).
 
 - **Run Production Build**:
   ```bash

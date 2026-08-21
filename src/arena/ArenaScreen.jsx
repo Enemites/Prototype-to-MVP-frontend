@@ -1,5 +1,5 @@
 /**
- * ArenaStep — The entire screen belongs to Function Flow
+ * ArenaScreen — The entire screen belongs to Function Flow
  *
  * Renders modules dynamically from moduleRegistry.
  * Unregistered modules render as placeholder divs (no error).
@@ -16,7 +16,7 @@ import { useRef } from 'react';
 //   'adjustable_bar': AdjustableBarModule,
 const moduleRegistry = {};
 
-export const ArenaStep = ({ step, onSubmit }) => {
+export const ArenaScreen = ({ screen, onSubmit }) => {
   const outputsRef = useRef({});
 
   const handleModuleOutput = (module_id, value) => {
@@ -27,11 +27,11 @@ export const ArenaStep = ({ step, onSubmit }) => {
     onSubmit(Object.values(outputsRef.current));
   };
 
-  if (!step) return null;
+  if (!screen) return null;
 
   return (
-    <div className="arena-step">
-      {step.modules.map((module) => {
+    <div className="arena-screen">
+      {screen.modules.map((module) => {
         const Component = moduleRegistry[module.type];
 
         // Not yet registered = placeholder, no error

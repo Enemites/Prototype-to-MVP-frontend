@@ -12,7 +12,7 @@ Design and implement a comprehensive requirement-driven opaque-box E2E test suit
 
 ## 🔒 Key Constraints
 - Requirement-driven opaque-box test suite.
-- 4-Tier Methodology: Tier 1 (>=5 tests/feature), Tier 2 (Boundary/Edge), Tier 3 (Cross-feature), Tier 4 (Real-world scenarios).
+- 4-Tier Methodology: Tier 1 (>=5 tests/module), Tier 2 (Boundary/Edge), Tier 3 (Cross-module), Tier 4 (Real-world scenarios).
 - Create TEST_INFRA.md and TEST_READY.md at project root (`c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\`).
 - Write test implementation / harnesses in `test_spatial_interaction`.
 - Do NOT edit implementation files, only write tests/harnesses/docs.
@@ -32,7 +32,7 @@ Design and implement a comprehensive requirement-driven opaque-box E2E test suit
 
 ## Task Summary
 - **What to build**: E2E Test Suite for Spatial Interaction system.
-- **Success criteria**: All features in PROJECT.md covered with >=5 test cases each in Tier 1, plus Tier 2, 3, 4 tests. TEST_INFRA.md, TEST_READY.md created. All tests passing.
+- **Success criteria**: All modules in PROJECT.md covered with >=5 test cases each in Tier 1, plus Tier 2, 3, 4 tests. TEST_INFRA.md, TEST_READY.md created. All tests passing.
 - **Interface contracts**: PROJECT.md and ORIGINAL_REQUEST.md.
 - **Code layout**: test_spatial_interaction directory.
 

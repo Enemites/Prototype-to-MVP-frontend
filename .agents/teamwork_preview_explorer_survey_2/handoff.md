@@ -7,7 +7,7 @@
 - **Goal**: Build a standalone Vite + React UI mockup for "Spatial Interaction" in an EdTech Cyberpunk/Sci-Fi strategy game HUD style.
 - **Key Requirements**:
   - **R1 (Base UI & Aesthetics)**: Standalone React app (initialized via Vite) with Cyberpunk strategy game HUD design (dark mode `#07080B`, neon accents `#62FFB6`, `#7AA7FF`, `#FF5A6A`, grid overlays, smooth animations).
-  - **R2 (Feature Visualization)**: Map canvas featuring:
+  - **R2 (Module Visualization)**: Map canvas featuring:
     - **Area**: Spatial grid or freeform map canvas.
     - **Nodes**: Player, Enemy, NPC entities.
     - **Paths**: Visual connection lines and movement vectors.
@@ -77,7 +77,7 @@
      - `src/components/SpatialCanvas.jsx`: Grid overlay, interactive nodes, SVG vector paths, animated waypoint beacons.
      - `src/components/ActionHUD.jsx`: Neon bottom/top HUD bar with buttons for `nav_node`, `execute_operation`, `build_plan`, `deploy_node`.
      - `src/components/NodeInspector.jsx`: Cyberpunk side panel displaying selected node details (type, coordinates, health, state).
-     - `src/components/PlanOverlay.jsx`: Modal or drawer for planning multi-step tactical routes.
+     - `src/components/PlanOverlay.jsx`: Modal or drawer for planning multi-screen tactical routes.
      - `src/mock/spatialData.js`: Pre-populated initial nodes (Player Alpha, Enemy Sentinel, NPC Scout), path coordinates, operation logs.
 
 ---

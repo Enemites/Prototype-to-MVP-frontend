@@ -18,13 +18,13 @@ Survey Cyberpunk/Sci-Fi strategy game HUD aesthetic and visual interaction desig
 - Updated: 2026-08-09T14:59:28Z
 
 ## Investigation State
-- **Explored paths**: `ORIGINAL_REQUEST.md`, design taste frontend skills, Cyberpunk HUD visual specifications, Web Audio synthesis rules, vector path dash flow animations, 6-step happy path interaction state matrix.
+- **Explored paths**: `ORIGINAL_REQUEST.md`, design taste frontend skills, Cyberpunk HUD visual specifications, Web Audio synthesis rules, vector path dash flow animations, 6-screen happy path interaction state matrix.
 - **Key findings**: Documented 5-color dark mode palette (`#0b0f19`, `#00f0ff`, `#ff0055`, `#39ff14`, `#ffe600`), 45-degree chamfer clip-paths, SVG dash path animations, zero-dependency Web Audio procedural synthesizer hook (`useSoundFX`), action panel buttons, and telemetry stat panels.
 - **Unexplored areas**: None (Survey completed).
 
 ## Key Decisions Made
 - Selected Web Audio API procedural synthesis to eliminate audio file asset dependencies.
-- Designed 6-step state machine matrix for happy-path user interaction.
+- Designed 6-screen state machine matrix for happy-path user interaction.
 - Compiled complete report in `handoff.md` following 5-component handoff structure.
 
 ## Artifact Index

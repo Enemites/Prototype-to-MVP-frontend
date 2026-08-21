@@ -38,7 +38,7 @@ export const translations = {
         noProfile: '5-7 quick questions to determine your starting point',
         hasProfile: 'Ready for your next confrontation?'
       },
-      features: {
+      modules: {
         matchmaking: {
           title: 'Matchmaking',
           desc: 'Person ↔ Problem. System matches your level and archetype with the right problem.'
@@ -225,7 +225,7 @@ export const translations = {
         noProfile: '5-7 pertanyaan singkat untuk menentukan starting point',
         hasProfile: 'Siap untuk konfrontasi berikutnya?'
       },
-      features: {
+      modules: {
         matchmaking: {
           title: 'Matchmaking',
           desc: 'Orang ↔ Masalah. Sistem mencocokkan level dan archetype-mu dengan masalah yang tepat.'

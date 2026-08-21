@@ -50,9 +50,9 @@ Direct code and execution observations collected during review:
      Passed:               141 ✅
      Failed:               0 ❌
      Tier Breakdown:
-      - Tier 1: Feature Coverage      (80 Tests across 16 features)
+      - Tier 1: Module Coverage      (80 Tests across 16 modules)
       - Tier 2: Boundary & Edge Cases (25 Tests)
-      - Tier 3: Cross-Feature Integration (15 Tests)
+      - Tier 3: Cross-Module Integration (15 Tests)
       - Tier 4: Real-World E2E Scenarios (5 Scenarios)
      ===================================================================
      ```
@@ -77,7 +77,7 @@ Direct code and execution observations collected during review:
 
 3. **Build & Test Verification**:
    - Running `npm run build` verifies Vite asset bundling and TypeScript/JSX syntax compatibility.
-   - Running `node src/tests/e2e_runner.js` executes the full 4-tier requirement-driven E2E test suite (141 tests), proving coverage across basic features, boundary limits, cross-component interactions, and real-world scenario flows.
+   - Running `node src/tests/e2e_runner.js` executes the full 4-tier requirement-driven E2E test suite (141 tests), proving coverage across basic modules, boundary limits, cross-component interactions, and real-world scenario flows.
 
 ---
 

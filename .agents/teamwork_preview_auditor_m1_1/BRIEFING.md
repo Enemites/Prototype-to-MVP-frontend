@@ -32,7 +32,7 @@ Forensic integrity audit for Milestone M1 (Project Setup & Cyberpunk HUD Shell).
 
 ## Key Decisions Made
 - Executed empirical build and test runner checks.
-- Documented findings, logic chain, and verification steps in `handoff.md`.
+- Documented findings, logic chain, and verification screens in `handoff.md`.
 - Formulated verdict: INTEGRITY VIOLATION per mandatory Behavioral Verification rules.
 
 ## Artifact Index

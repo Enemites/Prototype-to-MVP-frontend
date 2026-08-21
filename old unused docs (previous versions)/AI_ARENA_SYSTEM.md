@@ -31,7 +31,7 @@ graph TB
 
 ---
 
-## Key Features
+## Key Modules
 
 ### 1. Dynamic Question Box (bukan Chat)
 - AI pertanyaan muncul di box "Jawab Pertanyaan Ini:"
@@ -47,7 +47,7 @@ graph TB
 - AI interventions langsung push ke client
 - Fallback ke REST jika WebSocket gagal
 
-### 4. Multi-Step Conversation
+### 4. Multi-Screen Conversation
 - Tidak 1 submit selesai
 - AI terus bertanya sampai menentukan sudah cukup
 - Minimum 3 exchange sebelum bisa selesai

@@ -5,7 +5,7 @@ Last visited: 2026-08-09T15:18:40+07:00
 - [x] Initialize metadata workspace (`.agents/orchestrator`)
 - [x] Read `ORIGINAL_REQUEST.md`
 - [x] Phase 0: Survey codebase & specs (3 Explorers / Spec Miners completed)
-- [x] Create `PROJECT.md` and feature inventory
+- [x] Create `PROJECT.md` and module inventory
 - [x] Milestone decomposition (M1, M2, M3, M4, E2E_M1)
 - [x] Milestone M1: Setup & Cyberpunk HUD Shell [DONE]
 - [x] E2E Track (E2E_M1): Requirement-Driven E2E Test Suite [141/141 PASS]

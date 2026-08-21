@@ -25,11 +25,11 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
   });
 
   // =========================================================================
-  // TIER 1: FEATURE COVERAGE (>=5 test cases per feature for 16 features = 80 tests)
+  // TIER 1: MODULE COVERAGE (>=5 test cases per module for 16 modules = 80 tests)
   // =========================================================================
-  describe('Tier 1: Feature Coverage (80 Tests)', () => {
+  describe('Tier 1: Module Coverage (80 Tests)', () => {
 
-    describe('Feature 1: HUD Shell & Header', () => {
+    describe('Module 1: HUD Shell & Header', () => {
       it('F1-T1: Header displays default scenario title', () => {
         assert.equal(state.currentScenario, SCENARIOS.PERIMETER_BREACH);
       });
@@ -55,7 +55,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 2: Web Audio Synthesizer', () => {
+    describe('Module 2: Web Audio Synthesizer', () => {
       it('F2-T1: Audio engine defaults to unmuted state', () => {
         assert.equal(state.audioMuted, false);
       });
@@ -80,7 +80,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 3: System Terminal Console', () => {
+    describe('Module 3: System Terminal Console', () => {
       it('F3-T1: Console initializes with boot logs', () => {
         assert.ok(state.terminalLogs.length >= 2);
         assert.equal(state.terminalLogs[0].type, 'INFO');
@@ -116,7 +116,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 4: Spatial Area Grid Canvas', () => {
+    describe('Module 4: Spatial Area Grid Canvas', () => {
       it('F4-T1: Grid coordinate conversion A1 (0,0)', () => {
         assert.equal(gridPosToRef(0, 0), 'A1');
       });
@@ -134,7 +134,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 5: Player Node Entity System', () => {
+    describe('Module 5: Player Node Entity System', () => {
       it('F5-T1: Player node exists in initial state with correct ID', () => {
         const player = state.nodes.find(n => n.id === 'node-player-1');
         assert.ok(player);
@@ -165,7 +165,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 6: Enemy Node Entity System', () => {
+    describe('Module 6: Enemy Node Entity System', () => {
       it('F6-T1: Enemy node exists with enemy type', () => {
         const enemy = state.nodes.find(n => n.id === 'node-enemy-1');
         assert.ok(enemy);
@@ -209,7 +209,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 7: NPC Node Entity System', () => {
+    describe('Module 7: NPC Node Entity System', () => {
       it('F7-T1: NPC intel node exists in state', () => {
         const npc = state.nodes.find(n => n.id === 'node-npc-1');
         assert.ok(npc);
@@ -251,7 +251,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 8: SVG Vector Path Renderer', () => {
+    describe('Module 8: SVG Vector Path Renderer', () => {
       it('F8-T1: Initial state has 1 active vector path', () => {
         assert.equal(state.paths.length, 1);
       });
@@ -273,7 +273,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 9: Node Inspector Side Panel', () => {
+    describe('Module 9: Node Inspector Side Panel', () => {
       it('F9-T1: Default selected node is node-player-1', () => {
         assert.equal(state.selectedNodeId, 'node-player-1');
       });
@@ -296,7 +296,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 10: nav_node Action', () => {
+    describe('Module 10: nav_node Action', () => {
       it('F10-T1: SET_ACTION_MODE sets mode to nav_node', () => {
         const s = spatialReducer(state, { type: 'SET_ACTION_MODE', payload: ACTION_MODES.NAV_NODE });
         assert.equal(s.activeActionMode, ACTION_MODES.NAV_NODE);
@@ -337,7 +337,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 11: execute_operation Action', () => {
+    describe('Module 11: execute_operation Action', () => {
       it('F11-T1: SET_ACTION_MODE sets mode to execute_operation', () => {
         const s = spatialReducer(state, { type: 'SET_ACTION_MODE', payload: ACTION_MODES.EXECUTE_OPERATION });
         assert.equal(s.activeActionMode, ACTION_MODES.EXECUTE_OPERATION);
@@ -381,7 +381,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 12: build_plan Action', () => {
+    describe('Module 12: build_plan Action', () => {
       it('F12-T1: ADD_PLAN_WAYPOINT adds waypoint to queue', () => {
         const s = spatialReducer(state, {
           type: 'ADD_PLAN_WAYPOINT',
@@ -421,7 +421,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 13: deploy_node Action', () => {
+    describe('Module 13: deploy_node Action', () => {
       it('F13-T1: DEPLOY_NODE instantiates new support unit', () => {
         const s = spatialReducer(state, {
           type: 'DEPLOY_NODE',
@@ -462,21 +462,21 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 14: Happy-Path Interactive Flow', () => {
-      it('F14-T1: Step 1 - Select Player Node', () => {
+    describe('Module 14: Happy-Path Interactive Flow', () => {
+      it('F14-T1: Screen 1 - Select Player Node', () => {
         const s = spatialReducer(state, { type: 'SELECT_NODE', payload: 'node-player-1' });
         assert.equal(s.selectedNodeId, 'node-player-1');
       });
-      it('F14-T2: Step 2 - Set Action Mode to build_plan', () => {
+      it('F14-T2: Screen 2 - Set Action Mode to build_plan', () => {
         const s = spatialReducer(state, { type: 'SET_ACTION_MODE', payload: ACTION_MODES.BUILD_PLAN });
         assert.equal(s.activeActionMode, ACTION_MODES.BUILD_PLAN);
       });
-      it('F14-T3: Step 3 - Queue Destination Waypoint', () => {
+      it('F14-T3: Screen 3 - Queue Destination Waypoint', () => {
         let s = spatialReducer(state, { type: 'SET_ACTION_MODE', payload: ACTION_MODES.BUILD_PLAN });
         s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 4, y: 3 } } });
         assert.equal(s.planQueue.length, 1);
       });
-      it('F14-T4: Step 4 - Execute Tactical Plan', () => {
+      it('F14-T4: Screen 4 - Execute Tactical Plan', () => {
         let s = spatialReducer(state, { type: 'SET_ACTION_MODE', payload: ACTION_MODES.BUILD_PLAN });
         s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 4, y: 3 } } });
         s = spatialReducer(s, { type: 'EXECUTE_PLAN' });
@@ -484,7 +484,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
         assert.equal(player.gridPos.x, 4);
         assert.equal(s.ap, 2);
       });
-      it('F14-T5: Step 5 - Execute Operation on Enemy from new position', () => {
+      it('F14-T5: Screen 5 - Execute Operation on Enemy from new position', () => {
         let s = spatialReducer(state, { type: 'SET_ACTION_MODE', payload: ACTION_MODES.BUILD_PLAN });
         s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 4, y: 3 } } });
         s = spatialReducer(s, { type: 'EXECUTE_PLAN' });
@@ -498,7 +498,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 15: Preset Scenario Switcher', () => {
+    describe('Module 15: Preset Scenario Switcher', () => {
       it('F15-T1: LOAD_SCENARIO updates currentScenario to CORE_ASSAULT', () => {
         const s = spatialReducer(state, { type: 'LOAD_SCENARIO', payload: SCENARIOS.CORE_ASSAULT });
         assert.equal(s.currentScenario, SCENARIOS.CORE_ASSAULT);
@@ -524,7 +524,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       });
     });
 
-    describe('Feature 16: Visual Polish & Scanline Toggle', () => {
+    describe('Module 16: Visual Polish & Scanline Toggle', () => {
       it('F16-T1: Scanline overlay defaults to true', () => {
         assert.equal(state.scanlinesEnabled, true);
       });
@@ -758,9 +758,9 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
   });
 
   // =========================================================================
-  // TIER 3: CROSS-FEATURE COMBINATIONS (15 Tests)
+  // TIER 3: CROSS-MODULE COMBINATIONS (15 Tests)
   // =========================================================================
-  describe('Tier 3: Cross-Feature Combinations (15 Tests)', () => {
+  describe('Tier 3: Cross-Module Combinations (15 Tests)', () => {
     it('T3-01: Navigating node updates position in inspector and appends terminal log', () => {
       let s = spatialReducer(state, { type: 'SELECT_NODE', payload: 'node-player-1' });
       s = spatialReducer(s, { type: 'NAV_NODE', payload: { nodeId: 'node-player-1', targetPos: { x: 2, y: 4 } } });
@@ -836,7 +836,7 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
       assert.equal(enemy.status, 'alerted');
     });
 
-    it('T3-09: Multi-step plan execution updates position, clears plan queue, and logs execution', () => {
+    it('T3-09: Multi-screen plan execution updates position, clears plan queue, and logs execution', () => {
       let s = spatialReducer(state, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 2, y: 4 } } });
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 2, y: 5 } } });
       s = spatialReducer(s, { type: 'EXECUTE_PLAN' });
@@ -904,33 +904,33 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
   describe('Tier 4: Real-World Scenarios (5 Full Scenarios)', () => {
 
     it('T4-S1: Tactical Operation "Data Heist" (Full E2E Flow)', () => {
-      // Step 1: Load Data Heist Scenario
+      // Screen 1: Load Data Heist Scenario
       let s = spatialReducer(state, { type: 'LOAD_SCENARIO', payload: SCENARIOS.DATA_HEIST });
       assert.equal(s.currentScenario, SCENARIOS.DATA_HEIST);
 
-      // Step 2: Select Hacker Core Alpha player
+      // Screen 2: Select Hacker Core Alpha player
       s = spatialReducer(s, { type: 'SELECT_NODE', payload: 'node-player-1' });
 
-      // Step 3: Build tactical plan to move towards NPC Intel Terminal at (4,7)
+      // Screen 3: Build tactical plan to move towards NPC Intel Terminal at (4,7)
       s = spatialReducer(s, { type: 'SET_ACTION_MODE', payload: ACTION_MODES.BUILD_PLAN });
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 2, y: 5 } } }); // dist 2
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 4, y: 5 } } }); // dist 2
 
-      // Step 4: Execute plan (cost 4 AP)
+      // Screen 4: Execute plan (cost 4 AP)
       s = spatialReducer(s, { type: 'EXECUTE_PLAN' });
       assert.equal(s.ap, 0);
       let player = s.nodes.find(n => n.id === 'node-player-1');
       assert.equal(player.gridRef, 'E6'); // (4,5)
 
-      // Step 5: End Turn to recover AP
+      // Screen 5: End Turn to recover AP
       s = spatialReducer(s, { type: 'END_TURN' });
       assert.equal(s.ap, 4);
 
-      // Step 6: Move 2 cells to E8 (4,7) adjacent to NPC Intel Node
+      // Screen 6: Move 2 cells to E8 (4,7) adjacent to NPC Intel Node
       s = spatialReducer(s, { type: 'NAV_NODE', payload: { nodeId: 'node-player-1', targetPos: { x: 4, y: 7 } } });
       assert.equal(s.ap, 2);
 
-      // Step 7: Interact with NPC Intel Node to extract payload
+      // Screen 7: Interact with NPC Intel Node to extract payload
       s = spatialReducer(s, { type: 'EXECUTE_OPERATION', payload: { sourceNodeId: 'node-player-1', targetNodeId: 'node-npc-1', operationType: 'extract' } });
       assert.equal(s.ap, 0);
       assert.ok(s.extractedIntel.includes('CYBER_KEY_V2'));
@@ -939,25 +939,25 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
     });
 
     it('T4-S2: Firewall Boss Counter-Attack ("Perimeter Breach")', () => {
-      // Step 1: Start at Perimeter Breach
+      // Screen 1: Start at Perimeter Breach
       let s = state;
       assert.equal(s.currentScenario, SCENARIOS.PERIMETER_BREACH);
 
-      // Step 2: Move player to (3,3) within Firewall Sentinel threat radius
+      // Screen 2: Move player to (3,3) within Firewall Sentinel threat radius
       s = spatialReducer(s, { type: 'NAV_NODE', payload: { nodeId: 'node-player-1', targetPos: { x: 3, y: 3 } } });
       let enemy = s.nodes.find(n => n.id === 'node-enemy-1');
       assert.equal(enemy.status, 'alerted');
 
-      // Step 3: Deploy Support Relay node at (2,3) to provide cover (cost 2 AP)
+      // Screen 3: Deploy Support Relay node at (2,3) to provide cover (cost 2 AP)
       s = spatialReducer(s, { type: 'DEPLOY_NODE', payload: { unitType: 'Support Relay Alpha', targetPos: { x: 2, y: 3 } } });
       assert.equal(s.ap, 1);
       assert.equal(s.nodes.length, 4);
 
-      // Step 4: End turn to reset AP
+      // Screen 4: End turn to reset AP
       s = spatialReducer(s, { type: 'END_TURN' });
       assert.equal(s.ap, 4);
 
-      // Step 5: Execute hack operation on Firewall Sentinel (dist 3 from 3,3 to 6,3)
+      // Screen 5: Execute hack operation on Firewall Sentinel (dist 3 from 3,3 to 6,3)
       s = spatialReducer(s, { type: 'EXECUTE_OPERATION', payload: { sourceNodeId: 'node-player-1', targetNodeId: 'node-enemy-1' } });
       enemy = s.nodes.find(n => n.id === 'node-enemy-1');
       assert.equal(enemy.stats.hp, 75);
@@ -965,25 +965,25 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
     });
 
     it('T4-S3: Multi-Turn Resource & AP Exhaustion ("Core Assault")', () => {
-      // Step 1: Load Core Assault scenario
+      // Screen 1: Load Core Assault scenario
       let s = spatialReducer(state, { type: 'LOAD_SCENARIO', payload: SCENARIOS.CORE_ASSAULT });
 
-      // Step 2: Exhaust AP (Nav 2 cells to (4,3) = 2 AP, Execute operation on enemy (6,3) = 2 AP)
+      // Screen 2: Exhaust AP (Nav 2 cells to (4,3) = 2 AP, Execute operation on enemy (6,3) = 2 AP)
       s = spatialReducer(s, { type: 'NAV_NODE', payload: { nodeId: 'node-player-1', targetPos: { x: 4, y: 3 } } });
       s = spatialReducer(s, { type: 'EXECUTE_OPERATION', payload: { sourceNodeId: 'node-player-1', targetNodeId: 'node-enemy-1' } });
       assert.equal(s.ap, 0);
 
-      // Step 3: Attempting further action fails due to 0 AP
+      // Screen 3: Attempting further action fails due to 0 AP
       s = spatialReducer(s, { type: 'NAV_NODE', payload: { nodeId: 'node-player-1', targetPos: { x: 5, y: 3 } } });
       assert.equal(s.ap, 0);
       assert.equal(s.nodes.find(n => n.id === 'node-player-1').gridPos.x, 4);
 
-      // Step 4: End turn restores AP
+      // Screen 4: End turn restores AP
       s = spatialReducer(s, { type: 'END_TURN' });
       assert.equal(s.ap, 4);
       assert.equal(s.turn, 2);
 
-      // Step 5: Execute another operation to deal damage
+      // Screen 5: Execute another operation to deal damage
       s = spatialReducer(s, { type: 'EXECUTE_OPERATION', payload: { sourceNodeId: 'node-player-1', targetNodeId: 'node-enemy-1' } });
       const enemy = s.nodes.find(n => n.id === 'node-enemy-1');
       assert.equal(enemy.stats.hp, 50);
@@ -992,19 +992,19 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
     it('T4-S4: High-Density Path Planning & Cancellation', () => {
       let s = state;
 
-      // Step 1: Build 4-waypoint plan queue
+      // Screen 1: Build 4-waypoint plan queue
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 2, y: 4 } } });
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 3, y: 4 } } });
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 3, y: 5 } } });
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 4, y: 5 } } });
       assert.equal(s.planQueue.length, 4);
 
-      // Step 2: User decides to cancel plan
+      // Screen 2: User decides to cancel plan
       s = spatialReducer(s, { type: 'CLEAR_PLAN' });
       assert.equal(s.planQueue.length, 0);
       assert.equal(s.ap, 4); // AP intact
 
-      // Step 3: User builds new 2-waypoint plan and executes
+      // Screen 3: User builds new 2-waypoint plan and executes
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 2, y: 5 } } });
       s = spatialReducer(s, { type: 'ADD_PLAN_WAYPOINT', payload: { nodeOrPos: { x: 3, y: 5 } } });
       s = spatialReducer(s, { type: 'EXECUTE_PLAN' });
@@ -1016,25 +1016,25 @@ describe('Spatial Interaction Requirement-Driven E2E Test Suite', () => {
     it('T4-S5: Full System UI Polish & Settings Stress Test', () => {
       let s = state;
 
-      // Step 1: Configure user display & audio settings
+      // Screen 1: Configure user display & audio settings
       s = spatialReducer(s, { type: 'TOGGLE_SCANLINES' }); // scanlines false
       s = spatialReducer(s, { type: 'TOGGLE_AUDIO' });     // audioMuted true
       assert.equal(s.scanlinesEnabled, false);
       assert.equal(s.audioMuted, true);
 
-      // Step 2: Generate 30 rapid action events
+      // Screen 2: Generate 30 rapid action events
       for (let i = 0; i < 15; i++) {
         s = spatialReducer(s, { type: 'NAV_NODE', payload: { nodeId: 'node-player-1', targetPos: { x: 2, y: 3 } } });
         s = spatialReducer(s, { type: 'END_TURN' });
       }
       assert.ok(s.terminalLogs.length >= 30);
 
-      // Step 3: Switch through all scenarios
+      // Screen 3: Switch through all scenarios
       s = spatialReducer(s, { type: 'LOAD_SCENARIO', payload: SCENARIOS.PERIMETER_BREACH });
       s = spatialReducer(s, { type: 'LOAD_SCENARIO', payload: SCENARIOS.CORE_ASSAULT });
       s = spatialReducer(s, { type: 'LOAD_SCENARIO', payload: SCENARIOS.DATA_HEIST });
 
-      // Step 4: Verify scanline and audio settings preserved
+      // Screen 4: Verify scanline and audio settings preserved
       assert.equal(s.scanlinesEnabled, false);
       assert.equal(s.audioMuted, true);
       assert.equal(s.currentScenario, SCENARIOS.DATA_HEIST);

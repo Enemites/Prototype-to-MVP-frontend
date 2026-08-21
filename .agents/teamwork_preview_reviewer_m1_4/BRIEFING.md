@@ -14,7 +14,7 @@ Perform independent review and adversarial critical evaluation for Milestone M1 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
 - Check for integrity violations (hardcoded tests, facade implementations, shortcuts, self-certifying work)
-- Verify code structure, Cyberpunk HUD design compliance, CRT scanline overlay, terminal console features, state reducer exports in `src/types/spatial.js`, build results, and test runner execution
+- Verify code structure, Cyberpunk HUD design compliance, CRT scanline overlay, terminal console modules, state reducer exports in `src/types/spatial.js`, build results, and test runner execution
 
 ## Current Parent
 - Conversation ID: 98ec07bd-df07-4235-b7a7-e3a4d65678cf
@@ -26,7 +26,7 @@ Perform independent review and adversarial critical evaluation for Milestone M1 
   - `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\PROJECT.md`
   - `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\test_spatial_interaction` (all source, styles, components, types, tests, build config)
 - **Interface contracts**: `PROJECT.md` / `ORIGINAL_REQUEST.md`
-- **Review criteria**: Correctness, completeness, Cyberpunk HUD compliance, CRT overlay, terminal console features, state reducer exports, integrity, build & test passing.
+- **Review criteria**: Correctness, completeness, Cyberpunk HUD compliance, CRT overlay, terminal console modules, state reducer exports, integrity, build & test passing.
 
 ## Review Checklist
 - **Items reviewed**:

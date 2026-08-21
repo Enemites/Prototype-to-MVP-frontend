@@ -40,7 +40,7 @@ Backend (Node.js + Express)
    MongoDB Database
 ```
 
-## ✨ Features
+## ✨ Modules
 
 - **Profile Calibration** - Psychometric assessment (English & Bahasa Indonesia)
 - **Problem Arena** - AI-generated real-world business problems (5m Quick / 15m Standard)
@@ -75,9 +75,9 @@ Untuk development tanpa Docker, lihat [README-SETUP.md](README-SETUP.md#developm
 ## 🤝 Contributing
 
 1. Fork repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
+2. Create module branch (`git checkout -b module/amazing-module`)
+3. Commit changes (`git commit -m 'Add amazing module'`)
+4. Push to branch (`git push origin module/amazing-module`)
 5. Open Pull Request
 
 Workflows otomatis akan run CI tests untuk setiap PR.

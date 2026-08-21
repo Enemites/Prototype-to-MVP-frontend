@@ -24,7 +24,7 @@ describe('Empirical Challenger M3 Stress Test Suite', () => {
   });
 
   describe('1. AP Budget Constraints & Depletion Handling', () => {
-    it('ST-AP-01: Step-by-step AP depletion from 4 -> 3 -> 1 -> 0', () => {
+    it('ST-AP-01: Screen-by-screen AP depletion from 4 -> 3 -> 1 -> 0', () => {
       // 1-cell nav: 4 AP -> 3 AP
       state = spatialReducer(state, {
         type: 'NAV_NODE',

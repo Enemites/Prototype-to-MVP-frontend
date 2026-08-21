@@ -103,7 +103,7 @@
 
 ---
 
-## 4. Conclusion & Step-by-Step Worker Implementation Plan
+## 4. Conclusion & Screen-by-Screen Worker Implementation Plan
 
 ### Targeted File Tree
 ```
@@ -129,15 +129,15 @@ test_spatial_interaction/
 │           └── TerminalLog.jsx
 ```
 
-### Detailed Implementation Steps for Worker
+### Detailed Implementation Screens for Worker
 
-#### Step 1: Project & Dependency Setup
+#### Screen 1: Project & Dependency Setup
 1. Create directory `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\test_spatial_interaction`.
 2. Write `package.json` with dependencies (`react`, `react-dom`, `lucide-react`, `framer-motion`, `clsx`, `tailwind-merge`) and devDependencies (`vite`, `@vitejs/plugin-react`, `tailwindcss`, `postcss`, `autoprefixer`).
 3. Run `npm install` inside `test_spatial_interaction`.
 4. Create `vite.config.js`, `postcss.config.js`, `tailwind.config.js`, and `index.html`.
 
-#### Step 2: Cyberpunk Styling & Theme Engine
+#### Screen 2: Cyberpunk Styling & Theme Engine
 1. Configure `tailwind.config.js` with custom colors (`cyber-dark`, `cyber-cyan`, `cyber-pink`, `cyber-green`, `cyber-amber`, `cyber-panel`), custom box-shadow glows, and monospace font families.
 2. In `src/index.css`, add:
    - `@tailwind base; @tailwind components; @tailwind utilities;`
@@ -146,20 +146,20 @@ test_spatial_interaction/
    - Cyberpunk corner bracket styles `.cyber-corner-tl`, `.cyber-corner-tr`, `.cyber-corner-bl`, `.cyber-corner-br`.
    - Glowing text and panel border utility classes.
 
-#### Step 3: Sound Synthesizer Engine (`src/audio/soundEngine.js`)
+#### Screen 3: Sound Synthesizer Engine (`src/audio/soundEngine.js`)
 1. Implement single `AudioContext` reference with lazy initialization.
 2. Add mute state variable and toggle function.
 3. Export synthesizer sound triggers (`playHoverTick`, `playClick`, `playTargetLock`, `playEnergyHum`, `playSuccessChord`, `playError`).
 
-#### Step 4: Types & Mock Data
+#### Screen 4: Types & Mock Data
 1. `src/types/spatial.js`: Define data contracts for `SpatialNode`, `SpatialPath`, action types, and log levels.
 2. `src/mock/spatialData.js`: Export initial system logs, initial player node state, and scenario metadata ("Perimeter Breach").
 
-#### Step 5: HUD Shell Components
+#### Screen 5: HUD Shell Components
 1. `src/components/HUD/HeaderHUD.jsx`: Build the top status bar with live clock, scenario label, AP blocks gauge, CRT scanline toggle, and Audio sound toggle.
 2. `src/components/HUD/TerminalLog.jsx`: Build sci-fi log window with severity colors, filter buttons, auto-scroll, clear log action, and blinking cursor.
 
-#### Step 6: Master Frame App (`src/App.jsx` & `src/main.jsx`)
+#### Screen 6: Master Frame App (`src/App.jsx` & `src/main.jsx`)
 1. In `src/App.jsx`: Integrate dark canvas background, optional CRT scanlines overlay, Header HUD, Spatial Canvas placeholder box (ready for M2), Terminal Console log, and sound feedback event listeners on interactive elements.
 2. In `src/main.jsx`: Mount `App` into `index.html`.
 
@@ -172,7 +172,7 @@ test_spatial_interaction/
    - Run `npm run build` inside `test_spatial_interaction` to verify zero build or syntax errors.
 2. **Runtime Verification**:
    - Run `npm run dev` and ensure Vite dev server starts without error.
-3. **UI & Feature Checklist**:
+3. **UI & Module Checklist**:
    - Check dark mode `#0b0f19` canvas and neon grid background.
    - Check Header HUD displaying scenario title, live clock, AP blocks, audio toggle, and CRT scanline toggle.
    - Check CRT scanline overlay toggles on/off when clicking the CRT button.

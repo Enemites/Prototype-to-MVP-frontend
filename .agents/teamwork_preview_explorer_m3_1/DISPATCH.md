@@ -17,13 +17,13 @@
 2. Investigate the codebase in `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\test_spatial_interaction`:
    - `src/types/spatial.js`: state reducer and action dispatch contracts (`NAV_NODE`, `EXECUTE_OPERATION`, `ADD_PLAN_WAYPOINT`, `EXECUTE_PLAN`, `DEPLOY_NODE`)
    - `src/components/HUD/ActionPanel.jsx`: interactive action buttons (`nav_node`, `execute_operation`, `build_plan`, `deploy_node`)
-   - `src/components/Modals/PlanOverlay.jsx`: multi-step route planning queue & execution modal
+   - `src/components/Modals/PlanOverlay.jsx`: multi-screen route planning queue & execution modal
    - `src/components/Modals/DeployModal.jsx`: new unit instantiation modal
    - `src/App.jsx` & `src/components/Canvas/SpatialCanvas.jsx`: Canvas click handling, active action modes, state integration
    - `src/tests/spatial.test.js`: existing unit & E2E tests for M3 actions
 3. Formulate a comprehensive implementation strategy for Worker M3 covering:
    - Action mode selection and state transitions
-   - `nav_node`: selecting target cell/node, calculating path, animating node movement step-by-step, deducting AP
+   - `nav_node`: selecting target cell/node, calculating path, animating node movement screen-by-screen, deducting AP
    - `execute_operation`: selecting target node, laser/beam attack animation, HP reduction, system log entry
    - `build_plan`: queuing multi-waypoint routes, AP cost calculation preview, plan execution sequence
    - `deploy_node`: opening deploy modal, selecting unit type (Drone/Relay), instantiating unit on valid grid position

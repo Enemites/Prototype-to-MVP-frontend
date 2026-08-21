@@ -13,35 +13,35 @@ The E2E Test Writer (Track `E2E_M1`) has completed the design, implementation, a
 
 ---
 
-## 1. Feature Coverage Matrix (Tier 1: 80 Tests)
+## 1. Module Coverage Matrix (Tier 1: 80 Tests)
 
-All 16 features listed in `PROJECT.md § Feature Inventory` are covered with at least **5 dedicated test cases per feature**:
+All 16 modules listed in `PROJECT.md § Module Inventory` are covered with at least **5 dedicated test cases per module**:
 
-| # | Feature | Test Suite Section | Implemented Tests | Status |
+| # | Module | Test Suite Section | Implemented Tests | Status |
 |---|---------|-------------------|-------------------|--------|
-| 1 | HUD Shell & Header | `Feature 1: HUD Shell & Header` | F1-T1 .. F1-T5 (5 Tests) | **PASS** ✅ |
-| 2 | Web Audio Synthesizer | `Feature 2: Web Audio Synthesizer` | F2-T1 .. F2-T5 (5 Tests) | **PASS** ✅ |
-| 3 | System Terminal Console | `Feature 3: System Terminal Console` | F3-T1 .. F3-T5 (5 Tests) | **PASS** ✅ |
-| 4 | Spatial Area Grid Canvas | `Feature 4: Spatial Area Grid Canvas` | F4-T1 .. F4-T5 (5 Tests) | **PASS** ✅ |
-| 5 | Player Node Entity System | `Feature 5: Player Node Entity System` | F5-T1 .. F5-T5 (5 Tests) | **PASS** ✅ |
-| 6 | Enemy Node Entity System | `Feature 6: Enemy Node Entity System` | F6-T1 .. F6-T5 (5 Tests) | **PASS** ✅ |
-| 7 | NPC Node Entity System | `Feature 7: NPC Node Entity System` | F7-T1 .. F7-T5 (5 Tests) | **PASS** ✅ |
-| 8 | SVG Vector Path Renderer | `Feature 8: SVG Vector Path Renderer` | F8-T1 .. F8-T5 (5 Tests) | **PASS** ✅ |
-| 9 | Node Inspector Side Panel | `Feature 9: Node Inspector Side Panel` | F9-T1 .. F9-T5 (5 Tests) | **PASS** ✅ |
-| 10 | `nav_node` Action | `Feature 10: nav_node Action` | F10-T1 .. F10-T5 (5 Tests) | **PASS** ✅ |
-| 11 | `execute_operation` Action | `Feature 11: execute_operation Action` | F11-T1 .. F11-T5 (5 Tests) | **PASS** ✅ |
-| 12 | `build_plan` Action | `Feature 12: build_plan Action` | F12-T1 .. F12-T5 (5 Tests) | **PASS** ✅ |
-| 13 | `deploy_node` Action | `Feature 13: deploy_node Action` | F13-T1 .. F13-T5 (5 Tests) | **PASS** ✅ |
-| 14 | Happy-Path Interactive Flow | `Feature 14: Happy-Path Interactive Flow` | F14-T1 .. F14-T5 (5 Tests) | **PASS** ✅ |
-| 15 | Preset Scenario Switcher | `Feature 15: Preset Scenario Switcher` | F15-T1 .. F15-T5 (5 Tests) | **PASS** ✅ |
-| 16 | Visual Polish & Scanline Toggle | `Feature 16: Visual Polish & Scanline Toggle` | F16-T1 .. F16-T5 (5 Tests) | **PASS** ✅ |
+| 1 | HUD Shell & Header | `Module 1: HUD Shell & Header` | F1-T1 .. F1-T5 (5 Tests) | **PASS** ✅ |
+| 2 | Web Audio Synthesizer | `Module 2: Web Audio Synthesizer` | F2-T1 .. F2-T5 (5 Tests) | **PASS** ✅ |
+| 3 | System Terminal Console | `Module 3: System Terminal Console` | F3-T1 .. F3-T5 (5 Tests) | **PASS** ✅ |
+| 4 | Spatial Area Grid Canvas | `Module 4: Spatial Area Grid Canvas` | F4-T1 .. F4-T5 (5 Tests) | **PASS** ✅ |
+| 5 | Player Node Entity System | `Module 5: Player Node Entity System` | F5-T1 .. F5-T5 (5 Tests) | **PASS** ✅ |
+| 6 | Enemy Node Entity System | `Module 6: Enemy Node Entity System` | F6-T1 .. F6-T5 (5 Tests) | **PASS** ✅ |
+| 7 | NPC Node Entity System | `Module 7: NPC Node Entity System` | F7-T1 .. F7-T5 (5 Tests) | **PASS** ✅ |
+| 8 | SVG Vector Path Renderer | `Module 8: SVG Vector Path Renderer` | F8-T1 .. F8-T5 (5 Tests) | **PASS** ✅ |
+| 9 | Node Inspector Side Panel | `Module 9: Node Inspector Side Panel` | F9-T1 .. F9-T5 (5 Tests) | **PASS** ✅ |
+| 10 | `nav_node` Action | `Module 10: nav_node Action` | F10-T1 .. F10-T5 (5 Tests) | **PASS** ✅ |
+| 11 | `execute_operation` Action | `Module 11: execute_operation Action` | F11-T1 .. F11-T5 (5 Tests) | **PASS** ✅ |
+| 12 | `build_plan` Action | `Module 12: build_plan Action` | F12-T1 .. F12-T5 (5 Tests) | **PASS** ✅ |
+| 13 | `deploy_node` Action | `Module 13: deploy_node Action` | F13-T1 .. F13-T5 (5 Tests) | **PASS** ✅ |
+| 14 | Happy-Path Interactive Flow | `Module 14: Happy-Path Interactive Flow` | F14-T1 .. F14-T5 (5 Tests) | **PASS** ✅ |
+| 15 | Preset Scenario Switcher | `Module 15: Preset Scenario Switcher` | F15-T1 .. F15-T5 (5 Tests) | **PASS** ✅ |
+| 16 | Visual Polish & Scanline Toggle | `Module 16: Visual Polish & Scanline Toggle` | F16-T1 .. F16-T5 (5 Tests) | **PASS** ✅ |
 
 ---
 
 ## 2. 4-Tier Test Breakdown
 
-### Tier 1: Feature Coverage (80 Tests)
-- Direct verification of happy-path behavior, state structures, AP deduction, action dispatches, and interface contracts for all 16 features.
+### Tier 1: Module Coverage (80 Tests)
+- Direct verification of happy-path behavior, state structures, AP deduction, action dispatches, and interface contracts for all 16 modules.
 
 ### Tier 2: Boundary & Edge Cases (25 Tests)
 - Grid min (0,0) and max (9,9) bounds navigation.
@@ -53,7 +53,7 @@ All 16 features listed in `PROJECT.md § Feature Inventory` are covered with at 
 - Empty plan execution safety & waypoints deduplication.
 - Rapid scanline toggle stress testing & unknown action handling.
 
-### Tier 3: Cross-Feature Integration (15 Tests)
+### Tier 3: Cross-Module Integration (15 Tests)
 - Grid navigation updating Node Inspector position & appending terminal console logs.
 - Executing attack updating HUD AP, Enemy HP in Inspector, SVG path overlay, and console logs.
 - Deploying support relay unit updating Spatial Canvas entity list, HUD count, and opening Inspector drawer.
@@ -68,7 +68,7 @@ All 16 features listed in `PROJECT.md § Feature Inventory` are covered with at 
 3. **Scenario 3: Multi-Turn Resource & AP Exhaustion ("Core Assault")**
    - Exhausts all 4 AP in single turn -> Verifies action button lockdown -> Passes turn -> Restores AP to 4 -> Executes follow-up operation.
 4. **Scenario 4: High-Density Path Planning & Cancellation**
-   - Queues 4-waypoint multi-step route -> Cancels plan -> Verifies AP cost preview reset -> Re-plans 2-step route and executes cleanly.
+   - Queues 4-waypoint multi-screen route -> Cancels plan -> Verifies AP cost preview reset -> Re-plans 2-screen route and executes cleanly.
 5. **Scenario 5: Full System UI Polish & Settings Stress Test**
    - Toggles CRT scanlines OFF and audio sound OFF -> Generates 30 rapid action dispatches -> Switches across all 3 scenarios -> Verifies settings persistence.
 
@@ -88,9 +88,9 @@ Total Tests Executed: 141
 Passed:               141 ✅
 Failed:               0 ❌
 Tier Breakdown:
- - Tier 1: Feature Coverage      (80 Tests across 16 features)
+ - Tier 1: Module Coverage      (80 Tests across 16 modules)
  - Tier 2: Boundary & Edge Cases (25 Tests)
- - Tier 3: Cross-Feature Integration (15 Tests)
+ - Tier 3: Cross-Module Integration (15 Tests)
  - Tier 4: Real-World E2E Scenarios (5 Scenarios)
 ===================================================================
 ```

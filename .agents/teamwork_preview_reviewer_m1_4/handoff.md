@@ -17,9 +17,9 @@ Direct observations and evidence collected during independent evaluation:
   - Command: `node src/tests/e2e_runner.js` (Node.js Native Test Runner `node:test`)
   - Result: 125 test assertions / 141 executed test cases passed, 0 failed, 0 skipped.
   - Breakdown:
-    - Tier 1: Feature Coverage (80 tests across 16 features) — PASS
+    - Tier 1: Module Coverage (80 tests across 16 modules) — PASS
     - Tier 2: Boundary & Edge Cases (25 tests) — PASS
-    - Tier 3: Cross-Feature Integration (15 tests) — PASS
+    - Tier 3: Cross-Module Integration (15 tests) — PASS
     - Tier 4: Real-World E2E Scenarios (5 full scenarios) — PASS
 - **Codebase Integrity & Exports**:
   - `src/types/spatial.js`: Exports `spatialReducer`, `INITIAL_STATE`, `NODE_TYPES`, `LOG_LEVELS`, `ACTION_MODES`, `GRID_SIZE`, `SCENARIOS`, `gridPosToRef`, `posToGridRef`, `gridRefToPos`, and `manhattanDistance`. Implements real state transition logic for `NAV_NODE`, `EXECUTE_OPERATION`, `ADD_PLAN_WAYPOINT`, `CLEAR_PLAN`, `EXECUTE_PLAN`, `DEPLOY_NODE`, `LOAD_SCENARIO`, `END_TURN`, `TOGGLE_AUDIO`, `TOGGLE_SCANLINES`, `CLEAR_TERMINAL`.

@@ -66,11 +66,11 @@
 
 ## 2. Logic Chain
 
-1. **Step 1 (Build Verification)**: `npm run build` completes with exit code 0, confirming Vite configuration, JSX parsing, Tailwind styling, and React 18 production bundling function cleanly.
-2. **Step 2 (Sound Engine & UI Assets Verification)**: `verify_m1.js` passed 53/53 assertions, empirically confirming that `soundEngine` default and named exports work properly and all M1 HUD shell assets exist.
-3. **Step 3 (E2E Test Runner Verification)**: Running `node src/tests/e2e_runner.js` fails immediately with an uncaught ESM `SyntaxError` due to missing module exports in `src/types/spatial.js`.
-4. **Step 4 (Impact Assessment)**: `PROJECT.md` defines milestone `E2E_M1` as an active requirement for M1 ("Comprehensive unit/component/integration test suite covering Tiers 1-4"). An unexecutable test suite due to broken imports violates M1 completion criteria.
-5. **Step 5 (Verdict Determination)**: Because `e2e_runner.js` fails with a fatal error, the verdict is **`REQUEST_CHANGES`**.
+1. **Screen 1 (Build Verification)**: `npm run build` completes with exit code 0, confirming Vite configuration, JSX parsing, Tailwind styling, and React 18 production bundling function cleanly.
+2. **Screen 2 (Sound Engine & UI Assets Verification)**: `verify_m1.js` passed 53/53 assertions, empirically confirming that `soundEngine` default and named exports work properly and all M1 HUD shell assets exist.
+3. **Screen 3 (E2E Test Runner Verification)**: Running `node src/tests/e2e_runner.js` fails immediately with an uncaught ESM `SyntaxError` due to missing module exports in `src/types/spatial.js`.
+4. **Screen 4 (Impact Assessment)**: `PROJECT.md` defines milestone `E2E_M1` as an active requirement for M1 ("Comprehensive unit/component/integration test suite covering Tiers 1-4"). An unexecutable test suite due to broken imports violates M1 completion criteria.
+5. **Screen 5 (Verdict Determination)**: Because `e2e_runner.js` fails with a fatal error, the verdict is **`REQUEST_CHANGES`**.
 
 ---
 
@@ -103,7 +103,7 @@
 
 ---
 
-## 5. Conclusion & Actionable Next Steps
+## 5. Conclusion & Actionable Next Screens
 
 - **Verdict**: **`REQUEST_CHANGES`**
 - **Actionable Remediation**:

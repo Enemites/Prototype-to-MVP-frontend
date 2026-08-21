@@ -161,7 +161,7 @@ export default function Layout({ children, currentPageName }) {
         {/* Mobile Menu Dropdown */}
         <div
           className={cn(
-            "absolute top-full left-4 right-4 overflow-hidden transition-all duration-100 [transition-timing-function:steps(5,end)]",
+            "absolute top-full left-4 right-4 overflow-hidden transition-all duration-100 [transition-timing-function:screens(5,end)]",
             mobileMenuOpen
               ? "max-h-[460px] opacity-100"
               : "max-h-0 opacity-0"

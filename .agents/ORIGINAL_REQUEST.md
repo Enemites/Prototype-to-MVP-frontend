@@ -8,7 +8,7 @@
 > Status: Ready for launch — awaiting user approval
 > Goal: Craft prompt → get user approval → delegate to teamwork_preview
 
-Build a visually stunning, game-like UI mockup for the "Spatial Interaction" feature in an EdTech PBL simulation. The UI must focus on aesthetics, a Cyberpunk/Sci-Fi strategy game HUD (dark mode, neon colors, grid overlays), and interactive buttons/elements, without requiring complex backend logic.
+Build a visually stunning, game-like UI mockup for the "Spatial Interaction" module in an EdTech PBL simulation. The UI must focus on aesthetics, a Cyberpunk/Sci-Fi strategy game HUD (dark mode, neon colors, grid overlays), and interactive buttons/elements, without requiring complex backend logic.
 
 Working directory: `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\test_spatial_interaction`
 Integrity mode: development
@@ -18,7 +18,7 @@ Integrity mode: development
 ### R1. Base UI and Aesthetics
 Implement a standalone React application (initialized via Vite) with a Cyberpunk/Sci-Fi strategy game HUD aesthetic. This includes dark mode, neon accents, grid overlays, smooth animations, and premium styling suitable for an EdTech PBL simulation.
 
-### R2. Feature Visualization
+### R2. Module Visualization
 Based on the Confluence document for "Spatial Interaction" (Page ID: 39354453), the UI must visualize the spatial flow. The core elements to include in the visual layout are:
 - **Area**: A spatial canvas with a grid or freeform map.
 - **Nodes**: Entities like Player, Enemy, and NPC on the map.

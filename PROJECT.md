@@ -6,8 +6,8 @@
 - **State Management**: Standalone React state (`useReducer` / `useState`) managing Nodes, Paths, Action Mode, Selected Entity, Energy/AP, Terminal Logs, and Plan Queue.
 - **Rendering**: HTML5 / SVG layered Spatial Canvas for vector route connections, animated energy pulses, and tactical grid positioning.
 
-## Feature Inventory
-| # | Feature | Description | Milestone | Source |
+## Module Inventory
+| # | Module | Description | Milestone | Source |
 |---|---------|-------------|-----------|--------|
 | 1 | HUD Shell & Header | Tactical frame, top status header (Scenario, Energy/AP, Turn phase, Clock) | M1 | Survey R1 |
 | 2 | Web Audio Synthesizer | Web Audio API oscillator synth for hover ticks, target lock, energy hums, success chords | M1 | Survey UX |
@@ -20,7 +20,7 @@
 | 9 | Node Inspector Side Panel | Cyberpunk slide-out drawer detailing stats, status, lore, and action triggers | M2 | Survey Spec |
 | 10 | `nav_node` Action | Select target cell/node, calculate path, animate movement, deduct AP | M3 | Survey R2 |
 | 11 | `execute_operation` Action | Execute hack/attack operation on target node with energy laser animation & log entry | M3 | Survey R2 |
-| 12 | `build_plan` Action | Multi-step tactical route planner queuing sequential waypoints & AP cost preview | M3 | Survey R2 |
+| 12 | `build_plan` Action | Multi-screen tactical route planner queuing sequential waypoints & AP cost preview | M3 | Survey R2 |
 | 13 | `deploy_node` Action | Instantiate new support unit (Drone/Relay) on valid adjacent grid cell | M3 | Survey R2 |
 | 14 | Happy-Path Interactive Flow | End-to-end interactive sequence: Select Player -> build_plan -> Dest -> Execute | M3 | Survey Criteria |
 | 15 | Preset Scenario Switcher | Quick scenario switcher ("Perimeter Breach", "Core Assault", "Data Heist") | M4 | Survey Spec |
@@ -57,7 +57,7 @@ test_spatial_interaction/
 │   │   │   ├── NodeEntity.jsx   # Tactical node component
 │   │   │   └── PathOverlay.jsx  # SVG vector path lines & animated pulses
 │   │   └── Modals/
-│   │       ├── PlanOverlay.jsx  # Multi-step plan execution modal
+│   │       ├── PlanOverlay.jsx  # Multi-screen plan execution modal
 │   │       └── DeployModal.jsx  # Unit selection modal
 │   └── tests/
 │       ├── spatial.test.js      # E2E test cases

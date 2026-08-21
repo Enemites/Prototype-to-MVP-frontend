@@ -1,7 +1,7 @@
 # BRIEFING — 2026-08-09T08:15:32Z
 
 ## Mission
-Analyze Milestone M2 scope (Spatial Canvas & Node Entities) in target project `test_spatial_interaction` and prepare an exhaustive component structure, props specification, state integration model, and step-by-step implementation plan for Worker M2.
+Analyze Milestone M2 scope (Spatial Canvas & Node Entities) in target project `test_spatial_interaction` and prepare an exhaustive component structure, props specification, state integration model, and screen-by-screen implementation plan for Worker M2.
 
 ## 🔒 My Identity
 - Archetype: Teamwork explorer
@@ -32,7 +32,7 @@ Analyze Milestone M2 scope (Spatial Canvas & Node Entities) in target project `t
 - **Unexplored areas**: None. Scope fully analyzed.
 
 ## Key Decisions Made
-- Established 5-step implementation plan for Worker M2.
+- Established 5-screen implementation plan for Worker M2.
 - Specified precise props, state integration, and layout contracts for all 4 components.
 
 ## Artifact Index

@@ -73,7 +73,7 @@
 
 1. **Build Validation**: Running `npm run build` compiles Vite assets and Tailwind CSS without error, confirming production bundle integrity for M1 UI components.
 2. **Test Suite Failure**: Running `node src/tests/e2e_runner.js` attempts to load `src/tests/spatial.test.js`. Node's ESM loader immediately throws a fatal `SyntaxError` at module resolution stage because `spatial.test.js` imports non-existent exports (`INITIAL_STATE`, `SCENARIOS`, `spatialReducer`, `gridPosToRef`, `manhattanDistance`) from `src/types/spatial.js`.
-3. **Core Feature Logic Verification**:
+3. **Core Module Logic Verification**:
    - CRT toggle state logic in `App.jsx` and `HeaderHUD.jsx` correctly controls scanline CSS overlay visibility.
    - Sound synthesizer mute logic in `soundEngine.js` correctly toggles mute state and suppresses Web Audio API calls.
    - Terminal log array handling in `App.jsx` and `TerminalLog.jsx` correctly maintains log immutability, filtering, auto-scrolling, and log clearing.

@@ -2,7 +2,7 @@
 
 Last visited: 2026-08-09T15:23:35+07:00
 
-## Steps Completed
+## Screens Completed
 - [x] Initialized BRIEFING.md and progress log.
 - [ ] Read ORIGINAL_REQUEST.md, PROJECT.md, and Worker M3 handoff.md.
 - [ ] Inspect source code of ActionPanel, PlanOverlay, DeployModal, App.jsx, and spatial.js.

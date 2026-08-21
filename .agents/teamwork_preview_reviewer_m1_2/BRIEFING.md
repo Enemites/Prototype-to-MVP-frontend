@@ -23,7 +23,7 @@ Independently review Milestone M1 (Project Setup & Cyberpunk HUD Shell) implemen
 ## Review Scope
 - **Files to review**: `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\test_spatial_interaction`
 - **Interface contracts**: `PROJECT.md`, `ORIGINAL_REQUEST.md`
-- **Review criteria**: Cyberpunk HUD design compliance, CRT scanline overlay, terminal log filtering/clearing features, code structure, build output, component modularity, responsiveness/accessibility, security/integrity.
+- **Review criteria**: Cyberpunk HUD design compliance, CRT scanline overlay, terminal log filtering/clearing modules, code structure, build output, component modularity, responsiveness/accessibility, security/integrity.
 
 ## Review Checklist
 - **Items reviewed**: `App.jsx`, `HeaderHUD.jsx`, `TerminalLog.jsx`, `soundEngine.js`, `spatialData.js`, `spatial.js`, `index.css`, `tailwind.config.js`, `spatial.test.js`, `e2e_runner.js`, `npm run build`

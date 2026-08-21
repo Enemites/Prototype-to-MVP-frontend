@@ -7,7 +7,7 @@ Target project path: c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\
 
 Task:
 1. Read ORIGINAL_REQUEST.md, PROJECT.md, and code in test_spatial_interaction.
-2. Independently evaluate code structure, Cyberpunk HUD design compliance, CRT scanline overlay, terminal console filtering/clearing features, and build output.
+2. Independently evaluate code structure, Cyberpunk HUD design compliance, CRT scanline overlay, terminal console filtering/clearing modules, and build output.
 3. Determine your verdict (APPROVE or REQUEST_CHANGES).
 4. Write your review report to c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\.agents\teamwork_preview_reviewer_m1_2\handoff.md.
 5. Send a completion message back to parent with your verdict and a link to handoff.md.

@@ -136,7 +136,7 @@ export default function Login() {
                                 </label>
                                 <div className="relative">
                                     <div className={cn(
-                                        "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:steps(4,end)]",
+                                        "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:screens(4,end)]",
                                         focused === 'name' ? "text-ink-1 -translate-x-0.5" : "text-ink-3"
                                     )}>
                                         <UserRound className="w-5 h-5" />
@@ -160,7 +160,7 @@ export default function Login() {
                             </label>
                             <div className="relative">
                                 <div className={cn(
-                                    "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:steps(4,end)]",
+                                    "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:screens(4,end)]",
                                     focused === 'email' ? "text-ink-1 -translate-x-0.5" : "text-ink-3"
                                 )}>
                                         <Mail className="w-5 h-5" />
@@ -184,7 +184,7 @@ export default function Login() {
                             </label>
                             <div className="relative">
                                 <div className={cn(
-                                    "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:steps(4,end)]",
+                                    "absolute left-4 top-1/2 -translate-y-1/2 transition-transform duration-100 [transition-timing-function:screens(4,end)]",
                                     focused === 'password' ? "text-ink-1 -translate-x-0.5" : "text-ink-3"
                                 )}>
                                         <Lock className="w-5 h-5" />

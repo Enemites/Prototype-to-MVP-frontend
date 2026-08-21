@@ -26,7 +26,7 @@
 
 ---
 
-## 3. Pending Decisions & Concrete Next Steps for Successor
+## 3. Pending Decisions & Concrete Next Screens for Successor
 
 1. **Milestone M2 Gate Verification**:
    - Dispatch the M2 Verification Gate team (2 Reviewers, 2 Challengers, 1 Forensic Auditor).
@@ -44,7 +44,7 @@
 ## 4. Key Artifact Index
 
 - `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\.agents\ORIGINAL_REQUEST.md` — Authoritative verbatim user request
-- `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\PROJECT.md` — Global architecture, feature inventory, code layout, milestone table
+- `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\PROJECT.md` — Global architecture, module inventory, code layout, milestone table
 - `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\TEST_INFRA.md` — Test suite infrastructure specification
 - `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\TEST_READY.md` — Test readiness report (141 tests, 100% pass rate)
 - `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\.agents\orchestrator\GATE_STATUS.md` — Structured gate verdicts log

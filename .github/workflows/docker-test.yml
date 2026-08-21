@@ -14,7 +14,7 @@ jobs:
     name: Test Full Stack with Docker Compose
     runs-on: ubuntu-latest
     
-    steps:
+    screens:
     - name: Checkout Frontend
       uses: actions/checkout@v4
       with:

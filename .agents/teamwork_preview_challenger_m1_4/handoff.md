@@ -25,9 +25,9 @@
 - **Failed**: 0 ❌
 - **Duration**: ~358ms
 - **Tier Breakdown**:
-  - **Tier 1: Feature Coverage**: 80 Tests across 16 features (F1 to F16).
+  - **Tier 1: Module Coverage**: 80 Tests across 16 modules (F1 to F16).
   - **Tier 2: Boundary & Edge Cases**: 25 Tests (T2-01 to T2-25).
-  - **Tier 3: Cross-Feature Integration**: 15 Tests (T3-01 to T3-15).
+  - **Tier 3: Cross-Module Integration**: 15 Tests (T3-01 to T3-15).
   - **Tier 4: Real-World Scenarios**: 5 Full End-to-End Scenarios (T4-S1 to T4-S5).
 
 ### 1.3 State Machine Reducer Implementation (`src/types/spatial.js`)
@@ -48,7 +48,7 @@
   - Graceful Fallback: Unknown or empty actions return unchanged state without throw or state corruption.
 
 ### 1.4 Web Audio API Synthesizer (`src/audio/soundEngine.js`)
-- Sound engine features synthesized Web Audio API sound effects: `playHoverTick`, `playClick`, `playTargetLock`, `playEnergyHum`, `playSuccessChord`, and `playError`.
+- Sound engine modules synthesized Web Audio API sound effects: `playHoverTick`, `playClick`, `playTargetLock`, `playEnergyHum`, `playSuccessChord`, and `playError`.
 - State-managed audio muting (`toggleMute()`, `isMuted()`) prevents sound playback when muted.
 - Mute toggle integrated in `HeaderHUD.jsx` with visual feedback (`AUDIO: ON` vs `MUTED`, neon green `#39ff14` vs threat pink `#ff0055`).
 
@@ -66,7 +66,7 @@
 ## 2. Logic Chain
 
 1. **Build Validation**: Running `npm run build` transpiles and bundles the application cleanly with Vite 5.4.21 without warning or syntax error. The resulting bundle (167.88 kB JS, 17.77 kB CSS) confirms component tree integrity and valid import structures.
-2. **Empirical Test Verification**: Running `node src/tests/e2e_runner.js` executes 141 automated opaque-box test cases across 4 tiers. Every single test passes (141/141 PASS). State transitions, boundary bounds (0,0 to 9,9, negative coords, out-of-bound coords), AP deduction, threat radius alert triggers, overkill HP clamping, and multi-step plan route executions operate strictly according to spec.
+2. **Empirical Test Verification**: Running `node src/tests/e2e_runner.js` executes 141 automated opaque-box test cases across 4 tiers. Every single test passes (141/141 PASS). State transitions, boundary bounds (0,0 to 9,9, negative coords, out-of-bound coords), AP deduction, threat radius alert triggers, overkill HP clamping, and multi-screen plan route executions operate strictly according to spec.
 3. **Audio Synth Verification**: Inspection of `soundEngine.js` verifies Web Audio API context handling with fallback for suspended contexts and server-side rendering checks (`typeof window === 'undefined'`). Audio state toggling works predictably in reducer and engine.
 4. **Visual & UI Polish Verification**: Header HUD displays scenario info, live UTC clock, action points gauge, CRT toggle button, and Audio toggle button. CRT scanlines render dynamically depending on state.
 5. **Conclusion Support**: The combination of a zero-error production build, 100% passing E2E test suite (141/141 PASS), robust state machine reducer, working audio synth toggle, scanline overlay toggle, and formatted terminal logging directly fulfills all requirements for M1 Iteration 2 Gate Verification.

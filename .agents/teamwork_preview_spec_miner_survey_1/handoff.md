@@ -1,4 +1,4 @@
-# SPECIFICATION SURVEY REPORT: SPATIAL INTERACTION FEATURE
+# SPECIFICATION SURVEY REPORT: SPATIAL INTERACTION MODULE
 
 **Target Project**: `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\test_spatial_interaction`  
 **Confluence Reference**: Page ID 39354453 ("Spatial Interaction")  
@@ -12,9 +12,9 @@
 
 Direct observations from `ORIGINAL_REQUEST.md` and workspace inspection:
 1. **Goal & Context**:
-   > "Build a visually stunning, game-like UI mockup for the 'Spatial Interaction' feature in an EdTech PBL simulation. The UI must focus on aesthetics, a Cyberpunk/Sci-Fi strategy game HUD (dark mode, neon colors, grid overlays), and interactive buttons/elements, without requiring complex backend logic." (`ORIGINAL_REQUEST.md` lines 11–13)
+   > "Build a visually stunning, game-like UI mockup for the 'Spatial Interaction' module in an EdTech PBL simulation. The UI must focus on aesthetics, a Cyberpunk/Sci-Fi strategy game HUD (dark mode, neon colors, grid overlays), and interactive buttons/elements, without requiring complex backend logic." (`ORIGINAL_REQUEST.md` lines 11–13)
 
-2. **Core Feature Visualization Requirements (R2)**:
+2. **Core Module Visualization Requirements (R2)**:
    > - **Area**: A spatial canvas with a grid or freeform map.
    > - **Nodes**: Entities like Player, Enemy, and NPC on the map.
    > - **Paths**: Visual connections or routes.
@@ -32,7 +32,7 @@ Direct observations from `ORIGINAL_REQUEST.md` and workspace inspection:
 
 ## 2. Logic Chain
 
-From the requirements in `ORIGINAL_REQUEST.md` and Confluence Page 39354453, the "Spatial Interaction" feature transforms problem-solving in PBL into a tactical spatial map where students navigate, analyze, plan, and deploy counter-measures against cyber threats or system obstacles.
+From the requirements in `ORIGINAL_REQUEST.md` and Confluence Page 39354453, the "Spatial Interaction" module transforms problem-solving in PBL into a tactical spatial map where students navigate, analyze, plan, and deploy counter-measures against cyber threats or system obstacles.
 
 ### Deconstructed Architecture & Component Hierarchy
 ```
@@ -132,9 +132,9 @@ Each action button in the HUD action panel maps directly to a discrete tactical 
 
 ---
 
-## 4. Features Discovered
+## 4. Modules Discovered
 
-| # | Category | Feature | Description | Inputs | Outputs | Error Behavior | Discovered Via |
+| # | Category | Module | Description | Inputs | Outputs | Error Behavior | Discovered Via |
 |---|----------|---------|-------------|--------|---------|----------------|----------------|
 | 1 | HUD Shell | Cyberpunk Tactical HUD Frame | Outer frame with neon accents, scanlines, crosshairs, and live clock/turn status. | Toggle settings (scanlines CRT effect) | Visual HUD shell, status header | Graceful fallback if window resized | `ORIGINAL_REQUEST.md` R1 |
 | 2 | Canvas | Spatial Area Grid Canvas | 10x10 or freeform grid map with zoom/pan and coordinate labels (A1..J10). | Mouse click, drag, scroll zoom | Interactive grid canvas render | Clamps zoom level (0.5x to 2.0x) | `ORIGINAL_REQUEST.md` R2 |
@@ -144,7 +144,7 @@ Each action button in the HUD action panel maps directly to a discrete tactical 
 | 6 | Visual Connection | Path Renderer | Dynamic SVG vector paths (animated dash glow) connecting active/planned nodes. | `fromNodeId`, `toNodeId`, path type | Curved/segmented glowing line | Conceals path if node hidden by fog | `ORIGINAL_REQUEST.md` R2 |
 | 7 | Action Control | `nav_node` Action | Select target destination to move player node with path calculation & movement animation. | Destination cell click | Animated node movement, AP deduction | Rejects movement if out of AP or blocked | `ORIGINAL_REQUEST.md` R2 |
 | 8 | Action Control | `execute_operation` Action | Execute offensive or data action (Override, Purge, Hack) on target node with visual beam. | Target node click + selected skill | Laser/particle animation, HP reduction, log entry | Displays "Target Out of Range" alert | `ORIGINAL_REQUEST.md` R2 |
-| 9 | Action Control | `build_plan` Action | Multi-step strategic planning mode queuing sequential moves and operations. | Sequential cell/node selection | Multi-segment route overlay, plan execution bar | Warns if total plan exceeds AP limit | `ORIGINAL_REQUEST.md` R2 |
+| 9 | Action Control | `build_plan` Action | Multi-screen strategic planning mode queuing sequential moves and operations. | Sequential cell/node selection | Multi-segment route overlay, plan execution bar | Warns if total plan exceeds AP limit | `ORIGINAL_REQUEST.md` R2 |
 | 10 | Action Control | `deploy_node` Action | Instantiate a new support unit (Drone/Relay) on valid empty grid cell. | Deployment slot selection + target cell | New node entity rendered, resource deducted | Disables placement on occupied/invalid cells | `ORIGINAL_REQUEST.md` R2 |
 | 11 | HUD Panel | Node Inspector & Stats Drawer | Slide-out side panel showing detailed attributes, lore, and action history for selected node. | Active node state | Detailed node stats, status indicators, action buttons | Displays default summary when no node selected | Spec Discovery |
 | 12 | HUD Panel | System Terminal Console | Sci-Fi terminal log output displaying real-time events, combat results, and system messages. | Action dispatch events | Scrolling neon log text entries | Auto-scrolls to latest line | Spec Discovery |
@@ -154,12 +154,12 @@ Each action button in the HUD action panel maps directly to a discrete tactical 
 
 ## 5. Edge Cases
 
-| # | Feature | Input | Observed Behavior |
+| # | Module | Input | Observed Behavior |
 |---|---------|-------|-------------------|
 | 1 | `nav_node` | Click destination cell when AP = 0 | Displays "INSUFFICIENT ACTION POINTS" neon toast warning; movement blocked. |
 | 2 | `nav_node` | Click obstacle cell (occupied by enemy node) | Calculates alternative route or displays "PATH BLOCKED" indicator. |
 | 3 | `execute_operation` | Target an enemy outside attack range | Displays "TARGET OUT OF RANGE (Max Range: 3)" alert with range circle highlighted. |
-| 4 | `build_plan` | Add waypoints exceeding max AP capacity | Highlights excess waypoint in red neon; disables "Execute Plan" button until step removed. |
+| 4 | `build_plan` | Add waypoints exceeding max AP capacity | Highlights excess waypoint in red neon; disables "Execute Plan" button until screen removed. |
 | 5 | `deploy_node` | Click an already occupied cell or invalid grid zone | Highlights cell with red crosshair indicator and prevents unit instantiation. |
 | 6 | Grid Canvas | Rapidly click multiple nodes during movement animation | Locks user input during animation sequence playback (`ANIMATING` state) to prevent state corruption. |
 | 7 | System Log | Terminal receives over 100 log events | Auto-prunes older log lines to maintain optimal rendering performance. |
@@ -171,19 +171,19 @@ Each action button in the HUD action panel maps directly to a discrete tactical 
 
 1. **Confluence Access**: Confluence API access requires Atlassian cloud authentication; all requirements have been extracted directly from the primary specification (`ORIGINAL_REQUEST.md`) and cross-checked with the project design system (`src/index.css`).
 2. **Frontend Standalone Constraint**: As mandated by R3, no real network calls, backend servers, or external databases are to be called. All state transitions must be held in local React state (`useState` / `useReducer`).
-3. **No Unprobed Features**: All core actions (`nav_node`, `execute_operation`, `build_plan`, `deploy_node`), map elements, nodes, paths, state transitions, and edge cases have been fully enumerated.
+3. **No Unprobed Modules**: All core actions (`nav_node`, `execute_operation`, `build_plan`, `deploy_node`), map elements, nodes, paths, state transitions, and edge cases have been fully enumerated.
 
 ---
 
 ## 7. Conclusion
 
-The specification survey for "Spatial Interaction" is complete. The system requirements, component hierarchy, mock data structures, 13 core features, 4 action controls, and 8 edge cases are fully defined. Implementers can directly reference Section 3 for TypeScript data contracts and Section 4 for feature delivery scope.
+The specification survey for "Spatial Interaction" is complete. The system requirements, component hierarchy, mock data structures, 13 core modules, 4 action controls, and 8 edge cases are fully defined. Implementers can directly reference Section 3 for TypeScript data contracts and Section 4 for module delivery scope.
 
 ---
 
 ## 8. Verification Method
 
-To verify layout, features, and code compliance:
+To verify layout, modules, and code compliance:
 1. **Mock Data Integrity Check**: Verify that `mockSpatialData.js` or `spatialState.js` contains valid `nodes`, `paths`, and `actions` conforming to Section 3 interfaces.
 2. **UI & Aesthetic Check**: Run `npm run dev` in `test_spatial_interaction` and verify:
    - Cyberpunk dark theme (`#0b0f19`), neon cyan/rose accents, grid overlay.

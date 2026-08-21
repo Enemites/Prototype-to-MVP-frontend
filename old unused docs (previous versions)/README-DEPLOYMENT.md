@@ -76,7 +76,7 @@ MONGODB_URI=mongodb://mongodb:27017/prototype-mvp
 
 Dapatkan Comet API key dari: https://www.cometapi.com
 
-## Features
+## Modules
 
 ### 1. Profile Calibration
 - Multi-language support (EN/ID)
@@ -183,7 +183,7 @@ docker-compose logs mongodb
 - Check Comet API quota
 - Review error logs
 
-## Next Steps
+## Next Screens
 
 1. **Authentication**: Implement JWT-based auth
 2. **Frontend API Migration**: Replace base44 calls dengan REST API

@@ -62,14 +62,14 @@
    - Guides user to select target cell on 10x10 Spatial Canvas.
    - Dispatches `DEPLOY_NODE` action with selected unit type and cell coordinates.
 
-5. **Interactive Happy-Path Flow (`Feature 14`)**:
+5. **Interactive Happy-Path Flow (`Module 14`)**:
    - Connects user interactions into an intuitive flow:
-     - **Step 1**: Select Player Node (`Hacker Core Alpha`).
-     - **Step 2**: Click `BUILD PLAN` -> Open `PlanOverlay`.
-     - **Step 3**: Click Canvas grid cells (e.g. `C4` -> `E4` -> `E6`) -> `ADD_PLAN_WAYPOINT`.
-     - **Step 4**: Preview route cost (4 AP) -> Click "EXECUTE ROUTE PLAN" -> `EXECUTE_PLAN`. Player moves, AP reduces to 0, console logs route.
-     - **Step 5**: Click "END TURN" -> AP restores to 4/4.
-     - **Step 6**: Click `EXEC OPER` -> Select target node (`Firewall Sentinel` or `Intel Terminal`) -> Laser animation & damage/extraction.
+     - **Screen 1**: Select Player Node (`Hacker Core Alpha`).
+     - **Screen 2**: Click `BUILD PLAN` -> Open `PlanOverlay`.
+     - **Screen 3**: Click Canvas grid cells (e.g. `C4` -> `E4` -> `E6`) -> `ADD_PLAN_WAYPOINT`.
+     - **Screen 4**: Preview route cost (4 AP) -> Click "EXECUTE ROUTE PLAN" -> `EXECUTE_PLAN`. Player moves, AP reduces to 0, console logs route.
+     - **Screen 5**: Click "END TURN" -> AP restores to 4/4.
+     - **Screen 6**: Click `EXEC OPER` -> Select target node (`Firewall Sentinel` or `Intel Terminal`) -> Laser animation & damage/extraction.
 
 ---
 
@@ -92,7 +92,7 @@ test_spatial_interaction/
 │   │   ├── HUD/
 │   │   │   └── ActionPanel.jsx    [NEW] Dedicated action toolbar
 │   │   └── Modals/
-│   │       ├── PlanOverlay.jsx    [NEW] Multi-step plan execution modal
+│   │       ├── PlanOverlay.jsx    [NEW] Multi-screen plan execution modal
 │   │       └── DeployModal.jsx    [NEW] Support unit instantiation modal
 │   └── App.jsx                    [MODIFY] Integrate ActionPanel, PlanOverlay, DeployModal & Laser animation
 ```

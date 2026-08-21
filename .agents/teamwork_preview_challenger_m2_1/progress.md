@@ -2,7 +2,7 @@
 
 Last visited: 2026-08-09T15:19:47Z
 
-## Steps Completed
+## Screens Completed
 - [x] Received dispatch and initialized BRIEFING.md
 - [x] Inspect M2 components (`SpatialCanvas.jsx`, `PathOverlay.jsx`, `NodeEntity.jsx`, `NodeInspector.jsx`)
 - [x] Run `node src/tests/e2e_runner.js` (141/141 passed) and `npm run build` (vite build success) inside `test_spatial_interaction`

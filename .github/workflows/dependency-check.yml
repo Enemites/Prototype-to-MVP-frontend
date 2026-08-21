@@ -10,7 +10,7 @@ jobs:
     name: Check for outdated dependencies
     runs-on: ubuntu-latest
     
-    steps:
+    screens:
     - name: Checkout code
       uses: actions/checkout@v4
       

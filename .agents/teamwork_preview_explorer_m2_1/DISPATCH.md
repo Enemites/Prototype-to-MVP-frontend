@@ -12,6 +12,6 @@ Task:
    - Node Entity components (src/components/Canvas/NodeEntity.jsx) for Player Core Alpha (#00f0ff), Enemy Sentinel (#ff0055 with red threat radius circle), NPC Intel Terminal (#39ff14), and Support Drones.
    - SVG Vector Path Overlay component (src/components/Canvas/PathOverlay.jsx) drawing curved/segmented glowing lines connecting nodes with animated dash pulses (stroke-dashoffset).
    - Node Inspector Side Drawer (src/components/HUD/NodeInspector.jsx) showing detailed stats (HP, AP, attack, defense, range, status), lore, and quick action triggers.
-3. Formulate the precise component structure, props, state integration, and step-by-step implementation plan for Worker M2.
+3. Formulate the precise component structure, props, state integration, and screen-by-screen implementation plan for Worker M2.
 4. Write your implementation plan and handoff report to c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\.agents\teamwork_preview_explorer_m2_1\handoff.md.
 5. Send a completion message back to parent with a link to handoff.md.

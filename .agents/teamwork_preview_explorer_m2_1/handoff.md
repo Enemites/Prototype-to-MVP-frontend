@@ -110,7 +110,7 @@ From the observations above, the design and implementation logic for M2 is estab
   - `paths`: Array of active paths.
   - `planQueue`: Array of waypoints `{x, y}`.
   - `selectedNodeId`: Currently selected player node.
-- **SVG Features**:
+- **SVG Modules**:
   - `pointer-events-none absolute inset-0 z-10 w-full h-full`.
   - SVG `<defs>` block defining neon drop-shadow filters (`glow-cyan`, `glow-red`, `glow-amber`).
   - Active routes (`nav_route`): Quadratic curve (`M x1 y1 Q cx cy x2 y2`) with cyan stroke (`#00f0ff`), `strokeDasharray="6 6"`, and CSS animation `strokeDashoffset` creating energy pulses.
@@ -148,33 +148,33 @@ From the observations above, the design and implementation logic for M2 is estab
 
 ## 4. Conclusion
 
-Milestone M2 has a clear design pattern and interface contract. Worker M2 can execute the step-by-step implementation plan below to complete Milestone M2 cleanly without breaking existing E2E tests.
+Milestone M2 has a clear design pattern and interface contract. Worker M2 can execute the screen-by-screen implementation plan below to complete Milestone M2 cleanly without breaking existing E2E tests.
 
 ### Implementation Plan for Worker M2
 
-1. **Step 1: Create `src/components/Canvas/NodeEntity.jsx`**
+1. **Screen 1: Create `src/components/Canvas/NodeEntity.jsx`**
    - Build entity component supporting `player`, `enemy`, `npc`, and `support` types.
    - Add threat radius SVG/CSS circle visualization for enemy nodes.
    - Add hover sound effects and selection indicators.
 
-2. **Step 2: Create `src/components/Canvas/PathOverlay.jsx`**
+2. **Screen 2: Create `src/components/Canvas/PathOverlay.jsx`**
    - Build SVG overlay with neon drop shadow filters.
    - Implement curved bezier/segmented vector lines with animated `stroke-dashoffset` pulses.
    - Render `planQueue` waypoint connections with numbered waypoint badges.
 
-3. **Step 3: Create `src/components/Canvas/SpatialCanvas.jsx`**
+3. **Screen 3: Create `src/components/Canvas/SpatialCanvas.jsx`**
    - Build 10x10 spatial grid with A1..J10 coordinate labels.
    - Integrate grid cell hover highlights and tooltip coordinates.
    - Mount `PathOverlay` and `NodeEntity` list inside the canvas container.
 
-4. **Step 4: Create `src/components/HUD/NodeInspector.jsx`**
+4. **Screen 4: Create `src/components/HUD/NodeInspector.jsx`**
    - Build cyberpunk side drawer detailing selected node stats, lore, HP progress bar, AP pips, and quick action trigger buttons.
 
-5. **Step 5: Integrate Canvas & Inspector into `src/App.jsx`**
+5. **Screen 5: Integrate Canvas & Inspector into `src/App.jsx`**
    - Wire state management with `useReducer(spatialReducer, INITIAL_STATE)`.
    - Replace placeholder grid in `App.jsx` with `<SpatialCanvas />` and `<NodeInspector />`.
 
-6. **Step 6: Run E2E Test Suite & Verify**
+6. **Screen 6: Run E2E Test Suite & Verify**
    - Execute `node src/tests/e2e_runner.js` to ensure all 141 test cases pass.
 
 ---

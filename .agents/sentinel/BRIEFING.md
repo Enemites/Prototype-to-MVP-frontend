@@ -14,7 +14,7 @@ Record request, launch Project Orchestrator, monitor progress via crons, and aud
 - Victory Audit is MANDATORY before reporting completion
 
 ## User Context
-- **Last user request**: Build Cyberpunk/Sci-Fi UI mockup for "Spatial Interaction" feature in Vite+React project at test_spatial_interaction.
+- **Last user request**: Build Cyberpunk/Sci-Fi UI mockup for "Spatial Interaction" module in Vite+React project at test_spatial_interaction.
 - **Pending clarifications**: none
 - **Delivered results**: none
 

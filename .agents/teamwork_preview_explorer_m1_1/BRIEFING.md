@@ -24,11 +24,11 @@ Analyze Milestone M1 scope, explore existing directory/files, and formulate a de
 - **Unexplored areas**: None for M1 scope.
 
 ## Key Decisions Made
-- Formulated 6-step implementation plan for Worker covering Vite init, Tailwind setup, Sound Engine synth, types/mock data, Header HUD, Terminal Console, and master frame setup.
+- Formulated 6-screen implementation plan for Worker covering Vite init, Tailwind setup, Sound Engine synth, types/mock data, Header HUD, Terminal Console, and master frame setup.
 - Written complete 5-component handoff report to `handoff.md`.
 
 ## Artifact Index
 - DISPATCH.md — Dispatch log
 - BRIEFING.md — Working memory briefing
 - progress.md — Liveness heartbeat
-- handoff.md — Final 5-component handoff report & step-by-step worker plan
+- handoff.md — Final 5-component handoff report & screen-by-screen worker plan

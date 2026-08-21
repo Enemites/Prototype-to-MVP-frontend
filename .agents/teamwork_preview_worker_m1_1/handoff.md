@@ -83,4 +83,4 @@ To independently verify Milestone M1:
    - Header HUD displays scenario title, live UTC clock, AP blocks gauge, CRT scanlines toggle button, and Audio toggle button.
    - CRT overlay toggles on/off upon button click.
    - Web Audio synth triggers sound effects when clicking audio test matrix buttons.
-   - Terminal log displays initial logs with `INFO`/`WARN`/`ALERT`/`SUCCESS` badges, supports filtering/clearing, and features a blinking cursor.
+   - Terminal log displays initial logs with `INFO`/`WARN`/`ALERT`/`SUCCESS` badges, supports filtering/clearing, and modules a blinking cursor.

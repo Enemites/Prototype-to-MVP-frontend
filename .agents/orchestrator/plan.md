@@ -2,7 +2,7 @@
 
 ## Phase 0: Survey & Specification Discovery
 - Spawn 3 Explorers/Spec Miners to survey target directory `test_spatial_interaction`, inspect Confluence page 39354453 if accessible via Atlassian MCP tool, and inspect design guidelines or existing packages/styles.
-- Consolidate feature inventory into `PROJECT.md`.
+- Consolidate module inventory into `PROJECT.md`.
 
 ## Phase 1: Architecture & Decomposition
 - Define project structure, component breakdown, theme tokens (neon cyberpunk design system), state management, and test strategy.

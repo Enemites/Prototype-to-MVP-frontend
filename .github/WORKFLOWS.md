@@ -201,7 +201,7 @@ API_BASE_URL         # API endpoint URL
 BACKEND_TOKEN        # GitHub PAT with repo access
 ```
 
-### Setup Steps
+### Setup Screens
 
 1. **Enable GitHub Actions:**
    - Repo → Settings → Actions → General
@@ -236,7 +236,7 @@ Tambahkan ke README.md:
 
 ## 🔧 Troubleshooting
 
-### Workflow gagal di step "Build Docker"
+### Workflow gagal di screen "Build Docker"
 - Check Dockerfile syntax
 - Check build context path
 - Review logs di GitHub Actions tab

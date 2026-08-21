@@ -1,7 +1,7 @@
 # BRIEFING — 2026-08-09T07:59:48Z
 
 ## Mission
-Survey working directory and codebase environment for Spatial Interaction feature prototype.
+Survey working directory and codebase environment for Spatial Interaction module prototype.
 
 ## 🔒 My Identity
 - Archetype: explorer

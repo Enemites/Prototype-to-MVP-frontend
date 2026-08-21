@@ -59,9 +59,9 @@ async function runTestSuite() {
     console.log(`Passed:               ${totalPassed} ✅`);
     console.log(`Failed:               ${totalFailed} ❌`);
     console.log(`Tier Breakdown:`);
-    console.log(` - Tier 1: Feature Coverage      (80 Tests across 16 features)`);
+    console.log(` - Tier 1: Module Coverage      (80 Tests across 16 modules)`);
     console.log(` - Tier 2: Boundary & Edge Cases (25 Tests)`);
-    console.log(` - Tier 3: Cross-Feature Integration (15 Tests)`);
+    console.log(` - Tier 3: Cross-Module Integration (15 Tests)`);
     console.log(` - Tier 4: Real-World E2E Scenarios (5 Scenarios)`);
     console.log('===================================================================\n');
 

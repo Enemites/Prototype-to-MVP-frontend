@@ -8,8 +8,8 @@
   - Displayed AP cost badges (`1 AP`, `2 AP`, `VAR AP`, `2 AP`) and disabled action triggers when current AP is insufficient.
   - Wired Cyberpunk neon active highlights, glow effects, hover ticks (`soundEngine.playHoverTick`), click audio (`playClick`), target lock (`playTargetLock`), and turn restoration chords (`playSuccessChord`).
 - Created `src/components/Modals/PlanOverlay.jsx`:
-  - Implemented multi-step route planning modal displaying ordered waypoint sequences (e.g. `C4 -> E4 -> E6`).
-  - Added step distance calculation, total accumulated AP cost vs available AP (`ap`), validation banners, and action controls (`EXECUTE ROUTE`, `CLEAR PLAN`, `CANCEL`).
+  - Implemented multi-screen route planning modal displaying ordered waypoint sequences (e.g. `C4 -> E4 -> E6`).
+  - Added screen distance calculation, total accumulated AP cost vs available AP (`ap`), validation banners, and action controls (`EXECUTE ROUTE`, `CLEAR PLAN`, `CANCEL`).
 - Created `src/components/Modals/DeployModal.jsx`:
   - Implemented support unit instantiation modal offering choices: `Drone Relay Alpha` (Support), `Firewall Shield Node` (Defense), and `Intel Probe Unit` (Recon).
   - Displayed unit attributes (HP, Range, Defense, AP cost: 2 AP), blueprint selection cards, and grid target selection guidance.

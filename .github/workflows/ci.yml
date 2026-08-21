@@ -11,7 +11,7 @@ jobs:
     name: Build Frontend
     runs-on: ubuntu-latest
     
-    steps:
+    screens:
     - name: Checkout code
       uses: actions/checkout@v4
       
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     
-    steps:
+    screens:
     - name: Checkout code
       uses: actions/checkout@v4
       

@@ -13,7 +13,7 @@ Orchestrate the implementation of a visually stunning Cyberpunk/Sci-Fi strategy 
 ## 🔒 My Workflow
 - **Pattern**: Project
 - **Scope document**: c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\PROJECT.md
-1. **Decompose**: Survey codebase & specs, build feature inventory, group into milestones.
+1. **Decompose**: Survey codebase & specs, build module inventory, group into milestones.
 2. **Dispatch & Execute**:
    - **Direct (iteration loop)**: Survey -> Assess -> Explorer -> Worker -> Reviewer / Challenger / Auditor -> Gate
 3. **On failure**: Retry -> Replace -> Skip -> Redistribute -> Redesign
@@ -40,7 +40,7 @@ Orchestrate the implementation of a visually stunning Cyberpunk/Sci-Fi strategy 
 
 ## Key Decisions Made
 - Selected Project Pattern with Dual Track (Implementation + E2E Testing).
-- Phase 0 Survey completed. Created PROJECT.md with 17 inventoried features and 5 milestones.
+- Phase 0 Survey completed. Created PROJECT.md with 17 inventoried modules and 5 milestones.
 - Milestone M1 completed & verified cleanly.
 - Milestone M2 Spatial Canvas & Node Entities verified 100% PASS by 5-member gate team (2 Reviewers, 2 Challengers, 1 Auditor CLEAN). Marked M2 DONE in PROJECT.md.
 - Milestone M3 Tactical Actions & State Machine started. Dispatched Explorer `explorer_m3_1`.
@@ -48,7 +48,7 @@ Orchestrate the implementation of a visually stunning Cyberpunk/Sci-Fi strategy 
 ## Team Roster
 | Agent | Type | Work Item | Status | Conv ID |
 |-------|------|-----------|--------|---------|
-| spec_miner_1 | teamwork_preview_spec_miner | Survey Confluence & Feature Spec | completed | 29c39f96-aa2c-4176-b46e-86508572ffb6 |
+| spec_miner_1 | teamwork_preview_spec_miner | Survey Confluence & Module Spec | completed | 29c39f96-aa2c-4176-b46e-86508572ffb6 |
 | explorer_2 | teamwork_preview_explorer | Survey Codebase & Environment | completed | 838b14dc-52c9-4de4-a7e2-f75f288f48f7 |
 | explorer_3 | teamwork_preview_explorer | Survey Cyberpunk HUD & UX | completed | 9fe71283-7e65-4596-b9ee-0dd1bc4a38ad |
 | explorer_m1_1 | teamwork_preview_explorer | M1 Architecture & Strategy Explorer | completed | 3b18e6b2-5979-4c7a-8b39-6b33c5344e91 |
@@ -94,7 +94,7 @@ Orchestrate the implementation of a visually stunning Cyberpunk/Sci-Fi strategy 
 
 ## Artifact Index
 - c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\.agents\ORIGINAL_REQUEST.md — Verbatim user request
-- c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\PROJECT.md — Global project index & feature inventory
+- c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\PROJECT.md — Global project index & module inventory
 - c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\TEST_INFRA.md — E2E Test infrastructure index
 - c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\TEST_READY.md — E2E Test readiness report
 - c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\.agents\orchestrator\GATE_STATUS.md — Gate status log

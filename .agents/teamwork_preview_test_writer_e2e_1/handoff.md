@@ -2,7 +2,7 @@
 
 ## 1. Observation
 - **Original Prompt & Specs**: Read `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\.agents\ORIGINAL_REQUEST.md` and `c:\Users\user\enemites prototype\Prototype-to-MVP-frontend\PROJECT.md`.
-- **Feature Inventory**: `PROJECT.md § Feature Inventory` lists 16 features (HUD Shell, Web Audio Synth, System Terminal Console, Spatial Canvas Grid, Player Node, Enemy Node, NPC Node, SVG Vector Path Renderer, Node Inspector, `nav_node`, `execute_operation`, `build_plan`, `deploy_node`, Happy-Path Flow, Scenario Switcher, Visual Polish & Scanlines).
+- **Module Inventory**: `PROJECT.md § Module Inventory` lists 16 modules (HUD Shell, Web Audio Synth, System Terminal Console, Spatial Canvas Grid, Player Node, Enemy Node, NPC Node, SVG Vector Path Renderer, Node Inspector, `nav_node`, `execute_operation`, `build_plan`, `deploy_node`, Happy-Path Flow, Scenario Switcher, Visual Polish & Scanlines).
 - **Interface Contracts**: Defined in `PROJECT.md § Interface Contracts` (`SpatialNode`, `SpatialPath`, Action types `SELECT_NODE`, `SET_ACTION_MODE`, `NAV_NODE`, `EXECUTE_OPERATION`, `ADD_PLAN_WAYPOINT`, `EXECUTE_PLAN`, `DEPLOY_NODE`, `LOAD_SCENARIO`).
 - **Files Created**:
   1. `test_spatial_interaction/src/types/spatial.js` — Interface contracts, constants, grid helpers, and state reducer.
@@ -21,9 +21,9 @@
   Passed:               141 ✅
   Failed:               0 ❌
   Tier Breakdown:
-   - Tier 1: Feature Coverage      (80 Tests across 16 features)
+   - Tier 1: Module Coverage      (80 Tests across 16 modules)
    - Tier 2: Boundary & Edge Cases (25 Tests)
-   - Tier 3: Cross-Feature Integration (15 Tests)
+   - Tier 3: Cross-Module Integration (15 Tests)
    - Tier 4: Real-World E2E Scenarios (5 Scenarios)
   ===================================================================
   ```
@@ -31,11 +31,11 @@
 ---
 
 ## 2. Logic Chain
-1. **Target Identification**: Based on `PROJECT.md`, the spatial interaction prototype features must be tested using a requirement-driven 4-tier opaque-box approach.
+1. **Target Identification**: Based on `PROJECT.md`, the spatial interaction prototype modules must be tested using a requirement-driven 4-tier opaque-box approach.
 2. **Contract & Reducer Setup**: Created `spatial.js` incorporating data types (`SpatialNode`, `SpatialPath`) and action dispatch handlers (`NAV_NODE`, `EXECUTE_OPERATION`, `BUILD_PLAN`, `DEPLOY_NODE`, `LOAD_SCENARIO`) matching `PROJECT.md § Interface Contracts`.
-3. **Tier 1 Implementation**: Wrote 5 explicit test cases for each of the 16 features (80 total tests), ensuring full feature coverage (Features F1 through F16).
+3. **Tier 1 Implementation**: Wrote 5 explicit test cases for each of the 16 modules (80 total tests), ensuring full module coverage (Modules F1 through F16).
 4. **Tier 2 Implementation**: Wrote 25 edge and boundary test cases testing grid limits (0,0 to 9,9), negative coordinates, 0 AP rejections, 0 HP clamping, deployment cell collisions, and deduplicated waypoints.
-5. **Tier 3 Implementation**: Wrote 15 cross-feature integration test cases validating cross-component state updates (e.g. Navigation updating HUD AP, Inspector position, and Terminal logs simultaneously).
+5. **Tier 3 Implementation**: Wrote 15 cross-module integration test cases validating cross-component state updates (e.g. Navigation updating HUD AP, Inspector position, and Terminal logs simultaneously).
 6. **Tier 4 Implementation**: Wrote 5 real-world tactical scenarios ("Data Heist", "Perimeter Breach", "Core Assault", path planning/cancellation, UI settings stress test).
 7. **Execution & Validation**: Ran `node test_spatial_interaction/src/tests/e2e_runner.js`, resolving distance/AP preconditions to reach a **100% Pass Rate (141/141 passed, 0 failed)**.
 8. **Documentation**: Created `TEST_INFRA.md` and `TEST_READY.md` at project root.

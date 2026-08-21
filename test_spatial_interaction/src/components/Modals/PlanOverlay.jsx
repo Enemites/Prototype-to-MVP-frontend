@@ -38,9 +38,9 @@ export default function PlanOverlay({
 
   let totalCost = 0;
   for (let i = 1; i < sequence.length; i++) {
-    const stepDist = manhattanDistance(sequence[i - 1].pos, sequence[i].pos);
-    sequence[i].dist = stepDist;
-    totalCost += stepDist;
+    const screenDist = manhattanDistance(sequence[i - 1].pos, sequence[i].pos);
+    sequence[i].dist = screenDist;
+    totalCost += screenDist;
   }
 
   const isCostValid = totalCost > 0 && totalCost <= ap;
