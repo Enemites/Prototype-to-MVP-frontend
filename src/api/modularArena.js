@@ -45,8 +45,12 @@ export function arenaError(error) {
   const code = error.response?.data?.error;
   if (code === 'DOMAIN_POLICY_REQUIRED')
     return 'Arena untuk domain ini belum tersedia. Silakan pilih domain lain atau coba kembali nanti.';
-  if (code === 'STATE_ENGINE_DEFERRED')
+  if (
+    ['ENGINE_NOT_CONFIGURED', 'NO_TRANSITION_RULE', 'STATE_ENGINE_DEFERRED'].includes(code)
+  )
     return 'Konfirmasi belum tersedia. Pilihan Anda belum diterapkan.';
+  if (code === 'SCREEN_PROGRESSION_UNAVAILABLE')
+    return 'Kelanjutan layar dan akhir arena belum tersedia. Layar ini belum diselesaikan.';
   return (
     error.response?.data?.errors?.[0]?.message ||
     error.response?.data?.message ||
