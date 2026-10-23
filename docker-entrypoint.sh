@@ -33,6 +33,17 @@ server {
         add_header Cache-Control "no-cache";
     }
 
+    location /api/ {
+        proxy_pass ${API_UPSTREAM:-http://backend:3001};
+        proxy_set_header Host \$host;
+        proxy_set_header Authorization \$http_authorization;
+    }
+    location /ws/ {
+        proxy_pass ${API_UPSTREAM:-http://backend:3001};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
     location /health {
         access_log off;
         return 200 "healthy\n";

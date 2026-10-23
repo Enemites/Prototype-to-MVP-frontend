@@ -1,71 +1,97 @@
-/**
- * ArenaShell — Host Component
- *
- * The arena host system. Renders:
- * - ControlSlot (overlay, z-index 300) — above everything
- * - ExperienceLayer (overlay, z-index 200) — notifications, no layout space
- * - ArenaScreen (entire screen) — Function Flow modules
- */
-
+import { useState } from 'react';
 import { useArena } from './useArena';
 import { ArenaScreen } from './ArenaScreen';
 import { ExperienceLayer } from '../overlays/ExperienceLayer';
 import { ControlSlot } from '../overlays/ControlSlot';
-
-const ArenaLoader = () => (
-  <div className="flex min-h-[60vh] items-center justify-center">
-    <div className="flex flex-col items-center gap-4">
-      <div className="relative h-12 w-12">
-        <div className="absolute inset-0 rounded-full border-2 border-[var(--wire)] animate-ping" />
-        <div className="absolute inset-1 rounded-full border-2 border-t-[var(--acid-lime)] border-r-transparent border-b-transparent border-l-transparent animate-spin" />
-      </div>
-      <span className="text-sm text-[var(--ink-3)] font-mono">Loading arena...</span>
-    </div>
-  </div>
-);
-
-const ArenaComplete = () => (
-  <div className="flex min-h-[60vh] items-center justify-center">
-    <div className="max-w-md rounded-2xl border border-[var(--wire)] bg-[var(--paper-2)] p-8 text-center shadow-[var(--shadow-depth-2)]">
-      <h2 className="text-xl font-semibold text-[var(--ink)]">Arena Complete</h2>
-    </div>
-  </div>
-);
-
-const ArenaAbandoned = () => (
-  <div className="flex min-h-[60vh] items-center justify-center">
-    <div className="max-w-md rounded-2xl border border-[var(--wire)] bg-[var(--paper-2)] p-8 text-center">
-      <h2 className="text-xl font-semibold text-[var(--ink)]">Arena Abandoned</h2>
-    </div>
-  </div>
-);
+import { FlowEditor } from '../flow-editor/FlowEditor';
+import { AssessmentResults } from './AssessmentResults';
 
 export const ArenaShell = ({ arena_instance_id }) => {
-  const { arenaState, currentScreen, submitScreen } = useArena(arena_instance_id);
-
-  if (!arenaState)                       return <ArenaLoader />;
-  if (arenaState.status === 'completed') return <ArenaComplete />;
-  if (arenaState.status === 'abandoned') return <ArenaAbandoned />;
-
+  const arena = useArena(arena_instance_id);
+  const [editor, setEditor] = useState(null);
+  const { arenaState, currentScreen, error, busy, connection } = arena;
+  if (!arenaState)
+    return (
+      <div className="p-8">
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button onClick={() => arena.refresh()}>Coba kembali</button>
+          </>
+        ) : (
+          <p role="status">Memuat arena…</p>
+        )}
+      </div>
+    );
+  if (arenaState.status !== 'active')
+    return (
+      <div className="p-8 space-y-4">
+        <h1>
+          Arena {arenaState.status === 'completed' ? 'selesai' : 'berakhir'}
+        </h1>
+        <AssessmentResults arenaId={arena_instance_id} />
+      </div>
+    );
   return (
     <div className="arena-shell">
-
-      {/* Overlays — tidak mengambil ruang layout */}
+      <p className="px-6 text-sm" role="status">
+        {connection === 'connected'
+          ? 'Terhubung'
+          : connection === 'reconnecting'
+            ? 'Menghubungkan kembali…'
+            : 'Menghubungkan…'}
+      </p>
+      {error && (
+        <p className="px-6" role="alert">
+          {error}
+        </p>
+      )}
       <ControlSlot
         screenId={currentScreen?.screen_id}
         measurementState={arenaState.measurement_state}
       />
       <ExperienceLayer
+        events={arena.events}
         arenaState={arenaState}
-        measurementState={arenaState.measurement_state}
+        currentScreen={currentScreen}
+        onRendered={arena.acknowledgeExperience}
       />
-
-      {/* Seluruh layar = Function Flow */}
-      <ArenaScreen
-        screen={currentScreen}
-        onSubmit={submitScreen}
-      />
-
+      {arena.lastResult?.status === 'applied' && (
+        <section className="mx-auto max-w-5xl p-6" role="status">
+          <h2>Akibat keputusan</h2>
+          {Object.entries(arena.lastResult.state ?? {}).map(([key, value]) => (
+            <p key={key}>
+              {key}: {String(value)}
+            </p>
+          ))}
+        </section>
+      )}
+      {arena.lastResult?.status === 'pending' && (
+        <p className="px-6">Menunggu keputusan yang terkait.</p>
+      )}
+      <div hidden={!!editor}>
+        <ArenaScreen
+          key={currentScreen?.screen_id}
+          screen={currentScreen}
+          onSubmit={arena.submitScreen}
+          busy={busy}
+          onPresented={arena.presented}
+          onComplete={arena.completeScreen}
+          onOpenEditor={setEditor}
+        />
+      </div>
+      {editor && (
+        <FlowEditor
+          key={editor.id}
+          moduleId={editor.id}
+          payload={editor.payload}
+          onCancel={() => setEditor(null)}
+          onSave={(value) => {
+            editor.onSave(value);
+            setEditor(null);
+          }}
+        />
+      )}
     </div>
   );
 };
