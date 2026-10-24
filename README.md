@@ -1,3 +1,16 @@
+---
+created: 2025-12-18
+last_updated: 2026-10-24
+version: 1
+sources:
+  - name: "Modular Arena"
+    url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/8683549
+    confluence_version: 9
+  - name: "Modular Arena — Technical Architecture"
+    url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/13533186
+    confluence_version: 12
+---
+
 # Prototype to MVP Frontend
 
 Platform pembelajaran interaktif yang menggunakan AI untuk generate masalah bisnis real-world dan mengevaluasi solusi user dengan adaptive learning system.
@@ -7,7 +20,7 @@ Platform pembelajaran interaktif yang menggunakan AI untuk generate masalah bisn
 
 ## 🚀 Quick Start
 
-Lihat [QUICKSTART.md](QUICKSTART.md) untuk deployment dengan Docker.
+Lihat [QUICKSTART.md](docs/technical/MODULAR_ARENA_UI_SPEC.md) untuk deployment dengan Docker.
 
 ```bash
 # 1. Setup environment
@@ -22,10 +35,10 @@ docker-compose up -d --build
 
 ## 📚 Documentation
 
-- **[QUICKSTART.md](QUICKSTART.md)** - Panduan tercepat untuk mulai
-- **[DOCKER-GUIDE.md](DOCKER-GUIDE.md)** - Panduan lengkap Docker deployment
-- **[README-SETUP.md](README-SETUP.md)** - Setup guide lengkap
-- **[README-DEPLOYMENT.md](README-DEPLOYMENT.md)** - Production deployment guide
+- **[QUICKSTART.md](docs/technical/MODULAR_ARENA_UI_SPEC.md)** - Panduan tercepat untuk mulai
+- **[DOCKER-GUIDE.md](docs/technical/MODULAR_ARENA_UI_SPEC.md)** - Panduan lengkap Docker deployment
+- **[README-SETUP.md](docs/technical/MODULAR_ARENA_UI_SPEC.md)** - Setup guide lengkap
+- **[README-DEPLOYMENT.md](docs/technical/MODULAR_ARENA_UI_SPEC.md)** - Production deployment guide
 - **[.github/WORKFLOWS.md](.github/WORKFLOWS.md)** - GitHub Actions workflows documentation
 
 ## 🏗️ Architecture
@@ -70,7 +83,7 @@ Backend (Node.js + Express)
 
 ## 🔧 Development
 
-Untuk development tanpa Docker, lihat [README-SETUP.md](README-SETUP.md#development-mode-tanpa-docker).
+Untuk development tanpa Docker, lihat [README-SETUP.md](docs/technical/MODULAR_ARENA_UI_SPEC.md).
 
 ## 🤝 Contributing
 
@@ -93,3 +106,11 @@ Proprietary
 ## 📧 Support
 
 Untuk issues atau pertanyaan, buka GitHub Issue atau review documentation di folder `.github/`.
+
+## Architecture 001 integration
+
+Some older guide names below now link to the maintained modular setup contract because the original guide files are absent from this checkout.
+
+Technical adapters: [MODULAR_ARENA_UI_SPEC](docs/technical/MODULAR_ARENA_UI_SPEC.md), [FUNCTION_FLOW_UI_SPEC](docs/technical/FUNCTION_FLOW_UI_SPEC.md), [CONTROL_UI_SPEC](docs/technical/CONTROL_UI_SPEC.md), [EXPERIENCE_LAYER_UI_SPEC](docs/technical/EXPERIENCE_LAYER_UI_SPEC.md), [EXP_RESULTS_UI_SPEC](docs/technical/EXP_RESULTS_UI_SPEC.md).
+
+The active `/arena` route uses the modular PostgreSQL/Redis backend. Run `npm run build` to verify imports; `docker compose up --build` starts the target stack when Docker is available. Final Confluence domain/lifecycle contracts remain in scope; only the document-specific held designs are excluded. Production readiness depends on the policies/model/evidence recorded in backend traceability.

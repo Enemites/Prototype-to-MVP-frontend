@@ -1,18 +1,20 @@
 import axios from 'axios';
 
 // Ensure API_BASE_URL ends with /api
-const envUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+const envUrl = (
+  import.meta.env.VITE_API_BASE_URL || window.location.origin
+).replace(/\/+$/, '');
 const API_BASE_URL = envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
 
-const apiClient = axios.create({
+export const http = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
   },
-  timeout: 30000
+  timeout: 30000,
 });
 
-apiClient.interceptors.request.use(
+http.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('auth_token');
     if (token) {
@@ -25,7 +27,7 @@ apiClient.interceptors.request.use(
   }
 );
 
-apiClient.interceptors.response.use(
+http.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
@@ -35,6 +37,8 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+const apiClient = http;
 
 export const auth = {
   me: async () => {
@@ -71,11 +75,16 @@ export const auth = {
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && (key.includes('arena') || key.includes('profile') || key.includes('user'))) {
+      if (
+        key &&
+        (key.includes('arena') ||
+          key.includes('profile') ||
+          key.includes('user'))
+      ) {
         keysToRemove.push(key);
       }
     }
-    keysToRemove.forEach(key => localStorage.removeItem(key));
+    keysToRemove.forEach((key) => localStorage.removeItem(key));
   },
 
   redirectToLogin: () => {
@@ -84,7 +93,11 @@ export const auth = {
 
   // Register new user
   register: async (email, password, name) => {
-    const response = await apiClient.post('/auth/register', { email, password, name });
+    const response = await apiClient.post('/auth/register', {
+      email,
+      password,
+      name,
+    });
     const { token, user } = response.data;
     localStorage.setItem('auth_token', token);
     localStorage.setItem('current_user', JSON.stringify(user));
@@ -103,7 +116,7 @@ export const auth = {
   // Legacy setUser (for compatibility during transition)
   setUser: (user) => {
     localStorage.setItem('current_user', JSON.stringify(user));
-  }
+  },
 };
 
 export const entities = {
@@ -128,7 +141,7 @@ export const entities = {
         user_id: user.email,
         email: user.email,
         answers: data,
-        language: data.language
+        language: data.language,
       });
       return response.data;
     },
@@ -142,10 +155,10 @@ export const entities = {
     uploadAvatar: async (imageBase64) => {
       const user = await auth.me();
       const response = await apiClient.post(`/profiles/${user.email}/avatar`, {
-        image: imageBase64
+        image: imageBase64,
       });
       return response.data;
-    }
+    },
   },
 
   Problem: {
@@ -162,10 +175,10 @@ export const entities = {
       const user = await auth.me();
       const response = await apiClient.post('/problems/generate', {
         ...data,
-        user_id: user.email
+        user_id: user.email,
       });
       return response.data;
-    }
+    },
   },
 
   ArenaSession: {
@@ -173,7 +186,7 @@ export const entities = {
       const user = await auth.me();
       const response = await apiClient.post('/arena/start', {
         user_id: user.email,
-        problem_id: data.problem_id
+        problem_id: data.problem_id,
       });
       return response.data;
     },
@@ -181,33 +194,33 @@ export const entities = {
     update: async (id, data) => {
       if (data.status === 'abandoned') {
         const response = await apiClient.post('/arena/abandon', {
-          session_id: id
+          session_id: id,
         });
         return response.data;
       }
       return { id, ...data };
-    }
+    },
   },
 
   Achievement: {
     create: async (data) => {
       return data;
-    }
+    },
   },
 
   Artifact: {
     create: async (data) => {
       return data;
-    }
-  }
+    },
+  },
 };
 
 export const integrations = {
   Core: {
     InvokeLLM: async ({ prompt, response_json_schema }) => {
       return {};
-    }
-  }
+    },
+  },
 };
 
 export const api = {
@@ -218,7 +231,7 @@ export const api = {
         user_id: user.email,
         email: user.email,
         answers,
-        language
+        language,
       });
       return response.data;
     },
@@ -236,7 +249,7 @@ export const api = {
     getLeaderboard: async () => {
       const response = await apiClient.get('/profiles');
       return response.data;
-    }
+    },
   },
 
   problems: {
@@ -245,7 +258,7 @@ export const api = {
       const response = await apiClient.post('/problems/generate', {
         profile,
         customization,
-        user_id: user.email
+        user_id: user.email,
       });
       return response.data;
     },
@@ -253,9 +266,12 @@ export const api = {
     list: async (filters = {}) => {
       const user = await auth.me();
       const queryParams = new URLSearchParams();
-      if (filters.difficulty_min) queryParams.append('difficulty_min', filters.difficulty_min);
-      if (filters.difficulty_max) queryParams.append('difficulty_max', filters.difficulty_max);
-      if (filters.is_active !== undefined) queryParams.append('is_active', filters.is_active);
+      if (filters.difficulty_min)
+        queryParams.append('difficulty_min', filters.difficulty_min);
+      if (filters.difficulty_max)
+        queryParams.append('difficulty_max', filters.difficulty_max);
+      if (filters.is_active !== undefined)
+        queryParams.append('is_active', filters.is_active);
       // Add user_id to filter personalized problems
       queryParams.append('user_id', user.email);
 
@@ -266,7 +282,7 @@ export const api = {
     get: async (problemId) => {
       const response = await apiClient.get(`/problems/${problemId}`);
       return response.data;
-    }
+    },
   },
 
   arena: {
@@ -274,7 +290,7 @@ export const api = {
       const user = await auth.me();
       const response = await apiClient.post('/arena/start', {
         user_id: user.email,
-        problem_id: problemId
+        problem_id: problemId,
       });
       return response.data;
     },
@@ -284,14 +300,14 @@ export const api = {
         session_id: sessionId,
         solution,
         time_elapsed: timeElapsed,
-        ...(metadata && { metadata })
+        ...(metadata && { metadata }),
       });
       return response.data;
     },
 
     abandon: async (sessionId) => {
       const response = await apiClient.post('/arena/abandon', {
-        session_id: sessionId
+        session_id: sessionId,
       });
       return response.data;
     },
@@ -306,7 +322,7 @@ export const api = {
       const response = await apiClient.post('/arena/init-session', {
         session_id: sessionId,
         problem_id: problemId,
-        user_id: userId
+        user_id: userId,
       });
       return response.data;
     },
@@ -314,7 +330,7 @@ export const api = {
     trackKeystroke: async (sessionId, keystrokeData) => {
       const response = await apiClient.post('/arena/track', {
         session_id: sessionId,
-        keystroke_data: keystrokeData
+        keystroke_data: keystrokeData,
       });
       return response.data;
     },
@@ -327,7 +343,7 @@ export const api = {
     respondToIntervention: async (sessionId, responseType) => {
       const response = await apiClient.post('/arena/intervention-response', {
         session_id: sessionId,
-        response_type: responseType
+        response_type: responseType,
       });
       return response.data;
     },
@@ -339,9 +355,11 @@ export const api = {
 
     getMonthlyIndicator: async () => {
       const user = await auth.me();
-      const response = await apiClient.get(`/arena/monthly-indicator/${user.email}`);
+      const response = await apiClient.get(
+        `/arena/monthly-indicator/${user.email}`
+      );
       return response.data;
-    }
+    },
   },
 
   mentor: {
@@ -350,10 +368,10 @@ export const api = {
       const response = await apiClient.post('/mentor/question', {
         user_id: user.email,
         problem_id: problemId,
-        context
+        context,
       });
       return response.data.question;
-    }
+    },
   },
 
   user: {
@@ -365,7 +383,7 @@ export const api = {
     getArtifacts: async (userId) => {
       const response = await apiClient.get(`/user/artifacts/${userId}`);
       return response.data;
-    }
+    },
   },
 
   onboardingArena: {
@@ -376,58 +394,72 @@ export const api = {
         domain,
         language,
         age_group: ageGroup,
-        ...(problemSnapshot ? { problem_snapshot: problemSnapshot } : {})
+        ...(problemSnapshot ? { problem_snapshot: problemSnapshot } : {}),
       });
       return response.data;
     },
 
     generateProblem: async (domain, language, ageGroup, useAI = false) => {
-      const response = await apiClient.post('/onboarding-arena/generate-problem', {
-        domain,
-        language,
-        age_group: ageGroup,
-        use_ai: useAI
-      });
+      const response = await apiClient.post(
+        '/onboarding-arena/generate-problem',
+        {
+          domain,
+          language,
+          age_group: ageGroup,
+          use_ai: useAI,
+        }
+      );
       return response.data;
     },
 
     track: async (sessionId, keystrokeData = {}) => {
       const response = await apiClient.post('/onboarding-arena/track', {
         session_id: sessionId,
-        keystroke_data: keystrokeData
+        keystroke_data: keystrokeData,
       });
       return response.data;
     },
 
     recordDecision: async (sessionId, decision, problemSnapshot = null) => {
-      const response = await apiClient.post('/onboarding-arena/record-decision', {
-        session_id: sessionId,
-        decision,
-        ...(problemSnapshot ? { problem_snapshot: problemSnapshot } : {})
-      });
+      const response = await apiClient.post(
+        '/onboarding-arena/record-decision',
+        {
+          session_id: sessionId,
+          decision,
+          ...(problemSnapshot ? { problem_snapshot: problemSnapshot } : {}),
+        }
+      );
       return response.data;
     },
 
     getNextAction: async (sessionId, language) => {
       const lang = language === 'en' ? 'en' : 'id';
-      const response = await apiClient.get(`/onboarding-arena/next-action/${sessionId}?lang=${lang}`);
+      const response = await apiClient.get(
+        `/onboarding-arena/next-action/${sessionId}?lang=${lang}`
+      );
       return response.data;
     },
 
     respondToIntervention: async (sessionId, responseType) => {
-      const response = await apiClient.post('/onboarding-arena/intervention-response', {
-        session_id: sessionId,
-        response_type: responseType
-      });
+      const response = await apiClient.post(
+        '/onboarding-arena/intervention-response',
+        {
+          session_id: sessionId,
+          response_type: responseType,
+        }
+      );
       return response.data;
     },
 
     getConsequence: async (choiceId, archetypeSignal, language) => {
-      const response = await apiClient.post('/onboarding-arena/get-consequence', {
-        choice_id: choiceId,
-        archetype_signal: archetypeSignal,
-        language
-      });
+      const response = await apiClient.post(
+        '/onboarding-arena/get-consequence',
+        {
+          choice_id: choiceId,
+          archetype_signal: archetypeSignal,
+          language,
+        }
+      );
       return response.data;
     },
 
@@ -440,16 +472,16 @@ export const api = {
         language,
         age_group: ageGroup,
         decisions,
-        name: user.name
+        name: user.name,
       });
       return response.data;
-    }
-  }
+    },
+  },
 };
 
 export default {
   auth,
   entities,
   integrations,
-  api
+  api,
 };

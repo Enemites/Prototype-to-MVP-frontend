@@ -1,79 +1,48 @@
-version: '3.8'
-
 services:
-  mongodb:
-    image: mongo:7
-    container_name: prototype-mvp-mongodb
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_DATABASE: prototype-mvp
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb_data:/data/db
-      - mongodb_config:/data/configdb
-    networks:
-      - prototype-mvp-network
-    healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  backend:
+  schema:
+    extends:
+      file: ../Prototype-to-MVP-backend/docker-compose.yml
+      service: schema
     build:
       context: ../Prototype-to-MVP-backend
-      dockerfile: Dockerfile
-    container_name: prototype-mvp-backend
-    restart: unless-stopped
-    ports:
-      - "3001:3001"
-    environment:
-      NODE_ENV: production
-      PORT: 3001
-      MONGODB_URI: mongodb://mongodb:27017/prototype-mvp
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      OPENAI_BASE_URL: https://api.cometapi.com/v1
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRE: 7d
-      CORS_ORIGIN: http://localhost
-    env_file:
-      - ../Prototype-to-MVP-backend/.env
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    networks:
-      - prototype-mvp-network
-    healthcheck:
-      test: [ "CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/health" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  frontend:
+  postgres:
+    extends:
+      file: ../Prototype-to-MVP-backend/docker-compose.yml
+      service: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../Prototype-to-MVP-backend/db/init:/docker-entrypoint-initdb.d:ro
+  redis:
+    extends:
+      file: ../Prototype-to-MVP-backend/docker-compose.yml
+      service: redis
+  backend:
+    extends:
+      file: ../Prototype-to-MVP-backend/docker-compose.yml
+      service: backend
     build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: prototype-mvp-frontend
-    restart: unless-stopped
+      context: ../Prototype-to-MVP-backend
+    environment:
+      DATABASE_URL: postgresql://enemites:enemites@postgres:5432/enemites
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      schema:
+        condition: service_completed_successfully
+  frontend:
+    build: .
     ports:
       - "127.0.0.1:8080:80"
     depends_on:
       - backend
     networks:
-      - prototype-mvp-network
-    healthcheck:
-      test: [ "CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
+      - app-network
 networks:
-  prototype-mvp-network:
-    driver: bridge
-
+  app-network:
 volumes:
-  mongodb_data:
-    driver: local
-  mongodb_config:
-    driver: local
+  postgres-data:
+  redis-data:
