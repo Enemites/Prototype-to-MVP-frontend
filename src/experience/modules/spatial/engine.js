@@ -6,12 +6,14 @@
 // along paths, region control (the scoreboard), fog, intents, doctrine, and
 // the derived relation graph that the surface filters through lenses.
 
-import { buildTerrain, voronoi, routeGeometry, along, mulberry } from './terrain';
+import { buildLand, buildRoads, buildAreas, viewshed, inView, along, mulberry } from './terrain';
 
 export const LINK_TYPES = ['supply', 'influence', 'threat', 'alliance', 'intel'];
 export const OP_KINDS = ['capture', 'attack', 'defend', 'collect', 'scout', 'partner', 'build', 'repair'];
 const SIDES = ['player', 'enemy', 'npc'];
-const KIND_SPEED = { highway: 1.35, road: 1, rail: 1.5, sea: 0.85, air: 1.6 };
+const KIND_SPEED = { highway: 1.35, road: 1, track: 0.75, rail: 1.5, sea: 0.85, air: 1.6 };
+/** Effective speed on a road: its kind, slowed by how much it climbs. */
+const spd = (e) => (KIND_SPEED[e.kind] ?? 1) * (e.speedK ?? 1);
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -22,32 +24,35 @@ const pt = (at) => ({ x: at[0], y: at[1] });
 const GEO = new WeakMap();
 export function geographyOf(pack) {
   if (GEO.has(pack)) return GEO.get(pack);
-  const W = pack.world?.width ?? 1600;
-  const H = pack.world?.height ?? 1000;
-  const terrain = buildTerrain({ seed: pack.seed ?? 7, archetype: pack.world?.terrain ?? 'continent', regions: pack.regions, width: W, height: H });
-  const vor = voronoi(pack.regions, W, H);
+  const land = buildLand(pack);
   const siteAt = {};
   pack.sites.forEach((x) => {
     const g = pack.regions.find((r) => r.id === x.region);
-    siteAt[x.id] = x.at ? pt(x.at) : pt(g?.at ?? [W / 2, H / 2]);
+    siteAt[x.id] = x.at ? pt(x.at) : pt(g?.at ?? [land.W / 2, land.H / 2]);
   });
-  const edges = {};
-  (pack.paths ?? []).forEach((p, i) => {
-    const id = p.id ?? `e${i}`;
-    const a = siteAt[p.a];
-    const b = siteAt[p.b];
-    if (!a || !b) return;
-    edges[id] = { id, a: p.a, b: p.b, kind: p.kind ?? 'road', name: p.name, geo: routeGeometry(a, b, p.kind ?? 'road', (pack.seed ?? 7) * 97 + i * 13) };
-  });
+  const edges = buildRoads(land, siteAt, pack.paths ?? []);
+  const areas = buildAreas(land, pack.regions, Object.values(siteAt));
   const adj = {};
   Object.values(edges).forEach((e) => {
     (adj[e.a] ??= []).push({ edge: e.id, to: e.b, reverse: false });
     (adj[e.b] ??= []).push({ edge: e.id, to: e.a, reverse: true });
   });
-  const geo = { W, H, terrain, vor, siteAt, edges, adj };
+  const geo = { W: land.W, H: land.H, land, areas, siteAt, edges, adj };
   GEO.set(pack, geo);
   return geo;
 }
+
+/** 0 = day … 1 = night, from the pack clock (or a fixed light for day/step clocks). */
+export function nightOf(pack, t) {
+  if (pack.clock?.format !== 'time') return pack.light ?? 0.35;
+  const hr = (((pack.clock.start ?? 0) + t * (pack.clock.per ?? 1)) % 1440) / 60;
+  if (hr >= 19.5 || hr < 4.5) return 1;
+  if (hr >= 17.5) return (hr - 17.5) / 2;
+  if (hr < 6.5) return 1 - (hr - 4.5) / 2;
+  return 0;
+}
+
+const inWeather = (s, p) => s.weather && Math.hypot(p.x - s.weather.x, p.y - s.weather.y) < s.weather.r;
 
 // ── Setup ──────────────────────────────────────────────────────────────────
 
@@ -55,7 +60,7 @@ export function setupSpatial(pack) {
   const geo = geographyOf(pack);
   const sites = {};
   pack.sites.forEach((x) => {
-    sites[x.id] = { ...x, owner: x.side ?? null, strength: x.strength ?? (x.side ? 60 : 30), maxStrength: x.maxStrength ?? 100, pos: geo.siteAt[x.id], fort: 0, capture: null };
+    sites[x.id] = { ...x, region: x.region ?? geo.areas.regionAt(geo.siteAt[x.id].x, geo.siteAt[x.id].y), owner: x.side ?? null, strength: x.strength ?? (x.side ? 60 : 30), maxStrength: x.maxStrength ?? 100, pos: geo.siteAt[x.id], fort: 0, capture: null };
   });
   const units = {};
   (pack.units ?? []).forEach((u) => (units[u.id] = spawnUnit(pack, geo, u, u.at)));
@@ -125,7 +130,7 @@ export function findRoute(pack, s, from, to, side = 'player') {
       if (done.has(nb.to)) continue;
       const e = geo.edges[nb.edge];
       const hostile = s.sites[nb.to]?.owner && s.sites[nb.to].owner !== side && s.sites[nb.to].owner !== 'npc' ? 1.25 : 1;
-      const w = (e.geo.length / (KIND_SPEED[e.kind] ?? 1)) * hostile;
+      const w = (e.geo.length / spd(e)) * hostile;
       const nd = D[u] + w;
       if (D[nb.to] == null || nd < D[nb.to]) {
         D[nb.to] = nd;
@@ -168,13 +173,13 @@ export function previewRoute(pack, s, unitId, to) {
     const e = geo.edges[u.leg.edge];
     const pts = Array.from({ length: 9 }, (_, i) => along(e.geo, u.leg.frac + ((1 - u.leg.frac) * i) / 8, u.leg.reverse));
     segments.push({ pts, risky: pts.map((p) => riskAt(pack, s, p, u.side)) });
-    len += (1 - u.leg.frac) * e.geo.length / (KIND_SPEED[e.kind] ?? 1);
+    len += (1 - u.leg.frac) * e.geo.length / spd(e);
   }
   for (const l of legs) {
     const e = geo.edges[l.edge];
     const pts = Array.from({ length: 13 }, (_, i) => along(e.geo, i / 12, l.reverse));
     segments.push({ pts, risky: pts.map((p) => riskAt(pack, s, p, u.side)) });
-    len += e.geo.length / (KIND_SPEED[e.kind] ?? 1);
+    len += e.geo.length / spd(e);
   }
   return { ticks: Math.max(1, Math.ceil(len / u.speed)), segments, legs };
 }
@@ -260,9 +265,18 @@ export function control(pack, s) {
 // ── Fog ────────────────────────────────────────────────────────────────────
 
 export function sensors(s) {
+  return s.views ?? [];
+}
+
+/** Every player sensor sees as far as its range, the night and the weather
+ *  allow — and no further than the ridges around it. */
+function computeViews(pack, s) {
+  const land = geographyOf(pack).land;
+  const k = 1 - 0.3 * (s.night ?? 0);
   const out = [];
-  for (const u of Object.values(s.units)) if (u.side === 'player' && !u.dead) out.push({ x: u.pos.x, y: u.pos.y, r: u.sensor * (u.scouting ? 1.8 : 1), id: u.id });
-  for (const x of Object.values(s.sites)) if (x.owner === 'player') out.push({ x: x.pos.x, y: x.pos.y, r: x.sensor ?? 95, id: x.id });
+  const add = (id, p, r) => out.push({ id, ...viewshed(land, p.x, p.y, r * k * (inWeather(s, p) ? 0.7 : 1)) });
+  for (const u of Object.values(s.units)) if (u.side === 'player' && !u.dead) add(u.id, u.pos, u.sensor * (u.scouting ? 1.8 : 1) * (u.mobility === 'air' ? 1.15 : 1));
+  for (const x of Object.values(s.sites)) if (x.owner === 'player') add(x.id, x.pos, x.sensor ?? 95);
   return out;
 }
 
@@ -456,8 +470,17 @@ export function tickSpatial(pack, prev, opts = {}) {
         s.units[id] = { ...spawnUnit(pack, geo, { ...e.unit, id }, e.at), born: s.t };
       }
       if (e.kind === 'resource') s.res[e.side ?? 'player'] += e.value;
+      if (e.kind === 'weather') s.weather = { x: e.at[0], y: e.at[1], r: e.r ?? 170, vx: e.v?.[0] ?? 14, vy: e.v?.[1] ?? 0, until: s.t + (e.duration ?? 30), name: e.name };
       if (e.kind === 'site' && s.sites[e.site]) Object.assign(s.sites[e.site], e.patch);
       if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, at: e.site ?? e.at, sound: e.sound });
+    }
+  }
+
+  if (s.weather) {
+    s.weather = { ...s.weather, x: s.weather.x + s.weather.vx, y: s.weather.y + s.weather.vy };
+    if (s.t >= s.weather.until) {
+      s.weather = null;
+      ev('Cuaca kembali cerah.', 'info', {});
     }
   }
 
@@ -479,7 +502,7 @@ export function tickSpatial(pack, prev, opts = {}) {
   // movement
   for (const u of Object.values(s.units)) {
     if (u.dead) continue;
-    let budget = u.speed * (u.strength < 30 ? 0.7 : 1);
+    let budget = u.speed * (u.strength < 30 ? 0.7 : 1) * (inWeather(s, u.pos) ? 0.65 : 1);
     if (u.mobility === 'air' && u.airTo) {
       const target = geo.siteAt[u.airTo];
       const d = dist(u.pos, target);
@@ -504,10 +527,10 @@ export function tickSpatial(pack, prev, opts = {}) {
       }
       const e = geo.edges[u.leg.edge];
       const L = e.geo.length;
-      const step = budget * (KIND_SPEED[e.kind] ?? 1);
+      const step = budget * spd(e);
       const left = (1 - u.leg.frac) * L;
       if (step >= left) {
-        budget -= left / (KIND_SPEED[e.kind] ?? 1);
+        budget -= left / spd(e);
         u.at = u.leg.to;
         u.pos = { ...geo.siteAt[u.at] };
         u.leg = null;
@@ -790,11 +813,15 @@ function doctrine(pack, s, u, ev) {
 /** Recompute derived state: visibility, control, links, objectives, end. */
 function refresh(pack, s, { quiet } = {}) {
   s.fog = pack.fog !== false;
-  const sens = sensors(s);
+  s.night = nightOf(pack, s.t);
+  const land = geographyOf(pack).land;
+  s.views = computeViews(pack, s);
   const vis = {};
   for (const e of Object.values(s.units)) {
     if (e.side === 'player' || e.dead) continue;
-    const by = sens.find((q) => Math.hypot(q.x - e.pos.x, q.y - e.pos.y) < q.r);
+    // forest hides what is not close; drones are seen from further away
+    const hidden = land.isForest(e.pos.x, e.pos.y) && e.mobility !== 'air';
+    const by = s.views.find((q) => inView(q, e.pos.x, e.pos.y) && (!hidden || Math.hypot(q.x - e.pos.x, q.y - e.pos.y) < q.r * 0.5));
     if (by) {
       vis[e.id] = by.id;
       s.seen[e.id] = { x: e.pos.x, y: e.pos.y, t: s.t };

@@ -4,7 +4,7 @@
 import { memo } from 'react';
 import { glyph } from '../kit/glyphs';
 import { geographyOf, findRoute } from './engine';
-import { along } from './terrain';
+import { along, footprints } from './terrain';
 
 export const SIDE_C = { player: 'var(--side-player)', enemy: 'var(--side-enemy)', npc: 'var(--side-npc)', unknown: 'var(--side-unknown)', free: 'var(--side-free)' };
 export const LINK_C = { supply: 'var(--ln-supply)', influence: 'var(--ln-influence)', threat: 'var(--ln-threat)', alliance: 'var(--ln-alliance)', intel: 'var(--ln-intel)' };
@@ -40,45 +40,167 @@ function Brackets({ r, color }) {
   );
 }
 
-export const SiteMark = memo(function SiteMark({ site, capture, selected, hovered, target, label, dim, zoomK, onDown, onEnter, onLeave }) {
+const LIT = '#ffcf7a';
+
+/** Illustrated site skins (platform-owned). Content picks a skin by key. */
+function Skin({ site, night, uid }) {
+  const kind = site.skin ?? (site.kind === 'hub' ? 'depot' : site.kind === 'slot' ? 'slot' : (site.size ?? 1) >= 3 ? 'city' : (site.size ?? 1) <= 1 ? 'village' : 'town');
+  const day = 1 - night;
+  const wall = night > 0.5 ? '#3a3024' : '#e6d8ba';
+  const roof = night > 0.5 ? '#2c241b' : '#cdbb97';
+  const owned = site.owner && site.owner !== 'npc';
+  if (kind === 'slot')
+    return (
+      <g>
+        <rect x={-14} y={-10} width={28} height={20} fill="none" stroke="#f1e3c4" strokeOpacity="0.8" strokeDasharray="3 3" />
+        {[[-14, -10], [14, -10], [14, 10], [-14, 10]].map(([x, y], i) => (
+          <rect key={i} x={x - 1.5} y={y - 1.5} width={3} height={3} fill="#f1e3c4" />
+        ))}
+        <path d="M-5,-4 L5,4 M5,-4 L-5,4" stroke="#f1e3c4" strokeOpacity="0.7" />
+      </g>
+    );
+  if (['city', 'town', 'village'].includes(kind)) {
+    const f = footprintsOf(site, kind);
+    return (
+      <g>
+        {night > 0.15 && <circle r={f.r * 1.5} fill={`url(#${uid}-glow)`} opacity={Math.min(1, night * 1.1)} />}
+        {f.blocks.map((q, i) => (
+          <g key={i} transform={`rotate(${q.rot} ${q.x - site.pos.x} ${q.y - site.pos.y})`}>
+            <rect x={q.x - site.pos.x - q.w / 2 + 0.8} y={q.y - site.pos.y - q.h / 2 + 0.8} width={q.w} height={q.h} fill="#1d160e" opacity="0.5" />
+            <rect x={q.x - site.pos.x - q.w / 2} y={q.y - site.pos.y - q.h / 2} width={q.w} height={q.h} fill={q.tall ? roof : wall} opacity={0.9} />
+            {night > 0.2 && q.lit < 0.35 + night * 0.5 && <rect x={q.x - site.pos.x - 1} y={q.y - site.pos.y - 1} width={2} height={2} fill={LIT} opacity={0.6 + night * 0.4} />}
+          </g>
+        ))}
+      </g>
+    );
+  }
+  if (kind === 'market')
+    return (
+      <g>
+        {night > 0.15 && <circle r={28} fill={`url(#${uid}-glow)`} opacity={night} />}
+        <rect x={-20} y={-13} width={40} height={26} fill="#1d160e" opacity="0.35" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <g key={i} transform={`translate(${-15 + (i % 4) * 10},${-7 + Math.floor(i / 4) * 12})`}>
+            <rect x={-4} y={-3} width={8} height={6} fill={wall} />
+            <path d="M-4.5,-3 L0,-6 L4.5,-3 Z" fill={['#e7b866', '#d98b5f', '#efe3c8', '#9fb7a0'][i % 4]} opacity={0.4 + day * 0.5} />
+          </g>
+        ))}
+      </g>
+    );
+  if (kind === 'depot')
+    return (
+      <g>
+        <rect x={-26} y={-18} width={52} height={36} fill="#1d160e" opacity="0.35" stroke="#f1e3c4" strokeOpacity="0.35" strokeDasharray="2 3" />
+        {[-10, 0, 10].map((y) => (
+          <g key={y}>
+            <rect x={-20} y={y - 3.2} width={30} height={6.4} fill={wall} />
+            <line x1={-20} x2={10} y1={y} y2={y} stroke={roof} strokeWidth="0.8" />
+          </g>
+        ))}
+        <rect x={14} y={-8} width={6} height={3.5} fill={owned ? `var(--side-${site.owner})` : '#c9bda3'} />
+        <rect x={14} y={2} width={6} height={3.5} fill={owned ? `var(--side-${site.owner})` : '#c9bda3'} />
+        {night > 0.3 && <circle cx={17} cy={-6} r={6} fill={`url(#${uid}-glow)`} />}
+      </g>
+    );
+  if (kind === 'port')
+    return (
+      <g>
+        {[-12, 0, 12].map((x) => (
+          <rect key={x} x={x - 2} y={2} width={4} height={22} fill="#c9bda3" opacity="0.85" />
+        ))}
+        <rect x={-16} y={-12} width={32} height={12} fill={wall} />
+        <path d="M18,-14 V6 M18,-14 H30 M30,-14 V-6" stroke="#e7b866" strokeWidth="1.6" fill="none" />
+        {night > 0.3 && <circle r={20} fill={`url(#${uid}-glow)`} />}
+      </g>
+    );
+  if (kind === 'base')
+    return (
+      <g>
+        <rect x={-26} y={-20} width={52} height={40} fill="#1d160e" opacity="0.35" stroke="#f1e3c4" strokeOpacity="0.6" strokeDasharray="1.5 2.5" />
+        <rect x={-20} y={-14} width={16} height={9} fill={wall} />
+        <rect x={-20} y={-2} width={16} height={9} fill={wall} />
+        <circle cx={10} cy={2} r={8} fill="none" stroke="#efe3c8" strokeOpacity="0.8" />
+        <text x={10} y={5.5} textAnchor="middle" fontSize="9" className="mod-mono" fill="#efe3c8">
+          H
+        </text>
+        {night > 0.3 && <circle cx={-12} cy={-4} r={14} fill={`url(#${uid}-glow)`} opacity="0.7" />}
+      </g>
+    );
+  if (kind === 'radar')
+    return (
+      <g>
+        <rect x={-8} y={4} width={16} height={8} fill={wall} />
+        <circle r={7} fill="none" stroke="#efe3c8" strokeWidth="1.6" />
+        <line x1={0} y1={0} x2={0} y2={6} stroke="#efe3c8" />
+        {owned && (
+          <g>
+            <path d="M0,0 L44,-10 A45,45 0 0 1 44,10 Z" fill={`var(--side-${site.owner})`} opacity="0.2" />
+            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite" />
+          </g>
+        )}
+      </g>
+    );
+  if (kind === 'tower')
+    return (
+      <g>
+        <path d="M-7,10 L0,-16 L7,10 M-4.5,0 H4.5 M-3,-7 H3 M-6,6 L4,-3 M6,6 L-4,-3" stroke="#efe3c8" strokeWidth="1.2" fill="none" />
+        <circle cy={-17} r={2.4} fill="var(--bad)" className="th-pulse" />
+      </g>
+    );
+  return <circle r={6} fill={wall} />;
+}
+
+const FP = new WeakMap();
+function footprintsOf(site, kind) {
+  const key = site.pos;
+  if (FP.has(key)) return FP.get(key);
+  const seed = [...site.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  const f = footprints(site.pos.x, site.pos.y, site.size ?? 1, seed, kind);
+  FP.set(key, f);
+  return f;
+}
+
+export const SiteMark = memo(function SiteMark({ site, capture, selected, hovered, target, label, dim, zoomK, night, uid, onDown, onEnter, onLeave }) {
   const side = site.owner ?? (site.kind === 'slot' ? 'slot' : 'free');
-  const r = (site.kind === 'slot' ? 8 : 11 + (site.size ?? 1) * 2) * zoomK;
-  const Icon = glyph(site.glyph);
   const color = SIDE_C[side] ?? 'var(--side-free)';
-  const g = r * 1.05;
+  const Icon = glyph(site.glyph);
+  const R = site.kind === 'slot' ? 16 : 18 + (site.size ?? 1) * 7;
+  const b = 8.5 * zoomK; // badge radius
+  const by = -R * 0.55 - 14;
   return (
-    <g transform={`translate(${site.pos.x},${site.pos.y})`} opacity={dim ? 0.32 : 1} style={{ transition: 'opacity 0.25s' }}>
-      {site.range && site.owner === 'enemy' && (hovered || selected) && <circle r={site.range} fill="var(--side-enemy)" fillOpacity="0.04" stroke="var(--side-enemy)" strokeDasharray="5 5" strokeOpacity="0.7" />}
-      {site.kind === 'slot' && !site.owner ? (
-        <g>
-          <path d={`M${-r},${-r} H${r} V${r} H${-r} Z`} fill="var(--th-bg)" fillOpacity="0.6" stroke="var(--th-text-3)" strokeDasharray="3 3" />
-          <path d={`M${-r * 0.5},0 H${r * 0.5} M0,${-r * 0.5} V${r * 0.5}`} stroke="var(--th-text-3)" strokeWidth="1.2" />
-        </g>
-      ) : (
-        <g>
-          <path d={framePath(side === 'free' ? 'free' : side, r)} fill="var(--th-panel-3)" stroke={color} strokeWidth={side === 'free' ? 1.2 : 1.7} strokeDasharray={side === 'free' ? '3 2.5' : undefined} />
-          <Icon x={-g / 2} y={-g / 2} width={g} height={g} color={side === 'free' ? '#9aa3ad' : color} strokeWidth={2.2} />
-          {site.owner && site.owner !== 'npc' && <Arc r={r * 1.25 + 4} frac={site.strength / (site.maxStrength ?? 100)} color={color} width={1.6} />}
-          {site.fort > 0 && <circle r={r * 1.25 + 8} fill="none" stroke={color} strokeOpacity="0.5" strokeDasharray="2 3" />}
-        </g>
-      )}
-      {capture && <Arc r={r * 1.25 + 8} frac={capture.frac} color={SIDE_C[capture.side]} width={3} />}
-      {selected && <Brackets r={r * 1.25} color="var(--sel)" />}
-      {target && <Brackets r={r * 1.25 + 3} color="var(--target)" />}
-      {label && (
-        <g pointerEvents="none">
-          <line x1={r * 0.9} y1={-r * 0.9} x2={r + 8} y2={-r - 8} stroke="#5c6672" strokeWidth="0.8" />
-          <text x={r + 10} y={-r - 9} className="mod-mono" fontSize={12.5 * Math.min(1.2, zoomK)} fill={selected || hovered ? '#e8ecf0' : '#aab3be'} stroke="var(--th-bg)" strokeWidth="3" paintOrder="stroke">
+    <g transform={`translate(${site.pos.x},${site.pos.y})`} opacity={dim ? 0.4 : 1} style={{ transition: 'opacity 0.25s' }}>
+      {site.range && site.owner === 'enemy' && (hovered || selected) && <circle r={site.range} fill="var(--side-enemy)" fillOpacity="0.05" stroke="var(--side-enemy)" strokeDasharray="5 5" strokeOpacity="0.7" />}
+      {site.owner && site.owner !== 'npc' && <circle r={R + 4} fill="none" stroke={color} strokeOpacity="0.35" strokeWidth="1.2" strokeDasharray="1 3" />}
+      <Skin site={site} night={night ?? 0} uid={uid} />
+      {/* pennant: who holds it (shape + colour) and what it is (glyph) */}
+      <line x1={0} y1={0} x2={0} y2={by + b} stroke="#f1e3c4" strokeOpacity="0.7" strokeWidth="1" />
+      <g transform={`translate(0,${by})`}>
+        {site.kind === 'slot' && !site.owner ? (
+          <path d={framePath('free', b)} fill="#1d160e" stroke="#f1e3c4" strokeDasharray="2 2" />
+        ) : (
+          <>
+            <path d={framePath(side === 'free' ? 'free' : side, b)} fill="#1d160e" stroke={color} strokeWidth={side === 'free' ? 1.2 : 1.8} strokeDasharray={side === 'free' ? '3 2' : undefined} />
+            <Icon x={-b * 0.62} y={-b * 0.62} width={b * 1.24} height={b * 1.24} color={side === 'free' ? '#d8c9a9' : color} strokeWidth={2.3} />
+          </>
+        )}
+        {site.owner && site.owner !== 'npc' && <Arc r={b * 1.3 + 3} frac={site.strength / (site.maxStrength ?? 100)} color={color} width={1.6} />}
+        {site.fort > 0 && <circle r={b * 1.3 + 7} fill="none" stroke={color} strokeOpacity="0.6" strokeDasharray="2 3" />}
+        {capture && <Arc r={b * 1.3 + 7} frac={capture.frac} color={SIDE_C[capture.side]} width={3} />}
+        {label && (
+          <text x={b + 7} y={4} fontSize={12.5 * Math.min(1.15, zoomK)} fill={selected || hovered ? '#ffffff' : '#f4ecd8'} stroke="#1d160e" strokeWidth="3.2" paintOrder="stroke" style={{ fontFamily: 'var(--xp-sans)', fontWeight: 600 }}>
             {site.name}
           </text>
-        </g>
-      )}
-      <circle r={r + 8} fill="transparent" className="th-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
+        )}
+      </g>
+      {selected && <Brackets r={R + 4} color="var(--sel)" />}
+      {target && <Brackets r={R + 7} color="var(--target)" />}
+      <circle r={R + 6} fill="transparent" className="th-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
+      <circle cy={by} r={b + 6} fill="transparent" className="th-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
     </g>
   );
 });
 
-export const UnitMark = memo(function UnitMark({ u, t, selected, hovered, target, dim, label, zoomK, draggable, onDown, onEnter, onLeave }) {
+export const UnitMark = memo(function UnitMark({ u, t, night = 0, selected, hovered, target, dim, label, zoomK, draggable, onDown, onEnter, onLeave }) {
   const r = 10 * zoomK;
   const Icon = glyph(u.glyph);
   const color = SIDE_C[u.side];
@@ -88,10 +210,11 @@ export const UnitMark = memo(function UnitMark({ u, t, selected, hovered, target
   return (
     <g transform={`translate(${u.pos.x},${u.pos.y})`} opacity={dim ? 0.35 : 1} style={{ transition: 'transform 0.68s linear, opacity 0.25s' }}>
       {air && <ellipse cx={4} cy={9} rx={r} ry={r * 0.35} fill="#000" opacity="0.35" />}
+      {moving && night > 0.3 && u.side !== 'npc' && <path d={`M0,0 L${Math.cos(u.heading - 0.35) * 46},${Math.sin(u.heading - 0.35) * 46} L${Math.cos(u.heading + 0.35) * 46},${Math.sin(u.heading + 0.35) * 46} Z`} fill="#ffe7a8" opacity={0.16 * night} />}
       {moving && <line x1={0} y1={0} x2={Math.cos(u.heading) * (r + 12)} y2={Math.sin(u.heading) * (r + 12)} stroke={color} strokeWidth="1.4" strokeOpacity="0.8" />}
       {u.clash != null && t - u.clash < 2 && <circle r={r + 10} fill="none" stroke="var(--bad)" strokeWidth="1.5" className="th-pulse" />}
       <g transform={air ? 'translate(0,-4)' : undefined}>
-        <path d={framePath(u.side, r)} fill="#0e1216" stroke={color} strokeWidth="1.8" />
+        <path d={framePath(u.side, r)} fill="#1d160e" stroke={color} strokeWidth="1.9" />
         <Icon x={-r * 0.6} y={-r * 0.6} width={r * 1.2} height={r * 1.2} color={color} strokeWidth={2.4} />
         <Arc r={r * 1.3 + 3} frac={u.strength / 100} color={u.strength < 35 ? 'var(--bad)' : color} width={1.4} />
         {u.task && <Arc r={r * 1.3 + 7} frac={u.task.prog / u.task.total} color="var(--th-text)" width={2} />}

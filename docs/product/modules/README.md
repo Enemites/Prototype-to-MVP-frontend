@@ -49,7 +49,7 @@ Folder ini mendokumentasikan dua modul interaksi panjang dan dinamis:
 
 | Modul | Platform (tanpa konten) | Contoh 1 | Contoh 2 |
 | --- | --- | --- | --- |
-| Papan Teater | Wilayah A–F, Unit P1, "Rebut/Tekan" | Perang wilayah pasar (ekspansi cabang) | Front drone (kendali selat) |
+| Papan Teater | Lembah netral: Wilayah A–F, Sungai α, Gunung β | Perang wilayah pasar di lembah sungai (ekspansi cabang) | Front drone di lembah perbatasan saat fajar |
 | Pabrik Skematik | Sumber A, Proses P, Tujuan 1–3, aliran α | Jaringan listrik senja | Pipeline data skor kredit |
 
 - Paket "Platform" adalah desain interaksi murni: semua nama placeholder.

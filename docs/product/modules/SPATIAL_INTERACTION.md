@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-06
-version: 1
+version: 2
 sources:
   - name: "Spatial Interaction"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
@@ -25,6 +25,43 @@ sources:
 | Peta kekurangan daerah dan jalan; tampak seperti benua tanpa jalur | Geografi prosedural dengan wilayah bertepi jelas, jalan bertingkat (tol, jalan, laut, udara), dan jejak kota. Unit **hanya bergerak di jalur** kecuali yang berjenis udara. |
 | Semua garis ke semua node muncul sekaligus, maknanya tidak jelas | Saat diam, **tidak ada garis relasi**. Relasi muncul hanya lewat **lensa** (satu jenis per lensa) atau saat sebuah titik **dipilih** (hanya relasi miliknya, berlabel). Legenda hanya menjelaskan apa yang sedang tergambar, dalam satu kalimat. |
 | Kurang estetis dan kurang terasa simulasi | Bahasa visual "gambaran operasi bersama" ala sistem C2 seperti Maven Smart System: basemap gelap, warna hanya untuk data, bingkai militer generik, kurung pilihan, cincin jangkauan. Dunia bergerak sendiri: lawan punya niat yang terlihat, kabut sensor, dan skrip dunia diumumkan sebelum terjadi. |
+
+## 1b. Revisi 2 — medan lokal yang hidup
+
+Masukan setelah versi pertama:
+
+- area atau kontinen berbentuk gumpalan terasa buruk;
+- jalan sudah benar;
+- selain jalan, rasa ilustratif versi "Kota yang Menyala" lebih hidup;
+- contoh sebaiknya *masuk ke satu kawasan*, dengan sungai, gunung, dan lembah terlihat.
+
+Jawabannya adalah **peta lokal yang detail, dan medannya ikut bermain**:
+
+| Lapisan | Apa yang dihasilkan platform dari data abstrak konten |
+| --- | --- |
+| Relief | Heightfield berseed (fbm + ridged noise) dari `mountains` dan `ridges`. Hillshade dan warna hipsometrik hangat, kontur setiap 7% dengan garis indeks lebih tebal, puncak bernama beserta ketinggian. |
+| Air | `rivers` dibuat berkelok (*meander*), mengukir lembahnya sendiri, dan melebar ke hilir dengan aliran bergerak. Ada juga `lakes` dan pesisir `sea` dengan beting. |
+| Tutupan lahan | Hutan di lereng (mahkota pohon bertekstur) dan sawah berpetak di sekitar permukiman. |
+| Jalan | **A\*** di atas medan: jalan mencari lembah, mendaki lewat celah, bergabung menjadi jalur utama, dan menyeberangi sungai lewat **jembatan**. Rasio tanjakan menjadi faktor kecepatan. |
+| Area | Wilayah **ditumbuhkan di atas medan** (Dijkstra geodesik dengan biaya lereng dan sungai), sehingga batasnya jatuh di punggung bukit dan sungai. Label area ditaruh di ruang kosong. |
+| Permukiman | Skin ilustratif milik platform: `city`, `town`, `village`, `market`, `depot`, `port`, `base`, `radar`, `tower`, `slot`. Ada jejak bangunan berpola jalan, dan jendela menyala saat malam. |
+
+Medan **mengubah simulasi**, bukan hanya tampilan:
+
+- **Tanjakan memperlambat.** Kecepatan di jalan dikalikan `1 / (1 + kemiringan·1,6)`.
+- **Punggung bukit menghalangi pandangan.** Sensor memakai *viewshed*: sinar berhenti di punggung yang lebih tinggi dari pengamat. Area yang terlihat digambar sebagai lubang di kabut yang bentuknya mengikuti medan.
+- **Hutan menyamarkan.** Unit darat di hutan baru terlihat dari separuh jarak sensor.
+- **Malam dan cuaca.** Pada format jam, terang dan gelap mengikuti waktu: malam memangkas jarak sensor 30% dan menyalakan kota. Front cuaca bergerak (`script kind: 'weather'`) memperlambat unit dan mempersempit sensor di bawahnya.
+
+Register visual kembali ke **meja situasi yang hangat**:
+
+- panel grafit dan tinta tulang;
+- lembar peta bercetak dengan bingkai, tick koordinat, skala, dan arah utara;
+- warna pihak disetel ulang agar tidak tenggelam di medan.
+
+Kendali wilayah tidak lagi berupa lempengan warna rata. Kendali digambar sebagai **batas berwarna yang berpendar ke dalam**, seperti peta strategi.
+
+Pemain dibuka sedikit "di dalam" kawasan, condong ke markasnya. Tombol ⤢ menampilkan seluruh lembar.
 
 ## 2. Analisis paralel: tiga hipotesis
 
@@ -78,26 +115,28 @@ Referensi yang dipakai:
 └ Strip waktu (kendali dari waktu ke waktu, penanda skrip dunia) · Cadangan (kartu deploy) ┘
 ```
 
-Urutan lapisan peta dari bawah ke atas:
+Urutan lapisan peta dari bawah ke atas (revisi 2):
 
-1. Laut bertitik dan beting pantai
-2. Daratan (gabungan lobus) dan kontur relief
-3. Wilayah (diwarnai pemiliknya; diarsir bila diperebutkan)
-4. Batas wilayah putus-putus
-5. Graticule dan koordinat
-6. Jejak kota
-7. Jalan
-8. Label wilayah dan persentase kendali
-9. Kabut sensor
-10. Relasi
-11. Niat lawan
-12. Rencana
-13. Pratinjau seret
-14. Titik
-15. Kontak terakhir yang hilang dari sensor
-16. Unit
-17. Riak dan efek
-18. Vignette
+1. Gambar medan (hillshade, tutupan lahan, air)
+2. Kontur
+3. Sungai dan nama sungai
+4. Puncak
+5. Area (batas berpendar sesuai pemegang)
+6. Jalan dan jembatan
+7. Lapisan malam
+8. Label area
+9. Bingkai lembar
+10. Kabut pandangan (*viewshed*)
+11. Cuaca
+12. Relasi
+13. Niat lawan
+14. Rencana
+15. Pratinjau seret
+16. Permukiman bergambar dan panji pihak
+17. Kontak terakhir yang hilang dari sensor
+18. Unit, lengkap dengan lampu sorot saat malam
+19. Riak
+20. Vignette
 
 Di ponsel, rail berubah menjadi chip lensa horizontal di atas peta dan inspektur menjadi lembar bawah. Peta bisa digeser, di-zoom dengan dua jari, dan dimulai di sekitar markas pemain.
 
@@ -208,7 +247,11 @@ Paket konten adalah data saja (lihat `src/experience/content/spatial/*.js`).
 ```js
 {
   id, title, kicker, brief, seed,
-  world: { width: 1600, height: 1000, terrain: 'continent' | 'archipelago' | 'inland', sea },
+  world: { width: 1600, height: 1000, scale: '1 : 80.000',
+           sea?: { edge: 'south' | 'north' | 'west' | 'east', at: 0.9 },
+           mountains?: [{ name?, at: [x, y], r, h }], ridges?: [{ name?, path: [[x, y], ...], w, h }],
+           rivers?: [{ name, path: [[x, y], ...], width }], lakes?: [{ name, at, r }], forests?: [{ at, r }] },
+  light?: 0..1,                                                       // terang tetap untuk jam non-waktu
   clock: { format: 'step' | 'day' | 'time', start?, per?, label? },
   duration, fog, aiPause, grace,
   resources: { player, enemy },
@@ -217,9 +260,10 @@ Paket konten adalah data saja (lihat `src/experience/content/spatial/*.js`).
   linkNames: { supply, influence, threat, alliance, intel },          // nama domain untuk 5 jenis engine
   lenses: [{ id, type, label, question }],                            // pertanyaan yang dijawab lensa
   regions: [{ id, name, at: [x, y], value, island?, size? }],         // pusat abstrak; poligon dibuat engine
-  sites: [{ id, name, region, at?, kind: 'city' | 'hub' | 'slot', side?, glyph, size, value, yield, strength,
+  sites: [{ id, name, region?, at, kind: 'city' | 'hub' | 'slot', skin?: 'city' | 'town' | 'village' | 'market' | 'depot' | 'port' | 'base' | 'radar' | 'tower' | 'slot',
+            side?, glyph, size, value, yield, strength,
             supplier?, entry?, range?, sensor? }],
-  paths: [{ a, b, kind: 'road' | 'highway' | 'rail' | 'sea' | 'air', name? }],
+  paths: [{ a, b, kind: 'highway' | 'road' | 'track' | 'rail' | 'sea' | 'air', name? }],   // geometri dibuat A*
   ops: { [id]: { label, icon, kind: 'capture' | 'attack' | 'defend' | 'collect' | 'scout' | 'partner' | 'build' | 'repair',
                  targets: ['free_site' | 'own_site' | 'npc_site' | 'enemy_site' | 'enemy_unit' | 'slot'],
                  duration, cost, power, range, chance, default?, becomes?, done?, fail? } },
@@ -229,20 +273,22 @@ Paket konten adalah data saja (lihat `src/experience/content/spatial/*.js`).
   relations: [{ type, a, b, label }],                                  // relasi statis dari konten
   doctrine: { when: [{ id, label }], do: [...], on: [...] },          // kosakata Model
   objectives: [{ id, kind: 'share' | 'hold' | 'regions' | 'resource' | 'protect', value | sites | site, label }],
-  script: [{ t, lead?, kind: 'spawn' | 'resource' | 'site', ..., warnText, after, warn?, critical? }],
+  script: [{ t, lead?, kind: 'spawn' | 'resource' | 'site' | 'weather', ..., warnText, after, warn?, critical? }],
   text: { deploy, unitDown, siteDown },                                // templat kalimat
   variants: { [choiceId]: { sitePatch?, resources? } },
 }
 ```
 
-Yang **dihasilkan platform** dari data itu:
+Yang **dihasilkan platform** dari data itu (revisi 2):
 
-- garis pantai, beting, relief, dan pulau kecil (gabungan lobus berseed di sekitar pusat wilayah, lengkap dengan tanjung)
-- poligon wilayah (Voronoi yang dipotong daratan) dan ketetanggaan
-- geometri jalan (berkelok sesuai jenis)
-- jejak kota
-- graticule
-- semua warna, bingkai, dan label
+- **heightfield:** hillshade, kontur, dan puncak;
+- **air:** sungai berkelok yang mengukir lembah, danau, dan pesisir;
+- **tutupan lahan:** hutan dan sawah;
+- **jalan A\*:** lengkap dengan jembatan dan tanjakan;
+- **area:** ditumbuhkan di atas medan, beserta posisi labelnya;
+- **jejak bangunan** setiap permukiman;
+- **bingkai lembar;**
+- semua warna, bingkai, dan label.
 
 ## 11. Keluaran (skema Confluence)
 
@@ -276,10 +322,10 @@ Yang **dihasilkan platform** dari data itu:
 
 | File | Isi |
 | --- | --- |
-| `modules/spatial/terrain.js` | Geografi prosedural, Voronoi, geometri jalan, jejak kota |
+| `modules/spatial/terrain.js` | Medan lokal prosedural: heightfield, sungai, tutupan lahan, kontur (*marching squares*), jalan A\* dan jembatan, area geodesik, viewshed, jejak bangunan |
 | `modules/spatial/engine.js` | `setupSpatial`, `tickSpatial`, `applySpatial`, `findRoute`, `previewRoute`, `opsFor`, `forecastOp`, `control`, `sensors`, relasi turunan, doktrin, perilaku AI, `outputOfSpatial` |
-| `modules/spatial/MapLayers.jsx` | Basemap, wilayah, label wilayah, jejak kota, jalan, kabut |
-| `modules/spatial/Entities.jsx` | Bingkai, `SiteMark`, `UnitMark`, kontak hilang, `Links`, `Intents`, `Plans`, `DragPreview`, `Bursts` |
+| `modules/spatial/MapLayers.jsx` | Lembar peta (raster medan dibuat sekali per paket), kontur, sungai, puncak, area berpendar, jalan dan jembatan, malam, cuaca, kabut viewshed, bingkai |
+| `modules/spatial/Entities.jsx` | Skin permukiman bergambar dengan panji pihak, `UnitMark` (lampu sorot malam), kontak hilang, `Links`, `Intents`, `Plans`, `DragPreview`, `Bursts` |
 | `modules/spatial/Panels.jsx` | Papan skor, Lensa, Sasaran, Legenda, Inspektur dan Doktrin, Laporan, Cadangan, Strip waktu, kartu operasi |
 | `modules/spatial/Theatre.jsx` | Komposisi, geser/zoom/cubit, seret-lepas, deploy, pintasan |
 
@@ -289,4 +335,6 @@ Yang **dihasilkan platform** dari data itu:
 - Penyerangan unit bergerak memakai titik terdekatnya sebagai tujuan. Pengejaran sejati butuh rute dinamis.
 - Bundel garis untuk lebih dari 25 relasi baru dirancang, belum diimplementasikan; paket contoh berada di bawah batas itu.
 - Rencana belum bisa diurutkan ulang (hanya ditambah atau dibatalkan).
+- Medan dibuat sekali per paket, sekitar 0,5 detik di browser. Untuk lembar yang jauh lebih besar, pembuatan ini perlu dipindah ke Web Worker atau dikirim jadi dari server.
+- Jembatan belum menjadi titik yang bisa direbut atau dirusak. Ini kandidat mekanik berikutnya (titik sempit).
 - Keseimbangan angka (kekuatan lawan, harga operasi) adalah tanggung jawab world model. Nilai di paket contoh hanya untuk peragaan.

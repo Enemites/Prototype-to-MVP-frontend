@@ -12,8 +12,8 @@ import { Maximize2, Minus, Plus } from 'lucide-react';
 import { useRuntime } from '../kit/useRuntime';
 import { Clock, Notice, StampToast, Briefing, EndCard, SoundToggle, clockLabel } from '../kit/Hud';
 import { glyph } from '../kit/glyphs';
-import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, sensors, outputOfSpatial, summarizeSpatial } from './engine';
-import { Defs, Basemap, LandClip, Graticule, Territory, RegionLabels, Fabric, Roads, Fog } from './MapLayers';
+import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
+import { Defs, LandSheet, SheetFrame, Areas, RegionLabels, Roads, Night, Weather, Fog } from './MapLayers';
 import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C } from './Entities';
 import { Scoreboard, Resource, LensRail, Objectives, Legend, Inspector, IntelLog, Reserve, TimeStrip, OpRadial } from './Panels';
 import { sfx, haptic } from '../../sound';
@@ -74,11 +74,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fit = useCallback(() => {
+  const fit = useCallback((full) => {
     // fit the land, not the canvas
-    const b = geo.terrain.bbox ?? { x0: 0, y0: 0, x1: geo.W, y1: geo.H };
-    const bw = b.x1 - b.x0 + 60;
-    const bh = b.y1 - b.y0 + 60;
+    const b = { x0: 0, y0: 0, x1: geo.W, y1: geo.H };
+    const bw = b.x1 - b.x0 + 24;
+    const bh = b.y1 - b.y0 + 24;
     const A = size.w / Math.max(1, size.h);
     let w;
     let h;
@@ -98,8 +98,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     const home = Object.values(s.sites).find((x) => x.owner === 'player' && x.entry)?.pos ?? { x: geo.W / 2, y: geo.H / 2 };
     const mx = (b.x0 + b.x1) / 2;
     const my = (b.y0 + b.y1) / 2;
-    const cx = A > 1.05 ? mx : home.x + 80;
-    setView({ x: cx - w / 2, y: my - h / 2, w, h });
+    // open a little inside the area, leaning towards home — "fit" shows the whole sheet
+    const z = full ? 1 : 0.8;
+    const cx = A > 1.05 ? mx * 0.55 + home.x * 0.45 : home.x + 80;
+    const cy = my * 0.6 + home.y * 0.4;
+    setView({ x: cx - (w * z) / 2, y: cy - (h * z) / 2, w: w * z, h: h * z });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size.w, size.h, geo]);
   useEffect(() => {
@@ -388,7 +391,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return () => window.removeEventListener('keydown', onKey);
   }, [pack]);
 
-  const sens = useMemo(() => (pack.fog === false ? [] : sensors(s)), [s, pack.fog]);
+  const views = pack.fog === false ? [] : s.views ?? [];
   const highlight = useMemo(() => {
     if (!drag?.preview?.legs || drag.preview.legs === 'air') return null;
     return new Set(drag.preview.legs.map((l) => l.edge));
@@ -412,10 +415,10 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       if (!visibleUnit(u)) continue;
       if (u.at && !u.leg && !u.airTo && s.sites[u.at]) {
         const k = (at[u.at] = (at[u.at] ?? -1) + 1);
-        // fan out to the lower-left of the site; its label owns the upper-right
-        const a = ([150, 210, 95, 255][k % 4] * Math.PI) / 180;
+        // park around the foot of the site; its pennant and label own the top
+        const a = ([115, 65, 155, 25][k % 4] * Math.PI) / 180;
         const site = s.sites[u.at];
-        const d = 32 + (site.size ?? 1) * 3;
+        const d = (site.kind === 'slot' ? 16 : 18 + (site.size ?? 1) * 7) + 12;
         out.push({ ...u, pos: { x: site.pos.x + Math.cos(a) * d, y: site.pos.y + Math.sin(a) * d } });
       } else out.push(u);
     }
@@ -423,7 +426,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   }, [s, visibleUnit]);
 
   return (
-    <div className="mod-root h-full w-full flex flex-col min-h-0">
+    <div className="mod-root th-warm h-full w-full flex flex-col min-h-0">
       {/* ── top bar ── */}
       <div className="flex-none flex items-center gap-3 sm:gap-5 px-3 sm:px-4 py-2.5 flex-wrap" style={{ borderBottom: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
         <div className="min-w-0 hidden md:block max-w-[260px]">
@@ -464,16 +467,14 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                 aria-label={`Peta ${pack.title}. Seret unit ke sebuah titik untuk memberi perintah.`}
               >
                 <Defs uid={uid} />
-                <LandClip geo={geo} uid={uid} />
-                <g pointerEvents="none">
-                  <Basemap geo={geo} uid={uid} />
-                  <Territory pack={pack} geo={geo} control={s.control} uid={uid} lens={lens} />
-                  <Graticule geo={geo} />
-                  <Fabric pack={pack} geo={geo} />
-                  <Roads geo={geo} highlight={highlight} />
-                  <RegionLabels pack={pack} control={s.control} zoom={zoom} />
-                </g>
-                {pack.fog !== false && <Fog geo={geo} sens={sens} uid={uid} />}
+                <LandSheet geo={geo} uid={uid} pack={pack} />
+                <Areas geo={geo} control={s.control} uid={uid} lens={lens} hoverRegion={hover && s.sites[hover]?.region} />
+                <Roads geo={geo} highlight={highlight} />
+                <Night geo={geo} night={s.night} />
+                <RegionLabels pack={pack} geo={geo} control={s.control} zoom={zoom} />
+                <SheetFrame geo={geo} pack={pack} />
+                {pack.fog !== false && <Fog geo={geo} views={views} uid={uid} night={s.night} />}
+                <Weather w={s.weather} uid={uid} />
                 <Links pack={pack} s={s} links={previewLinks} uid={uid} names={pack.linkNames ?? {}} preview />
                 <Links pack={pack} s={s} links={shownLinks} uid={uid} names={pack.linkNames ?? {}} focus={!!sel} />
                 <Intents pack={pack} s={s} items={intents} uid={uid} />
@@ -490,6 +491,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                     <SiteMark
                       key={x.id}
                       site={x}
+                      uid={uid}
+                      night={s.night}
                       zoomK={zoomK}
                       capture={captures[x.id]}
                       selected={isSel}
@@ -519,12 +522,13 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                       key={u.id}
                       u={u}
                       t={s.t}
+                      night={s.night}
                       zoomK={zoomK}
                       selected={sel === u.id}
                       hovered={hover === u.id}
                       target={drag?.live && drag.target?.id === u.id}
                       dim={!!sel && sel !== u.id && !near.has(u.id)}
-                      label={u.side !== 'npc' && (sel === u.id || hover === u.id || u.side === 'player' || near.has(u.id) || zoom > 1.2)}
+                      label={u.side !== 'npc' && (sel === u.id || hover === u.id || near.has(u.id) || zoom > 1.5 || (u.side === 'player' && (u.leg || u.airTo || !u.at)))}
                       draggable={u.side === 'player'}
                       onDown={(e) => startUnitDrag(e, u.id)}
                       onEnter={enter(u.id)}
@@ -551,7 +555,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               <button className="mod-icon" onClick={() => zoomBy(1.25)} aria-label="Perkecil">
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <button className="mod-icon" onClick={fit} aria-label="Tampilkan seluruh peta">
+              <button className="mod-icon" onClick={() => fit(true)} aria-label="Tampilkan seluruh peta">
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
             </div>

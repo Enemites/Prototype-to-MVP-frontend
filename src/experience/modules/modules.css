@@ -142,6 +142,36 @@
 .th-spin { animation: th-spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
 .th-sweep { animation: th-sweep 4s linear infinite; transform-box: view-box; }
 
+@keyframes th-rain { from { transform: translate(2px, -10px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-4px, 12px); opacity: 0; } }
+.th-rain { animation: th-rain 0.7s linear infinite; }
+
+/* Theatre in the warm "situation table" register: graphite panels, bone ink,
+   an illustrated sheet. Side and relation colours are re-tuned for a warm
+   map so they never sink into the terrain. */
+.th-warm {
+  --th-bg: #0d0d0c;
+  --th-panel: #141413;
+  --th-panel-2: #1b1a18;
+  --th-panel-3: #24221f;
+  --th-edge: #2a2824;
+  --th-edge-2: #3b3833;
+  --th-text: #ede8dd;
+  --th-text-2: rgba(237, 232, 221, 0.74);
+  --th-text-3: rgba(237, 232, 221, 0.5);
+  --th-text-4: rgba(237, 232, 221, 0.3);
+  --side-player: #8fb3ff;
+  --side-enemy: #ff6a3d;
+  --side-npc: #c5b3ff;
+  --side-free: #d8c9a9;
+  --ln-supply: #f4ecd8;
+  --ln-influence: #f29ad8;
+  --ln-threat: #ffc24b;
+  --ln-alliance: #62ffb6;
+  --ln-intel: #8de0ff;
+  --sel: #ffffff;
+  --target: #ffe08a;
+}
+
 /* ── Plant ───────────────────────────────────────────────────────────── */
 .pl-map { touch-action: none; user-select: none; -webkit-user-select: none; }
 .pl-map .pl-hit { cursor: pointer; }
@@ -154,5 +184,5 @@
 .pl-starve { animation: pl-starve 0.9s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .pl-shimmer, .pl-starve { animation: none !important; }
+  .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .th-rain, .pl-shimmer, .pl-starve { animation: none !important; }
 }

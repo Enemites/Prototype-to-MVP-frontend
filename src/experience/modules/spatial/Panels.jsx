@@ -167,23 +167,27 @@ export function Legend({ pack, types, roads }) {
       )}
       {roads && (
         <div className="mt-2 pt-2 flex flex-wrap gap-x-3 gap-y-1" style={{ borderTop: '1px solid var(--th-edge)', color: 'var(--th-text-3)' }}>
+          {[
+            ['tol', '#e7b866', 3, undefined],
+            ['jalan', '#efe3c8', 2, undefined],
+            ['jalan tanah', '#d8c9a9', 1.4, '4 3'],
+          ].map(([t, c, w, d]) => (
+            <span key={t} className="flex items-center gap-1.5">
+              <svg width="18" height="6" aria-hidden>
+                <line x1="0" y1="3" x2="18" y2="3" stroke="#2a1d10" strokeWidth={w + 2.4} />
+                <line x1="0" y1="3" x2="18" y2="3" stroke={c} strokeWidth={w} strokeDasharray={d} />
+              </svg>
+              {t}
+            </span>
+          ))}
           <span className="flex items-center gap-1.5">
             <svg width="18" height="6" aria-hidden>
-              <line x1="0" y1="3" x2="18" y2="3" stroke="var(--th-road)" strokeWidth="2.6" />
-            </svg>
-            jalan utama
-          </span>
-          <span className="flex items-center gap-1.5">
-            <svg width="18" height="6" aria-hidden>
-              <line x1="0" y1="3" x2="18" y2="3" stroke="#2e4a5e" strokeWidth="1.4" strokeDasharray="4 3" />
-            </svg>
-            jalur laut
-          </span>
-          <span className="flex items-center gap-1.5">
-            <svg width="18" height="6" aria-hidden>
-              <line x1="0" y1="3" x2="18" y2="3" stroke="#e8ecf0" strokeWidth="1.4" strokeDasharray="3 2" />
+              <line x1="0" y1="3" x2="18" y2="3" stroke="#f4ecd8" strokeWidth="1.4" strokeDasharray="3 2" />
             </svg>
             rencana
+          </span>
+          <span className="w-full leading-snug" style={{ color: 'var(--th-text-3)' }}>
+            Medan ikut bermain: tanjakan memperlambat, hutan menyamarkan, punggung bukit menghalangi pandangan, malam dan cuaca memperpendeknya.
           </span>
         </div>
       )}
