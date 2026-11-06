@@ -1,0 +1,230 @@
+import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, CornerDownLeft } from 'lucide-react';
+import { DIRECTION, formatDelta, deltaTone, toneColor, payloadOf } from '../model';
+
+/** Words arrive like a dispatch on a wire: fast, never blocking. */
+function Wire({ text = '', delay = 0, className = '', style }) {
+  const words = String(text).split(/(\s+)/);
+  const per = Math.min(0.018, 1.1 / Math.max(1, words.length));
+  return (
+    <p className={className} style={style}>
+      {words.map((w, i) =>
+        /\s+/.test(w) ? (
+          w
+        ) : (
+          <motion.span key={i} initial={{ opacity: 0, filter: 'blur(3px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ delay: delay + i * per, duration: 0.35 }}>
+            {w}
+          </motion.span>
+        )
+      )}
+    </p>
+  );
+}
+
+export function Dispatch({ screen, beat, direction, clock, narrative = [], whispers = [] }) {
+  if (!screen) return null;
+  return (
+    <header className="max-w-[720px]" aria-live="polite">
+      <div className="flex items-center gap-2 flex-wrap">
+        {direction && (
+          <span className="xp-chip" style={{ color: 'var(--xp-ink)', borderColor: 'var(--xp-line-3)' }}>
+            {DIRECTION[direction]?.label ?? direction}
+          </span>
+        )}
+        {clock && <span className="xp-kicker">{clock}</span>}
+        {beat?.headline && !clock?.toLowerCase().includes(beat.headline.replace(/\.$/, '').toLowerCase()) && (
+          <span className="xp-kicker hidden sm:inline" style={{ color: 'var(--xp-ink-4)' }}>
+            · {beat.headline}
+          </span>
+        )}
+      </div>
+      {screen.title && (
+        <motion.h1
+          key={screen.screen_id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="xp-serif mt-3 text-[28px] sm:text-[34px] leading-[1.08] tracking-[-0.01em]"
+          style={{ fontWeight: 500 }}
+        >
+          {screen.title}
+        </motion.h1>
+      )}
+      {screen.dispatch && (
+        <Wire key={`d-${screen.screen_id}`} text={screen.dispatch} delay={0.15} className="xp-serif mt-3 text-[17px] leading-[1.6]" style={{ color: 'var(--xp-ink-2)' }} />
+      )}
+      {narrative.map((m, i) => {
+        const p = payloadOf(m);
+        if ((m.module_type ?? m.type) === 'implication')
+          return (
+            <div key={i} className="mt-4 pl-4 border-l" style={{ borderColor: 'var(--xp-line-3)' }}>
+              <div className="xp-serif text-[18px]">{p.title}</div>
+              <p className="xp-serif text-[15.5px] mt-1" style={{ color: 'var(--xp-ink-2)' }}>
+                {p.explanation}
+              </p>
+            </div>
+          );
+        return <Wire key={i} text={p.content ?? p.text} delay={0.3} className="xp-serif mt-3 text-[17px] leading-[1.6] whitespace-pre-wrap" style={{ color: 'var(--xp-ink-2)' }} />;
+      })}
+      {whispers.map((m, i) => (
+        <Whisper key={i} text={payloadOf(m).hint} />
+      ))}
+    </header>
+  );
+}
+
+export function Whisper({ text, onPaper = false }) {
+  if (!text) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      exit={{ opacity: 0, height: 0 }}
+      className="overflow-hidden"
+      role="note"
+    >
+      <div className="flex gap-2 pt-3">
+        <span className="xp-mono text-[10px] mt-[3px] shrink-0" style={{ color: onPaper ? 'var(--xp-signal)' : 'var(--xp-caution)' }}>
+          ◆
+        </span>
+        <p className="xp-serif italic text-[14.5px] leading-snug" style={{ color: onPaper ? 'var(--xp-paper-ink-2)' : 'var(--xp-ink-2)' }}>
+          {text}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
+/* Implication: the ripple of a decision, told as cause → effect. */
+export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending }) {
+  const btn = useRef(null);
+  useEffect(() => {
+    const t = setTimeout(() => btn.current?.focus({ preventScroll: true }), 900);
+    return () => clearTimeout(t);
+  }, []);
+  if (!outcome) return null;
+  const chain = outcome.chain ?? [];
+  const changes = vitals.filter((v) => outcome.deltas?.[v.id] != null);
+  const moods = people.filter((p) => outcome.moodDeltas?.[p.id] != null);
+  const base = 0.25;
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+      className="relative"
+      aria-live="assertive"
+    >
+      <div className="xp-kicker flex items-center gap-2">
+        <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: toneColor[outcome.tone] ?? 'var(--xp-ink-2)' }} />
+        Akibat {outcome.choice ? `· ${outcome.choice}` : ''}
+      </div>
+      <h2 className="xp-serif mt-2 text-[26px] sm:text-[30px] leading-[1.12]" style={{ fontWeight: 500 }}>
+        {outcome.headline ?? 'Keputusan diterapkan.'}
+      </h2>
+
+      {chain.length > 0 && (
+        <ol className="mt-5 flex flex-wrap items-center gap-y-2" aria-label="Rantai sebab-akibat">
+          {chain.map((c, i) => (
+            <motion.li
+              key={i}
+              className="flex items-center"
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: base + i * 0.28 }}
+            >
+              {i > 0 && (
+                <motion.span
+                  className="mx-2 block h-px w-6 origin-left"
+                  style={{ background: 'var(--xp-line-3)' }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: base + i * 0.28 - 0.12, duration: 0.2 }}
+                />
+              )}
+              <span
+                className="rounded-full px-3 py-1 text-[12.5px] border"
+                style={{
+                  borderColor: i === 0 ? 'var(--xp-ink)' : 'var(--xp-line-2)',
+                  background: i === 0 ? 'var(--xp-ink)' : 'transparent',
+                  color: i === 0 ? 'var(--xp-bg)' : 'var(--xp-ink-2)',
+                  fontWeight: i === 0 ? 600 : 400,
+                }}
+              >
+                {c}
+              </span>
+            </motion.li>
+          ))}
+        </ol>
+      )}
+
+      {(changes.length > 0 || moods.length > 0) && (
+        <div className="mt-5 flex flex-wrap gap-2">
+          {changes.map((v, i) => {
+            const d = outcome.deltas[v.id];
+            const tone = deltaTone(v, d);
+            return (
+              <motion.span
+                key={v.id}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: base + chain.length * 0.28 + i * 0.07 }}
+                className="xp-mono text-[11.5px] rounded-md px-2 py-1 border"
+                style={{ borderColor: 'var(--xp-line-2)' }}
+              >
+                <span style={{ color: 'var(--xp-ink-3)' }}>{v.label}</span>{' '}
+                <span style={{ color: toneColor[tone] }}>
+                  {d > 0 ? '▲' : '▼'} {formatDelta(v, d)}
+                </span>
+              </motion.span>
+            );
+          })}
+          {moods.map((p, i) => {
+            const d = outcome.moodDeltas[p.id];
+            return (
+              <motion.span
+                key={p.id}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: base + chain.length * 0.28 + (changes.length + i) * 0.07 }}
+                className="xp-mono text-[11.5px] rounded-md px-2 py-1 border"
+                style={{ borderColor: 'var(--xp-line)' }}
+              >
+                <span style={{ color: 'var(--xp-ink-3)' }}>{p.name}</span>{' '}
+                <span style={{ color: d > 0 ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>{d > 0 ? '▲ lebih puas' : '▼ kurang puas'}</span>
+              </motion.span>
+            );
+          })}
+        </div>
+      )}
+
+      {outcome.why && (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: base + chain.length * 0.28 + 0.4 }}
+          className="xp-serif italic mt-5 text-[16px] leading-relaxed max-w-[640px]"
+          style={{ color: 'var(--xp-ink-2)' }}
+        >
+          {outcome.why}
+        </motion.p>
+      )}
+
+      {onContinue && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="mt-7 flex items-center gap-4">
+          <button ref={btn} className="xp-btn xp-btn-solid h-12 px-6 text-[14px]" onClick={onContinue} disabled={busy}>
+            {ending ? 'Lihat akhir arena' : 'Lanjut'} <ArrowRight className="h-4 w-4" />
+          </button>
+          <span className="hidden sm:flex items-center gap-1.5 xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+            <span className="xp-kbd">
+              <CornerDownLeft className="h-2.5 w-2.5" />
+            </span>
+            atau spasi
+          </span>
+        </motion.div>
+      )}
+    </motion.section>
+  );
+}

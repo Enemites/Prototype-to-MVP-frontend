@@ -11,8 +11,8 @@ import Login from './pages/Login.jsx';
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Layout currentPageName="Home"><Home /></Layout>} />
-      <Route path="/arena" element={<Layout currentPageName="Arena"><Arena /></Layout>} />
+      <Route path="/" element={<Home />} />
+      <Route path="/arena" element={<Arena />} />
       <Route path="/profile" element={<Layout currentPageName="Profile"><Profile /></Layout>} />
       <Route path="/leaderboard" element={<Layout currentPageName="Leaderboard"><Leaderboard /></Layout>} />
       <Route path="/login" element={<Login />} />

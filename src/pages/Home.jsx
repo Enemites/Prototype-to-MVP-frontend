@@ -1,142 +1,135 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { createPageUrl } from "@/utils";
-import apiClient from "@/api/apiClient";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, ShieldCheck, Target, TrendingUp } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import apiClient from '@/api/apiClient';
+import { VitalsStrip } from '@/experience/stage/Instruments';
+import { clamp } from '@/experience/model';
+import '@/experience/xp.css';
+
+const SEED = [
+  { id: 'runway', label: 'Runway', unit: 'bln', value: 7, min: 0, max: 12, decimals: 1, danger: { below: 3 } },
+  { id: 'traction', label: 'Traksi', unit: 'idx', value: 34, min: 0, max: 100, decimals: 0, danger: { below: 15 } },
+  { id: 'quality', label: 'Kualitas', unit: 'idx', value: 52, min: 0, max: 100, decimals: 0, danger: { below: 30 } },
+  { id: 'morale', label: 'Moral tim', unit: 'idx', value: 68, min: 0, max: 100, decimals: 0, danger: { below: 35 } },
+];
+
+/** A world that keeps breathing on the landing page — the product, not a promise. */
+function useAmbientWorld() {
+  const [vitals, setVitals] = useState(() => SEED.map((v) => ({ ...v, history: [v.value], delta: 0, changedAt: 0 })));
+  useEffect(() => {
+    const iv = setInterval(() => {
+      setVitals((vs) => {
+        const i = Math.floor(Math.random() * vs.length);
+        return vs.map((v, j) => {
+          if (j !== i) return v;
+          const step = (v.max - v.min) * (Math.random() - 0.5) * 0.08;
+          const value = clamp(v.value + step, v.min + (v.max - v.min) * 0.2, v.max * 0.85);
+          return { ...v, value, delta: value - v.value, changedAt: Date.now(), history: [...v.history, value].slice(-7) };
+        });
+      });
+    }, 1800);
+    return () => clearInterval(iv);
+  }, []);
+  return vitals;
+}
 
 export default function Home() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [hasProfile, setHasProfile] = useState(false);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
-    const authenticated = await apiClient.auth.isAuthenticated();
-    setIsAuthenticated(authenticated);
-
-    if (authenticated) {
-      const user = await apiClient.auth.me();
-      const profiles = await apiClient.entities.UserProfile.filter({ created_by: user.email });
-      const userProfile = profiles[0];
-      setHasProfile(userProfile?.calibration_completed || false);
-    }
-  };
-
-  const handleStart = () => {
-    if (!isAuthenticated) {
-      apiClient.auth.redirectToLogin(createPageUrl("Calibration"));
-      return;
-    }
-    if (hasProfile) {
-      navigate(createPageUrl("Arena"));
-      return;
-    }
-    navigate(createPageUrl("Calibration"));
-  };
-
-  const t = {
-    badge: "Enemites Trial",
-    headline1: "enemites",
-    headline2: "Arena",
-    subtitle: "Real-world experiential learning",
-    subtitleHighlight: "in your hands.",
-    ctaCalibrate: "Start Calibration",
-    ctaArena: "Enter Arena",
-    readyBattle: "Ready to battle",
-    quote: "Growth engine environment.",
-    modules: [
-      { icon: Target, title: "Adaptive Personalization", description: "AI matches problems to your archetype + capability level." },
-      { icon: TrendingUp, title: "XP = Difficulty", description: "Progress comes from pressure, not grinding." },
-      { icon: ShieldCheck, title: "Scar Badges", description: "Badges prove conflict survived, not only participation." }
-    ]
-  };
+  const vitals = useAmbientWorld();
+  const authed = apiClient.auth.isAuthenticated();
 
   return (
-    <div className="nx-page relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none nx-bg-wires opacity-[0.7]" />
-      <div className="absolute inset-0 pointer-events-none nx-bg-dots opacity-[0.24]" />
+    <div className="xp-root" style={{ overflow: 'auto', '--p': 0.3 }}>
+      <div className="xp-layer min-h-screen flex flex-col">
+        <header className="flex items-center justify-between px-5 sm:px-8 h-[64px]">
+          <Link to="/" className="flex items-center gap-2.5">
+            <img src="/favicon.png" alt="" className="h-7 w-7 rounded-[6px] border" style={{ borderColor: 'var(--xp-line-2)' }} />
+            <span className="text-[14px] font-extrabold tracking-[0.02em]" style={{ fontVariationSettings: "'wdth' 80" }}>
+              ENEMITES
+            </span>
+          </Link>
+          <nav className="flex items-center gap-1">
+            <Link to="/arena" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]">
+              Arena
+            </Link>
+            <Link to="/leaderboard" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px] hidden sm:inline-flex">
+              Peringkat
+            </Link>
+            {authed ? (
+              <Link to="/profile" className="xp-btn h-9 px-4 text-[12.5px]">
+                Profil
+              </Link>
+            ) : (
+              <Link to="/login" className="xp-btn h-9 px-4 text-[12.5px]">
+                Masuk
+              </Link>
+            )}
+          </nav>
+        </header>
 
-      <div className="nx-stage relative pt-10 md:pt-14">
-        <div className="grid grid-cols-1 gap-6 lg:gap-7">
-          <div className="nx-panel nx-panel-rail nx-sharp px-5 py-6">
-            <div className="nx-crosshair -top-3 -left-3" />
-            <div className="nx-crosshair -bottom-3 -right-3" />
-            <div className="nx-vert text-[42px] font-black tracking-[-0.06em] leading-none">
-              <span className="text-[var(--ink)]">INTUITIVE</span>
-            </div>
-            <div className="mt-4 nx-mono text-[10px] text-[var(--ink-2)] uppercase tracking-[0.22em]">
-              PROBLEM-BASED-LEARNING
-            </div>
-          </div>
-
-          <motion.div
-            className="nx-panel nx-panel-core nx-sharp px-7 py-8 md:px-9 md:py-10"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18, ease: [0.9, 0.02, 0.2, 0.98] }}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="border border-white/10 bg-white/3 px-3 py-1.5 nx-mono text-[10px] uppercase tracking-[0.2em] text-ink-2">
-                  {t.badge}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-10 grid md:grid-cols-12 gap-6 items-start">
-              <div className="md:col-span-7">
-                <h1 className="text-[42px] md:text-[66px] font-black leading-[0.92] tracking-[-0.06em]">
-                  <span className="text-[var(--ink)]">{t.headline1}</span>{" "}
-                  <span className="px-2 bg-accent-primary/15 border border-accent-primary/35 shadow-glowPrimary">
-                    {t.headline2}
-                  </span>
-                </h1>
-
-                <p className="mt-5 text-[15px] md:text-[17px] nx-ink-muted max-w-xl">
-                  {t.subtitle}{" "}
-                  <span className="font-semibold text-[var(--ink)] underline decoration-accent-secondary decoration-[3px] underline-offset-4">
-                    {t.subtitleHighlight}
-                  </span>
+        <main className="flex-1 px-5 sm:px-8 pb-20">
+          <div className="mx-auto max-w-[1180px]">
+            <section className="pt-10 sm:pt-14">
+              <motion.div className="xp-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                Arena keputusan · disimulasikan AI
+              </motion.div>
+              <motion.h1
+                className="xp-serif mt-4 leading-[0.98] tracking-[-0.025em] max-w-[960px]"
+                style={{ fontSize: 'clamp(44px, 7vw, 96px)', fontWeight: 500 }}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+              >
+                Belajar memutuskan di dunia yang <em style={{ color: 'var(--xp-ink-2)' }}>terus bergerak.</em>
+              </motion.h1>
+              <motion.div className="mt-8 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+                <p className="xp-serif text-[18px] sm:text-[20px] leading-relaxed max-w-[560px]" style={{ color: 'var(--xp-ink-2)' }}>
+                  Startup kehabisan napas. Grid listrik di ambang padam. Kamu memegang kendali — dan setiap keputusan menggeser dunia, di depan matamu.
                 </p>
-              </div>
-
-              <div className="md:col-span-5">
-                <div className="nx-panel-static nx-sharp px-5 py-5">
-                  <Button onClick={handleStart} variant="gradient" size="xl" className="group w-full justify-between">
-                    <span>{hasProfile ? t.ctaArena : t.ctaCalibrate}</span>
-                    <ArrowRight className="w-5 h-5 transition-transform duration-150 group-hover:translate-x-1" />
-                  </Button>
+                <div className="flex flex-wrap gap-2">
+                  <button className="xp-btn xp-btn-solid h-[54px] px-7 text-[15px]" onClick={() => navigate('/arena?play=runway')}>
+                    Main sekarang <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <Link to="/arena" className="xp-btn h-[54px] px-5 text-[14px]">
+                    Semua situasi
+                  </Link>
                 </div>
-              </div>
-            </div>
-          </motion.div>
+              </motion.div>
+              <p className="mt-3 xp-mono text-[10.5px] lg:text-right" style={{ color: 'var(--xp-ink-3)' }}>
+                tanpa daftar · ±5 menit per situasi
+              </p>
+            </section>
 
-          <div className="nx-panel nx-panel-glass nx-sharp px-6 py-6">
-            <div className="text-[18px] font-black leading-[1.05]">{t.quote}</div>
-            <div className="mt-4 space-y-3">
-              {t.modules.map((f) => {
-                const ModuleIcon = f.icon;
-                return (
-                  <div
-                    key={f.title}
-                    className="border border-white/10 bg-white/3 px-4 py-3 nx-sharp"
-                  >
-                    <div className="flex items-center gap-2">
-                      <ModuleIcon className="w-4 h-4" />
-                      <div className="font-bold">{f.title}</div>
-                    </div>
-                    <div className="mt-1 text-[13px] nx-ink-muted">{f.description}</div>
+            <motion.section className="mt-14 -mx-4 lg:-mx-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} aria-label="Contoh instrumen dunia">
+              <div className="px-4 lg:px-6 mb-2 flex items-center gap-2">
+                <span className="inline-block h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: 'var(--xp-stable)' }} />
+                <span className="xp-kicker">Dunia ini sedang hidup · KIRIMIN</span>
+              </div>
+              <VitalsStrip vitals={vitals} />
+            </motion.section>
+
+            <section className="mt-16 grid gap-8 sm:grid-cols-3">
+              {[
+                ['Simulasi, bukan kuis', 'Tidak ada jawaban benar. Dunia merespons keputusanmu — termasuk dengan hal yang tidak kamu duga.'],
+                ['Rasakan sebelum memutuskan', 'Angkat sebuah pilihan dan lihat perkiraan akibatnya di instrumen. Lalu tahan untuk berkomitmen.'],
+                ['Bekas luka, bukan lencana hadir', 'Medali hanya datang dari momen yang benar-benar kamu menangkan — comeback, rampage, flawless.'],
+              ].map(([t, d], i) => (
+                <div key={t} className="pt-5 border-t" style={{ borderColor: 'var(--xp-line-2)' }}>
+                  <div className="xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+                    0{i + 1}
                   </div>
-                );
-              })}
-            </div>
+                  <h2 className="mt-2 text-[19px] font-bold" style={{ fontVariationSettings: "'wdth' 85" }}>
+                    {t}
+                  </h2>
+                  <p className="mt-2 xp-serif text-[16px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+                    {d}
+                  </p>
+                </div>
+              ))}
+            </section>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

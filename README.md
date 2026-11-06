@@ -114,3 +114,11 @@ Some older guide names below now link to the maintained modular setup contract b
 Technical adapters: [MODULAR_ARENA_UI_SPEC](docs/technical/MODULAR_ARENA_UI_SPEC.md), [FUNCTION_FLOW_UI_SPEC](docs/technical/FUNCTION_FLOW_UI_SPEC.md), [CONTROL_UI_SPEC](docs/technical/CONTROL_UI_SPEC.md), [EXPERIENCE_LAYER_UI_SPEC](docs/technical/EXPERIENCE_LAYER_UI_SPEC.md), [EXP_RESULTS_UI_SPEC](docs/technical/EXP_RESULTS_UI_SPEC.md).
 
 The active `/arena` route uses the modular PostgreSQL/Redis backend. Run `npm run build` to verify imports; `docker compose up --build` starts the target stack when Docker is available. Final Confluence domain/lifecycle contracts remain in scope; only the document-specific held designs are excluded. Production readiness depends on the policies/model/evidence recorded in backend traceability.
+
+## Arena experience (Meja Situasi)
+
+The arena UI is a game-like situation table: a living world (instruments, people, threads, ambient news), decisions played as physical gestures (cards, swipe deck, split bar, token board, statement), forecast ghosts before committing, a hold-to-commit gesture, and consequences that ripple through the world. Concept, interaction grammar and the optional data the backend/world model can send: [ARENA_EXPERIENCE_CONCEPT](docs/product/ARENA_EXPERIENCE_CONCEPT.md).
+
+- `/arena` — lobby (dossiers, deal-a-situation, custom builder)
+- `/arena?play=runway` or `/arena?play=grid` — demo simulation, no backend or login needed
+- `/arena?id=<arena_instance_id>` — live modular arena through `src/experience/live/useLiveWorld.js`
