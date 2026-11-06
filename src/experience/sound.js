@@ -94,6 +94,18 @@ export const sfx = {
     tone({ freq: 1046, dur: 0.5, gain: 0.02, delay: 0.05, type: 'triangle' });
   },
   whoosh: () => noise({ dur: 0.35, gain: 0.03, filter: 700 }),
+  spark: () => {
+    noise({ dur: 0.05, gain: 0.07, filter: 5200 });
+    noise({ dur: 0.04, gain: 0.05, filter: 3800, delay: 0.07 });
+  },
+  thud: () => {
+    tone({ freq: 70, to: 35, dur: 0.5, gain: 0.2 });
+    noise({ dur: 0.25, gain: 0.06, filter: 300 });
+  },
+  lights: () => {
+    [523, 659, 784, 1046].forEach((f, i) => tone({ freq: f, dur: 0.22, gain: 0.018, delay: i * 0.06, type: 'triangle' }));
+  },
+  power: () => tone({ freq: 90, to: 330, dur: 0.9, gain: 0.05, type: 'sawtooth' }),
   alarm: () => {
     tone({ freq: 880, dur: 0.08, gain: 0.025, type: 'square' });
     tone({ freq: 880, dur: 0.08, gain: 0.025, type: 'square', delay: 0.16 });

@@ -8,6 +8,7 @@
 //   graph(nodes + pipes) + units → instruction → tick → state change
 
 import { clamp } from '../model';
+import { linkCurve, samples } from './geometry';
 
 const lerpCurve = (pts, t) => {
   if (t <= pts[0][0]) return pts[0][1];
@@ -30,19 +31,20 @@ export const clockOf = (state, t = state.t) => {
 /* Scenario: Grid Senja — peak hours 18.00 → 21.00                    */
 /* ------------------------------------------------------------------ */
 export function gridOpsSetup(prev = {}) {
+  // Map space: 1400 × 700. West is the sea, east is the city.
   const nodes = {
-    pltu: { id: 'pltu', kind: 'source', label: 'PLTU Suralaya', short: 'PLTU', fuel: 'Batubara', x: 110, y: 120, cap: 900, ramp: 14, cost: 0.5, status: 'online' },
-    plta: { id: 'plta', kind: 'source', label: 'PLTA Saguling', short: 'PLTA', fuel: 'Hidro', x: 100, y: 300, cap: 300, ramp: 80, cost: 0.15, status: 'online', reservoir: 600, reservoirMax: 600, conserve: false },
-    plts: { id: 'plts', kind: 'source', label: 'PLTS Cirata', short: 'PLTS', fuel: 'Surya', x: 130, y: 470, cap: 260, ramp: 999, cost: 0.05, status: 'online', solar: [[0, 260], [20, 150], [42, 0]] },
-    pltg: { id: 'pltg', kind: 'source', label: 'PLTG Muara', short: 'PLTG', fuel: 'Gas', x: 300, y: 575, cap: 450, ramp: 60, cost: 1.45, status: 'offline', startDelay: 8 },
-    gi1: { id: 'gi1', kind: 'bus', label: 'GI Cawang', short: 'GI-1', x: 430, y: 190, cap: 760, heat: 12 },
-    gi2: { id: 'gi2', kind: 'bus', label: 'GI Gandul', short: 'GI-2', x: 450, y: 420, cap: 860, heat: 10 },
-    svc: { id: 'svc', kind: 'proc', label: 'Stabilizer SVC', short: 'SVC', x: 660, y: 150, cap: 420 },
-    rs: { id: 'rs', kind: 'sink', label: 'Layanan vital', short: 'RS', x: 890, y: 70, curve: [[0, 110], [180, 110]], vital: true, weight: 3 },
-    dc: { id: 'dc', kind: 'sink', label: 'Data center & bank', short: 'DC', x: 900, y: 215, curve: [[0, 190], [180, 190]], purityReq: 0.95, weight: 1.5 },
-    home: { id: 'home', kind: 'sink', label: 'Perumahan Jaksel', short: 'RUMAH', x: 890, y: 380, curve: [[0, 540], [40, 650], [90, 760], [140, 720], [180, 620]], sheddable: true, weight: 1 },
-    ind: { id: 'ind', kind: 'sink', label: 'Industri Cilegon', short: 'INDUSTRI', x: 870, y: 545, curve: [[0, 400], [180, 400]], sheddable: true, flexible: true, willingness: 0.66, weight: 0.8 },
-    depot: { id: 'depot', kind: 'depot', label: 'Posko kru', short: 'POSKO', x: 600, y: 585 },
+    pltu: { id: 'pltu', kind: 'source', skin: 'coal', label: 'PLTU Suralaya', short: 'PLTU', fuel: 'Batubara', x: 250, y: 175, cap: 900, ramp: 14, cost: 0.5, status: 'online' },
+    plta: { id: 'plta', kind: 'source', skin: 'hydro', label: 'PLTA Saguling', short: 'PLTA', fuel: 'Hidro', x: 610, y: 140, cap: 300, ramp: 80, cost: 0.15, status: 'online', reservoir: 600, reservoirMax: 600, conserve: false },
+    plts: { id: 'plts', kind: 'source', skin: 'solar', label: 'PLTS Cirata', short: 'PLTS', fuel: 'Surya', x: 320, y: 520, cap: 260, ramp: 999, cost: 0.05, status: 'online', solar: [[0, 260], [20, 150], [42, 0]] },
+    pltg: { id: 'pltg', kind: 'source', skin: 'gas', label: 'PLTG Muara', short: 'PLTG', fuel: 'Gas', x: 570, y: 600, cap: 450, ramp: 60, cost: 1.45, status: 'offline', startDelay: 8 },
+    gi1: { id: 'gi1', kind: 'bus', skin: 'substation', label: 'Gardu Cawang', short: 'Cawang', x: 760, y: 255, cap: 760, heat: 12, slot: { x: 690, y: 345 } },
+    gi2: { id: 'gi2', kind: 'bus', skin: 'substation', label: 'Gardu Gandul', short: 'Gandul', x: 790, y: 470, cap: 860, heat: 10, slot: { x: 690, y: 545 } },
+    svc: { id: 'svc', kind: 'proc', skin: 'filter', label: 'Penstabil daya', short: 'Penstabil', x: 990, y: 190, cap: 420 },
+    rs: { id: 'rs', kind: 'sink', skin: 'hospital', label: 'RS & layanan vital', short: 'Rumah sakit', x: 1215, y: 95, curve: [[0, 110], [180, 110]], vital: true, weight: 3 },
+    dc: { id: 'dc', kind: 'sink', skin: 'datacenter', label: 'Data center & bank', short: 'Data center', x: 1270, y: 250, curve: [[0, 190], [180, 190]], purityReq: 0.95, weight: 1.5 },
+    home: { id: 'home', kind: 'sink', skin: 'housing', label: 'Perumahan Jakarta Selatan', short: 'Perumahan', x: 1190, y: 450, curve: [[0, 540], [40, 650], [90, 760], [140, 720], [180, 620]], sheddable: true, weight: 1 },
+    ind: { id: 'ind', kind: 'sink', skin: 'industry', label: 'Kawasan industri Cilegon', short: 'Industri', x: 1060, y: 612, curve: [[0, 400], [180, 400]], sheddable: true, flexible: true, willingness: 0.66, weight: 0.8 },
+    depot: { id: 'depot', kind: 'depot', skin: 'depot', label: 'Posko kru', short: 'Posko', x: 905, y: 540 },
   };
   for (const n of Object.values(nodes)) {
     if (n.kind === 'source') Object.assign(n, { out: n.status === 'online' ? (n.solar ? n.solar[0][1] : n.id === 'pltu' ? 780 : n.id === 'plta' ? 120 : 0) : 0, left: 0 });
@@ -71,8 +73,8 @@ export function gridOpsSetup(prev = {}) {
     { id: 'gi1_ind', from: 'gi1', to: 'ind', cap: 260, delay: 12, label: 'Saluran GI-1 → Industri' },
   ];
   const units = {
-    k1: { id: 'k1', label: 'K1', name: 'Kru Andi', x: 585, y: 585, queue: [], task: null, speed: 38 },
-    k2: { id: 'k2', label: 'K2', name: 'Kru Rina', x: 618, y: 585, queue: [], task: null, speed: 38 },
+    k1: { id: 'k1', label: 'K1', name: 'Kru Andi', x: 885, y: 566, queue: [], task: null, speed: 40, heading: 0 },
+    k2: { id: 'k2', label: 'K2', name: 'Kru Rina', x: 925, y: 566, queue: [], task: null, speed: 40, heading: 0 },
   };
   const pool = [
     { id: 'battery', kind: 'deploy', label: 'Baterai 200 MW', hint: 'Seret ke GI · kalibrasi 10 mnt · Rp 1,2 M', cap: 200, energy: 220, delay: 10, targets: ['gi1', 'gi2'], once: true },
@@ -105,6 +107,9 @@ export function gridOpsSetup(prev = {}) {
     events: [],
     log: [],
     budget: 0,
+    hist: [],
+    storm: null,
+    stormWarned: false,
   };
 
   // The narrative decision before this phase sets the initial conditions.
@@ -112,13 +117,18 @@ export function gridOpsSetup(prev = {}) {
   if (prev.choice === 'shed') nodes.home.shed = true;
   if (prev.choice === 'demand') Object.assign(nodes.ind, { dr: 'active', drLeft: 70 });
   if (prev.choice === 'hold') state.freq = Math.min(state.freq, 49.74);
-  return state;
+  // Settle one tick so the paused first frame already shows flows and lights.
+  const settled = tick(state, () => 0.5);
+  Object.assign(settled, { t: 0, hist: [], events: [], minFreq: state.freq, freq: state.freq, trust: state.trust, energyDemand: 0, energyServed: 0, costSum: 0, vitalShortTicks: 0, lowTicks: 0, ufls: 0 });
+  return settled;
 }
 
 export const GRID_TIMELINE = [
   { t: 22, kind: 'pin', node: 'plts', text: 'Matahari terbenam. PLTS menuju nol.', tone: 'caution' },
   { t: 48, kind: 'heatwave', value: 1.07, node: 'home', text: 'BMKG: suhu malam 33°C. AC menyala serentak.', tone: 'bad' },
   { t: 65, kind: 'interrupt', id: 'trip' },
+  { t: 84, kind: 'storm_warning', node: 'pltu', text: 'BMKG: sel badai petir bergerak dari barat, tiba ±19.40. Saluran yang dilewati bisa tersambar.', tone: 'caution' },
+  { t: 100, kind: 'storm' },
   { t: 125, kind: 'pin', node: 'ind', text: 'Industri menelepon: jadwal produksi malam dimulai 20.30.', tone: 'info' },
   { t: 135, kind: 'interrupt', id: 'hospital' },
 ];
@@ -127,9 +137,10 @@ export const GRID_TIMELINE = [
    world, and each option is an order that changes the simulation. */
 export const GRID_INTERRUPTS = {
   trip: {
+    focus: 'pltu',
     kicker: 'Gangguan · 19.05',
     title: 'Unit 3 PLTU trip.',
-    body: '280 MW hilang dalam sekejap. Frekuensi mulai turun. Dunia dijeda — pilih perintah pertamamu.',
+    body: '280 MW hilang dalam sekejap dan jarum mulai turun. Dunia dijeda — beri perintah pertamamu.',
     apply: (s) => {
       s.nodes.pltu.cap = 620;
       s.nodes.pltu.out = Math.min(s.nodes.pltu.out, 620);
@@ -142,16 +153,17 @@ export const GRID_INTERRUPTS = {
     ],
   },
   hospital: {
+    focus: 'rs',
     kicker: 'Darurat · 20.15',
     title: 'Genset RS Harapan Kita gagal.',
-    body: 'ICU sepenuhnya bergantung pada grid. Beban layanan vital naik 70 MW — dan harus stabil.',
+    body: 'ICU sepenuhnya bergantung pada jaringan. Kebutuhan rumah sakit naik 70 MW — dan harus stabil.',
     apply: (s) => {
       s.nodes.rs.curve = [[0, 110], [134, 110], [136, 180], [180, 180]];
     },
     options: [
-      { id: 'prioritize', kicker: 'Prioritas', label: 'Lepas data center sementara', description: 'Bank pindah ke UPS. Semua daya SVC untuk RS.', actions: [{ type: 'disconnect', id: 'svc_dc' }], hint: 'Bank tidak akan senang.' },
-      { id: 'overclock', kicker: 'Dorong', label: 'Overclock jalur ke SVC', description: '+35% kapasitas jalur GI-1 → SVC. Panas naik dua kali.', actions: [{ type: 'overclock', id: 'gi1_svc', on: true }], hint: 'Bisa trip jika terlalu lama.' },
-      { id: 'bypass', kicker: 'Pintas', label: 'Bypass stabilizer', description: 'Aliran langsung tanpa SVC. Lebih banyak daya, kualitas turun.', actions: [{ type: 'bend', id: 'gi1_svc', on: true }], hint: 'Data center butuh daya bersih.' },
+      { id: 'prioritize', kicker: 'Prioritas', label: 'Lepas data center', description: 'Bank pindah ke UPS. Semua daya SVC untuk RS.', actions: [{ type: 'disconnect', id: 'svc_dc' }], hint: 'Bank tidak akan senang.' },
+      { id: 'overclock', kicker: 'Dorong', label: 'Dorong saluran ke penstabil', description: '+35% kapasitas saluran Cawang → penstabil. Kabel memanas.', actions: [{ type: 'overclock', id: 'gi1_svc', on: true }], hint: 'Bisa trip jika terlalu lama.' },
+      { id: 'bypass', kicker: 'Pintas', label: 'Lewati penstabil', description: 'Aliran langsung tanpa penstabil. Lebih banyak daya, kualitas turun.', actions: [{ type: 'bend', id: 'gi1_svc', on: true }], hint: 'Data center butuh daya bersih.' },
     ],
   },
 };
@@ -177,6 +189,7 @@ export function applyAction(prev, a) {
       if (n?.status === 'offline') {
         n.status = 'starting';
         n.left = n.startDelay ?? 5;
+        n.total = n.left;
         log({ action_type: 'operation', operation: 'start', target_node_id: n.id });
         s.events.push({ kind: 'feed', text: `${n.label}: urutan start dimulai (${n.left} mnt).`, tone: 'info' });
       }
@@ -208,7 +221,7 @@ export function applyAction(prev, a) {
       break;
     case 'disconnect':
       if (p && p.active) {
-        if (p.flow > 20) shock(s, `Disconnection shock: ${p.id.replace('_', ' → ')} diputus saat membawa ${Math.round(p.flow)} MW.`);
+        if (p.flow > 20) shock(s, `Guncangan: saluran ${s.nodes[p.from]?.short} → ${s.nodes[p.to]?.short} diputus saat membawa ${Math.round(p.flow)} MW.`);
         p.active = false;
         log({ action_type: 'disconnect', pipe_id: p.id });
       }
@@ -223,7 +236,7 @@ export function applyAction(prev, a) {
     case 'build_pipe': {
       const b = s.buildable.find((x) => x.from === a.from && x.to === a.to);
       if (b && !s.pipes[b.id]) {
-        s.pipes[b.id] = { id: b.id, from: b.from, to: b.to, cap: b.cap, active: false, overclock: false, flow: 0, heat: 0, building: b.delay, tripped: 0, built: true };
+        s.pipes[b.id] = { id: b.id, from: b.from, to: b.to, cap: b.cap, active: false, overclock: false, flow: 0, heat: 0, building: b.delay, total: b.delay, tripped: 0, built: true };
         s.budget += 0.4;
         log({ action_type: 'connect', from_node_id: b.from, to_node_id: b.to, pipe_id: b.id, construction_min: b.delay });
         s.events.push({ kind: 'feed', text: `Konstruksi ${b.label} dimulai (${b.delay} mnt).`, tone: 'info' });
@@ -251,7 +264,7 @@ export function applyAction(prev, a) {
       if (item && target && !s.used[item.id] && item.targets?.includes(a.to)) {
         s.used[item.id] = true;
         const id = `bat_${a.to}`;
-        s.nodes[id] = { id, kind: 'source', label: 'Baterai', short: 'BAT', fuel: 'Baterai', x: target.x + 95, y: target.y + (a.to === 'gi1' ? -78 : 82), cap: item.cap, ramp: 999, cost: 0.35, status: 'calibrating', left: item.delay, energy: item.energy, energyMax: item.energy, out: 0 };
+        s.nodes[id] = { id, kind: 'source', skin: 'battery', label: `Baterai ${target.short}`, short: 'Baterai', fuel: 'Baterai', x: target.slot.x, y: target.slot.y, cap: item.cap, ramp: 999, cost: 0.35, status: 'calibrating', left: item.delay, total: item.delay, energy: item.energy, energyMax: item.energy, out: 0 };
         s.pipes[`${id}_${a.to}`] = { id: `${id}_${a.to}`, from: id, to: a.to, cap: item.cap, active: true, overclock: false, flow: 0, heat: 0, building: 0, tripped: 0 };
         s.budget += 1.2;
         log({ action_type: 'build_node', node_type: 'storage', label: 'battery', attach_to: a.to, resource_cost: { cash: 1.2 }, calibration_delay_min: item.delay });
@@ -329,12 +342,12 @@ export function tick(prev, rand = Math.random) {
   for (const p of P) {
     if (p.building > 0 && --p.building <= 0) {
       p.active = true;
-      s.events.push({ kind: 'feed', text: `Saluran baru ${p.from.toUpperCase()} → ${p.to.toUpperCase()} beroperasi.`, tone: 'good' });
+      s.events.push({ kind: 'feed', text: `Saluran baru ${N[p.from]?.short} → ${N[p.to]?.short} beroperasi.`, tone: 'good' });
     }
     if (p.tripped > 0 && --p.tripped <= 0) {
       p.active = true;
       p.heat = 40;
-      s.events.push({ kind: 'feed', text: `Recloser: saluran ${p.id.replace('_', ' → ')} tersambung kembali.`, tone: 'info' });
+      s.events.push({ kind: 'feed', text: `Saluran ${N[p.from]?.short ?? p.from} → ${N[p.to]?.short ?? p.to} tersambung kembali.`, tone: 'info' });
     }
   }
   for (const r of s.requests ?? []) {
@@ -342,7 +355,7 @@ export function tick(prev, rand = Math.random) {
       const ok = rand() < r.chance;
       s.used[r.id] = ok ? true : 'rejected';
       if (ok) {
-        N.bali = { id: 'bali', kind: 'source', label: 'Interkoneksi Bali', short: 'BALI', fuel: 'Impor', x: 300, y: 40, cap: 300, ramp: 40, cost: 0.9, status: 'online', out: 0, left: 0 };
+        N.bali = { id: 'bali', kind: 'source', skin: 'interconnect', label: 'Interkoneksi Jawa–Bali', short: 'Bali', fuel: 'Impor', x: 1340, y: 40, cap: 300, ramp: 40, cost: 0.9, status: 'online', out: 0, left: 0 };
         s.pipes.bali_gi1 = { id: 'bali_gi1', from: 'bali', to: 'gi1', cap: 300, active: true, overclock: false, flow: 0, heat: 0, building: 0, tripped: 0 };
       }
       s.events.push({ kind: 'feed', text: ok ? 'Interkoneksi Jawa–Bali disetujui. 300 MW tersedia.' : 'Permintaan interkoneksi ditolak: Bali juga di puncak beban.', tone: ok ? 'good' : 'bad', pin: ok, node: ok ? 'bali' : undefined });
@@ -509,7 +522,39 @@ export function tick(prev, rand = Math.random) {
       p.tripped = 10;
       p.heat = 60;
       s.freq -= 0.08;
-      s.events.push({ kind: 'feed', text: `Saluran ${p.id.replace('_', ' → ')} trip (overload). Recloser dalam 10 mnt.`, tone: 'bad', pin: true, node: p.to });
+      s.events.push({ kind: 'feed', text: `Saluran ${N[p.from]?.short} → ${N[p.to]?.short} putus karena kelebihan beban. Tersambung lagi dalam 10 mnt.`, tone: 'bad', pin: true, node: p.to, warn: true });
+    }
+  }
+
+  // Weather: a storm cell crosses the map; lines under it can be struck.
+  if (s.storm) {
+    let struckThisTick = false;
+    const st = s.storm;
+    st.x += st.vx;
+    st.y += st.vy;
+    for (const p of P) {
+      p.inStorm = false;
+      if (!p.active || p.building) continue;
+      const a = N[p.from];
+      const b = N[p.to];
+      if (!a || !b) continue;
+      const hit = samples(linkCurve(a, b), 40).some((pt) => Math.hypot(pt.x - st.x, pt.y - st.y) < st.r);
+      p.inStorm = hit;
+      if (hit && !struckThisTick && !(p.immune > s.t) && rand() < 0.022) {
+        struckThisTick = true;
+        const crewNear = Object.values(s.units).some((u) => [a, b].some((n) => n.kind === 'bus' && Math.hypot(n.x - u.x, n.y + 26 - u.y) < 8));
+        p.active = false;
+        p.tripped = crewNear ? 3 : 7;
+        p.struck = s.t;
+        p.immune = s.t + p.tripped + 8;
+        s.freq -= 0.05;
+        s.events.push({ kind: 'feed', text: `Petir menyambar saluran ${a.short} → ${b.short}. Terputus ${p.tripped} mnt${crewNear ? ' (kru di dekatnya mempercepat pemulihan)' : ''}.`, tone: 'bad', node: b.id, pin: true, warn: true, strike: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } });
+      }
+    }
+    if (st.x - st.r > 1500) {
+      s.storm = null;
+      for (const p of P) p.inStorm = false;
+      s.events.push({ kind: 'feed', text: 'Badai berlalu ke timur.', tone: 'good' });
     }
   }
 
@@ -553,6 +598,7 @@ export function tick(prev, rand = Math.random) {
     } else {
       u.x += (dx / d) * u.speed;
       u.y += (dy / d) * u.speed;
+      u.heading = Math.atan2(dy, dx);
     }
   }
 
@@ -577,7 +623,7 @@ export function tick(prev, rand = Math.random) {
   if (s.freq < 49.62 && !(s.ufls2 > 0)) {
     s.ufls2 = 12;
     s.trust -= 1.5;
-    s.events.push({ kind: 'feed', text: 'UFLS tahap 2: 20% beban industri ikut diputus.', tone: 'bad', node: 'ind', pin: true, critical: true });
+    s.events.push({ kind: 'feed', text: 'Pemutusan otomatis tahap 2: 20% beban industri ikut diputus.', tone: 'bad', node: 'ind', pin: true, critical: true });
   }
   if (s.ufls2 > 0) s.ufls2 -= 1;
   s.lowTicks = s.freq < 49.58 ? s.lowTicks + 1 : 0;
@@ -595,6 +641,12 @@ export function tick(prev, rand = Math.random) {
   s.reserve = sources.reduce((a, g) => a + avail[g.id].cap, 0) - sources.reduce((a, g) => a + g.out, 0);
   s.energyDemand += demand / 60;
   s.energyServed += served / 60;
+
+  const capNow = sources.reduce((a, g) => a + avail[g.id].cap, 0);
+  s.hist.push({ t: s.t, d: demand, sv: served, cap: capNow, f: s.freq });
+  if (s.hist.length > 240) s.hist.shift();
+  s.supply = sources.reduce((a, g) => a + g.out, 0);
+  s.load = demand;
 
   if (s.lowTicks >= 3) {
     s.ended = 'blackout';

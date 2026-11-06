@@ -33,7 +33,9 @@ export function useOpsSim({ setup, timeline = [], interrupts = {}, onFeed, onExp
       if (e.critical) assist = { kind: 'pause', text: e.text };
       else if (e.warn && !assist) assist = { kind: 'slow', text: e.text };
       if (e.pin && e.node) newPins.push({ id: `${e.node}-${s.t}-${Math.random().toString(36).slice(2, 6)}`, node: e.node, text: e.text, tone: e.tone, until: s.t + 25 });
-      if (e.critical) sfx.alarm();
+      if (e.critical) sfx.thud();
+      else if (e.strike) sfx.spark();
+      else if (e.tone === 'good' && /online|memulihkan|tersambung|disetujui/.test(e.text)) sfx.power();
     }
     setPins((ps) => [...ps.filter((p) => p.until > s.t), ...newPins]);
     // Assist: danger slows time down, a failure pauses it — the player always
@@ -55,7 +57,12 @@ export function useOpsSim({ setup, timeline = [], interrupts = {}, onFeed, onExp
     for (const ev of timeline) {
       if (ev.t !== s.t) continue;
       if (ev.kind === 'heatwave') s.heatwave = ev.value;
-      if (ev.kind === 'pin' || ev.kind === 'heatwave') s.events.push({ kind: 'feed', text: ev.text, tone: ev.tone, node: ev.node, pin: true });
+      if (ev.kind === 'storm_warning') s.stormWarned = true;
+      if (ev.kind === 'storm') {
+        s.storm = { x: -160, y: 330, r: 150, vx: 22, vy: -0.8 };
+        s.events.push({ kind: 'feed', text: 'Badai masuk dari barat.', tone: 'bad', warn: true });
+      }
+      if (ev.kind === 'pin' || ev.kind === 'heatwave' || ev.kind === 'storm_warning') s.events.push({ kind: 'feed', text: ev.text, tone: ev.tone, node: ev.node, pin: true });
       if (ev.kind === 'interrupt' && interrupts[ev.id]) {
         interrupts[ev.id].apply?.(s);
         setInterrupt({ ...interrupts[ev.id], key: ev.id, opened: Date.now() });

@@ -392,3 +392,38 @@
 @keyframes xp-ring { 0% { r: 8; opacity: 0.9; } 100% { r: 22; opacity: 0; } }
 .xp-ping { animation: xp-ring 1.6s ease-out infinite; }
 .xp-ops-paused .xp-flow { animation-play-state: paused; }
+
+/* ---------- Live map: world motion ---------- */
+.xp-smoke, .xp-spin, .xp-heat, .xp-sparkle { transform-box: fill-box; }
+@keyframes xp-smoke {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  15% { opacity: var(--o, 0.5); }
+  100% { transform: translate(16px, -46px) scale(2.4); opacity: 0; }
+}
+.xp-smoke { transform-origin: center; animation: xp-smoke 3.6s ease-out infinite; }
+@keyframes xp-spin { to { transform: rotate(360deg); } }
+.xp-spin { transform-origin: center; animation: xp-spin 1.2s linear infinite; }
+@keyframes xp-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.xp-blink { animation: xp-blink 1.4s steps(2, end) infinite; }
+@keyframes xp-glint { from { transform: translateX(-140px); } to { transform: translateX(160px); } }
+.xp-glint { animation: xp-glint 3.8s ease-in-out infinite; }
+@keyframes xp-rain { from { transform: translate(0, -20px); } to { transform: translate(-10px, 20px); } }
+.xp-rain { animation: xp-rain 0.5s linear infinite; }
+@keyframes xp-bolt { 0%, 90%, 100% { opacity: 0; } 91% { opacity: 1; } 93% { opacity: 0.2; } 95% { opacity: 0.9; } }
+.xp-bolt { animation: xp-bolt 4.2s linear infinite; }
+@keyframes xp-wave { 0%, 100% { transform: translateX(0); opacity: 0.25; } 50% { transform: translateX(8px); opacity: 0.6; } }
+.xp-wave { animation: xp-wave 5s ease-in-out infinite; }
+@keyframes xp-heat { 0%, 100% { opacity: var(--h, 0.4); transform: scale(1); } 50% { opacity: calc(var(--h, 0.4) * 0.55); transform: scale(1.08); } }
+.xp-heat { transform-origin: center; animation: xp-heat 1.3s ease-in-out infinite; }
+@keyframes xp-sparkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(30deg); } }
+.xp-sparkle { transform-origin: center; animation: xp-sparkle 0.9s ease-out infinite; }
+@keyframes xp-flicker { 0%, 100% { opacity: 1; } 30% { opacity: 0.2; } 32% { opacity: 1; } 70% { opacity: 0.5; } 72% { opacity: 1; } }
+.xp-flicker { animation: xp-flicker 1.1s linear infinite; }
+@keyframes xp-river { to { stroke-dashoffset: -60; } }
+.xp-river { stroke-dasharray: 6 24; animation: xp-river 3s linear infinite; }
+.xp-ops-paused .xp-smoke, .xp-ops-paused .xp-spin, .xp-ops-paused .xp-river, .xp-ops-paused .xp-rain, .xp-ops-paused .xp-glint { animation-play-state: paused; }
+.xp-house { transition: fill 0.7s ease, opacity 0.7s ease; }
+
+@media (min-width: 1100px) {
+  .xp-body-live { grid-template-columns: minmax(0, 1fr) 240px; }
+}

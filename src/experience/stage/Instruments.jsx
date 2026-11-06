@@ -204,7 +204,7 @@ function Spark({ history = [], danger }) {
   );
 }
 
-export function VitalsStrip({ vitals, forecast }) {
+export function VitalsStrip({ vitals, forecast, compact = false }) {
   return (
     <div className="xp-noscroll overflow-x-auto px-4 lg:px-6">
       <div
@@ -218,7 +218,7 @@ export function VitalsStrip({ vitals, forecast }) {
       >
         {vitals.map((v, i) => (
           <div key={v.id} className="relative" style={{ borderLeft: i ? '1px solid var(--xp-line)' : 'none' }}>
-            <Vital v={v} ghost={forecast?.vitals?.[v.id]} />
+            <Vital v={v} ghost={forecast?.vitals?.[v.id]} compact={compact} />
           </div>
         ))}
       </div>

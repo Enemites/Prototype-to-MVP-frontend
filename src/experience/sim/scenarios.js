@@ -816,7 +816,7 @@ const grid = {
           description: 'Jangan bereaksi berlebihan. Lihat 15 menit ke depan.',
           hint: 'Kadang beban turun sendiri. Kadang tidak.',
           tags: ['tanpa biaya', 'berisiko'],
-          effects: { freq: -0.32, reserve: -70, trust: 0, cost: 0 },
+          effects: { freq: -0.16, reserve: -70, trust: 0, cost: 0 },
           moods: { vital: -0.2 },
           next: 'e2',
           open: [{ id: 'g_freq', title: 'Frekuensi turun mendekati batas', pressure: 'CRITICAL', origin: 'decision_consequence' }],

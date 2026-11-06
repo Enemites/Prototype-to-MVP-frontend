@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-06
-version: 2
+version: 3
 sources:
   - name: "Modular Arena"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/8683549/Modular+Arena
@@ -161,27 +161,25 @@ UI tetap berjalan dengan DTO saat ini. Field di bawah ini **memperkaya** pengala
 
 Payload modul lain juga bisa membawa `stance_chips`/`signals` (text input), `meta` per item (swipe), `role`/`initials` per item dan `capacity`/`hint`/`tone` per zona (drag & drop), serta `hint` per bar (adjustable bar).
 
-## 11. Operasi Langsung — dari "klik lalu AI menjawab" ke simulasi
+## 11. Operasi Langsung — "Kota yang Menyala"
 
-Grammar di §3 membuat keputusan terasa berbobot, tetapi tetap *turn-based*: dunia beku → pilih → dunia bergerak sekali. Untuk benar-benar terasa sebagai simulasi (world model berbasis tick, sesuai AI Node), arena butuh **fase live**: dunia berjalan sendiri dan pemain mengoperasikannya secara langsung. Fase ini menggabungkan **Spatial Interaction** (unit, navigasi, rencana, deploy) dan **Technical Pipe Operation** (graph, aliran, connect/bend/overclock, build/request) di satu kanvas.
+Grammar di §3 membuat keputusan terasa berbobot, tetapi tetap *turn-based*. Fase live adalah simulasi berjalan yang dioperasikan pemain secara langsung. Fase ini menggabungkan **Spatial Interaction** (unit, rute, rencana, deploy) dan **Technical Pipe Operation** (graph, aliran, connect/bend/overclock, build/request). Bentuknya **peta hidup**, bukan diagram teknis.
 
-**Hybrid loop.** Arena berselang-seling antara *momen keputusan naratif* (kartu, dek, bilah) dan *fase operasi live*. Keputusan naratif menentukan **kondisi awal** simulasi. Contoh: memilih "Nyalakan PLTG" di siklus 1 membuat PLTG sudah online saat fase live dimulai. Hasil simulasi kembali sebagai **Akibat**, dengan angka dari dunia, bukan dari teks.
+### Prinsip desain
 
-| Prinsip | Bentuk di UI |
-| --- | --- |
-| Waktu berjalan | Jam dunia (1 tick = 1 menit), jeda aktif (spasi), kecepatan 1×/2×/4×. Pemain bisa memberi perintah saat dijeda. |
-| Dunia di depan, bukan teks | Kanvas graph: pembangkit → gardu → beban. Aliran bergerak sebagai partikel; kepadatan dan kecepatan = volume/utilisasi. |
-| Manipulasi langsung | Ketuk node/saluran → inspektor + pratinjau satu baris. Tarik dari gardu → bangun saluran. Seret baterai dari baki → deploy. Pilih kru → ketuk gardu (Shift = antre rencana). |
-| Aksi butuh waktu | Start PLTG 8 mnt, kalibrasi baterai 10 mnt, konstruksi saluran 12 mnt, kru berjalan dan memperbaiki. Industri bisa **menolak** permintaan DR (bilateral). |
-| Masalah emergen | Panas gardu naik karena routing pemain, lalu gardu trip dan beban pindah, sehingga gardu lain ikut panas (cascade). Ada juga waduk hidro yang terkuras, matahari terbenam, dan UFLS otomatis. Masalah muncul **di tempat terjadinya** sebagai pin di peta. |
-| Agen otonom | Kru yang berjaga merespons gardu panas sendiri (sensor → goal, seperti AI Node). Proteksi grid bertindak sendiri. |
-| Narasi AI = interupsi | *Crisis Interrupt* menjeda dunia; opsi kartu adalah **perintah** ke simulasi, dengan sumbu waktu nyata 25 detik. "Atur sendiri di peta" selalu tersedia. |
-| Biaya kognitif rendah | HUD di luar peta, maksimal 3 aksi per entitas, pratinjau sebelum perintah. Bahaya otomatis memperlambat waktu ke 1×, dan kegagalan menjeda dunia, sehingga pemain selalu punya jeda untuk merespons. |
-| Experience Layer earned | CRITICAL saat frekuensi menembus batas, COMEBACK saat pulih. Keduanya dipicu oleh state sistem. |
+1. **Dunia dibaca tanpa angka.** Setiap distrik terdiri dari bangunan dengan jendela menyala. Listrik cukup berarti kota terang; listrik kurang membuat jendela padam satu per satu. Pemadaman bergilir terlihat sebagai sektor gelap yang berputar, rumah sakit berdenyut merah saat kurang daya, dan LED data center berubah amber saat kualitas daya turun.
+2. **Waktu terasa.** Antara 18.00 dan 21.00 peta bergeser dari jingga senja ke malam biru. Panel surya meredup, dan lampu kota serta kabel yang berpendar menjadi sumber cahaya utama. Jam berbentuk lintasan matahari, lalu bulan.
+3. **Mesin terlihat bekerja.** PLTU mengepulkan asap sesuai output, turbin gas berputar dan punya cincin start-up, waduk menyusut saat air dipakai, dan sungai mengalir. Kabel punya tiang dan paket energi yang bergerak (kepadatan dan kecepatan = beban). Kabel kelebihan beban memerah dan memercik, gardu panas bersinar dengan halo, dan gardu yang trip berasap.
+4. **Satu jarum, satu cakrawala.** *Jarum keseimbangan* (pasokan vs beban) menggantikan dinding angka. *Cakrawala* adalah ramalan 18.00–21.00: arsir merah menandai celah yang akan datang. Menyorot perintah apa pun menampilkan **garis bayangan** yang memperlihatkan bagaimana celah itu berubah. Pemain merasakan dulu, baru memutuskan, di dunia yang hidup.
+5. **Perintah di objeknya.** Ketuk objek untuk membuka **menu radial** berisi maksimal 3 kelopak dengan bahasa awam (Nyalakan, Hemat air, Kirim kru, Dorong, Lewati penstabil, Padam bergilir, Minta hemat). Kartu info muncul di samping objek, bukan di panel samping.
+6. **Gestur fisik.** Tarik dari gardu untuk membangun saluran: muncul pratinjau biaya dan waktu, target valid menyala hijau, lalu konstruksi tergambar perlahan di peta. Seret baterai dari kotak alat ke gardu. Seret truk kru ke gardu, dan kru yang berjaga merawat gardu itu sendiri. Setiap perintah meninggalkan **riak** di titik tujuannya.
+7. **Dunia punya agenda sendiri.** Matahari terbenam, gelombang panas, waduk habis, industri bisa menolak, proteksi grid memutus beban otomatis, dan **badai petir bergerak melintasi peta** serta menyambar kabel yang dilaluinya. Masalah muncul dari keadaan sistem, termasuk routing pemain sendiri.
+8. **Narasi AI = interupsi dengan sorotan.** Dunia dijeda, objek terdampak disorot, dan panel krisis berlabuh di bawah sehingga peta tetap terlihat. Setiap opsi menampilkan garis bayangan di cakrawala, dan pemain menahan tombol untuk memerintahkan. Sumbu waktu nyatanya 25 detik.
+9. **Pengaman kognitif.** Coachmark tampil di antarmuka asli saat pertama kali. Bahaya memperlambat waktu ke 1×, kegagalan menjeda dunia, dan spasi selalu bisa menjeda.
 
-**Kontrak live (untuk world model server):** UI hanya me-*render* snapshot tick (`nodes`, `pipes`, `units`, `events`, `freq/reserve/trust/cost`) dan mengirim *instruksi*. Format log instruksi mengikuti Output Internal di Confluence: `connect`, `disconnect`, `bend`, `overclock`, `build_node`, `request_node`, `nav`, `plan_step`, `operation`. `useOpsSim` (demo, lokal) dapat diganti dengan socket tanpa mengubah `OpsSurface`.
+**Kontrak live (untuk world model server):** UI hanya me-*render* snapshot tick (`nodes` dengan `skin`, `pipes`, `units`, `storm`, `hist`, `freq/supply/load/trust/cost`) dan mengirim *instruksi*. Format log instruksi mengikuti Output Internal di Confluence (`connect`, `disconnect`, `bend`, `overclock`, `build_node`, `request_node`, `nav`, `plan_step`, `operation`). Renderer bekerja per **arketipe + skin** (producer/hub/filter/consumer/depot × coal/gas/hydro/solar/battery/substation/housing/hospital/datacenter/industry). Domain lain cukup menambah skin, misalnya gudang/kurir/toko untuk logistik.
 
-Batasan saat ini: model demo (`ops/opsModel.js`) masih spesifik untuk skenario grid (id node seperti `svc`, `tie`, `rs` di-hardcode di solver). Generalisasi solver per domain adalah tugas world model di backend. Pemetaan domain lain, misalnya startup (investor/pelanggan → tim → pelanggan, dengan aliran kas/talenta/order), cukup berupa data graph baru.
+Batasan saat ini: solver demo (`ops/opsModel.js`) masih spesifik untuk grid. Generalisasi per domain adalah tugas world model di backend.
 
 ## 12. Peta kode
 
@@ -195,7 +193,9 @@ Batasan saat ini: model demo (`ops/opsModel.js`) masih spesifik untuk skenario g
 | `src/experience/Lobby.jsx`, `Debrief.jsx` | Masuk dan keluar arena |
 | `src/experience/sim/*` | **Demo** world model + 2 skenario (Runway, Grid Senja) |
 | `src/experience/live/useLiveWorld.js` | Adapter backend modular-arena → bentuk world yang sama |
-| `src/experience/ops/*` | Operasi Langsung: model tick demo, runtime (jeda/kecepatan/interupsi), kanvas + HUD |
+| `src/experience/ops/opsModel.js`, `useOpsSim.js` | Model tick demo + runtime (jeda, kecepatan, interupsi, asisten bahaya) |
+| `src/experience/ops/World.jsx` | Peta hidup: medan senja/malam, skin entitas, kabel, kru, badai |
+| `src/experience/ops/Hud.jsx`, `forecast.js` | Jarum keseimbangan, jam matahari, cakrawala + ramalan, radial, kotak alat, coachmark, panel krisis |
 
 Rute: `/arena` (lobi), `/arena?play=runway|grid` (demo tanpa login), `/arena?id=…` (arena live, butuh login).
 

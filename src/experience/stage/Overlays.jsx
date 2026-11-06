@@ -117,8 +117,8 @@ export function Fuse({ countdown, active }) {
             <rect x="0" y="0" width="100%" height="100%" fill="none" stroke={color} strokeWidth="6" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - frac} style={{ transition: 'stroke-dashoffset 0.1s linear, stroke 0.6s' }} />
           </svg>
           <motion.div
-            className="absolute left-1/2 -translate-x-1/2 top-[14px] flex items-center gap-2 rounded-full px-3 h-8 border"
-            style={{ background: 'rgba(13,13,12,0.92)', borderColor: color, color }}
+            className="absolute left-1/2 top-[14px] flex items-center gap-2 rounded-full px-3 h-8 border"
+            style={{ x: '-50%', background: 'rgba(13,13,12,0.92)', borderColor: color, color }}
             animate={frac <= 0.25 ? { scale: [1, 1.06, 1] } : { scale: 1 }}
             transition={{ duration: 1, repeat: frac <= 0.25 ? Infinity : 0 }}
           >

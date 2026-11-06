@@ -102,35 +102,26 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
         <TopBar world={shown} onExit={onExit} sound={sound} onSound={() => (sfx.setEnabled(!sound), setSound(!sound))} onSheet={() => setSheet(true)} openCount={openThreads.length} hot={hasNewThread} />
 
         <div className="pt-1 pb-3">
-          <VitalsStrip vitals={vitals} forecast={deciding ? forecast : null} />
+          <VitalsStrip vitals={vitals} forecast={deciding ? forecast : null} compact={isOps && showScreen} />
         </div>
 
-        <div className="xp-body min-h-0">
-          <aside className="xp-side xp-rail-dim pt-1 overflow-y-auto xp-scroll" data-hot={hasNewThread}>
-            <Threads threads={world.threads} />
-          </aside>
+        <div className={`xp-body min-h-0 ${isOps && showScreen ? 'xp-body-live' : ''}`}>
+          {!(isOps && showScreen) && (
+            <aside className="xp-side xp-rail-dim pt-1 overflow-y-auto xp-scroll" data-hot={hasNewThread}>
+              <Threads threads={world.threads} />
+            </aside>
+          )}
 
           <main ref={mainRef} className="min-h-0 flex flex-col overflow-y-auto xp-noscroll lg:overflow-visible">
             {isOps && showScreen && world.screen && (
               <motion.div key={`ops-${screenId}`} className="flex-1 min-h-0 flex flex-col pb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pb-3">
-                  <span className="xp-chip" style={{ color: 'var(--xp-signal)', borderColor: 'rgba(255,91,31,0.5)' }}>
-                    <span className="h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: 'var(--xp-signal)' }} /> Live
-                  </span>
-                  <h1 className="xp-serif text-[24px] sm:text-[28px] leading-tight" style={{ fontWeight: 500 }}>
-                    {world.screen.title}
-                  </h1>
-                  {world.screen.dispatch && (
-                    <p className="xp-serif text-[14.5px] leading-snug basis-full max-w-[760px]" style={{ color: 'var(--xp-ink-2)' }}>
-                      {world.screen.dispatch}
-                    </p>
-                  )}
-                </header>
                 {phase === 'deciding' ? (
-                  <div className="flex-1 min-h-[560px]">
+                  <div className="flex-1 min-h-[660px]">
                     <OpsSurface
                       module={roles.ops[0]}
                       prev={opsPrev}
+                      brief={world.screen.dispatch}
+                      title={world.screen.title}
                       onLive={(v) => setLive((prevLive) => ({ ...(prevLive ?? {}), ...v }))}
                       onFeed={actions.pushFeed}
                       onExperience={actions.pushExperience}
