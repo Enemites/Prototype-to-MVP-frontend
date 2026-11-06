@@ -77,6 +77,9 @@ export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
             <span className="xp-kicker hidden sm:inline">Arena</span>
           </Link>
           <nav className="flex items-center gap-1">
+            <Link to="/lab" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]" title="Modul interaksi tanpa konten dan dengan contoh konten">
+              Lab modul
+            </Link>
             <Link to="/leaderboard" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]">
               Peringkat
             </Link>

@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-06
-version: 3
+version: 4
 sources:
   - name: "Modular Arena"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/8683549/Modular+Arena
@@ -161,25 +161,28 @@ UI tetap berjalan dengan DTO saat ini. Field di bawah ini **memperkaya** pengala
 
 Payload modul lain juga bisa membawa `stance_chips`/`signals` (text input), `meta` per item (swipe), `role`/`initials` per item dan `capacity`/`hint`/`tone` per zona (drag & drop), serta `hint` per bar (adjustable bar).
 
-## 11. Operasi Langsung — "Kota yang Menyala"
+## 11. Fase Langsung — dua modul, platform dipisah dari konten
 
-Grammar di §3 membuat keputusan terasa berbobot, tetapi tetap *turn-based*. Fase live adalah simulasi berjalan yang dioperasikan pemain secara langsung. Fase ini menggabungkan **Spatial Interaction** (unit, rute, rencana, deploy) dan **Technical Pipe Operation** (graph, aliran, connect/bend/overclock, build/request). Bentuknya **peta hidup**, bukan diagram teknis.
+Grammar di §3 membuat keputusan terasa berbobot, tetapi tetap *turn-based*. Fase live adalah simulasi berjalan yang dioperasikan pemain secara langsung. Versi sebelumnya ("Kota yang Menyala") menggabungkan peta dan pipa dalam satu permukaan khusus listrik. Versi ini memisahkannya menjadi **dua modul platform** yang mengikuti batas fitur di Confluence:
 
-### Prinsip desain
+| Modul | Desain | Inti | Dokumen |
+| --- | --- | --- | --- |
+| Spatial Interaction | **Papan Teater** | Wilayah = papan skor, jalan = jalur gerak, relasi hanya muncul lewat lensa atau pilihan, gestur seret-lepas dengan rute, ETA, dan ramalan, plus doktrin | [modules/SPATIAL_INTERACTION.md](./modules/SPATIAL_INTERACTION.md) |
+| Technical Pipe Operation | **Pabrik Skematik** | Graf tanpa posisi fisik yang ditata engine; jendela kecepatan × kemurnian di setiap tujuan; gestur kabel, tahan, sayat, token, dan bypass | [modules/TECHNICAL_PIPE_OPERATION.md](./modules/TECHNICAL_PIPE_OPERATION.md) |
 
-1. **Dunia dibaca tanpa angka.** Setiap distrik terdiri dari bangunan dengan jendela menyala. Listrik cukup berarti kota terang; listrik kurang membuat jendela padam satu per satu. Pemadaman bergilir terlihat sebagai sektor gelap yang berputar, rumah sakit berdenyut merah saat kurang daya, dan LED data center berubah amber saat kualitas daya turun.
-2. **Waktu terasa.** Antara 18.00 dan 21.00 peta bergeser dari jingga senja ke malam biru. Panel surya meredup, dan lampu kota serta kabel yang berpendar menjadi sumber cahaya utama. Jam berbentuk lintasan matahari, lalu bulan.
-3. **Mesin terlihat bekerja.** PLTU mengepulkan asap sesuai output, turbin gas berputar dan punya cincin start-up, waduk menyusut saat air dipakai, dan sungai mengalir. Kabel punya tiang dan paket energi yang bergerak (kepadatan dan kecepatan = beban). Kabel kelebihan beban memerah dan memercik, gardu panas bersinar dengan halo, dan gardu yang trip berasap.
-4. **Satu jarum, satu cakrawala.** *Jarum keseimbangan* (pasokan vs beban) menggantikan dinding angka. *Cakrawala* adalah ramalan 18.00–21.00: arsir merah menandai celah yang akan datang. Menyorot perintah apa pun menampilkan **garis bayangan** yang memperlihatkan bagaimana celah itu berubah. Pemain merasakan dulu, baru memutuskan, di dunia yang hidup.
-5. **Perintah di objeknya.** Ketuk objek untuk membuka **menu radial** berisi maksimal 3 kelopak dengan bahasa awam (Nyalakan, Hemat air, Kirim kru, Dorong, Lewati penstabil, Padam bergilir, Minta hemat). Kartu info muncul di samping objek, bukan di panel samping.
-6. **Gestur fisik.** Tarik dari gardu untuk membangun saluran: muncul pratinjau biaya dan waktu, target valid menyala hijau, lalu konstruksi tergambar perlahan di peta. Seret baterai dari kotak alat ke gardu. Seret truk kru ke gardu, dan kru yang berjaga merawat gardu itu sendiri. Setiap perintah meninggalkan **riak** di titik tujuannya.
-7. **Dunia punya agenda sendiri.** Matahari terbenam, gelombang panas, waduk habis, industri bisa menolak, proteksi grid memutus beban otomatis, dan **badai petir bergerak melintasi peta** serta menyambar kabel yang dilaluinya. Masalah muncul dari keadaan sistem, termasuk routing pemain sendiri.
-8. **Narasi AI = interupsi dengan sorotan.** Dunia dijeda, objek terdampak disorot, dan panel krisis berlabuh di bawah sehingga peta tetap terlihat. Setiap opsi menampilkan garis bayangan di cakrawala, dan pemain menahan tombol untuk memerintahkan. Sumbu waktu nyatanya 25 detik.
-9. **Pengaman kognitif.** Coachmark tampil di antarmuka asli saat pertama kali. Bahaya memperlambat waktu ke 1×, kegagalan menjeda dunia, dan spasi selalu bisa menjeda.
+Kedua modul dipisah tegas antara **platform** (desain interaksi) dan **konten** (paket data dari world model). Lab di `/lab` menampilkan masing-masing modul dalam mode tanpa konten dan dengan dua contoh konten. Detail kontrak ada di [modules/README.md](./modules/README.md).
 
-**Kontrak live (untuk world model server):** UI hanya me-*render* snapshot tick (`nodes` dengan `skin`, `pipes`, `units`, `storm`, `hist`, `freq/supply/load/trust/cost`) dan mengirim *instruksi*. Format log instruksi mengikuti Output Internal di Confluence (`connect`, `disconnect`, `bend`, `overclock`, `build_node`, `request_node`, `nav`, `plan_step`, `operation`). Renderer bekerja per **arketipe + skin** (producer/hub/filter/consumer/depot × coal/gas/hydro/solar/battery/substation/housing/hospital/datacenter/industry). Domain lain cukup menambah skin, misalnya gudang/kurir/toko untuk logistik.
+Prinsip bersama:
 
-Batasan saat ini: solver demo (`ops/opsModel.js`) masih spesifik untuk grid. Generalisasi per domain adalah tugas world model di backend.
+1. **Dunia berjalan sendiri.** Jam dunia aktif dengan jeda dan kecepatan 1×/2×/4×. Peringatan memperlambat waktu, kegagalan menjedanya. Skrip dunia diumumkan lebih dulu (`lead`).
+2. **Rasakan dulu, baru putuskan.** Pratinjau rute, ETA, dan perubahan papan skor muncul saat menyeret. Titik ramalan biru muncul di jendela tujuan sebelum overclock, bypass, atau penyisipan node.
+3. **Warna hanya untuk data dan masalah.** Simbologi dimiliki platform. Konten hanya memilih glyph dan memberi nama.
+4. **Hasil persis.** Keluaran modul mengikuti skema Confluence, ditambah `summary`. `resolve()` beat menerjemahkannya menjadi efek `exact`.
+
+Pemasangan di skenario demo:
+
+- **Grid Senja (`e2`):** `tech_pipe_operation` dengan paket `pipe-grid`. Varian paket mengikuti pilihan di e1.
+- **Runway (`b3s`, beat baru):** `spatial_interaction` dengan paket `spatial-kirimin`.
 
 ## 12. Peta kode
 
@@ -193,11 +196,14 @@ Batasan saat ini: solver demo (`ops/opsModel.js`) masih spesifik untuk grid. Gen
 | `src/experience/Lobby.jsx`, `Debrief.jsx` | Masuk dan keluar arena |
 | `src/experience/sim/*` | **Demo** world model + 2 skenario (Runway, Grid Senja) |
 | `src/experience/live/useLiveWorld.js` | Adapter backend modular-arena → bentuk world yang sama |
-| `src/experience/ops/opsModel.js`, `useOpsSim.js` | Model tick demo + runtime (jeda, kecepatan, interupsi, asisten bahaya) |
-| `src/experience/ops/World.jsx` | Peta hidup: medan senja/malam, skin entitas, kabel, kru, badai |
-| `src/experience/ops/Hud.jsx`, `forecast.js` | Jarum keseimbangan, jam matahari, cakrawala + ramalan, radial, kotak alat, coachmark, panel krisis |
+| `src/experience/modules/kit/*` | Runtime bersama (`useRuntime`: jam, jeda, asisten, `project()`), HUD bersama, set glyph resmi |
+| `src/experience/modules/spatial/*` | Papan Teater: geografi prosedural, engine, lapisan peta, simbologi, panel |
+| `src/experience/modules/pipe/*` | Pabrik Skematik: engine aliran, tata letak berlapis, bentuk node/pipa, jendela target |
+| `src/experience/modules/LiveModule.jsx` | Sambungan arena ↔ modul (payload `pack` + peta `live`) |
+| `src/experience/content/*` | Paket konten mock (data saja) + `resolvePack()` |
+| `src/pages/Lab.jsx` | `/lab` — modul tanpa konten vs dengan contoh konten |
 
-Rute: `/arena` (lobi), `/arena?play=runway|grid` (demo tanpa login), `/arena?id=…` (arena live, butuh login).
+Rute: `/arena` (lobi), `/arena?play=runway|grid` (demo tanpa login), `/arena?id=…` (arena live, butuh login), `/lab?m=spatial|pipe&p=<paket>` (lab modul).
 
 ## 13. Aksesibilitas
 

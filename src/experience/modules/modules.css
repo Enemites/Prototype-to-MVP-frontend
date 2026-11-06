@@ -1,0 +1,158 @@
+/* =====================================================================
+   PLATFORM · instruments for live interaction modules
+   Two surfaces, one family:
+     .th-*  Theatre (spatial) — a quiet dark operating picture.
+            Colour belongs to the data: sides, relations, change.
+     .pl-*  Plant (pipe) — a schematic that is grey when healthy;
+            colour appears only for flow types and for trouble.
+   Fonts come from the experience system (Archivo / IBM Plex Mono).
+   ===================================================================== */
+
+.mod-root {
+  --th-bg: #0b0e12;
+  --th-panel: #111418;
+  --th-panel-2: #161a1f;
+  --th-panel-3: #1c2127;
+  --th-edge: #262c34;
+  --th-edge-2: #383e47;
+  --th-text: #d3d8de;
+  --th-text-2: #abb3bf;
+  --th-text-3: #738091;
+  --th-text-4: #4f5967;
+
+  --th-sea: #0a1016;
+  --th-land: #1a2028;
+  --th-relief: #232a33;
+  --th-coast: #46525e;
+  --th-border: #4a5562;
+  --th-road: #6b7485;
+  --th-road-minor: #3a414b;
+
+  /* sides — frame shape always repeats the colour (colour-blind safe) */
+  --side-player: #4c90f0;
+  --side-enemy: #e76a6e;
+  --side-npc: #32a467;
+  --side-unknown: #f0b726;
+  --side-free: #8a929c;
+
+  /* relation types — deliberately off the side colours */
+  --ln-supply: #dce0e5;
+  --ln-influence: #bd6bbd;
+  --ln-threat: #ec9a3c;
+  --ln-alliance: #13c9ba;
+  --ln-intel: #b6d94c;
+
+  --sel: #68c1ee;
+  --target: #f0b726;
+  --good: #62ffb6;
+  --bad: #ff5b1f;
+  --warn: #ffc24b;
+  --ghost: #8fb3ff;
+
+  position: relative;
+  color: var(--th-text);
+  font-family: var(--xp-sans, 'Archivo', system-ui, sans-serif);
+  background: var(--th-bg);
+}
+
+.mod-mono {
+  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-cap {
+  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--th-text-3);
+}
+
+.mod-panel {
+  background: var(--th-panel);
+  border: 1px solid var(--th-edge);
+}
+
+.mod-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--th-edge-2);
+  background: var(--th-panel-2);
+  color: var(--th-text);
+  font-size: 12px;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.mod-btn:hover { border-color: var(--th-text-3); background: var(--th-panel-3); }
+.mod-btn:focus-visible, .mod-chip:focus-visible, .mod-icon:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+.mod-btn[disabled] { opacity: 0.4; pointer-events: none; }
+.mod-btn-primary { background: var(--th-text); color: var(--th-bg); border-color: var(--th-text); font-weight: 600; }
+.mod-btn-primary:hover { background: #fff; color: var(--th-bg); }
+
+.mod-icon {
+  display: inline-grid;
+  place-items: center;
+  height: 28px;
+  width: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--th-edge-2);
+  background: var(--th-panel-2);
+  color: var(--th-text-2);
+}
+.mod-icon:hover { color: var(--th-text); border-color: var(--th-text-3); }
+
+.mod-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--th-edge-2);
+  color: var(--th-text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  background: transparent;
+}
+.mod-chip[aria-pressed='true'] { color: var(--th-bg); background: var(--th-text); border-color: var(--th-text); }
+
+.mod-scroll { scrollbar-width: thin; scrollbar-color: var(--th-edge-2) transparent; }
+
+/* ── Theatre map ─────────────────────────────────────────────────────── */
+.th-map { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.th-map.is-panning { cursor: grabbing; }
+.th-map .th-hit { cursor: pointer; }
+.th-map .th-drag { cursor: grab; }
+
+@keyframes th-dash { to { stroke-dashoffset: -24; } }
+@keyframes th-dash-slow { to { stroke-dashoffset: -40; } }
+@keyframes th-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes th-ping { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes th-spin { to { transform: rotate(360deg); } }
+@keyframes th-sweep { to { transform: rotate(360deg); } }
+@keyframes th-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.th-flow { animation: th-dash 1.1s linear infinite; }
+.th-flow-slow { animation: th-dash-slow 2.4s linear infinite; }
+.th-pulse { animation: th-pulse 1.4s ease-in-out infinite; }
+.th-ping { animation: th-ping 1.2s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+.th-spin { animation: th-spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
+.th-sweep { animation: th-sweep 4s linear infinite; transform-box: view-box; }
+
+/* ── Plant ───────────────────────────────────────────────────────────── */
+.pl-map { touch-action: none; user-select: none; -webkit-user-select: none; }
+.pl-map .pl-hit { cursor: pointer; }
+.pl-map .pl-port { cursor: crosshair; }
+
+@keyframes pl-calib { to { stroke-dashoffset: 0; } }
+@keyframes pl-shimmer { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+@keyframes pl-starve { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; } }
+.pl-shimmer { animation: pl-shimmer 0.6s ease-in-out infinite; }
+.pl-starve { animation: pl-starve 0.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .pl-shimmer, .pl-starve { animation: none !important; }
+}

@@ -122,3 +122,4 @@ The arena UI is a game-like situation table: a living world (instruments, people
 - `/arena` — lobby (dossiers, deal-a-situation, custom builder)
 - `/arena?play=runway` or `/arena?play=grid` — demo simulation, no backend or login needed
 - `/arena?id=<arena_instance_id>` — live modular arena through `src/experience/live/useLiveWorld.js`
+- `/lab` — the two live interaction modules (Spatial Interaction → *Papan Teater*, Technical Pipe Operation → *Pabrik Skematik*) shown with no content and with example content packs, to keep the interaction platform separate from content. Docs: [docs/product/modules](docs/product/modules/README.md)

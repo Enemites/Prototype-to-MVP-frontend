@@ -67,7 +67,8 @@ const runway = {
   tagline: 'Tujuh bulan uang tersisa. Rival baru raise tiga kali lipat.',
   tension: ['Tumbuh cepat', 'Tetap hidup'],
   heat: 3,
-  minutes: 6,
+  minutes: 8,
+  live: true,
   role: 'CEO · startup logistik tahap seed',
   skills: ['Prioritisasi di bawah tekanan', 'Alokasi sumber daya', 'Komunikasi pemangku kepentingan'],
   brief: [
@@ -426,6 +427,16 @@ const runway = {
       comparison: true,
     },
 
+    b3s: {
+      direction: 'COMPLICATE',
+      headline: 'Hari 1 dari 90.',
+      subline: 'Gudangku masuk dari timur dengan uang tiga kali lipat.',
+      title: 'Pegang pasarmu. Rebut yang belum dimiliki siapa pun.',
+      dispatch:
+        'Peta pasar dibentangkan di meja. Setiap kota yang kamu pegang menyumbang pangsa; setiap kota yang lepas menyumbang ke Gudangku. Waktu berjalan sendiri — jeda kapan pun untuk berpikir.',
+      decision: spatialDecision(),
+    },
+
     b4: {
       direction: 'REVEAL',
       headline: 'Jumat, 23.10.',
@@ -561,7 +572,7 @@ function allocationDecision() {
         choice: 'Anggaran kuartal',
         effects: f.effects,
         moods: f.moods,
-        next: 'b4',
+        next: 'b3s',
         headline: `Anggaran terkunci. Taruhan terbesarmu: ${label}.`,
         why: 'Anggaran adalah strategi yang ditulis dalam angka. Dunia membaca prioritasmu dari sini.',
         chain: ['Anggaran dibagi', `Fokus: ${label}`, 'Tim menyesuaikan', 'Efek terasa 4–6 minggu'],
@@ -874,40 +885,44 @@ const grid = {
   failure: (v) => v.freq < 49.6,
 };
 
-/** Live-ops phase: the result of a running simulation, not a lookup. */
+/** Live phase (Technical Pipe Operation): the result of a running simulation, not a lookup. */
 function opsDecision() {
   const LABEL = {
-    start: 'PLTG dinyalakan',
-    request_demand_response: 'DR industri',
-    build_node: 'Baterai dipasang',
-    overclock: 'Overclock saluran',
-    bend: 'Bypass SVC',
-    shed_load: 'Pemadaman bergilir',
-    nav: 'Kru dikirim',
-    connect: 'Saluran dibangun',
-    conserve_on: 'Hemat air',
-    request_node: 'Minta interkoneksi',
-    disconnect: 'Saluran diputus',
+    connect: 'Pipa disambung',
+    disconnect: 'Pipa diputus',
+    bend: 'Bypass stabilizer',
+    overclock: 'Beban dipaksa',
+    build_node: 'Unit baru dipasang',
+    request_node: 'Pasokan diminta',
+    valve: 'Katup diatur',
   };
   return {
     live: true,
     module: {
       module_instance_id: 'e2_ops',
       module_type: 'tech_pipe_operation',
-      payload: { scenario: 'grid', prompt: 'Operasikan jaringan sampai 21.00.' },
+      // the content pack would arrive inline from the world model; here: a mock id
+      payload: {
+        pack: 'pipe-grid',
+        live: {
+          freq: { from: 'service', base: 49.45, scale: 0.6 },
+          cost: { from: 'spent', ref: 0, scale: 0.0025, rel: true },
+        },
+      },
     },
     forecast: () => null,
     resolve(output, world) {
       const sm = output?.summary;
       if (!sm) return { choice: 'Operasi puncak', effects: {}, next: 'e3', headline: 'Malam berlalu tanpa perintah.', why: 'Jaringan berjalan dengan sendirinya.', chain: [] };
-      const f = sm.final;
       const v = world.v;
-      const blackout = sm.ended === 'blackout';
+      const svc = sm.serviceAvg;
+      const rs = sm.sinks.rs?.sat ?? svc;
+      const blackout = svc < 0.32;
+      const freq = blackout ? 49.5 : Math.min(50.05, 49.45 + 0.6 * svc);
       const seen = new Set();
       const steps = [];
-      for (const a of output.log ?? []) {
-        const key = a.operation ?? a.action_type;
-        const label = LABEL[key];
+      for (const a of output.action_data?.actions ?? []) {
+        const label = LABEL[a.action_type];
         if (label && !seen.has(label)) {
           seen.add(label);
           steps.push(label);
@@ -916,25 +931,79 @@ function opsDecision() {
       return {
         exact: true,
         choice: 'Operasi puncak beban',
-        effects: { freq: f.freq - v.freq, reserve: f.reserve - v.reserve, trust: f.trust - v.trust, cost: f.cost - v.cost },
+        effects: {
+          freq: freq - v.freq,
+          reserve: Math.round((sm.service - 0.7) * 140) - sm.shocks * 15,
+          trust: Math.round((rs - 0.7) * 22 + (svc - 0.75) * 26),
+          cost: sm.spent / 400,
+        },
         moods: {
-          vital: sm.vitalShortMin === 0 ? 0.25 : -0.35,
-          citizens: (sm.servedPct - 96) / 12,
-          ministry: sm.avgCost < 3.2 ? 0.15 : -0.2,
-          industry: (output.log ?? []).some((a) => a.operation === 'shed_load' && a.target_node_id === 'ind') ? -0.25 : 0.05,
+          vital: rs > 0.8 ? 0.25 : -0.35,
+          citizens: (sm.sinks.kota?.sat ?? svc) - 0.75,
+          ministry: sm.spent < 300 ? 0.15 : -0.2,
+          industry: (sm.sinks.ind?.sat ?? svc) > 0.7 ? 0.1 : -0.25,
         },
         next: blackout ? null : 'e3',
         close: blackout ? [] : ['g_unit2', 'g_freq'],
-        open: blackout ? [] : sm.servedPct < 95 ? [{ id: 'g_outage', title: 'Warga menuntut penjelasan pemadaman', pressure: 'HIGH', origin: 'decision_consequence' }] : [],
+        open: blackout ? [] : svc < 0.75 ? [{ id: 'g_outage', title: 'Warga menuntut penjelasan pemadaman', pressure: 'HIGH', origin: 'decision_consequence' }] : [],
         headline: blackout
           ? 'Jaringan runtuh di tengah puncak.'
-          : sm.minFreq >= 49.8 && sm.servedPct > 97
+          : svc > 0.85
             ? 'Tiga jam, dan kota hampir tidak merasakan apa-apa.'
-            : sm.servedPct > 94
+            : svc > 0.7
               ? 'Kota tetap menyala — dengan beberapa lubang gelap.'
               : 'Grid bertahan. Banyak rumah tidak.',
-        why: `Frekuensi terendah ${sm.minFreq.toFixed(2).replace('.', ',')} Hz · ${sm.servedPct.toFixed(1).replace('.', ',')}% energi terlayani · ${sm.actions} perintah dalam tiga jam.`,
+        why: `Rata-rata ${Math.round(svc * 100)}% kebutuhan terlayani · ${sm.shocks} guncangan · Rp ${Math.round(sm.spent)} jt dibelanjakan.`,
         chain: [...steps.slice(0, 3), blackout ? 'Blackout' : 'Puncak terlewati'],
+      };
+    },
+  };
+}
+
+/** Live phase (Spatial Interaction): a market war on a map. */
+function spatialDecision() {
+  const LABEL = { instruction: 'Perintah lapangan', plan: 'Rencana berlapis', deployment: 'Tim baru diturunkan', model: 'Doktrin dipasang' };
+  return {
+    live: true,
+    module: {
+      module_instance_id: 'b3s_map',
+      module_type: 'spatial_interaction',
+      payload: {
+        pack: 'spatial-kirimin',
+        live: {
+          traction: { from: 'share', ref: 0.33, scale: 60, rel: true },
+          runway: { from: 'resource', ref: 380, scale: 0.008, rel: true },
+          heat: { from: 'enemyShare', ref: 0.15, scale: 50, rel: true },
+        },
+      },
+    },
+    forecast: () => null,
+    resolve(output) {
+      const sm = output?.summary;
+      if (!sm) return { choice: 'Perang wilayah', effects: {}, next: 'b4', headline: 'Pasar bergerak tanpa kamu.', why: '', chain: [] };
+      const ad = output.action_data ?? {};
+      const kinds = [
+        ad.instructions?.length && 'instruction',
+        ad.plans?.length && 'plan',
+        ad.deployments?.length && 'deployment',
+        ad.models?.length && 'model',
+      ].filter(Boolean);
+      const won = sm.share >= sm.enemyShare;
+      return {
+        exact: true,
+        choice: 'Perang wilayah 90 hari',
+        effects: {
+          traction: Math.round((sm.share - sm.shareStart) * 60),
+          runway: Math.round((sm.resource - 380) * 0.008 * 10) / 10,
+          heat: Math.round((sm.enemyShare - 0.15) * 50),
+          morale: won ? 4 : -6,
+        },
+        moods: { board: won ? 0.25 : -0.3, customers: sm.share > 0.4 ? 0.15 : -0.1, team: sm.lostUnits ? -0.15 : 0.1, investor: sm.resource > 250 ? 0.15 : -0.2 },
+        next: 'b4',
+        open: won ? [] : [{ id: 't_lost_market', title: 'Gudangku memimpin pasar regional', pressure: 'HIGH', origin: 'decision_consequence' }],
+        headline: won ? `Kirimin memegang ${Math.round(sm.share * 100)}% pasar.` : `Gudangku memimpin ${Math.round(sm.enemyShare * 100)}% pasar.`,
+        why: `${sm.sites} kota dipegang · ${sm.regions} pasar dikuasai · kas tersisa Rp ${Math.round(sm.resource)} jt.`,
+        chain: [...kinds.map((k) => LABEL[k]), won ? 'Pasar bertahan' : 'Pasar tergerus'],
       };
     },
   };

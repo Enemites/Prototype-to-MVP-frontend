@@ -1,0 +1,121 @@
+// CONTENT (example) · drone front — sensing, suppression and a contested strait.
+// Kept at the operational level (sectors, sensors, corridors). Same engine and
+// gestures; drones simply carry mobility: 'air' so they ignore the road graph.
+
+const OPS = {
+  intai: { label: 'Intai', icon: 'eye', kind: 'scout', targets: ['own_site', 'free_site', 'npc_site', 'enemy_site'], duration: 4, cost: 4, default: true },
+  serang: { label: 'Serang presisi', icon: 'crosshair', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 5, cost: 30, power: 16, range: 110, default: true },
+  jamming: { label: 'Jamming', icon: 'wifi', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 8, cost: 6, power: 5, range: 150 },
+  amankan: { label: 'Amankan', icon: 'flag', kind: 'capture', targets: ['free_site'], duration: 6, cost: 20, default: true, done: '{unit} mengamankan {site}.' },
+  koridor: { label: 'Buka koridor', icon: 'users', kind: 'partner', targets: ['npc_site'], duration: 6, cost: 15, chance: 0.8, default: true, done: '{site} membuka koridor aman.', fail: '{site} belum percaya — koridor ditolak.' },
+  kawal: { label: 'Kawal', icon: 'shield', kind: 'defend', targets: ['own_site'], duration: 8, cost: 8, power: 5, default: true },
+  pulih: { label: 'Pulihkan', icon: 'battery', kind: 'repair', targets: ['own_site'], duration: 5, cost: 10, power: 8 },
+  relay: { label: 'Pasang relay', icon: 'antenna', kind: 'build', targets: ['slot'], duration: 7, cost: 60, default: true, becomes: { kind: 'hub', supplier: true, glyph: 'antenna', sensor: 200, value: 1.5 }, done: 'Relay aktif di {site} — jangkauan sensor melebar.' },
+};
+
+export default {
+  id: 'spatial-drone',
+  module: 'spatial',
+  label: 'Contoh · Front drone',
+  kicker: 'Perang drone & kendali selat',
+  title: 'Selat Kabut',
+  brief:
+    'Fajar belum naik. Kawanan drone lawan bersiap di seberang selat. Pegang Mercusuar Kabut di tengah selat, jaga pangkalan, dan buka koridor aman untuk desa — sensor adalah nyawamu, yang tak terlihat tak bisa dihadapi.',
+  seed: 77,
+  world: { width: 1600, height: 1000, terrain: 'continent', sea: 'Selat Kabut' },
+  clock: { format: 'time', start: 270, per: 2 },
+  duration: 110,
+  fog: true,
+  aiPause: 7,
+  resources: { player: 300, enemy: 400 },
+  vocab: { resource: 'Daya', resourceUnit: 'kWh', score: 'Kendali sektor', region: 'Sektor', unit: 'Wahana', site: 'Titik' },
+  sides: { player: { label: 'Satgas Elang' }, enemy: { label: 'Pasukan Merah' }, npc: { label: 'Sipil' } },
+  linkNames: { supply: 'Logistik & daya', influence: 'Kendali sektor', threat: 'Jangkauan lawan', alliance: 'Koridor & komando', intel: 'Jejak sensor' },
+  lenses: [
+    { id: 'control', type: 'influence', label: 'Kendali', question: 'Sektor mana di tangan siapa?' },
+    { id: 'threat', type: 'threat', label: 'Ancaman', question: 'Siapa bisa menjangkau wahanamu?' },
+    { id: 'intel', type: 'intel', label: 'Sensor', question: 'Kontak mana yang sedang kamu lihat, dan dari mana?' },
+    { id: 'supply', type: 'supply', label: 'Logistik', question: 'Wahana mana bergantung pada pangkalan mana?' },
+    { id: 'alliance', type: 'alliance', label: 'Koridor', question: 'Siapa terikat komando atau koridor?' },
+  ],
+  regions: [
+    { id: 'pangkalan', name: 'Sektor Pangkalan', at: [300, 500], value: 1 },
+    { id: 'pesisir', name: 'Pesisir Barat', at: [570, 330], value: 1 },
+    { id: 'lembah', name: 'Lembah Selatan', at: [520, 760], value: 0.8 },
+    { id: 'kabut', name: 'Pulau Kabut', at: [840, 570], value: 2.2, island: true, size: 0.7 },
+    { id: 'tanjung', name: 'Tanjung Timur', at: [1160, 300], value: 1.2 },
+    { id: 'dataran', name: 'Dataran Timur', at: [1220, 690], value: 1 },
+  ],
+  sites: [
+    { id: 'elang', name: 'Pangkalan Elang', region: 'pangkalan', at: [280, 500], kind: 'hub', side: 'player', supplier: true, entry: true, value: 2, glyph: 'tower', size: 2, strength: 85, yield: 8 },
+    { id: 'radar', name: 'Radar Pesisir', region: 'pesisir', at: [560, 330], kind: 'city', side: 'player', value: 1, glyph: 'radar', size: 1, sensor: 220, yield: 3 },
+    { id: 'desa', name: 'Desa Lembah', region: 'lembah', at: [500, 780], kind: 'city', side: 'npc', value: 1, glyph: 'home', size: 2 },
+    { id: 'nelayan', name: 'Dermaga Nelayan', region: 'lembah', at: [640, 620], kind: 'city', value: 1, glyph: 'anchor', size: 1, yield: 3 },
+    { id: 'mercu', name: 'Mercusuar Kabut', region: 'kabut', at: [830, 540], kind: 'city', value: 3, glyph: 'antenna', size: 1, yield: 4 },
+    { id: 'slotkabut', name: 'Tebing Kabut', region: 'kabut', at: [880, 640], kind: 'slot', glyph: 'pin', size: 0 },
+    { id: 'merah', name: 'Pangkalan Merah', region: 'tanjung', at: [1230, 280], kind: 'hub', side: 'enemy', supplier: true, entry: true, value: 2, glyph: 'castle', size: 2, range: 110, strength: 95 },
+    { id: 'sam', name: 'Pertahanan Udara', region: 'tanjung', at: [1040, 400], kind: 'city', side: 'enemy', value: 1, glyph: 'target', size: 1, range: 150, strength: 70 },
+    { id: 'logistik', name: 'Gudang Logistik', region: 'dataran', at: [1180, 660], kind: 'city', side: 'enemy', value: 1.5, glyph: 'boxes', size: 2 },
+    { id: 'tepi', name: 'Desa Tepi', region: 'dataran', at: [1320, 760], kind: 'city', side: 'npc', value: 1, glyph: 'home', size: 1 },
+  ],
+  paths: [
+    { a: 'elang', b: 'radar', kind: 'road' },
+    { a: 'elang', b: 'desa', kind: 'road' },
+    { a: 'desa', b: 'nelayan', kind: 'road' },
+    { a: 'radar', b: 'nelayan', kind: 'road' },
+    { a: 'nelayan', b: 'mercu', kind: 'sea' },
+    { a: 'mercu', b: 'slotkabut', kind: 'road' },
+    { a: 'mercu', b: 'sam', kind: 'sea' },
+    { a: 'slotkabut', b: 'logistik', kind: 'sea' },
+    { a: 'sam', b: 'merah', kind: 'road' },
+    { a: 'merah', b: 'logistik', kind: 'road' },
+    { a: 'logistik', b: 'tepi', kind: 'road' },
+  ],
+  ops: OPS,
+  units: [
+    { id: 'e1', name: 'Elang-1', side: 'player', glyph: 'plane', at: 'elang', mobility: 'air', ops: ['intai', 'jamming'], speed: 26, sensor: 200, range: 120 },
+    { id: 'e2', name: 'Elang-2', side: 'player', glyph: 'crosshair', at: 'radar', mobility: 'air', ops: ['serang', 'kawal'], speed: 24, sensor: 140, range: 110 },
+    { id: 'regu', name: 'Regu Darat', side: 'player', glyph: 'users', at: 'elang', ops: ['amankan', 'koridor', 'kawal', 'pulih', 'relay'], speed: 20, sensor: 110 },
+    { id: 'm1', name: 'Kawanan Merah', side: 'enemy', glyph: 'plane', power: 0.6, at: 'merah', mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 22, range: 100 },
+    { id: 'm2', name: 'Regu Merah', side: 'enemy', glyph: 'users', power: 0.6, at: 'sam', ops: ['amankan', 'serang'], behaviour: { kind: 'expand' }, speed: 18 },
+    { id: 'n1', name: 'Kapal nelayan', side: 'npc', glyph: 'ship', at: 'nelayan', ops: [], behaviour: { kind: 'trade', sites: ['nelayan', 'mercu', 'desa'] }, speed: 14 },
+  ],
+  pool: [
+    { id: 'e3', name: 'Elang-3', glyph: 'plane', cost: 90, mobility: 'air', ops: ['serang', 'intai'], speed: 26, sensor: 170, range: 110 },
+    { id: 'regu2', name: 'Regu Teknik', glyph: 'battery', cost: 50, ops: ['pulih', 'kawal', 'relay'], speed: 20 },
+  ],
+  relations: [
+    { type: 'alliance', a: 'merah', b: 'sam', label: 'Satu komando' },
+    { type: 'alliance', a: 'merah', b: 'logistik', label: 'Satu komando' },
+  ],
+  doctrine: {
+    when: [
+      { id: 'idle', label: 'Saat siaga' },
+      { id: 'threat', label: 'Saat kontak mendekat' },
+      { id: 'weak', label: 'Saat daya < 40%' },
+      { id: 'site_hit', label: 'Saat titik sendiri diserang' },
+    ],
+    do: [
+      { id: 'attack', label: 'Serang' },
+      { id: 'defend', label: 'Kawal' },
+      { id: 'retreat', label: 'Pulang ke pangkalan' },
+      { id: 'capture', label: 'Amankan' },
+    ],
+    on: [
+      { id: 'nearest', label: 'yang terdekat' },
+      { id: 'weakest', label: 'yang terlemah' },
+      { id: 'richest', label: 'yang paling bernilai' },
+      { id: 'home', label: 'pangkalan sendiri' },
+    ],
+  },
+  objectives: [
+    { id: 'o1', kind: 'hold', sites: ['mercu'], label: 'Pegang Mercusuar Kabut' },
+    { id: 'o2', kind: 'protect', site: 'elang', label: 'Pangkalan Elang utuh' },
+    { id: 'o3', kind: 'share', value: 0.4, label: 'Kendali ≥ 40%' },
+  ],
+  text: { deploy: '{unit} lepas landas dari {site}.', unitDown: '{target} kehilangan daya dan keluar dari papan.', siteDown: '{target} lumpuh — {side} kehilangan kendali.' },
+  script: [
+    { t: 18, lead: 7, kind: 'spawn', at: 'merah', unit: { id: 'm3', name: 'Kawanan Merah II', side: 'enemy', glyph: 'plane', power: 0.6, mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 24, range: 100 }, warnText: 'Sinyal peluncuran terdeteksi di Pangkalan Merah.', after: 'Kawanan kedua mengudara.', warn: true },
+    { t: 55, lead: 8, kind: 'site', site: 'mercu', patch: { value: 4 }, warnText: 'Komando: mercusuar jadi titik kunci perundingan.', after: 'Mercusuar Kabut kini bernilai ganda.', tone: 'info' },
+  ],
+};

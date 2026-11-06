@@ -12,7 +12,7 @@ import { BeatTransition, Fuse, ExperienceLayer, Briefing } from './stage/Overlay
 import { Dock } from './decisions/Dock';
 import { FlowSketch } from './decisions/FlowSketch';
 import { Debrief } from './Debrief';
-import { OpsSurface } from './ops/OpsSurface';
+import { LiveModule } from './modules/LiveModule';
 
 const MEDAL_SHORT = { COMEBACK: 'CB', 'FIRST BLOOD': 'FB', RAMPAGE: 'RP', SAVAGE: 'SV', FLAWLESS: 'FL', GODLIKE: 'GL' };
 
@@ -44,9 +44,9 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
     [live, world.vitals]
   );
   const pressure = live ? computePressure(vitals, world.direction) : world.pressure;
-  const shown = live ? { ...world, vitals, pressure, tier: pressureTier(pressure), clock: live.clock ? `Pukul ${live.clock}` : world.clock } : world;
+  const shown = live ? { ...world, vitals, pressure, tier: pressureTier(pressure), clock: live.clock ? (/^\d/.test(live.clock) ? `Pukul ${live.clock}` : live.clock) : world.clock } : world;
   const opsPrev = useMemo(
-    () => ({ choice: world.log?.at(-1)?.choiceId, ...Object.fromEntries(world.vitals.map((v) => [v.id, v.value])) }),
+    () => ({ choiceId: world.log?.at(-1)?.choiceId, ...Object.fromEntries(world.vitals.map((v) => [v.id, v.value])) }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [screenId]
   );
@@ -116,12 +116,10 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
             {isOps && showScreen && world.screen && (
               <motion.div key={`ops-${screenId}`} className="flex-1 min-h-0 flex flex-col pb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 {phase === 'deciding' ? (
-                  <div className="flex-1 min-h-[660px]">
-                    <OpsSurface
+                  <div className="flex-1 h-[min(860px,calc(100dvh-150px))] min-h-[600px]">
+                    <LiveModule
                       module={roles.ops[0]}
                       prev={opsPrev}
-                      brief={world.screen.dispatch}
-                      title={world.screen.title}
                       onLive={(v) => setLive((prevLive) => ({ ...(prevLive ?? {}), ...v }))}
                       onFeed={actions.pushFeed}
                       onExperience={actions.pushExperience}
@@ -185,10 +183,12 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
             </div>
           </main>
 
-          <aside className="xp-side xp-rail-dim pt-1 min-h-0" data-hot={deciding && !!forecast}>
-            <Stakeholders people={world.stakeholders} forecast={deciding ? forecast : null} />
-            <Feed feed={world.feed} />
-          </aside>
+          {!(isOps && showScreen) && (
+            <aside className="xp-side xp-rail-dim pt-1 min-h-0" data-hot={deciding && !!forecast}>
+              <Stakeholders people={world.stakeholders} forecast={deciding ? forecast : null} />
+              <Feed feed={world.feed} />
+            </aside>
+          )}
         </div>
       </div>
 
