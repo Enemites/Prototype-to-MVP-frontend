@@ -21,7 +21,7 @@ Folder ini mendokumentasikan dua modul interaksi panjang dan dinamis:
 | Modul (Confluence) | Nama desain | Dokumen |
 | --- | --- | --- |
 | Spatial Interaction | **Papan Teater** | [SPATIAL_INTERACTION.md](./SPATIAL_INTERACTION.md) |
-| Technical Pipe Operation | **Pabrik Skematik** | [TECHNICAL_PIPE_OPERATION.md](./TECHNICAL_PIPE_OPERATION.md) |
+| Technical Pipe Operation | **Pabrik Hidup** (sebelumnya Pabrik Skematik) | [TECHNICAL_PIPE_OPERATION.md](./TECHNICAL_PIPE_OPERATION.md) |
 
 ## 1. Prinsip utama: tiga lapisan yang tidak boleh tercampur
 
@@ -50,7 +50,7 @@ Folder ini mendokumentasikan dua modul interaksi panjang dan dinamis:
 | Modul | Platform (tanpa konten) | Contoh 1 | Contoh 2 |
 | --- | --- | --- | --- |
 | Papan Teater | Lembah netral: Wilayah A–F, Sungai α, Gunung β | Perang wilayah pasar di lembah sungai (ekspansi cabang) | Front drone di lembah perbatasan saat fajar |
-| Pabrik Skematik | Sumber A, Proses P, Tujuan 1–3, aliran α | Jaringan listrik senja | Pipeline data skor kredit |
+| Pabrik Hidup | Sumber A, Proses P, Tujuan 1–3, aliran α | Jaringan listrik senja | Pipeline data skor kredit |
 
 - Paket "Platform" adalah desain interaksi murni: semua nama placeholder.
 - Tombol **Platform vs konten** membuka daftar apa milik platform dan apa milik konten, plus isi JSON paket yang sedang dimuat.
@@ -83,7 +83,7 @@ Metrik generik yang dilaporkan:
 | Modul | Metrik `onLive` |
 | --- | --- |
 | Papan Teater | `share`, `enemyShare`, `resource`, `clock` |
-| Pabrik Skematik | `service`, `purity`, `velocity`, `budget`, `spent`, `clock` |
+| Pabrik Hidup | `service`, `purity`, `velocity`, `budget`, `spent`, `clock` |
 
 ## 4. Cangkang live bersama (revisi 3)
 
@@ -135,7 +135,7 @@ src/experience/modules/
   LiveModule.jsx         sambungan arena ↔ modul (payload, peta live)
   modules.css            token visual kedua modul
   spatial/               engine.js · terrain.js · paint.js · hex.js · Theatre.jsx · MapLayers.jsx · Entities.jsx · Panels.jsx
-  pipe/                  engine.js · layout.js · Plant.jsx · Parts.jsx
+  pipe/                  engine.js · layout.js · Plant.jsx · Parts.jsx · Skins.jsx · Ground.jsx · plant.css
 src/experience/content/  paket konten mock (spatial/*, pipe/*) + resolvePack()
 src/pages/Lab.jsx        /lab
 ```

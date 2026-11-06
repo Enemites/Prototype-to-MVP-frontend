@@ -3,11 +3,11 @@
 // sinks), stable ordering, orthogonal pipes with 45° chamfers bundled in the
 // corridors between columns — transit-map discipline, never spaghetti.
 
-export const COL = 236;
-export const ROW = 128;
-export const PADX = 96;
-export const PADY = 70;
-export const NODE_R = 30;
+export const COL = 262;
+export const ROW = 150;
+export const PADX = 140;
+export const PADY = 92;
+export const NODE_R = 38;
 
 export function layoutPlant(s, prevOrder = {}) {
   const nodes = Object.values(s.nodes).filter((n) => n.state !== 'denied');
@@ -55,12 +55,12 @@ export function layoutPlant(s, prevOrder = {}) {
     L.forEach((n, i) => (order[n.id] = i + li * 0.001));
   });
   const rows = Math.max(...layers.map((L) => L.length), 1);
-  const H = PADY * 2 + (rows - 1) * ROW + 40;
+  const H = PADY * 2 + (rows - 1) * ROW + 56;
   layers.forEach((L, li) => {
     const top = PADY + 20 + ((rows - L.length) * ROW) / 2;
     L.forEach((n, i) => (pos[n.id] = { x: PADX + li * COL, y: top + i * ROW, layer: li, row: i }));
   });
-  const W = PADX * 2 + (layers.length - 1) * COL + 200; // room for sink windows
+  const W = PADX * 2 + (layers.length - 1) * COL + 120; // room for the town past the last column
   const nextOrder = {};
   layers.forEach((L) => L.forEach((n, i) => (nextOrder[n.id] = i)));
   return { pos, layers: layers.length, W, H, order: nextOrder, rows };

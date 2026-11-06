@@ -371,7 +371,7 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
   }, [pick]);
   return (
     <motion.div
-      className="absolute left-2 right-2 bottom-2 z-30"
+      className="absolute left-2 right-2 bottom-2 z-30 flex flex-col max-h-[calc(100%-16px)]"
       initial={{ y: 40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 30, opacity: 0 }}
@@ -380,7 +380,7 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
       aria-label={it.title}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="rounded-[16px] border p-3 sm:p-4 max-h-[78vh] overflow-y-auto xp-noscroll" style={{ background: 'rgba(14,14,13,0.97)', borderColor: 'rgba(255,91,31,0.55)', boxShadow: '0 -20px 60px rgba(0,0,0,0.55)' }}>
+      <div className="rounded-[16px] border p-3 sm:p-4 max-h-full min-h-0 overflow-y-auto xp-noscroll" style={{ background: 'rgba(14,14,13,0.97)', borderColor: 'rgba(255,91,31,0.55)', boxShadow: '0 -20px 60px rgba(0,0,0,0.55)' }}>
         <div className="flex items-center gap-3">
           <span className="xp-chip flex-none" style={{ color: 'var(--xp-signal)', borderColor: 'var(--xp-signal)' }}>
             {it.kicker}

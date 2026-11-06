@@ -1,27 +1,83 @@
-// PLATFORM · Technical Pipe Operation surface — "Pabrik Skematik".
+// PLATFORM · Technical Pipe Operation surface — "Pabrik Hidup" (diorama).
 //
-// Grammar: READ (each sink's speed × purity window: box = what the world
-// needs, dot = what arrives) → TOUCH the plant directly (pull a cable from a
-// port, hold to overclock, slice to cut, drop a token on a pipe, tap ≈ to
-// bypass) → FEEL (ghost dots show where the sinks will be) → WATCH the flow
-// change (particles speed up, grit gets washed out, tanks fill or drain).
+// The plant is a small living world, not a diagram: machines smoke and spin
+// with their output, tanks fill, districts light their windows when their
+// need arrives, and bubbles above a building say what is wrong. Around it the
+// live shell that every module shares: sun clock, one needle, missions, the
+// horizon (need vs what reaches them, with the gap you must close), cream
+// cards for things you bring in, and a crisis dock when the world model
+// stops the clock to ask one question.
+//
+// Grammar: READ (needle, lights, bubbles, horizon) → TOUCH the plant
+// (pull a cable from a coupling, hold to overclock, slice to cut, drop a card
+// on a pipe, tap ≈ to bypass) → FEEL (blue ghost on the horizon and on the
+// plates before you let go) → WATCH it play out.
 //
 // Props: { pack, mode: 'lab'|'arena', onComplete(output), onFeed, onExperience, onLive, onReplay }
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Scissors, X, GitBranch } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { Scissors, X, GitBranch, Cable, TrendingUp, TrendingDown, CloudLightning, Siren, Droplet, Gauge as GaugeIcon } from 'lucide-react';
 import { useRuntime } from '../kit/useRuntime';
-import { Clock, Notice, StampToast, Briefing, EndCard, SoundToggle, clockLabel } from '../kit/Hud';
+import { Notice, StampToast, SoundToggle, clockLabel } from '../kit/Hud';
+import { LiveTitle, SunClock, Gauge, Missions, Horizon, Toolbox, Crisis, Coach, Verdict, PausedBadge } from '../kit/Shell';
+import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
-import { setupPipe, tick, applyPipe, canConnect, canBend, shockOf, emits, outPipes, outputOf, summarizePipe, objectivesOf, throughputOf, pipeCapacity, storageOf } from './engine';
+import { setupPipe, tick, applyPipe, canConnect, canBend, shockOf, emits, outPipes, outputOf, summarizePipe, objectivesOf, throughputOf, pipeCapacity, storageOf, seriesOf, nightOfPipe } from './engine';
 import { layoutPlant, routePipes, pointAt, distToRoute, crosses, NODE_R } from './layout';
-import { NodeShape, PipeShape, SinkWindow, ClipDefs, flowColor, FLOW_SLOTS, FLOW_GLYPH } from './Parts';
+import { NodeShape, PipeShape, NeedWindow, ClipDefs, flowColor, fmtU, FLOW_SLOTS, FLOW_GLYPH } from './Parts';
+import { SkinDefs } from './Skins';
+import { Ground } from './Ground';
 import { sfx, haptic } from '../../sound';
 import '../modules.css';
+import './plant.css';
 
 const ROLE_LABEL = { source: 'Sumber', relay: 'Relay', buffer: 'Penyangga', transformer: 'Proses', sink: 'Tujuan' };
 const ORIGIN_LABEL = { natural: 'dunia nyata', built: 'dibangun', infrastructure: 'infrastruktur' };
 const REV_MS = 1500; // full rev (0 → 3)
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+/** What each node is doing, in 0..1 signals the skins understand. */
+function signalsOf(s, n) {
+  const sig = { util: 0, level: null, frac: 1, dirty: false, slow: false, bypassed: false, sun: 1 };
+  const outFlow = Object.values(s.pipes).reduce((a, p) => a + (p.from === n.id ? p.flow : 0), 0);
+  if (n.role === 'source') {
+    const rated = Math.max(1, n.rate0 ?? n.rate ?? 1);
+    sig.util = clamp((n.made ?? 0) / rated);
+    sig.sun = clamp((n.rate ?? 0) / rated);
+    if (n.reserve != null) sig.level = clamp(n.reserve / Math.max(1, n.reserve0 ?? n.reserve));
+  } else if (n.role === 'sink') {
+    const need = n.need ?? { rate: 1 };
+    sig.frac = n.state === 'pending' ? 0 : clamp((n.got?.vol ?? 0) / Math.max(0.001, need.rate));
+    sig.dirty = (n.got?.vol ?? 0) > 0.05 && need.purity != null && n.got.pur < need.purity - 0.004;
+    sig.slow = (n.got?.vol ?? 0) > 0.05 && need.speed != null && n.got.vel < need.speed - 0.004;
+  } else {
+    sig.util = clamp(outFlow / Math.max(1, n.capacity ?? 20), 0, 1.2);
+    if (n.role === 'buffer') sig.level = clamp(n.stock.vol / storageOf(n));
+    sig.bypassed = Object.values(s.pipes).some((p) => p.bypass === n.id && p.bypassShare > 0);
+  }
+  return sig;
+}
+
+function horizonTicks(cfg, duration) {
+  if (cfg?.format === 'time') {
+    const per = cfg.per ?? 1;
+    const stepT = 60 / per;
+    if (duration / stepT <= 6) {
+      const first = ((60 - ((cfg.start ?? 0) % 60)) % 60) / per;
+      const out = [];
+      for (let t = first; t <= duration + 0.01; t += stepT) out.push({ t, label: clockLabel(cfg, t) });
+      return out;
+    }
+  }
+  return [0, 0.25, 0.5, 0.75, 1].map((f) => {
+    const t = Math.round(f * duration);
+    return { t, label: cfg?.format === 'time' || cfg?.format === 'day' ? clockLabel(cfg, t) : String(t) };
+  });
+}
+
+const MARK_ICON = { need: TrendingUp, rate: TrendingDown, outage: CloudLightning, purity: Droplet, capacity: GaugeIcon, crisis: Siren };
+const MARK_TEXT = { need: 'kebutuhan berubah', rate: 'pasokan berubah', outage: 'gangguan', purity: 'mutu berubah', capacity: 'kapasitas berubah', crisis: 'darurat' };
 
 export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, onLive, onReplay }) {
   const [log, setLog] = useState([]);
@@ -56,12 +112,18 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     onState: (s) => onLive?.({ service: s.metrics.service, purity: s.metrics.purity, velocity: s.metrics.velocity, budget: s.budget, spent: s.spent, clock: clockLabel(pack.clock, s.t) }),
   });
   const s = rt.state;
+  const night = nightOfPipe(pack, s.t);
 
   // ── layout (recomputed only when the topology changes) ─────────────────
   const orderRef = useRef({});
-  const topoKey = Object.values(s.nodes)
-    .map((n) => n.id)
-    .join(',') + '|' + Object.values(s.pipes).map((p) => `${p.from}>${p.to}${p.bypass ? `~${p.bypass}` : ''}`).join(',');
+  const topoKey =
+    Object.values(s.nodes)
+      .map((n) => n.id)
+      .join(',') +
+    '|' +
+    Object.values(s.pipes)
+      .map((p) => `${p.from}>${p.to}${p.bypass ? `~${p.bypass}` : ''}`)
+      .join(',');
   const L = useMemo(() => {
     const l = layoutPlant(s, orderRef.current);
     orderRef.current = l.order;
@@ -77,6 +139,16 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const svg = useRef(null);
   const canvas = useRef(null);
   const [box, setBox] = useState({ w: 1000, h: 600 });
+  // on narrow screens the plant keeps the field's full height and scrolls sideways
+  const field = useRef(null);
+  const [fieldBox, setFieldBox] = useState({ w: 1000, h: 500 });
+  useEffect(() => {
+    const el = field.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(([e]) => setFieldBox({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     const el = wrap.current;
     if (!el) return undefined;
@@ -84,6 +156,11 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // world units visible beyond the layout on each side (svg "meet")
+  const pad = useMemo(() => {
+    const k = Math.min(box.w / L.W, box.h / L.H) || 1;
+    return { x: Math.max(0, (box.w / k - L.W) / 2), y: Math.max(0, (box.h / k - L.H) / 2) };
+  }, [box.w, box.h, L.W, L.H]);
   const toWorld = useCallback((cx, cy) => {
     const el = svg.current;
     const pt = el.createSVGPoint();
@@ -92,6 +169,14 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     const p = pt.matrixTransform(el.getScreenCTM().inverse());
     return { x: p.x, y: p.y };
   }, []);
+
+  // SMIL traffic follows the world clock too
+  useEffect(() => {
+    const el = svg.current;
+    if (!el?.pauseAnimations) return;
+    if (rt.paused) el.pauseAnimations();
+    else el.unpauseAnimations();
+  }, [rt.paused]);
 
   // ── particles: one canvas, fixed spacing, speed = velocity, grit = impurity
   const live = useRef({ s, routes, L, box });
@@ -181,9 +266,56 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const [slash, setSlash] = useState(null); // {a, b, hits:[{pipe, at, shock}]}
   const [rev, setRev] = useState(null); // {target:{pipe|node}, start, prog, screen}
   const [token, setToken] = useState(null); // {spec, screen, pipe}
+  const tokenRef = useRef(null);
+  tokenRef.current = token;
   const [ghostAction, setGhostAction] = useState(null);
+  const [crisisHover, setCrisisHover] = useState(null);
+  const [floats, setFloats] = useState([]); // juice: +/- numbers and ripples where an order lands
   const holdTimer = useRef(0);
   const down = useRef(null);
+  const fid = useRef(0);
+
+  const where = (a, st) => {
+    const mid = (id) => (routes[id] ? pointAt(routes[id], routes[id].len / 2) : null);
+    if (a.type === 'connect') return L.pos[a.to] ?? L.pos[a.from];
+    if (a.pipe) return mid(a.pipe);
+    if (a.node) return L.pos[a.node];
+    if (a.type === 'build' && a.onPipe) return mid(a.onPipe);
+    if (a.type === 'crisis') return L.pos[st.crisis?.focus] ?? null;
+    return null;
+  };
+  const verbText = (a) => {
+    if (a.type === 'connect') return '+ pipa';
+    if (a.type === 'overclock') return a.level ? `×${a.level}` : 'normal';
+    if (a.type === 'bend') return `≈ ${Math.round(a.share * 100)}%`;
+    if (a.type === 'valve') return `katup ${Math.round(a.weight * 100)}%`;
+    if (a.type === 'disconnect') return 'putus';
+    return null;
+  };
+  /** Every order lands somewhere on the plant: ripple + floating cost/verb there. */
+  const act = useCallback(
+    (a) => {
+      const before = rt.state;
+      const at = where(a, before);
+      const next = rt.act(a);
+      if (!at || !next) return next;
+      const cost = before.budget - next.budget;
+      const items = [];
+      const id = ++fid.current;
+      items.push({ id: `r${id}`, kind: 'ripple', x: at.x, y: at.y });
+      const v = verbText(a);
+      if (v) items.push({ id: `v${id}`, kind: 'text', x: at.x, y: at.y - 18, text: v, tone: 'info' });
+      if (cost > 0.5) items.push({ id: `c${id}`, kind: 'text', x: at.x + 18, y: at.y - 2, text: `−${Math.round(cost)} ${vocab.budgetUnit ?? ''}`.trim(), tone: 'bad' });
+      setFloats((f) => [...f.slice(-10), ...items]);
+      setTimeout(() => setFloats((f) => f.filter((q) => !items.some((x) => x.id === q.id))), 1700);
+      return next;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rt, routes, L, vocab]
+  );
+
+  const actRef = useRef(act);
+  actRef.current = act;
 
   const nearestNode = (w, filter) => {
     let best = null;
@@ -191,7 +323,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       const p = L.pos[n.id];
       if (!p || (filter && !filter(n))) continue;
       const d = Math.hypot(p.x - w.x, p.y - w.y);
-      if (d < 54 && (!best || d < best.d)) best = { id: n.id, d };
+      if (d < 64 && (!best || d < best.d)) best = { id: n.id, d };
     }
     return best;
   };
@@ -293,13 +425,13 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     }
   };
 
-  const onUp = (e) => {
+  const onUp = () => {
     clearTimeout(holdTimer.current);
     if (cable) {
       const c = cable;
       setCable(null);
       if (c.target && c.ok) {
-        rt.act({ type: 'connect', from: c.from, to: c.target });
+        act({ type: 'connect', from: c.from, to: c.target });
         sfx.commit();
         haptic([10, 30, 12]);
       } else sfx.down();
@@ -310,8 +442,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       setRev(null);
       setGhostAction(null);
       const lvl = Math.min(3, Math.round(r.prog * 3));
-      const clean = (r.prog * 3) % 1 > 0.78 || (r.prog >= 1 && false);
-      rt.act({ type: 'overclock', ...(r.target.pipe ? { pipe: r.target.pipe } : { node: r.target.node }), level: lvl, clean: clean && lvl > 0 });
+      const clean = (r.prog * 3) % 1 > 0.78;
+      act({ type: 'overclock', ...(r.target.pipe ? { pipe: r.target.pipe } : { node: r.target.node }), level: lvl, clean: clean && lvl > 0 });
       haptic(lvl ? [12, 20, 12] : 6);
       return;
     }
@@ -331,32 +463,31 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         return;
       }
       if (sl.hits.length) {
-        rt.act({ type: 'disconnect', pipe: sl.hits[0].pipe });
+        act({ type: 'disconnect', pipe: sl.hits[0].pipe });
         sfx.spark();
         haptic([20, 40, 20]);
       }
     }
   };
 
-  // build tokens dragged from the tray (window listeners: they start outside the svg)
+  // build cards dragged from the toolbox (window listeners: they start outside the svg)
   useEffect(() => {
     if (!token) return undefined;
     const mv = (e) => {
       const w = toWorld(e.clientX, e.clientY);
-      const np = nearestPipe(w, 22);
+      const np = nearestPipe(w, 24);
       const b = wrap.current.getBoundingClientRect();
       setToken((t) => (t ? { ...t, screen: { x: e.clientX - b.left, y: e.clientY - b.top }, pipe: np?.id ?? null } : t));
     };
     const up = () => {
-      setToken((t) => {
-        if (t?.pipe) {
-          rt.act({ type: 'build', kind: t.spec.kind, onPipe: t.pipe });
-          sfx.drop();
-          haptic([8, 30, 8]);
-        } else if (t) sfx.down();
-        return null;
-      });
+      const t = tokenRef.current;
+      setToken(null);
       setGhostAction(null);
+      if (t?.pipe) {
+        actRef.current({ type: 'build', kind: t.spec.kind, onPipe: t.pipe });
+        sfx.drop();
+        haptic([8, 30, 8]);
+      } else if (t) sfx.down();
     };
     window.addEventListener('pointermove', mv);
     window.addEventListener('pointerup', up);
@@ -370,19 +501,6 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     else if (token) setGhostAction(null);
   }, [token?.pipe]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── ghost forecast: where would every sink be in ~10 steps? ───────────
-  const ghost = useMemo(() => {
-    if (!ghostAction) return null;
-    const states = rt.project(10, (st) => applyPipe(st, ghostAction));
-    const last = states[states.length - 1];
-    if (!last) return null;
-    const out = {};
-    for (const n of Object.values(last.nodes)) if (n.role === 'sink') out[n.id] = { v: n.got.vel, p: n.got.pur || 0.4, sat: n.sat };
-    out.__service = last.metrics.service;
-    return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(ghostAction), s.t]);
-
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -395,7 +513,135 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // ── forecast: the horizon to the end, and the ghost of a pending order ──
+  const remaining = Math.max(0, s.duration - s.t);
+  const sample = (states) => {
+    const out = [];
+    states.forEach((st, i) => {
+      if (i % 2 === 1 || i === states.length - 1) out.push(seriesOf(st));
+    });
+    return out;
+  };
+  const future = useMemo(() => {
+    return [seriesOf(s), ...sample(rt.project(remaining))];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s, topoKey]);
+  const ghostMutate = crisisHover ? (st) => applyPipe(st, { type: 'crisis', option: crisisHover }) : ghostAction ? (st) => applyPipe(st, ghostAction) : null;
+  const ghostRun = useMemo(() => {
+    if (!ghostMutate) return null;
+    try {
+      const states = rt.project(remaining, ghostMutate);
+      return states.length ? states : null;
+    } catch {
+      return null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(ghostAction), crisisHover, s.t, topoKey]);
+  const ghostSeries = ghostRun ? [seriesOf(s), ...sample(ghostRun)] : null;
+  const ghostAt = ghostRun?.[Math.min(9, ghostRun.length - 1)];
+  const ghostSat = useMemo(() => {
+    if (!ghostAt) return null;
+    const out = {};
+    for (const n of Object.values(ghostAt.nodes)) if (n.role === 'sink') out[n.id] = { v: n.got.vel, p: n.got.pur || 0.4, sat: n.sat };
+    out.__service = ghostAt.metrics.service;
+    return out;
+  }, [ghostAt]);
+
+  const ticks = useMemo(() => horizonTicks(pack.clock, s.duration), [pack.clock, s.duration]);
+  const marks = s.script
+    // only what the world model made public: marked entries (outages once announced) and crises once they hit
+    .filter((e) => (e.kind === 'crisis' ? e.done : e.mark && (e.kind !== 'outage' || e.announced || e.done)))
+    .map((e) => ({ t: e.t, icon: MARK_ICON[e.kind] ?? TrendingUp, text: e.mark ?? (e.kind === 'crisis' ? (e.kicker ?? MARK_TEXT.crisis).toLowerCase() : MARK_TEXT[e.kind] ?? e.kind), tone: e.kind === 'crisis' || e.kind === 'outage' ? 'bad' : e.tone === 'good' ? 'good' : 'info', span: e.kind === 'outage' ? e.duration : undefined }));
+  const endLabel = clockLabel(pack.clock, s.duration);
+  const firstGap = (pts) => pts.find((p) => p.t >= s.t && p.b < p.a * 0.985);
+  const fg = firstGap(future);
+  const gg = ghostSeries ? firstGap(ghostSeries) : null;
+  const status = fg == null ? `cukup sampai ${endLabel}` : fg.t <= s.t + 1 ? 'kurang sekarang' : `celah mulai ${clockLabel(pack.clock, fg.t)}`;
+  const ghostStatus = `${crisisHover ? 'Jika perintah ini' : 'Jika dilakukan'}: ${gg == null ? 'celah tertutup' : gg.t <= s.t + 1 ? 'masih kurang' : `celah mulai ${clockLabel(pack.clock, gg.t)}`}`;
+
+  // ── the needle ──────────────────────────────────────────────────────
+  const svc = s.metrics.service || 0;
+  const target = pack.objectives?.find((o) => o.kind === 'service')?.value ?? 0.8;
+  const gauge = useMemo(() => {
+    const g = pack.gauge;
+    const now = seriesOf(s);
+    const sub = (
+      <>
+        <span>pasokan {fmtU(now.b, vocab)}</span>
+        <Ratio a={now.b} b={now.a} />
+        <span>
+          butuh {fmtU(now.a, vocab)} {vocab.unit ?? ''}
+        </span>
+      </>
+    );
+    if (g) {
+      const raw = s.metrics[g.from ?? 'service'] ?? 0;
+      const v = (g.base ?? 0) + raw * (g.scale ?? 1);
+      const lo = g.lo ?? 0;
+      const hi = g.hi ?? 1;
+      const P = (x) => (x - lo) / (hi - lo);
+      const band = (g.bands ?? []).find(([a, b]) => v >= a && v < b);
+      return {
+        pos: P(v),
+        value: v.toLocaleString('id-ID', { minimumFractionDigits: g.decimals ?? 0, maximumFractionDigits: g.decimals ?? 0 }),
+        unit: g.unit,
+        left: g.left ?? 'KURANG',
+        right: g.right ?? 'LEBIH',
+        bands: (g.bands ?? []).map(([a, b, c]) => [clamp(P(a)), clamp(P(b)), c, 0.5]),
+        color: band?.[2] ?? '#62ffb6',
+        label: g.label,
+        sub,
+      };
+    }
+    const tone = svc >= target ? '#62ffb6' : svc >= 0.5 ? '#ffc24b' : '#ff5b1f';
+    return {
+      pos: svc,
+      value: `${Math.round(svc * 100)}`,
+      unit: '%',
+      left: '0',
+      right: '100',
+      bands: [
+        [0, 0.5, '#ff5b1f', 0.5],
+        [0.5, target, '#ffc24b', 0.45],
+        [target, 1, '#62ffb6', 0.45],
+      ],
+      color: tone,
+      label: vocab.service ?? 'Layanan',
+      sub,
+    };
+  }, [s, pack, vocab, svc, target]);
+
+  // ── missions ────────────────────────────────────────────────────────
   const objectives = objectivesOf(pack, s);
+  const vitalSink = Object.values(s.nodes).find((n) => n.role === 'sink' && n.vital);
+  const missions = [
+    ...objectives.map((o) => {
+      if (o.kind === 'service') return { id: o.id, label: o.label, ok: o.done, value: s.hist.length ? `${Math.round((o.value ?? svc) * 100)}%` : '—' };
+      if (o.kind === 'vital') return { id: o.id, label: o.label, ok: !o.failed && (vitalSink?.sat ?? 1) > 0.6, failed: o.failed, value: vitalSink ? `${Math.round((vitalSink.sat ?? 0) * 100)}%` : null };
+      if (o.kind === 'budget') return { id: o.id, label: o.label, ok: s.budget >= (o.value ?? 0), failed: s.budget < (o.value ?? 0), value: `${Math.round(s.budget)} ${vocab.budgetUnit ?? ''}`.trim() };
+      return { id: o.id, label: o.label, ok: o.done, failed: o.failed };
+    }),
+  ];
+
+  // ── toolbox ─────────────────────────────────────────────────────────
+  const tools = [
+    ...(pack.build ?? []).map((b) => {
+      const afford = s.budget >= b.cost;
+      return { id: `b-${b.kind}`, spec: b, icon: glyph(b.glyph), title: b.name, sub: afford ? `seret ke pipa · ${b.cost} ${vocab.budgetUnit ?? ''}` : 'anggaran kurang', kind: 'drag', disabled: !afford };
+    }),
+    ...s.requests.map((r) => ({
+      id: `r-${r.id}`,
+      req: r,
+      icon: glyph(r.glyph),
+      title: r.name,
+      sub: r.status === 'available' ? `ketuk untuk ajukan · ${Math.round((r.odds ?? 0.6) * 100)}%` : r.status === 'pending' ? `menunggu jawaban · ${Math.max(0, (r.until ?? s.t) - s.t)}` : r.status === 'approved' ? 'disetujui — sambungkan' : 'ditolak',
+      kind: 'tap',
+      disabled: r.status !== 'available',
+      accent: r.status === 'approved' ? '#2f8f5f' : undefined,
+    })),
+    { id: 'hint', kind: 'hint', icon: Cable, title: 'Tarik kabel dari kopling', sub: 'tahan = dorong · sayat = putus' },
+  ];
+
   const summary = s.ended ? summarizePipe(s) : null;
   const selNode = sel?.kind === 'node' ? s.nodes[sel.id] : null;
   const selPipe = sel?.kind === 'pipe' ? s.pipes[sel.id] : null;
@@ -418,320 +664,336 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
 
   const cutIds = new Set(slash?.hits?.slice(0, 1).map((h) => h.pipe) ?? []);
   const fromPos = cable && L.pos[cable.from];
+  const crisis = rt.interrupt;
+  const focus = crisis?.focus && L.pos[crisis.focus];
+  const coachTips = pack.coach ?? [
+    { k: gauge.label ? `Jarum ${gauge.label.toLowerCase()}` : 'Jarum', v: 'Pasokan harus memenuhi kebutuhan. Jaga jarum di hijau.' },
+    { k: 'Lampu & gelembung', v: 'Bangunan yang menyala = aliran sampai. Gelembung di atasnya memberi tahu apa yang kurang: pasokan, kecepatan, atau kebersihan.' },
+    { k: 'Cakrawala', v: `Di bawah peta: ramalan sampai ${endLabel}. Arsir merah adalah celah yang akan datang — tutup sebelum tiba.` },
+    { k: 'Tangan', v: 'Tarik kabel dari kopling kanan, tahan pipa atau mesin untuk mendorong, sayat untuk memutus, seret kartu ke pipa untuk menyisipkan.' },
+  ];
+  const good = summary && summary.serviceAvg >= target && !s.flags.vitalStarved;
+  const bad = summary && (summary.serviceAvg < 0.5 || (s.flags.vitalStarved && summary.serviceAvg < target));
+  const verdicts = pack.verdicts ?? {};
 
   return (
-    <div className="mod-root h-full w-full flex flex-col min-h-0">
-      {/* ── top bar ── */}
-      <div className="flex-none flex items-center gap-3 sm:gap-6 px-3 sm:px-4 py-2.5 flex-wrap" style={{ borderBottom: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
-        <div className="min-w-0 hidden md:block max-w-[280px]">
-          <div className="mod-cap truncate">{pack.kicker}</div>
-          <div className="text-[14px] font-semibold truncate">{pack.title}</div>
+    <div className="mod-root th-warm h-full w-full flex min-h-0" style={{ background: 'var(--xp-bg, #0d0d0c)' }}>
+      <div className="flex-1 min-w-0 flex flex-col min-h-0 gap-2 px-2 sm:px-3 pt-2 overflow-y-auto xp-noscroll">
+        {/* ── instruments ── */}
+        <div className="flex-none grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+          <div className="min-w-0">
+            <div className="mb-1.5">
+              <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
+            </div>
+            <SunClock cfg={pack.clock} t={s.t} duration={s.duration} night={night} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} />
+          </div>
+          <div className="flex justify-center">
+            <Gauge pos={gauge.pos} value={gauge.value} unit={gauge.unit} left={gauge.left} right={gauge.right} bands={gauge.bands} color={gauge.color} sub={gauge.sub} label={gauge.label} />
+          </div>
+          <div className="hidden lg:flex items-start justify-end gap-2">
+            <Missions items={missions} />
+            {mode === 'lab' && <SoundToggle />}
+          </div>
         </div>
-        <ServiceGauge s={s} target={pack.objectives?.find((o) => o.kind === 'service')?.value} label={vocab.service ?? 'Layanan'} ghost={ghost?.__service} />
-        <Metric label={vocab.purity ?? 'Kemurnian'} value={`${Math.round((s.metrics.purity || 0) * 100)}%`} />
-        <Metric label={vocab.velocity ?? 'Kecepatan'} value={(s.metrics.velocity || 0).toFixed(2).replace('.', ',')} />
-        <div className="flex items-center gap-4 ml-auto">
-          <Metric label={vocab.budget ?? 'Anggaran'} value={Math.round(s.budget)} unit={vocab.budgetUnit} tone={s.budget < 0 ? 'bad' : null} />
-          <Clock cfg={pack.clock} t={s.t} duration={s.duration} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} compact={box.w < 520} />
-          <SoundToggle />
-        </div>
-      </div>
 
-      <div className="flex-1 min-h-0 flex">
-        <div className="relative flex-1 min-w-0 min-h-0 overflow-x-auto mod-scroll">
-          <div ref={wrap} className="relative h-full" style={{ minWidth: Math.min(L.W, 980) }}>
-            <svg
-              ref={svg}
-              className="pl-map absolute inset-0 w-full h-full"
-              viewBox={`0 0 ${L.W} ${L.H}`}
-              preserveAspectRatio="xMidYMid meet"
-              onPointerDown={onBgDown}
-              onPointerMove={onMove}
-              onPointerUp={onUp}
-              onPointerCancel={onUp}
-              role="application"
-              aria-label={`Diagram aliran ${pack.title}. Tarik dari port kanan sebuah node untuk menyambung.`}
-            >
-              <ClipDefs />
-              <rect x={-2000} y={-2000} width={L.W + 4000} height={L.H + 4000} fill="#0b0e12" />
-              <rect x={-2000} y={-2000} width={L.W + 4000} height={L.H + 4000} fill="url(#pl-grid)" />
-              <rect x={-2000} y={-2000} width={L.W + 4000} height={L.H + 4000} fill="url(#pl-grid-major)" />
-              <Motif motif={pack.motif} W={L.W} H={L.H} />
-              {/* column headers */}
-              {Array.from({ length: L.layers }, (_, i) => (
-                <text key={i} x={96 + i * 236} y={26} textAnchor="middle" className="mod-mono" fontSize="9.5" letterSpacing="2" fill="#4f5967">
-                  {i === 0 ? 'SUMBER' : i === L.layers - 1 ? 'TUJUAN' : `TAHAP ${i}`}
-                </text>
-              ))}
-              {/* pipes */}
-              {Object.values(s.pipes).map((p) => {
-                const r = routes[p.id];
-                if (!r) return null;
-                const color = pipeColor(p);
-                const isSel = sel?.kind === 'pipe' && sel.id === p.id;
-                return (
-                  <g key={p.id}>
-                    <PipeShape
-                      r={r}
-                      p={p}
-                      color={color}
-                      selected={isSel}
-                      hovered={hover === p.id}
-                      drop={token?.pipe === p.id}
-                      cut={cutIds.has(p.id)}
-                      dim={related && !related.has(p.id)}
-                      onDown={(e) => startHold(e, { pipe: p.id })}
-                      onEnter={() => setHover(p.id)}
+        {/* ── the world ── */}
+        <div ref={field} className={`relative flex-1 ${crisis ? 'min-h-[660px] md:min-h-[340px]' : 'min-h-[380px] md:min-h-[340px]'} rounded-[18px] border overflow-hidden ${rt.paused ? 'mod-paused' : ''}`} style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : crisis ? 'rgba(255,91,31,0.5)' : 'var(--xp-line-2, #2a2824)' }}>
+          <div className="absolute inset-0 overflow-x-auto overflow-y-hidden xp-noscroll">
+            <div ref={wrap} className="relative h-full" style={{ minWidth: fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / L.H) : 0 }}>
+              <svg
+                ref={svg}
+                className="pl-map absolute inset-0 w-full h-full"
+                viewBox={`0 0 ${L.W} ${L.H}`}
+                preserveAspectRatio="xMidYMid meet"
+                onPointerDown={onBgDown}
+                onPointerMove={onMove}
+                onPointerUp={onUp}
+                onPointerCancel={onUp}
+                role="application"
+                aria-label={`Pabrik ${pack.title}. Tarik dari kopling kanan sebuah mesin untuk menyambung.`}
+              >
+                <ClipDefs />
+                <SkinDefs />
+                <Ground W={L.W} H={L.H} layers={L.layers} motif={pack.motif} night={night} pack={pack} seed={pack.seed ?? 7} padX={pad.x} padY={pad.y} />
+                {/* pipes */}
+                {Object.values(s.pipes).map((p) => {
+                  const r = routes[p.id];
+                  if (!r) return null;
+                  const color = pipeColor(p);
+                  const isSel = sel?.kind === 'pipe' && sel.id === p.id;
+                  return (
+                    <g key={p.id}>
+                      <PipeShape
+                        r={r}
+                        p={p}
+                        color={color}
+                        night={night}
+                        motif={pack.motif}
+                        selected={isSel}
+                        hovered={hover === p.id}
+                        drop={token?.pipe === p.id}
+                        cut={cutIds.has(p.id)}
+                        dim={related && !related.has(p.id)}
+                        onDown={(e) => startHold(e, { pipe: p.id })}
+                        onEnter={() => setHover(p.id)}
+                        onLeave={() => setHover(null)}
+                      />
+                      {p.bypass && routes[`${p.id}:bypass`] && <BypassLoop r={routes[`${p.id}:bypass`]} share={p.bypassShare} color={color} />}
+                    </g>
+                  );
+                })}
+                {/* elastic cable while connecting */}
+                {cable && fromPos && (
+                  <path
+                    d={`M${fromPos.x + NODE_R + 6},${fromPos.y} Q${(fromPos.x + cable.to.x) / 2},${Math.max(fromPos.y, cable.to.y) + 50} ${cable.target && cable.ok ? `${L.pos[cable.target].x - NODE_R - 6},${L.pos[cable.target].y}` : `${cable.to.x},${cable.to.y}`}`}
+                    stroke={cable.target ? (cable.ok ? '#f0c35a' : '#ff5b1f') : '#e8ecf0'}
+                    strokeWidth="4"
+                    strokeDasharray={cable.target && cable.ok ? undefined : '7 5'}
+                    fill="none"
+                    strokeLinecap="round"
+                    pointerEvents="none"
+                  />
+                )}
+                {/* machines and districts */}
+                {Object.values(s.nodes).map((n) => {
+                  const at = L.pos[n.id];
+                  if (!at) return null;
+                  const portGlow = cable && cable.target === n.id ? (cable.ok ? 'ok' : 'bad') : cable && n.id !== cable.from && canConnect(s, cable.from, n.id).ok ? 'ok-soft' : null;
+                  const g = ghostSat?.[n.id];
+                  const flowIn = n.converts ? flowColor(pack, n.converts.from) : flowColor(pack, emits(s, n.id) ?? n.need?.flow);
+                  const flowOut = n.converts ? flowColor(pack, n.converts.to) : undefined;
+                  return (
+                    <NodeShape
+                      key={n.id}
+                      n={n}
+                      at={at}
+                      sig={signalsOf(s, n)}
+                      night={night}
+                      flow={flowIn}
+                      flow2={flowOut}
+                      vocab={vocab}
+                      t={s.t}
+                      selected={sel?.kind === 'node' && sel.id === n.id}
+                      hovered={hover === n.id}
+                      dim={related && !related.has(n.id)}
+                      portGlow={portGlow === 'ok-soft' ? null : portGlow}
+                      drop={portGlow === 'ok-soft'}
+                      ghost={g && Math.abs((g.sat ?? 0) - (n.sat ?? 0)) > 0.02 ? `→ ${Math.round((g.sat ?? 0) * 100)}%` : null}
+                      onDown={(e) => startHold(e, { node: n.id })}
+                      onEnter={() => setHover(n.id)}
                       onLeave={() => setHover(null)}
+                      onPortDown={onPortDown(n.id)}
                     />
-                    {p.bypass && routes[`${p.id}:bypass`] && <BypassLoop r={routes[`${p.id}:bypass`]} share={p.bypassShare} color={color} />}
-                  </g>
-                );
-              })}
-              {/* bypass handles on intermediaries (≈) */}
-              {Object.values(s.pipes).map((p) => {
-                const ok = canBend(s, p.id);
-                if (!ok.ok) return null;
-                const T = L.pos[p.to];
-                const show = hover === p.id || hover === p.to || (sel?.kind === 'pipe' && sel.id === p.id) || (sel?.kind === 'node' && sel.id === p.to) || p.bypassShare > 0;
-                if (!show) return null;
-                const others = Object.values(s.pipes).filter((q) => q.to === p.to && canBend(s, q.id).ok);
-                const k = others.findIndex((q) => q.id === p.id);
-                return (
-                  <BypassHandle
-                    key={`bh${p.id}`}
-                    at={{ x: T.x - 10 + k * 24 - ((others.length - 1) * 24) / 2 + 10, y: T.y - NODE_R - 26 }}
-                    share={p.bypassShare}
-                    color={pipeColor(p)}
-                    onEnter={() => setGhostAction({ type: 'bend', pipe: p.id, share: next(p.bypassShare) })}
-                    onLeave={() => setGhostAction(null)}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      rt.act({ type: 'bend', pipe: p.id, share: next(p.bypassShare) });
-                      setGhostAction(null);
-                    }}
-                  />
-                );
-              })}
-              {/* elastic cable while connecting */}
-              {cable && fromPos && (
-                <path
-                  d={`M${fromPos.x + NODE_R + 6},${fromPos.y} Q${(fromPos.x + cable.to.x) / 2},${Math.max(fromPos.y, cable.to.y) + 50} ${cable.target && cable.ok ? `${L.pos[cable.target].x - NODE_R - 6},${L.pos[cable.target].y}` : `${cable.to.x},${cable.to.y}`}`}
-                  stroke={cable.target ? (cable.ok ? '#f0c35a' : 'var(--bad)') : '#e8ecf0'}
-                  strokeWidth="3"
-                  strokeDasharray={cable.target && cable.ok ? undefined : '6 4'}
-                  fill="none"
-                  strokeLinecap="round"
-                  pointerEvents="none"
-                />
-              )}
-              {/* nodes */}
-              {Object.values(s.nodes).map((n) => {
-                const at = L.pos[n.id];
-                if (!at) return null;
-                const portGlow = cable && cable.target === n.id ? (cable.ok ? 'ok' : 'bad') : cable && n.id !== cable.from && canConnect(s, cable.from, n.id).ok ? 'ok-soft' : null;
-                return (
-                  <NodeShape
-                    key={n.id}
-                    pack={pack}
-                    n={n}
-                    at={at}
-                    t={s.t}
-                    flow={flowColor(pack, emits(s, n.id) ?? n.need?.flow)}
-                    selected={sel?.kind === 'node' && sel.id === n.id}
-                    hovered={hover === n.id}
-                    dim={related && !related.has(n.id)}
-                    portGlow={portGlow === 'ok-soft' ? null : portGlow}
-                    drop={portGlow === 'ok-soft'}
-                    onDown={(e) => startHold(e, { node: n.id })}
-                    onEnter={() => setHover(n.id)}
-                    onLeave={() => setHover(null)}
-                    onPortDown={onPortDown(n.id)}
-                  />
-                );
-              })}
-              {/* sink windows */}
-              {Object.values(s.nodes)
-                .filter((n) => n.role === 'sink' && n.state !== 'pending' && L.pos[n.id])
-                .map((n) => (
-                  <SinkWindow key={`w${n.id}`} n={n} at={L.pos[n.id]} future={s.future[n.id]} ghost={ghost?.[n.id]} vocab={vocab} />
-                ))}
-              {/* slash */}
-              {slash?.b && (
-                <g pointerEvents="none">
-                  <line x1={slash.a.x} y1={slash.a.y} x2={slash.b.x} y2={slash.b.y} stroke={slash.hits.length ? 'var(--bad)' : '#9aa3ad'} strokeWidth="2" strokeDasharray="5 4" />
-                  {slash.hits.slice(0, 1).map((h) => (
-                    <g key={h.pipe} transform={`translate(${h.at.x},${h.at.y})`}>
-                      <circle r="10" fill="var(--bad)" opacity="0.25" />
-                      <path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="var(--bad)" strokeWidth="2.4" />
-                      <rect x="12" y="-22" width="150" height="20" rx="4" fill="var(--th-bg)" stroke="var(--bad)" strokeOpacity="0.6" />
-                      <text x="20" y="-8" className="mod-mono" fontSize="10" fill={h.shock > 2 ? 'var(--bad)' : '#d3d8de'}>
-                        {h.shock > 2 ? `guncangan · ${Math.round(h.shock)} tumpah` : 'lepas bersih'}
+                  );
+                })}
+                {/* bypass handles on intermediaries (≈) */}
+                {Object.values(s.pipes).map((p) => {
+                  const ok = canBend(s, p.id);
+                  if (!ok.ok) return null;
+                  const T = L.pos[p.to];
+                  const show = hover === p.id || hover === p.to || (sel?.kind === 'pipe' && sel.id === p.id) || (sel?.kind === 'node' && sel.id === p.to) || p.bypassShare > 0;
+                  if (!show || !T) return null;
+                  const others = Object.values(s.pipes).filter((q) => q.to === p.to && canBend(s, q.id).ok);
+                  const k = others.findIndex((q) => q.id === p.id);
+                  return (
+                    <BypassHandle
+                      key={`bh${p.id}`}
+                      at={{ x: T.x - NODE_R - 30 + k * 26 - ((others.length - 1) * 26) / 2, y: T.y - 26 }}
+                      share={p.bypassShare}
+                      color={pipeColor(p)}
+                      onEnter={() => setGhostAction({ type: 'bend', pipe: p.id, share: next(p.bypassShare) })}
+                      onLeave={() => setGhostAction(null)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        act({ type: 'bend', pipe: p.id, share: next(p.bypassShare) });
+                        setGhostAction(null);
+                      }}
+                    />
+                  );
+                })}
+                {/* juice: where orders land */}
+                {floats.map((f) =>
+                  f.kind === 'ripple' ? (
+                    <g key={f.id} transform={`translate(${f.x} ${f.y})`} pointerEvents="none">
+                      <circle r="22" fill="none" stroke="#ede8dd" strokeWidth="2" className="pl-ripple" />
+                    </g>
+                  ) : (
+                    <g key={f.id} transform={`translate(${f.x} ${f.y})`} pointerEvents="none">
+                      <text className="wm-rise mod-mono" textAnchor="middle" fontSize="14" fontWeight="600" fill={f.tone === 'bad' ? '#ff8a5c' : f.tone === 'good' ? '#62ffb6' : '#ede8dd'} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3.5 }}>
+                        {f.text}
                       </text>
                     </g>
-                  ))}
-                </g>
-              )}
-            </svg>
-            <canvas ref={canvas} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden />
+                  )
+                )}
+                {/* slash */}
+                {slash?.b && (
+                  <g pointerEvents="none">
+                    <line x1={slash.a.x} y1={slash.a.y} x2={slash.b.x} y2={slash.b.y} stroke={slash.hits.length ? '#ff5b1f' : '#9aa3ad'} strokeWidth="2.5" strokeDasharray="5 4" />
+                    {slash.hits.slice(0, 1).map((h) => (
+                      <g key={h.pipe} transform={`translate(${h.at.x},${h.at.y})`}>
+                        <circle r="12" fill="#ff5b1f" opacity="0.25" />
+                        <path d="M-7,-7 L7,7 M7,-7 L-7,7" stroke="#ff5b1f" strokeWidth="2.6" />
+                        <rect x="14" y="-24" width="160" height="22" rx="5" fill="#0d0d0c" stroke="#ff5b1f" strokeOpacity="0.6" />
+                        <text x="22" y="-9" className="mod-mono" fontSize="11" fill={h.shock > 2 ? '#ff5b1f' : '#d3d8de'}>
+                          {h.shock > 2 ? `guncangan · ${Math.round(h.shock)} tumpah` : 'lepas bersih'}
+                        </text>
+                      </g>
+                    ))}
+                  </g>
+                )}
+                {/* spotlight during a crisis */}
+                {focus && (
+                  <g pointerEvents="none">
+                    <mask id="pl-spot">
+                      <rect x={-2000} y={-2000} width={L.W + 4000} height={L.H + 4000} fill="white" />
+                      <circle cx={focus.x + 20} cy={focus.y} r="110" fill="black" />
+                    </mask>
+                    <rect x={-2000} y={-2000} width={L.W + 4000} height={L.H + 4000} fill="rgba(6,6,6,0.55)" mask="url(#pl-spot)" />
+                    <circle cx={focus.x + 20} cy={focus.y} r="110" fill="none" stroke="#ff5b1f" strokeWidth="2" className="xp-breathe" />
+                  </g>
+                )}
+              </svg>
+              <canvas ref={canvas} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden />
 
-            {/* rev dial for overclock */}
-            {rev && <RevDial rev={rev} level={revLevel} sweet={revSweet} />}
-            {/* cable hint */}
-            {cable?.target && !cable.ok && cable.why && (
-              <div className="absolute left-1/2 top-3 -translate-x-1/2 z-20 rounded-md px-3 py-1.5 text-[12px] pointer-events-none" style={{ background: 'var(--th-panel)', border: '1px solid var(--bad)', color: '#ffb4a0' }}>
-                {cable.why}
-              </div>
-            )}
-            {token && token.screen && (
-              <div className="absolute z-20 pointer-events-none" style={{ left: token.screen.x + 14, top: token.screen.y + 14 }}>
-                <div className="rounded-lg px-2.5 py-1.5 text-[12px] shadow-xl" style={{ background: 'var(--th-panel)', border: `1px solid ${token.pipe ? '#f0c35a' : 'var(--th-edge-2)'}` }}>
-                  {token.pipe ? `Sisipkan ${token.spec.name} di pipa ini` : 'Jatuhkan di atas sebuah pipa'}
-                  {token.pipe && ghost?.__service != null && (
-                    <span className="mod-mono ml-2" style={{ color: 'var(--ghost)' }}>
-                      → {Math.round(ghost.__service * 100)}%
-                    </span>
-                  )}
+              {rev && <RevDial rev={rev} level={revLevel} sweet={revSweet} />}
+              {cable?.target && !cable.ok && cable.why && (
+                <div className="absolute left-1/2 top-3 -translate-x-1/2 z-20 rounded-full px-3 py-1.5 text-[12px] pointer-events-none" style={{ background: 'rgba(14,14,13,0.95)', border: '1px solid #ff5b1f', color: '#ffb4a0' }}>
+                  {cable.why}
                 </div>
-              </div>
-            )}
+              )}
+              {token && token.screen && (
+                <div className="absolute z-20 pointer-events-none" style={{ left: token.screen.x + 14, top: token.screen.y + 14 }}>
+                  <div className="xp-paper px-3 py-1.5 text-[12px] font-bold shadow-xl">
+                    <span className="relative z-[1]">
+                      {token.pipe ? `Sisipkan ${token.spec.name} di pipa ini` : `${token.spec.name} → jatuhkan di atas pipa`}
+                      {token.pipe && ghostSat?.__service != null && <span className="xp-mono ml-2" style={{ color: '#3b63c4' }}>→ {Math.round(ghostSat.__service * 100)}%</span>}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-          <Notice notice={rt.notice} paused={rt.paused} onResume={rt.togglePause} onClose={rt.clearNotice} />
+
+          <span className="md:hidden absolute right-3 top-3 xp-mono text-[9.5px] tracking-[0.12em] uppercase rounded-full px-2.5 py-1 border pointer-events-none" style={{ background: 'rgba(13,13,12,0.85)', borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-3)' }}>
+            ⟷ geser
+          </span>
+          {rt.started && rt.paused && !rt.notice && !crisis && !s.ended && <PausedBadge />}
+          <Notice notice={crisis ? null : rt.notice} paused={rt.paused} onResume={rt.togglePause} onClose={rt.clearNotice} />
           <StampToast stamp={stamp} />
-        </div>
 
-        <aside className="hidden lg:block w-[300px] flex-none p-3 overflow-y-auto mod-scroll" style={{ borderLeft: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
-          {selNode || selPipe ? (
-            <PlantInspector pack={pack} s={s} node={selNode} pipe={selPipe} act={rt.act} onClose={() => setSel(null)} setGhost={setGhostAction} />
-          ) : (
-            <>
-              <PlantLegend pack={pack} />
-              <div className="mt-4" />
-              <PlantObjectives objectives={objectives} />
-              <div className="mt-4">
-                <div className="mod-cap mb-2">Laporan</div>
-                <ul className="grid gap-1.5">
-                  {log.slice(0, 16).map((e) => (
-                    <li key={e.id} className="text-[12.5px] leading-snug flex gap-2">
-                      <span className="mod-mono text-[10px] flex-none mt-[2px] w-[40px]" style={{ color: 'var(--th-text-3)' }}>
-                        {clockLabel(pack.clock, e.t).replace('Langkah ', 'L')}
-                      </span>
-                      <span style={{ color: e.tone === 'bad' ? '#ff9a7a' : e.tone === 'good' ? 'var(--good)' : e.tone === 'caution' ? 'var(--warn)' : 'var(--th-text-2)' }}>{e.text}</span>
-                    </li>
-                  ))}
-                  {!log.length && (
-                    <li className="text-[12.5px]" style={{ color: 'var(--th-text-3)' }}>
-                      Belum ada laporan.
-                    </li>
-                  )}
-                </ul>
-              </div>
-            </>
+          {/* inspector card: on the plant, not in a side panel */}
+          {(selNode || selPipe) && !crisis && (
+            <div
+              className="absolute z-20 left-2 right-2 bottom-2 max-h-[60%] lg:left-auto lg:bottom-auto lg:top-2 lg:w-[300px] lg:max-h-[calc(100%-16px)] overflow-y-auto xp-noscroll rounded-[14px] border p-3"
+              style={{ background: 'rgba(14,14,13,0.96)', borderColor: 'var(--xp-line-2)', boxShadow: '0 16px 36px rgba(0,0,0,0.55)' }}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <PlantInspector pack={pack} s={s} node={selNode} pipe={selPipe} act={act} onClose={() => setSel(null)} setGhost={setGhostAction} ghost={ghostSat} />
+            </div>
           )}
-        </aside>
-      </div>
 
-      {/* mobile inspector */}
-      {(selNode || selPipe) && (
-        <div className="lg:hidden flex-none max-h-[42%] overflow-y-auto mod-scroll p-3" style={{ borderTop: '1px solid var(--th-edge-2)', background: 'var(--th-panel)' }}>
-          <PlantInspector pack={pack} s={s} node={selNode} pipe={selPipe} act={rt.act} onClose={() => setSel(null)} setGhost={setGhostAction} />
+          <AnimatePresence>
+            {crisis && (
+              <Crisis
+                key={crisis.key}
+                it={{ ...crisis, options: crisis.options.map(optionView) }}
+                onHover={setCrisisHover}
+                onChoose={(id) => {
+                  setCrisisHover(null);
+                  const at = L.pos[crisis.focus];
+                  rt.choose(id);
+                  if (at && id) {
+                    const fidv = ++fid.current;
+                    const item = { id: `cr${fidv}`, kind: 'ripple', x: at.x, y: at.y };
+                    setFloats((f) => [...f, item]);
+                    setTimeout(() => setFloats((f) => f.filter((q) => q.id !== item.id)), 1200);
+                  }
+                }}
+              />
+            )}
+          </AnimatePresence>
+          <AnimatePresence>{!rt.started && <Coach key="coach" dispatch={pack.brief} tips={coachTips} note="Ketuk apa pun di pabrik untuk melihat dan mengatur. Dunia berhenti sendiri saat ada keputusan besar." onStart={rt.start} startLabel="Mulai operasi" />}</AnimatePresence>
+          {summary && (
+            <Verdict
+              kicker={pack.clock?.format === 'time' ? `Pukul ${clockLabel(pack.clock, s.t)}` : clockLabel(pack.clock, s.t)}
+              title={good ? verdicts.good ?? 'Pabrik memenuhi kebutuhan.' : bad ? verdicts.bad ?? 'Kebutuhan tidak terpenuhi.' : verdicts.mixed ?? 'Pabrik bertahan, dengan celah.'}
+              tone={good ? 'good' : bad ? 'bad' : null}
+              rows={[
+                { label: `${vocab.service ?? 'Layanan'} rata²`, value: `${Math.round(summary.serviceAvg * 100)}%`, tone: summary.serviceAvg >= target ? 'good' : 'bad' },
+                { label: 'Guncangan · panas', value: `${summary.shocks} · ${summary.overheats}` },
+                { label: 'Perintah', value: s.log.length },
+              ]}
+              objectives={objectives}
+              onCommit={onComplete ? () => onComplete(outputOf(s)) : undefined}
+              commitLabel={mode === 'arena' ? 'Lihat akibatnya' : 'Simpan hasil'}
+              onReplay={onReplay}
+            />
+          )}
         </div>
-      )}
 
-      {/* ── tray: build tokens, requests, timeline ── */}
-      <div className="flex-none flex items-center gap-3 px-3 sm:px-4 py-2 overflow-x-auto mod-scroll" style={{ borderTop: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
-        <span className="mod-cap flex-none">Bangun</span>
-        {(pack.build ?? []).map((b) => {
-          const I = glyph(b.glyph);
-          const afford = s.budget >= b.cost;
-          return (
-            <button
-              key={b.kind}
-              onPointerDown={(e) => {
-                if (!afford) return;
+        {/* ── tools + horizon ── */}
+        <div className="flex-none grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 items-end pb-6">
+          <div className="min-w-0 max-w-full md:max-w-[52vw] xl:max-w-[640px]">
+            <Toolbox
+              items={tools}
+              onDragStart={(e, item) => {
                 e.preventDefault();
                 const bx = wrap.current.getBoundingClientRect();
-                setToken({ spec: b, screen: { x: e.clientX - bx.left, y: e.clientY - bx.top }, pipe: null });
+                setToken({ spec: item.spec, screen: { x: e.clientX - bx.left, y: e.clientY - bx.top }, pipe: null });
                 sfx.lift();
               }}
-              className="flex items-center gap-2 h-10 pl-2 pr-3 rounded-lg flex-none touch-none"
-              style={{ background: 'var(--th-panel-2)', border: '1px dashed #6b7485', opacity: afford ? 1 : 0.4, cursor: afford ? 'grab' : 'not-allowed' }}
-              title={`${b.name} · biaya ${b.cost} · kalibrasi ${b.calibration ?? 0} langkah. Seret ke atas pipa.`}
-            >
-              <I className="h-4 w-4" style={{ color: '#d3d8de' }} />
-              <span className="text-left leading-tight">
-                <span className="block text-[12px] whitespace-nowrap">{b.name}</span>
-                <span className="block mod-mono text-[9.5px]" style={{ color: 'var(--th-text-3)' }}>
-                  {b.cost} · kalibrasi {b.calibration ?? 0}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-        <span className="w-px h-8 flex-none" style={{ background: 'var(--th-edge-2)' }} />
-        <span className="mod-cap flex-none">Ajukan</span>
-        {s.requests.map((r) => {
-          const I = glyph(r.glyph);
-          const disabled = r.status !== 'available';
-          return (
-            <button
-              key={r.id}
-              disabled={disabled}
-              onClick={() => rt.act({ type: 'request', id: r.id })}
-              className="flex items-center gap-2 h-10 pl-2 pr-3 rounded-lg flex-none"
-              style={{ background: 'var(--th-panel-2)', border: `1px dashed ${r.status === 'approved' ? 'var(--good)' : r.status === 'denied' ? 'var(--bad)' : 'var(--ghost)'}`, opacity: disabled && r.status === 'pending' ? 0.7 : disabled ? 0.45 : 1 }}
-              title={r.note}
-            >
-              <I className="h-4 w-4" style={{ color: 'var(--ghost)' }} />
-              <span className="text-left leading-tight">
-                <span className="block text-[12px] whitespace-nowrap">{r.name}</span>
-                <span className="block mod-mono text-[9.5px]" style={{ color: 'var(--th-text-3)' }}>
-                  {r.status === 'available' ? `peluang ${Math.round((r.odds ?? 0.6) * 100)}% · ${r.wait ?? 12} langkah` : r.status === 'pending' ? 'menunggu persetujuan' : r.status === 'approved' ? 'disetujui' : 'ditolak'}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-        <ScriptStrip pack={pack} s={s} />
+              onTap={(item) => {
+                rt.act({ type: 'request', id: item.req.id });
+                sfx.commit();
+              }}
+            />
+          </div>
+          <div className="h-[78px] min-w-0">
+            <Horizon t={s.t} duration={s.duration} past={s.hist.map((h) => ({ t: h.t, a: h.need, b: h.have }))} future={future} ghost={ghostSeries} ticks={ticks} marks={marks} legend={{ a: 'butuh', b: 'sampai' }} status={status} statusTone={fg ? 'bad' : 'good'} ghostStatus={ghostStatus} />
+          </div>
+        </div>
       </div>
 
-      {!rt.started && (
-        <div className="contents">
-          <Briefing
-            kicker={pack.kicker}
-            title={pack.title}
-            brief={pack.brief}
-            gestures={[
-              { verb: 'Baca jendela setiap Tujuan.', how: `Kotak = yang dibutuhkan dunia (${(vocab.velocity ?? 'kecepatan').toLowerCase()} × ${(vocab.purity ?? 'kemurnian').toLowerCase()}), titik putih = yang benar-benar tiba. Masukkan titik ke kotak.` },
-              { verb: 'Tarik kabel', how: 'dari port kanan sebuah node ke node lain. Tahan pipa/node untuk overclock — lepas di zona emas agar tidak cepat panas.' },
-              { verb: 'Sayat pipa untuk memutus, jatuhkan token ke pipa untuk menyisipkan proses,', how: 'klik ≈ di atas node perantara untuk bypass. Titik biru putus-putus = ramalan sebelum kamu memutuskan.' },
-            ]}
-            onStart={rt.start}
-          />
-        </div>
-      )}
-      {summary && (
-        <EndCard
-          title={`${vocab.service ?? 'Layanan'} akhir`}
-          verdict={summary.serviceAvg >= (pack.objectives?.find((o) => o.kind === 'service')?.value ?? 0.8) ? 'Pabrik memenuhi kebutuhan.' : 'Kebutuhan tidak terpenuhi.'}
-          tone={summary.serviceAvg >= (pack.objectives?.find((o) => o.kind === 'service')?.value ?? 0.8) ? 'good' : 'bad'}
-          rows={[
-            { label: `${vocab.service ?? 'Layanan'} rata-rata`, value: `${Math.round(summary.serviceAvg * 100)}%` },
-            { label: `${vocab.service ?? 'Layanan'} akhir`, value: `${Math.round(summary.service * 100)}%` },
-            { label: vocab.budget ?? 'Anggaran', value: Math.round(summary.budget), tone: summary.budget < 0 ? 'bad' : null },
-            { label: 'Guncangan · kepanasan', value: `${summary.shocks} · ${summary.overheats}` },
-          ]}
-          objectives={objectives}
-          onCommit={onComplete ? () => onComplete(outputOf(s)) : undefined}
-          commitLabel={mode === 'arena' ? 'Tahan untuk kembali ke meja' : 'Tahan untuk menyimpan hasil'}
-          onReplay={onReplay}
-        />
+      {mode === 'lab' && (
+        <aside className="hidden xl:flex flex-col w-[250px] flex-none pl-1 pr-3 pt-3 pb-4 min-h-0">
+          <div className="xp-kicker mb-2 flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--xp-stable)' }} /> Kabar
+          </div>
+          <ul className="flex-1 min-h-0 overflow-y-auto xp-noscroll grid gap-2.5 content-start">
+            {log.slice(0, 24).map((e) => (
+              <li key={e.id} className="text-[12.5px] leading-snug">
+                <div className="xp-mono text-[9.5px] tracking-[0.1em] uppercase flex items-center gap-1.5" style={{ color: 'var(--xp-ink-4)' }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: e.tone === 'bad' ? '#ff5b1f' : e.tone === 'good' ? '#62ffb6' : e.tone === 'caution' ? '#ffc24b' : '#8fb3ff' }} />
+                  {clockLabel(pack.clock, e.t)}
+                </div>
+                <div className="mt-0.5" style={{ color: e.tone === 'bad' ? '#ffb39a' : 'var(--xp-ink-2)' }}>
+                  {e.text}
+                </div>
+              </li>
+            ))}
+            {!log.length && (
+              <li className="text-[12.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+                Belum ada kabar.
+              </li>
+            )}
+          </ul>
+        </aside>
       )}
     </div>
   );
 }
 
 const next = (share) => (share === 0 ? 0.5 : share === 0.5 ? 1 : 0);
+
+function Ratio({ a, b }) {
+  const r = b > 0 ? a / b : 1;
+  return (
+    <span className="relative h-1 w-16 rounded-full overflow-hidden inline-block" style={{ background: 'rgba(237,232,221,0.1)' }}>
+      <span className="absolute inset-y-0 left-0" style={{ width: `${Math.min(100, r * 50)}%`, background: r >= 0.99 ? '#62ffb6' : '#ff5b1f', transition: 'width 0.4s' }} />
+      <span className="absolute inset-y-0 left-1/2 w-px" style={{ background: 'rgba(237,232,221,0.5)' }} />
+    </span>
+  );
+}
 
 function shape(ctx, kind, x, y, r) {
   ctx.beginPath();
@@ -750,35 +1012,14 @@ function shape(ctx, kind, x, y, r) {
   ctx.fill();
 }
 
-function Motif({ motif, W, H }) {
-  // a faint domain backdrop chosen by content from a fixed set
-  if (motif === 'circuit')
-    return (
-      <g stroke="#ffffff" strokeOpacity="0.03" fill="none" pointerEvents="none">
-        {Array.from({ length: 14 }, (_, i) => (
-          <path key={i} d={`M${(i * 173) % W},${H} V${H - 60 - ((i * 37) % 120)} L${((i * 173) % W) + 40},${H - 100 - ((i * 37) % 120)} H${((i * 173) % W) + 120}`} />
-        ))}
-      </g>
-    );
-  if (motif === 'terrain')
-    return (
-      <g stroke="#ffffff" strokeOpacity="0.03" fill="none" pointerEvents="none">
-        {[0.62, 0.74, 0.86].map((k, i) => (
-          <path key={i} d={`M0,${H * k} C${W * 0.25},${H * (k - 0.08)} ${W * 0.5},${H * (k + 0.06)} ${W},${H * (k - 0.04)}`} />
-        ))}
-      </g>
-    );
-  return null;
-}
-
 function BypassLoop({ r, share, color }) {
   return (
     <g pointerEvents="none">
-      <path d={r.d} stroke="#2a3038" strokeWidth={6 + share * 6} fill="none" strokeLinejoin="round" />
-      <path d={r.d} stroke={color} strokeOpacity="0.35" strokeWidth={2 + share * 3} fill="none" strokeDasharray="6 4" strokeLinejoin="round" />
+      <path d={r.d} stroke="#3a3530" strokeWidth={6 + share * 6} fill="none" strokeLinejoin="round" />
+      <path d={r.d} stroke={color} strokeOpacity="0.4" strokeWidth={2 + share * 3} fill="none" strokeDasharray="6 4" strokeLinejoin="round" />
       <g transform={`translate(${r.mid.x},${r.mid.y})`}>
-        <rect x="-26" y="-10" width="52" height="18" rx="9" fill="var(--th-bg)" stroke="var(--warn)" strokeOpacity="0.7" />
-        <text textAnchor="middle" y="3.5" className="mod-mono" fontSize="9.5" fill="var(--warn)">
+        <rect x="-28" y="-11" width="56" height="20" rx="10" fill="#0d0d0c" stroke="#ffc24b" strokeOpacity="0.7" />
+        <text textAnchor="middle" y="3.5" className="mod-mono" fontSize="10" fill="#ffc24b">
           ≈ {Math.round(share * 100)}%
         </text>
       </g>
@@ -790,8 +1031,8 @@ function BypassHandle({ at, share, color, onClick, onEnter, onLeave }) {
   return (
     <g transform={`translate(${at.x},${at.y})`} className="pl-hit" onPointerDown={(e) => e.stopPropagation()} onClick={onClick} onPointerEnter={onEnter} onPointerLeave={onLeave}>
       <title>{`Bypass: ${Math.round(share * 100)}% → ${Math.round(next(share) * 100)}%`}</title>
-      <circle r="11" fill="var(--th-bg)" stroke={share > 0 ? 'var(--warn)' : color} strokeWidth="1.6" />
-      <text textAnchor="middle" y="4" className="mod-mono" fontSize="12" fill={share > 0 ? 'var(--warn)' : color}>
+      <circle r="12" fill="#0d0d0c" stroke={share > 0 ? '#ffc24b' : color} strokeWidth="1.8" />
+      <text textAnchor="middle" y="4.5" className="mod-mono" fontSize="13" fill={share > 0 ? '#ffc24b' : color}>
         ≈
       </text>
     </g>
@@ -804,143 +1045,27 @@ function RevDial({ rev, level, sweet }) {
   return (
     <div className="absolute z-30 pointer-events-none" style={{ left: rev.screen.x - 44, top: rev.screen.y - 92 }}>
       <svg width="88" height="88" viewBox="-44 -44 88 88">
-        <circle r={R} fill="rgba(11,14,18,0.9)" stroke="#2b323b" strokeWidth="6" />
-        {/* sweet spots near the end of each third */}
+        <circle r={R} fill="rgba(13,13,12,0.92)" stroke="#2b2925" strokeWidth="6" />
         {[0, 1, 2].map((i) => (
           <circle key={i} r={R} fill="none" stroke="#f0c35a" strokeOpacity="0.45" strokeWidth="6" strokeDasharray={`${c * 0.073} ${c}`} strokeDashoffset={-c * (i / 3 + 0.26)} transform="rotate(-90)" />
         ))}
-        <circle r={R} fill="none" stroke={sweet ? '#f0c35a' : level >= 3 ? 'var(--bad)' : 'var(--warn)'} strokeWidth="6" strokeDasharray={`${rev.prog * c} ${c}`} transform="rotate(-90)" strokeLinecap="round" />
-        <text textAnchor="middle" y="6" className="mod-mono" fontSize="18" fill={sweet ? '#f0c35a' : '#e8ecf0'}>
+        <circle r={R} fill="none" stroke={sweet ? '#f0c35a' : level >= 3 ? '#ff5b1f' : '#ffc24b'} strokeWidth="6" strokeDasharray={`${rev.prog * c} ${c}`} transform="rotate(-90)" strokeLinecap="round" />
+        <text textAnchor="middle" y="6" className="mod-mono" fontSize="18" fill={sweet ? '#f0c35a' : '#ede8dd'}>
           ×{Math.min(3, Math.round(rev.prog * 3))}
         </text>
       </svg>
-      <div className="text-center mod-mono text-[9.5px]" style={{ color: sweet ? '#f0c35a' : 'var(--th-text-3)' }}>
+      <div className="text-center xp-mono text-[9.5px]" style={{ color: sweet ? '#f0c35a' : 'var(--xp-ink-3)' }}>
         {sweet ? 'LEPAS SEKARANG' : 'tahan…'}
       </div>
     </div>
   );
 }
 
-function ServiceGauge({ s, target, label, ghost }) {
-  const v = s.metrics.service || 0;
-  const tone = v >= (target ?? 0.8) ? 'var(--good)' : v >= 0.5 ? 'var(--warn)' : 'var(--bad)';
-  return (
-    <div className="min-w-[180px] flex-1 max-w-[320px]">
-      <div className="flex items-baseline justify-between">
-        <span className="mod-cap">{label}</span>
-        <span className="mod-mono text-[20px] font-medium" style={{ color: tone }}>
-          {Math.round(v * 100)}%
-          {ghost != null && (
-            <span className="text-[12px] ml-1.5" style={{ color: 'var(--ghost)' }}>
-              → {Math.round(ghost * 100)}%
-            </span>
-          )}
-        </span>
-      </div>
-      <div className="relative mt-1 h-[6px] rounded-sm overflow-hidden" style={{ background: 'var(--th-edge)' }}>
-        <div className="h-full" style={{ width: `${v * 100}%`, background: tone, transition: 'width 0.6s' }} />
-        {ghost != null && <div className="absolute top-0 bottom-0 w-[2px]" style={{ left: `${ghost * 100}%`, background: 'var(--ghost)' }} />}
-        {target && <div className="absolute top-[-2px] bottom-[-2px] w-[2px]" style={{ left: `${target * 100}%`, background: 'var(--th-text)' }} />}
-      </div>
-    </div>
-  );
-}
-
-function Metric({ label, value, unit, tone }) {
-  return (
-    <div className="leading-none">
-      <div className="mod-cap">{label}</div>
-      <div className="mod-mono text-[16px] mt-1" style={{ color: tone === 'bad' ? 'var(--bad)' : 'var(--th-text)' }}>
-        {value}
-        {unit && (
-          <span className="text-[10.5px] ml-1" style={{ color: 'var(--th-text-3)' }}>
-            {unit}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function PlantLegend({ pack }) {
-  return (
-    <div className="rounded-lg px-3 py-2 text-[11px] grid gap-1.5" style={{ background: 'var(--th-panel-2)', border: '1px solid var(--th-edge)', color: 'var(--th-text-2)' }}>
-      <div className="flex flex-wrap gap-x-3 gap-y-1">
-        {(pack.flows ?? []).map((f) => (
-          <span key={f.id} className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ background: FLOW_SLOTS[f.slot ?? 0] }} />
-            {f.label}
-          </span>
-        ))}
-        <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2.5 rotate-12" style={{ background: 'rgba(150,145,135,0.85)' }} />
-          butir kotor = kurang murni
-        </span>
-      </div>
-      <div style={{ color: 'var(--th-text-3)' }}>Tebal pipa = kapasitas · isi = volume · laju butir = kecepatan</div>
-    </div>
-  );
-}
-
-function PlantObjectives({ objectives }) {
-  return (
-    <div className="grid gap-1.5">
-      <div className="mod-cap">Sasaran</div>
-      {objectives.map((o) => (
-        <div key={o.id}>
-          <div className="flex items-center gap-2 text-[12.5px]">
-            <span className="mod-mono text-[11px]" style={{ color: o.done ? 'var(--good)' : o.failed ? 'var(--bad)' : 'var(--th-text-3)' }}>
-              {o.done ? '✓' : o.failed ? '✕' : '○'}
-            </span>
-            {o.label}
-          </div>
-          <div className="ml-5 mt-1 h-[3px] rounded-full overflow-hidden" style={{ background: 'var(--th-edge)' }}>
-            <div className="h-full" style={{ width: `${(o.progress ?? 0) * 100}%`, background: o.done ? 'var(--good)' : o.failed ? 'var(--bad)' : 'var(--th-text-3)' }} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ScriptStrip({ pack, s }) {
-  const W = 260;
-  const X = (t) => (t / s.duration) * W;
-  const H = 30;
-  const Y = (v) => H - v * H;
-  const line = s.hist.map((h, i) => `${i ? 'L' : 'M'}${X(h.t).toFixed(1)},${Y(h.service).toFixed(1)}`).join(' ');
-  const upcoming = s.script.find((e) => e.announced && !e.done);
-  return (
-    <div className="ml-auto flex items-center gap-3 flex-none">
-      {upcoming && (
-        <div className="text-[11.5px] max-w-[220px] leading-snug hidden xl:block" style={{ color: 'var(--warn)' }}>
-          ▲ {clockLabel(pack.clock, upcoming.t)} · {upcoming.text ?? upcoming.warnText}
-        </div>
-      )}
-      <svg width={W} height={H + 10} aria-label="Layanan dari waktu ke waktu">
-        <rect x="0" y="0" width={W} height={H} fill="rgba(255,255,255,0.02)" />
-        <rect x="0" y="0" width={X(s.t)} height={H} fill="rgba(255,255,255,0.03)" />
-        {s.script.map((e) => (
-          <line key={e.key} x1={X(e.t)} x2={X(e.t)} y1="0" y2={H} stroke={e.done ? '#383e47' : e.announced ? 'var(--warn)' : '#262c34'} strokeDasharray="2 2" />
-        ))}
-        {s.hist.length > 1 && <path d={line} fill="none" stroke="var(--good)" strokeWidth="1.5" />}
-        <line x1={X(s.t)} x2={X(s.t)} y1="0" y2={H} stroke="#e8ecf0" />
-        <text x="0" y={H + 9} className="mod-mono" fontSize="8.5" fill="#4f5967">
-          {clockLabel(pack.clock, 0)}
-        </text>
-        <text x={W} y={H + 9} textAnchor="end" className="mod-mono" fontSize="8.5" fill="#4f5967">
-          {clockLabel(pack.clock, s.duration)}
-        </text>
-      </svg>
-    </div>
-  );
-}
-
 function Seg({ value, options, onPick, onHover }) {
   return (
-    <div className="flex rounded-md overflow-hidden" style={{ border: '1px solid var(--th-edge-2)' }} onPointerLeave={() => onHover?.(null)}>
+    <div className="flex rounded-full overflow-hidden border" style={{ borderColor: 'var(--xp-line-2)' }} onPointerLeave={() => onHover?.(null)}>
       {options.map((o) => (
-        <button key={o.v} onClick={() => onPick(o.v)} onPointerEnter={() => onHover?.(o.v)} className="flex-1 h-7 mod-mono text-[11px]" style={{ background: value === o.v ? 'var(--th-text)' : 'transparent', color: value === o.v ? 'var(--th-bg)' : 'var(--th-text-2)' }}>
+        <button key={o.v} onClick={() => onPick(o.v)} onPointerEnter={() => onHover?.(o.v)} className="flex-1 h-7 xp-mono text-[11px]" style={{ background: value === o.v ? 'var(--xp-ink)' : 'transparent', color: value === o.v ? 'var(--xp-bg)' : 'var(--xp-ink-2)' }}>
           {o.label}
         </button>
       ))}
@@ -948,7 +1073,7 @@ function Seg({ value, options, onPick, onHover }) {
   );
 }
 
-function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost }) {
+function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost, ghost }) {
   const vocab = pack.vocab ?? {};
   const N = (id) => s.nodes[id]?.name ?? id;
   if (pipe) {
@@ -958,25 +1083,25 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost }) {
       <div className="grid gap-3">
         <Head title={`${N(pipe.from)} → ${N(pipe.to)}`} sub="Pipa" onClose={onClose} />
         <div className="grid grid-cols-3 gap-1.5">
-          <Stat label={vocab.volume ?? 'Volume'} value={pipe.flow.toFixed(1)} />
+          <Stat label={vocab.volume ?? 'Volume'} value={fmtU(pipe.flow, vocab)} />
           <Stat label={vocab.velocity ?? 'Kecepatan'} value={`×${pipe.vel.toFixed(2)}`} />
           <Stat label={vocab.purity ?? 'Kemurnian'} value={`${Math.round((pipe.pur ?? 0) * 100)}%`} />
-          <Stat label="Kapasitas" value={Math.round(pipeCapacity(pipe))} />
+          <Stat label="Kapasitas" value={fmtU(pipeCapacity(pipe), vocab)} />
           <Stat label="Tekanan" value={`${Math.round((pipe.pressure ?? 0) * 100)}%`} tone={pipe.pressure > 0.3 ? 'warn' : null} />
-          <Stat label="Panas" value={Math.round(pipe.heat)} tone={pipe.heat > 60 ? 'bad' : null} />
+          <Stat label="Panas" value={`${Math.round(pipe.heat)}°`} tone={pipe.heat > 60 ? 'bad' : null} />
         </div>
         <Field label={`Katup · ${Math.round(pipe.weight * 100)}%`} hint="Menutup katup perlahan = aliran surut tanpa guncangan.">
-          <input type="range" min="0" max="100" value={Math.round(pipe.weight * 100)} onChange={(e) => act({ type: 'valve', pipe: pipe.id, weight: Number(e.target.value) / 100 })} className="w-full accent-[#d3d8de]" aria-label="Katup" />
+          <input type="range" min="0" max="100" value={Math.round(pipe.weight * 100)} onChange={(e) => act({ type: 'valve', pipe: pipe.id, weight: Number(e.target.value) / 100 })} className="w-full accent-[#ede8dd]" aria-label="Katup" />
         </Field>
         <Field label={`${vocab.verbs?.overclock ?? 'Overclock'}`} hint="Atau tahan pipa di peta dan lepas di zona emas.">
           <Seg value={pipe.oc} options={[0, 1, 2, 3].map((v) => ({ v, label: v ? `×${v}` : 'mati' }))} onPick={(v) => act({ type: 'overclock', pipe: pipe.id, level: v })} onHover={(v) => setGhost(v == null ? null : { type: 'overclock', pipe: pipe.id, level: v })} />
         </Field>
         {bend.ok && (
-          <Field label={`${vocab.verbs?.bend ?? 'Bypass'} ${N(bend.skip)}`} hint="+kecepatan, −kemurnian. Biru putus-putus di jendela = ramalannya.">
+          <Field label={`${vocab.verbs?.bend ?? 'Bypass'} ${N(bend.skip)}`} hint="+kecepatan, −kemurnian. Garis biru di cakrawala = ramalannya.">
             <Seg value={pipe.bypassShare} options={[0, 0.5, 1].map((v) => ({ v, label: `${v * 100}%` }))} onPick={(v) => act({ type: 'bend', pipe: pipe.id, share: v })} onHover={(v) => setGhost(v == null ? null : { type: 'bend', pipe: pipe.id, share: v })} />
           </Field>
         )}
-        <button className="mod-btn" onClick={() => act({ type: 'disconnect', pipe: pipe.id })} style={shock > 2 ? { borderColor: 'var(--bad)', color: '#ffb4a0' } : undefined}>
+        <button className="xp-btn h-9 text-[12px]" onClick={() => act({ type: 'disconnect', pipe: pipe.id })} style={shock > 2 ? { borderColor: '#ff5b1f', color: '#ffb4a0' } : undefined}>
           <Scissors className="h-3.5 w-3.5" /> Putus {shock > 2 ? `· guncangan ${Math.round(shock)}` : '· bersih'}
         </button>
       </div>
@@ -989,22 +1114,28 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost }) {
       <Head title={n.name} sub={`${pack.vocab?.roles?.[n.role] ?? ROLE_LABEL[n.role]} · ${ORIGIN_LABEL[n.origin] ?? n.origin}${n.vital ? ' · vital' : ''}`} onClose={onClose} />
       {n.role === 'sink' ? (
         <>
-          <div className="grid grid-cols-3 gap-1.5">
-            <Stat label="Butuh" value={`${n.need.rate}`} />
-            <Stat label="Tiba" value={n.got.vol.toFixed(1)} tone={n.got.vol < n.need.rate * 0.85 ? 'warn' : null} />
-            <Stat label="Puas" value={`${Math.round((n.sat ?? 0) * 100)}%`} />
-            <Stat label={`min ${vocab.velocity ?? 'kec.'}`} value={(n.need.speed ?? 0).toFixed(2)} />
-            <Stat label="tiba" value={n.got.vel.toFixed(2)} tone={n.got.vel < (n.need.speed ?? 0) ? 'warn' : null} />
-            <Stat label={`min ${vocab.purity ?? 'murni'}`} value={`${Math.round((n.need.purity ?? 0) * 100)}%`} />
+          <div className="flex gap-3 items-start">
+            <NeedWindow n={n} future={s.future[n.id]} ghost={ghost?.[n.id]} vocab={vocab} />
+            <p className="text-[11.5px] leading-snug flex-1" style={{ color: 'var(--xp-ink-3)' }}>
+              Kotak = yang dibutuhkan. Titik = yang benar-benar tiba. Masukkan titik ke kotak.
+            </p>
           </div>
-          <p className="text-[12px] leading-snug" style={{ color: 'var(--th-text-2)' }}>
-            {n.got.vel < (n.need.speed ?? 0) && 'Terlalu lambat: overclock pipa masuk atau bypass satu tahap. '}
-            {n.got.pur < (n.need.purity ?? 0) && 'Kurang murni: sisipkan proses di jalurnya atau kurangi bypass/overclock. '}
-            {n.got.vol < n.need.rate * 0.85 && 'Kurang volume: sambungkan sumber lain atau buka katup. '}
+          <div className="grid grid-cols-3 gap-1.5">
+            <Stat label="Butuh" value={fmtU(n.need.rate, vocab)} />
+            <Stat label="Tiba" value={fmtU(n.got.vol, vocab)} tone={n.got.vol < n.need.rate * 0.85 ? 'warn' : null} />
+            <Stat label="Puas" value={`${Math.round((n.sat ?? 0) * 100)}%`} />
+            <Stat label={`min ${(vocab.velocity ?? 'kec.').toLowerCase()}`} value={(n.need.speed ?? 0).toFixed(2)} />
+            <Stat label="tiba" value={n.got.vel.toFixed(2)} tone={n.got.vel < (n.need.speed ?? 0) ? 'warn' : null} />
+            <Stat label={`min ${(vocab.purity ?? 'murni').toLowerCase()}`} value={`${Math.round((n.need.purity ?? 0) * 100)}%`} />
+          </div>
+          <p className="text-[12px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+            {n.got.vel < (n.need.speed ?? 0) && 'Terlalu lambat: dorong pipa masuk atau bypass satu tahap. '}
+            {n.got.pur < (n.need.purity ?? 0) && 'Kurang bersih: sisipkan proses di jalurnya atau kurangi bypass/dorongan. '}
+            {n.got.vol < n.need.rate * 0.85 && 'Kurang pasokan: sambungkan sumber lain atau buka katup. '}
             {n.inBox && 'Di dalam kotak. Pertahankan.'}
           </p>
           {s.future[n.id] && (
-            <p className="text-[12px] rounded-md px-2.5 py-2" style={{ background: 'rgba(255,194,75,0.08)', color: 'var(--warn)' }}>
+            <p className="text-[12px] rounded-md px-2.5 py-2" style={{ background: 'rgba(255,194,75,0.08)', color: '#ffc24b' }}>
               Kotak akan bergeser pada {clockLabel(pack.clock, s.future[n.id].at)}.
             </p>
           )}
@@ -1012,15 +1143,15 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost }) {
       ) : (
         <>
           <div className="grid grid-cols-3 gap-1.5">
-            <Stat label="Lewat" value={Math.round(throughputOf(n))} />
-            <Stat label={n.role === 'buffer' ? 'Isi' : 'Antre'} value={n.role === 'buffer' ? `${Math.round((n.stock.vol / storageOf(n)) * 100)}%` : n.stock.vol.toFixed(0)} />
+            <Stat label="Lewat" value={fmtU(throughputOf(n), vocab)} />
+            <Stat label={n.role === 'buffer' ? 'Isi' : 'Antre'} value={n.role === 'buffer' ? `${Math.round((n.stock.vol / storageOf(n)) * 100)}%` : fmtU(n.stock.vol, vocab)} />
             <Stat label={vocab.purity ?? 'Murni'} value={`${Math.round((n.stock.pur ?? 0) * 100)}%`} />
             {n.reserve != null && <Stat label="Cadangan" value={Math.round(n.reserve)} tone={n.reserve < (n.reserve0 ?? 1) * 0.2 ? 'bad' : null} />}
             {n.role === 'transformer' && <Stat label="Pembersihan" value={`+${Math.round((n.gain ?? 0) * 100)}%`} />}
-            <Stat label="Panas" value={Math.round(n.heat)} tone={n.heat > 60 ? 'bad' : null} />
+            <Stat label="Panas" value={`${Math.round(n.heat)}°`} tone={n.heat > 60 ? 'bad' : null} />
           </div>
           {['source', 'transformer', 'relay', 'buffer'].includes(n.role) && (
-            <Field label={vocab.verbs?.overclock ?? 'Overclock'} hint="Atau tahan node di peta.">
+            <Field label={vocab.verbs?.overclock ?? 'Overclock'} hint="Atau tahan mesinnya di peta.">
               <Seg value={n.oc} options={[0, 1, 2, 3].map((v) => ({ v, label: v ? `×${v}` : 'mati' }))} onPick={(v) => act({ type: 'overclock', node: n.id, level: v })} onHover={(v) => setGhost(v == null ? null : { type: 'overclock', node: n.id, level: v })} />
             </Field>
           )}
@@ -1029,11 +1160,11 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost }) {
               <div className="grid gap-1.5">
                 {outs.map((p) => (
                   <label key={p.id} className="flex items-center gap-2 text-[12px]">
-                    <span className="w-[96px] truncate" style={{ color: 'var(--th-text-2)' }}>
+                    <span className="w-[96px] truncate" style={{ color: 'var(--xp-ink-2)' }}>
                       → {N(p.to)}
                     </span>
-                    <input type="range" min="0" max="100" value={Math.round(p.weight * 100)} onChange={(e) => act({ type: 'valve', pipe: p.id, weight: Number(e.target.value) / 100 })} className="flex-1 accent-[#d3d8de]" />
-                    <span className="mod-mono text-[10.5px] w-8 text-right">{Math.round(p.weight * 100)}</span>
+                    <input type="range" min="0" max="100" value={Math.round(p.weight * 100)} onChange={(e) => act({ type: 'valve', pipe: p.id, weight: Number(e.target.value) / 100 })} className="flex-1 accent-[#ede8dd]" />
+                    <span className="xp-mono text-[10.5px] w-8 text-right">{Math.round(p.weight * 100)}</span>
                   </label>
                 ))}
               </div>
@@ -1041,9 +1172,9 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost }) {
           )}
         </>
       )}
-      <p className="text-[11.5px]" style={{ color: 'var(--th-text-3)' }}>
+      <p className="text-[11.5px]" style={{ color: 'var(--xp-ink-3)' }}>
         <GitBranch className="inline h-3 w-3 mr-1" />
-        Tarik dari port kanan untuk menambah pipa.
+        Tarik dari kopling kanan untuk menambah pipa.
       </p>
     </div>
   );
@@ -1053,12 +1184,14 @@ function Head({ title, sub, onClose }) {
   return (
     <div className="flex items-start gap-3">
       <div className="min-w-0 flex-1">
-        <div className="text-[16px] font-semibold leading-tight truncate">{title}</div>
-        <div className="mod-cap mt-1 normal-case tracking-normal text-[11.5px]" style={{ letterSpacing: 0 }}>
+        <div className="text-[15px] font-bold leading-tight truncate" style={{ fontVariationSettings: "'wdth' 85" }}>
+          {title}
+        </div>
+        <div className="xp-mono text-[10.5px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
           {sub}
         </div>
       </div>
-      <button className="mod-icon h-7 w-7 flex-none" onClick={onClose} aria-label="Tutup">
+      <button className="xp-btn h-7 w-7 p-0 grid place-items-center flex-none" onClick={onClose} aria-label="Tutup">
         <X className="h-3.5 w-3.5" />
       </button>
     </div>
@@ -1067,9 +1200,11 @@ function Head({ title, sub, onClose }) {
 
 function Stat({ label, value, tone }) {
   return (
-    <div className="rounded-md px-2 py-1.5" style={{ background: 'var(--th-panel-2)' }}>
-      <div className="mod-cap text-[9px] truncate">{label}</div>
-      <div className="mod-mono text-[14px] mt-0.5" style={{ color: tone === 'bad' ? 'var(--bad)' : tone === 'warn' ? 'var(--warn)' : 'var(--th-text)' }}>
+    <div className="rounded-md px-2 py-1.5" style={{ background: 'rgba(237,232,221,0.05)' }}>
+      <div className="xp-mono text-[9px] uppercase tracking-[0.08em] truncate" style={{ color: 'var(--xp-ink-3)' }}>
+        {label}
+      </div>
+      <div className="xp-mono text-[14px] mt-0.5" style={{ color: tone === 'bad' ? '#ff5b1f' : tone === 'warn' ? '#ffc24b' : 'var(--xp-ink)' }}>
         {value}
       </div>
     </div>
@@ -1079,10 +1214,12 @@ function Stat({ label, value, tone }) {
 function Field({ label, hint, children }) {
   return (
     <div>
-      <div className="mod-cap mb-1.5">{label}</div>
+      <div className="xp-mono text-[10px] uppercase tracking-[0.1em] mb-1.5" style={{ color: 'var(--xp-ink-3)' }}>
+        {label}
+      </div>
       {children}
       {hint && (
-        <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--th-text-3)' }}>
+        <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
           {hint}
         </p>
       )}

@@ -35,14 +35,16 @@ const MODULES = {
   },
   pipe: {
     label: 'Technical Pipe Operation',
-    name: 'Pabrik Skematik',
+    name: 'Pabrik Hidup',
     platform: [
-      'Tata letak berlapis otomatis (sumber → perantara → tujuan), jalur ortogonal ber-chamfer',
-      'Bentuk node = peran (sumber, penyangga, relay, transformer, tujuan); garis tepi = asal',
+      'Diorama dari tata letak berlapis otomatis: halaman per kolom, jalan servis, air, siang–malam',
+      'Pustaka skin mesin & distrik (pembangkit, gardu, tangki, server, kota…); konten hanya memilih kunci skin',
+      'Distrik menyala sebanding pasokan; asap, rotor, level tangki mengikuti state; gelembung masalah',
       'Pipa tiga lapis: selubung = kapasitas, inti = volume, partikel = kecepatan; butir kotor = kemurnian',
       'Jendela kecepatan × kemurnian di setiap Tujuan (kotak = kebutuhan AI, titik = kenyataan)',
       'Gestur: tarik kabel dari port, sayat untuk memutus, tahan untuk overclock, jatuhkan token ke pipa',
       'Bypass bertingkat, katup pembagi, kalibrasi, guncangan, permintaan node (persetujuan)',
+      'Cangkang live: jam matahari, jarum keseimbangan, misi, kartu krem, cakrawala, dok krisis',
       'Jam dunia, pengumuman perubahan kebutuhan sebelum terjadi, asisten jeda',
       'Keluaran sesuai skema tech_pipe_operation (actions + confirmed)',
     ],
@@ -53,6 +55,7 @@ const MODULES = {
       'Node dunia nyata yang bisa diajukan + syarat persetujuan',
       'Skrip kebutuhan (kapan kotak bergeser, dengan waktu peringatan)',
       'Kosakata: nama kecepatan/kemurnian/layanan dalam domain itu',
+      'Kunci skin tiap node, pemetaan jarum (mis. Hz), kalimat misi, krisis (aksi + efek)',
     ],
   },
 };

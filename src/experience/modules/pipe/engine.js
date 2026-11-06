@@ -14,6 +14,8 @@
 // speed × quality space — the whole module is about getting the dot into the
 // box and keeping it there while the box moves.
 
+import { openCrisis, resolveCrisis } from '../kit/crisis';
+
 export const ROLES = ['source', 'relay', 'buffer', 'transformer', 'sink'];
 const OUT_ROLES = new Set(['source', 'relay', 'buffer', 'transformer']);
 const IN_ROLES = new Set(['relay', 'buffer', 'transformer', 'sink']);
@@ -87,6 +89,7 @@ export function setupPipe(pack) {
   for (const d of pack.nodes) {
     nodes[d.id] = {
       ...d,
+      rate0: d.rate ?? null,
       state: d.state ?? 'active',
       oc: 0,
       heat: 0,
@@ -234,6 +237,7 @@ function clone(s) {
     metrics: { ...s.metrics },
     flags: { ...s.flags },
     future: { ...s.future },
+    crisis: s.crisis ? { ...s.crisis } : null,
     events: [],
   };
 }
@@ -246,7 +250,9 @@ function record(s, entry) {
   s.log.push({ ...entry, t: s.t, captured_at: new Date().toISOString() });
 }
 
-export function applyPipe(prev, a) {
+export function applyPipe(prev, act) {
+  // content (crisis options) may name a pipe by its two ends
+  const a = !act.pipe && act.from && act.to && act.type !== 'connect' ? { ...act, pipe: pipeBetween(prev, act.from, act.to) } : act;
   const s = clone(prev);
   s.log = [...prev.log];
   const N = (id) => s.nodes[id]?.name ?? id;
@@ -385,9 +391,68 @@ export function applyPipe(prev, a) {
       record(s, { action_type: 'request_node', node_type: 'natural_world', label: r.name, node_id: r.id, approval_status: 'pending' });
       return s;
     }
+    case 'crisis': {
+      // the answer to a world-model interrupt: its orders are the module's own verbs
+      const keep = (st, act) => {
+        const n = applyPipe(st, act);
+        n.events = [...(st.events ?? []), ...n.events];
+        return n;
+      };
+      return resolveCrisis(s, a.option, keep, (st, e) => runEffect(st, e), (st, text, tone) => say(st, text, tone, { sound: 'commit' }));
+    }
     default:
       return s;
   }
+}
+
+/**
+ * One script entry (the world model's vocabulary). Used by the timed script
+ * and by crisis options, so a crisis never needs new code.
+ */
+export function runEffect(s, e) {
+  const n = s.nodes[e.node];
+  if (e.kind === 'need' && n) {
+    n.need = { ...n.need, ...e.need };
+    delete s.future[e.node];
+  } else if (e.kind === 'capacity' && n) n.capacity = e.value;
+  else if (e.kind === 'rate' && n) n.rate = e.value;
+  else if (e.kind === 'outage' && n) {
+    n.state = 'offline';
+    n.offlineUntil = s.t + (e.duration ?? 10);
+  } else if (e.kind === 'restore' && n) {
+    if (n.state === 'offline') n.state = 'active';
+  } else if (e.kind === 'purity' && n) n.purity = e.value;
+  else if (e.kind === 'heat' && n) n.heat = clamp((n.heat ?? 0) + (e.value ?? 30), 0, 130);
+  else if (e.kind === 'budget') {
+    s.budget += e.value ?? 0;
+    if ((e.value ?? 0) < 0) s.spent -= e.value;
+  } else if (e.kind === 'pipe' && s.pipes[e.pipe]) Object.assign(s.pipes[e.pipe], e.patch ?? {});
+  else if (e.kind === 'pipeBetween') {
+    const p = Object.values(s.pipes).find((q) => q.from === e.from && q.to === e.to);
+    if (p) Object.assign(p, e.patch ?? {});
+  }
+  return s;
+}
+
+/** Find the pipe between two nodes (content names pipes by their ends). */
+export const pipeBetween = (s, from, to) => Object.values(s.pipes).find((p) => p.from === from && p.to === to)?.id ?? null;
+
+/** Horizon series point: what the sinks need vs what actually reaches them. */
+export function seriesOf(s) {
+  const sinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending');
+  const need = sinks.reduce((a, n) => a + (n.need?.rate ?? 0), 0);
+  const have = sinks.reduce((a, n) => a + (n.got?.vol ?? 0) + (n.surplus ?? 0), 0);
+  return { t: s.t, a: need, b: have };
+}
+
+/** 0 = day … 1 = night, from the pack clock (fixed light for step clocks). */
+export function nightOfPipe(pack, t) {
+  if (pack.clock?.format !== 'time') return pack.light ?? 0.3;
+  const hr = (((pack.clock.start ?? 0) + t * (pack.clock.per ?? 1)) % 1440) / 60;
+  if (hr >= 19.5 || hr < 4.5) return 1;
+  if (hr >= 17.5) return (hr - 17.5) / 2;
+  if (hr < 6.5) return 1 - (hr - 4.5) / 2;
+  return 0;
 }
 
 // ── Tick ───────────────────────────────────────────────────────────────────
@@ -411,16 +476,16 @@ export function tick(prev, opts = {}) {
     }
     if (!e.done && s.t >= e.t) {
       e.done = true;
-      const n = s.nodes[e.node];
-      if (e.kind === 'need' && n) {
-        n.need = { ...n.need, ...e.need };
-        delete s.future[e.node];
-      } else if (e.kind === 'capacity' && n) n.capacity = e.value;
-      else if (e.kind === 'rate' && n) n.rate = e.value;
-      else if (e.kind === 'outage' && n) {
-        n.state = 'offline';
-        n.offlineUntil = s.t + (e.duration ?? 10);
-      } else if (e.kind === 'purity' && n) n.purity = e.value;
+      if (e.kind === 'crisis') {
+        // a projection never opens a crisis: the future is forecast without it
+        if (!quiet && !opts.settle) {
+          for (const x of e.effects ?? []) runEffect(s, x);
+          openCrisis(s, e);
+          ev(e.title, 'bad', { node: e.focus, sound: 'alarm', crisis: true });
+        }
+        continue;
+      }
+      runEffect(s, e);
       if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, node: e.node, sound: e.sound });
     }
   }
@@ -639,7 +704,10 @@ export function tick(prev, opts = {}) {
   s.metrics.service = service;
   s.metrics.purity = sinks.reduce((a, n) => a + n.got.pur * n.got.vol, 0) / got;
   s.metrics.velocity = sinks.reduce((a, n) => a + n.got.vel * n.got.vol, 0) / got;
-  if (!opts.settle) s.hist = [...s.hist, { t: s.t, service, purity: s.metrics.purity, velocity: s.metrics.velocity }];
+  if (!opts.settle) {
+    const sp = seriesOf(s);
+    s.hist = [...s.hist, { t: s.t, service, purity: s.metrics.purity, velocity: s.metrics.velocity, need: sp.a, have: sp.b }];
+  }
 
   // Experience moments the system itself earned
   if (!quiet) {

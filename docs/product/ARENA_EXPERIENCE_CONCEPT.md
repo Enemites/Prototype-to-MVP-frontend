@@ -168,7 +168,7 @@ Grammar di §3 membuat keputusan terasa berbobot, tetapi tetap *turn-based*. Fas
 | Modul | Desain | Inti | Dokumen |
 | --- | --- | --- | --- |
 | Spatial Interaction | **Papan Teater** | Wilayah = papan skor, jalan = jalur gerak, relasi hanya muncul lewat lensa atau pilihan, gestur seret-lepas dengan rute, ETA, dan ramalan, plus doktrin | [modules/SPATIAL_INTERACTION.md](./modules/SPATIAL_INTERACTION.md) |
-| Technical Pipe Operation | **Pabrik Skematik** | Graf tanpa posisi fisik yang ditata engine; jendela kecepatan × kemurnian di setiap tujuan; gestur kabel, tahan, sayat, token, dan bypass | [modules/TECHNICAL_PIPE_OPERATION.md](./modules/TECHNICAL_PIPE_OPERATION.md) |
+| Technical Pipe Operation | **Pabrik Hidup** | Graf tanpa posisi fisik yang ditata engine; jendela kecepatan × kemurnian di setiap tujuan; gestur kabel, tahan, sayat, token, dan bypass | [modules/TECHNICAL_PIPE_OPERATION.md](./modules/TECHNICAL_PIPE_OPERATION.md) |
 
 Kedua modul dipisah tegas antara **platform** (desain interaksi) dan **konten** (paket data dari world model). Lab di `/lab` menampilkan masing-masing modul dalam mode tanpa konten dan dengan dua contoh konten. Detail kontrak ada di [modules/README.md](./modules/README.md).
 
@@ -198,7 +198,7 @@ Pemasangan di skenario demo:
 | `src/experience/live/useLiveWorld.js` | Adapter backend modular-arena → bentuk world yang sama |
 | `src/experience/modules/kit/*` | Runtime bersama (`useRuntime`: jam, jeda, asisten, `project()`), HUD bersama, set glyph resmi |
 | `src/experience/modules/spatial/*` | Papan Teater: geografi prosedural, engine, lapisan peta, simbologi, panel |
-| `src/experience/modules/pipe/*` | Pabrik Skematik: engine aliran, tata letak berlapis, bentuk node/pipa, jendela target |
+| `src/experience/modules/pipe/*` | Pabrik Hidup: engine aliran, tata letak berlapis, bentuk node/pipa, jendela target |
 | `src/experience/modules/LiveModule.jsx` | Sambungan arena ↔ modul (payload `pack` + peta `live`) |
 | `src/experience/content/*` | Paket konten mock (data saja) + `resolvePack()` |
 | `src/pages/Lab.jsx` | `/lab` — modul tanpa konten vs dengan contoh konten |
