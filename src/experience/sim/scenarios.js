@@ -41,6 +41,7 @@ function selection(id, prompt, options, extra = {}) {
       const effects = typeof o.dynamic === 'function' ? sumEffects(o.effects, o.dynamic(world)) : o.effects;
       return {
         choice: o.label,
+        choiceId: o.id,
         effects,
         moods: o.moods,
         next: o.next,
@@ -695,12 +696,13 @@ const grid = {
   domainLabel: 'Energi',
   codename: 'JAWA-BALI 2',
   title: 'Grid Senja',
-  tagline: 'Gelombang panas, matahari terbenam, dan satu pembangkit yang tidak bisa dipercaya.',
+  tagline: 'Gelombang panas, matahari terbenam, dan tiga jam operasi langsung di jaringan yang hidup.',
   tension: ['Lampu tetap menyala', 'Biaya tetap waras'],
   heat: 4,
-  minutes: 5,
+  minutes: 7,
+  live: true,
   role: 'Dispatcher kepala · pusat kendali regional',
-  skills: ['Keputusan di bawah waktu', 'Trade-off biaya vs. keandalan', 'Prioritas layanan vital'],
+  skills: ['Keputusan di bawah waktu', 'Trade-off biaya vs. keandalan', 'Prioritas layanan vital', 'Membaca sistem yang bergerak'],
   brief: [
     'Kamu memegang kendali dispatch untuk 11 juta pelanggan.',
     'Suhu 38°C. Semua orang menyalakan AC. Dan dalam 20 menit, panel surya berhenti menyuplai.',
@@ -823,75 +825,22 @@ const grid = {
       ]),
     },
     e2: {
-      clock: 'Pukul 19.05',
+      clock: 'Pukul 18.00–21.00',
       direction: 'ESCALATE',
-      headline: 'Pukul 19.05.',
-      subline: 'Unit 3 PLTU trip. 400 MW hilang dalam sekejap.',
-      title: 'Atur ulang 600 MW pembangkit siaga.',
-      dispatch:
-        'Alarm berbunyi. Unit 3 lepas dari sistem tanpa peringatan. Kamu punya 600 MW kapasitas siaga dari empat sumber — masing-masing dengan kecepatan, biaya, dan risiko berbeda. Hidro dan baterai merespons dalam detik; batubara dalam jam.',
-      countdown: 55,
-      decision: (() => {
-        const total = 600;
-        const fx = (v) => {
-          const gas = v.gas ?? 0;
-          const hydro = v.hydro ?? 0;
-          const coal = v.coal ?? 0;
-          const batt = v.battery ?? 0;
-          return {
-            effects: {
-              freq: ((hydro + batt) / total) * 0.55 - 0.18,
-              cost: gas * 0.005 + coal * 0.0015 + batt * 0.003 - 0.6,
-              reserve: (hydro + batt + gas) * 0.15 - 40,
-              trust: coal > 250 ? -4 : 2,
-            },
-            moods: { ministry: coal > 250 ? 0.1 : -(gas / total) * 0.3, citizens: coal > 250 ? -0.15 : 0.05 },
-          };
-        };
-        return {
-          module: {
-            module_instance_id: 'e2_mix',
-            module_type: 'adjustable_bar',
-            payload: {
-              prompt: 'Tarik pembatas untuk mengatur campuran pembangkit.',
-              mode: 'linked',
-              total,
-              unit: 'MW',
-              bars: [
-                { id: 'hydro', label: 'Hidro', hint: 'Cepat · murah · terbatas', min: 0, max: total, step: 25, default: 150 },
-                { id: 'battery', label: 'Baterai', hint: 'Instan · 2 jam', min: 0, max: total, step: 25, default: 100 },
-                { id: 'gas', label: 'Gas', hint: 'Cepat · mahal', min: 0, max: total, step: 25, default: 200 },
-                { id: 'coal', label: 'Batubara', hint: 'Lambat · murah · emisi', min: 0, max: total, step: 25, default: 150 },
-              ],
-            },
-          },
-          forecast(o) {
-            const f = fx(o?.values ?? {});
-            return { vitals: rangesFromEffects(f.effects, 0.25), moods: f.moods };
-          },
-          resolve(o) {
-            const f = fx(o?.values ?? {});
-            return {
-              choice: 'Campuran pembangkit',
-              effects: f.effects,
-              moods: f.moods,
-              next: 'e3',
-              close: ['g_unit2'],
-              headline: f.effects.freq > 0.05 ? 'Respons cepat menahan jatuhnya frekuensi.' : 'Pasokan cukup — tapi datang terlambat.',
-              why: 'Dalam gangguan mendadak, kecepatan respons lebih penting daripada kapasitas total.',
-              chain: ['Unit 3 trip', 'Campuran siaga aktif', f.effects.freq > 0.05 ? 'Frekuensi tertahan' : 'Frekuensi goyah', 'Biaya bergeser'],
-            };
-          },
-        };
-      })(),
+      headline: 'Tiga jam terpanjang.',
+      subline: 'Beban puncak datang. Kali ini kamu memegang jaringannya langsung — dan dunia tidak berhenti berputar.',
+      title: 'Jaga Jawa–Bali menyala sampai 21.00.',
+      dispatch: 'Keputusanmu barusan sudah mengubah kondisi awal jaringan. Mulai sekarang waktu berjalan: beban naik, matahari terbenam, mesin bisa gagal. Jeda kapan pun kamu butuh berpikir.',
+      live: true,
+      decision: opsDecision(),
     },
     e3: {
-      clock: 'Pukul 20.30',
+      clock: 'Pukul 21.15',
       direction: 'COMPLICATE',
-      headline: 'Pukul 20.30.',
-      subline: 'Lima permintaan prioritas. Kapasitas untuk dua.',
-      title: 'Siapa yang mendapat listrik lebih dulu?',
-      dispatch: 'Telepon masuk bersamaan. Setiap permintaan sah. Tidak semuanya bisa dipenuhi malam ini.',
+      headline: 'Pukul 21.15.',
+      subline: 'Puncak lewat, tapi jaringan masih rapuh. Lima permintaan prioritas, kapasitas untuk dua.',
+      title: 'Siapa yang dipulihkan lebih dulu?',
+      dispatch: 'Telepon masuk bersamaan. Setiap permintaan sah. Tidak semuanya bisa dipenuhi malam ini — cadangan yang tersisa adalah hasil dari tiga jam terakhir.',
       countdown: 40,
       decision: swipeDecision(
         'e3_priority',
@@ -918,12 +867,78 @@ const grid = {
     },
   },
   ending(v) {
-    if (v.freq < 49.6 || v.reserve <= 0) return { type: 'FAILURE_COLLAPSE', title: 'Blackout regional.', reason: 'Frekuensi jatuh melewati batas. Sistem proteksi memutus jaringan otomatis.' };
+    if (v.freq < 49.6) return { type: 'FAILURE_COLLAPSE', title: 'Blackout regional.', reason: 'Frekuensi jatuh melewati batas. Sistem proteksi memutus jaringan otomatis.' };
     if (v.trust >= 55 && v.cost <= 5) return { type: 'SUCCESS_RESOLUTION', title: 'Kota tidur dengan lampu menyala.', reason: 'Frekuensi stabil, biaya terkendali, kepercayaan publik terjaga.' };
     return { type: 'TRADEOFF_RESOLUTION', title: 'Grid selamat. Tagihan menunggu.', reason: 'Lampu menyala, tapi harganya akan dibicarakan di rapat besok pagi.' };
   },
-  failure: (v) => v.freq < 49.6 || v.reserve <= 0,
+  failure: (v) => v.freq < 49.6,
 };
+
+/** Live-ops phase: the result of a running simulation, not a lookup. */
+function opsDecision() {
+  const LABEL = {
+    start: 'PLTG dinyalakan',
+    request_demand_response: 'DR industri',
+    build_node: 'Baterai dipasang',
+    overclock: 'Overclock saluran',
+    bend: 'Bypass SVC',
+    shed_load: 'Pemadaman bergilir',
+    nav: 'Kru dikirim',
+    connect: 'Saluran dibangun',
+    conserve_on: 'Hemat air',
+    request_node: 'Minta interkoneksi',
+    disconnect: 'Saluran diputus',
+  };
+  return {
+    live: true,
+    module: {
+      module_instance_id: 'e2_ops',
+      module_type: 'tech_pipe_operation',
+      payload: { scenario: 'grid', prompt: 'Operasikan jaringan sampai 21.00.' },
+    },
+    forecast: () => null,
+    resolve(output, world) {
+      const sm = output?.summary;
+      if (!sm) return { choice: 'Operasi puncak', effects: {}, next: 'e3', headline: 'Malam berlalu tanpa perintah.', why: 'Jaringan berjalan dengan sendirinya.', chain: [] };
+      const f = sm.final;
+      const v = world.v;
+      const blackout = sm.ended === 'blackout';
+      const seen = new Set();
+      const steps = [];
+      for (const a of output.log ?? []) {
+        const key = a.operation ?? a.action_type;
+        const label = LABEL[key];
+        if (label && !seen.has(label)) {
+          seen.add(label);
+          steps.push(label);
+        }
+      }
+      return {
+        exact: true,
+        choice: 'Operasi puncak beban',
+        effects: { freq: f.freq - v.freq, reserve: f.reserve - v.reserve, trust: f.trust - v.trust, cost: f.cost - v.cost },
+        moods: {
+          vital: sm.vitalShortMin === 0 ? 0.25 : -0.35,
+          citizens: (sm.servedPct - 96) / 12,
+          ministry: sm.avgCost < 3.2 ? 0.15 : -0.2,
+          industry: (output.log ?? []).some((a) => a.operation === 'shed_load' && a.target_node_id === 'ind') ? -0.25 : 0.05,
+        },
+        next: blackout ? null : 'e3',
+        close: blackout ? [] : ['g_unit2', 'g_freq'],
+        open: blackout ? [] : sm.servedPct < 95 ? [{ id: 'g_outage', title: 'Warga menuntut penjelasan pemadaman', pressure: 'HIGH', origin: 'decision_consequence' }] : [],
+        headline: blackout
+          ? 'Jaringan runtuh di tengah puncak.'
+          : sm.minFreq >= 49.8 && sm.servedPct > 97
+            ? 'Tiga jam, dan kota hampir tidak merasakan apa-apa.'
+            : sm.servedPct > 94
+              ? 'Kota tetap menyala — dengan beberapa lubang gelap.'
+              : 'Grid bertahan. Banyak rumah tidak.',
+        why: `Frekuensi terendah ${sm.minFreq.toFixed(2).replace('.', ',')} Hz · ${sm.servedPct.toFixed(1).replace('.', ',')}% energi terlayani · ${sm.actions} perintah dalam tiga jam.`,
+        chain: [...steps.slice(0, 3), blackout ? 'Blackout' : 'Puncak terlewati'],
+      };
+    },
+  };
+}
 
 export const SCENARIOS = [runway, grid];
 

@@ -156,13 +156,12 @@ export function Feed({ feed = [] }) {
         </span>
       </RailTitle>
       <ul className="space-y-2.5 overflow-y-auto xp-scroll pr-1 min-h-0" aria-live="polite">
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="popLayout">
           {feed.slice(0, 12).map((f, i) => (
             <motion.li
               key={f.id}
-              layout
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: i === 0 ? 1 : Math.max(0.35, 0.85 - i * 0.08), y: 0 }}
+              initial={{ opacity: 0, x: 8 }}
+              animate={{ opacity: i === 0 ? 1 : Math.max(0.35, 0.85 - i * 0.08), x: 0 }}
               exit={{ opacity: 0 }}
               className="text-[12.5px] leading-snug"
             >

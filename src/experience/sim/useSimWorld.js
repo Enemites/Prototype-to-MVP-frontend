@@ -108,6 +108,8 @@ function reducer(state, action) {
       });
       return { ...state, vitals, feed: [action.entry, ...state.feed].slice(0, 40) };
     }
+    case 'FEED':
+      return { ...state, feed: [action.entry, ...state.feed].slice(0, 40) };
     case 'EXPERIENCE':
       return { ...state, experience: [...state.experience, action.event] };
     case 'EXPERIENCE_DONE':
@@ -207,15 +209,16 @@ export function useSimWorld(scenarioId) {
       // Uncertainty: the world model never returns exactly the forecast.
       const effects = {};
       const notes = [];
-      for (const [k, v] of Object.entries(res.effects ?? {})) effects[k] = v * (1 + rand(-0.18, 0.18));
+      // Live phases already ran the world model; their results are exact.
+      for (const [k, v] of Object.entries(res.effects ?? {})) effects[k] = res.exact ? v : v * (1 + rand(-0.18, 0.18));
       const keys = Object.keys(effects).filter((k) => Math.abs(effects[k]) > 0.01);
-      if (keys.length && Math.random() < 0.28) {
+      if (!res.exact && keys.length && Math.random() < 0.28) {
         const k = pick(keys);
         effects[k] *= 1.45;
         const label = s.vitals.find((v) => v.id === k)?.label;
         if (label) notes.push({ text: `Tidak terduga: efek pada ${label} lebih besar dari perkiraan.`, tone: 'caution' });
       }
-      for (const [k, v] of Object.entries(scenario.tick ?? {})) effects[k] = (effects[k] ?? 0) + v;
+      if (!res.exact) for (const [k, v] of Object.entries(scenario.tick ?? {})) effects[k] = (effects[k] ?? 0) + v;
       let headline = res.headline;
       let why = res.why;
       if (timedOut) {
@@ -234,7 +237,7 @@ export function useSimWorld(scenarioId) {
         return { ...v, prev: v.value, value, delta: value - v.value, changedAt: now, history: [...v.history, value].slice(-24) };
       });
       const moods = { ...s.moods };
-      for (const [k, d] of Object.entries(res.moods ?? {})) if (k in moods) moods[k] = clamp(moods[k] + d * (1 + rand(-0.2, 0.2)), -1, 1);
+      for (const [k, d] of Object.entries(res.moods ?? {})) if (k in moods) moods[k] = clamp(moods[k] + d * (res.exact ? 1 : 1 + rand(-0.2, 0.2)), -1, 1);
 
       // Threads: structure made visible.
       let threads = s.threads.map((t) => (res.close?.includes(t.id) && t.status !== 'resolved' ? { ...t, status: 'resolved', isNew: false } : { ...t, isNew: false }));
@@ -254,6 +257,8 @@ export function useSimWorld(scenarioId) {
         if (inDanger(before) && !inDanger(v) && !comeback) comeback = v;
         if (inDanger(v) && !everDanger.includes(v.id)) everDanger.push(v.id);
       }
+      // Live phases emit their own earned moments while they run.
+      if (res.exact) critical = comeback = null;
       if (critical) experience.push({ id: uid('ex'), kind: 'stamp', tier: 'CRITICAL', tone: 'bad', message: `${critical.label} masuk zona merah.` });
       if (comeback) experience.push({ id: uid('ex'), kind: 'stamp', tier: 'COMEBACK', tone: 'good', message: `${comeback.label} keluar dari zona merah.` });
       if (!s.log.length && net > 0.4 && !timedOut) experience.push({ id: uid('ex'), kind: 'stamp', tier: 'FIRST BLOOD', tone: 'good', message: 'Langkah pertama yang menggeser dunia ke arahmu.' });
@@ -288,7 +293,7 @@ export function useSimWorld(scenarioId) {
         next: res.next ?? null,
         tone: net >= 0 ? 'good' : 'bad',
       };
-      const logEntry = { cycle: s.cycle, beatId: s.beatId, direction: b.direction, headline: b.headline, choice: timedOut ? `${res.choice ?? 'Keputusan'} (waktu habis)` : res.choice, outcome: headline, net, latency, deltas };
+      const logEntry = { cycle: s.cycle, beatId: s.beatId, direction: b.direction, headline: b.headline, choice: timedOut ? `${res.choice ?? 'Keputusan'} (waktu habis)` : res.choice, choiceId: timedOut ? 'timeout' : res.choiceId, outcome: headline, net, latency, deltas, live: !!b.live };
 
       later(() => {
         dispatch({ type: 'APPLY', vitals, moods, threads, outcome, feed, experience, logEntry, everDanger });
@@ -331,6 +336,8 @@ export function useSimWorld(scenarioId) {
   }, [scenario, finish, loadBeat]);
 
   const dismissExperience = useCallback((id) => dispatch({ type: 'EXPERIENCE_DONE', id }), []);
+  const pushFeed = useCallback((entry) => dispatch({ type: 'FEED', entry: { id: uid('f'), ...entry } }), []);
+  const pushExperience = useCallback((event) => dispatch({ type: 'EXPERIENCE', event: { id: uid('ex'), ...event } }), []);
 
   const restart = useCallback(() => {
     timers.current.forEach(clearTimeout);
@@ -351,7 +358,7 @@ export function useSimWorld(scenarioId) {
 
   // Ambient world: chatter + small causal drifts while the player thinks.
   useEffect(() => {
-    if (state.phase !== 'deciding') return;
+    if (state.phase !== 'deciding' || beat?.live) return;
     let t;
     const loop = () => {
       t = setTimeout(() => {
@@ -368,7 +375,7 @@ export function useSimWorld(scenarioId) {
 
   // Support (Experience Layer): the mentor notices long silences.
   useEffect(() => {
-    if (state.phase !== 'deciding' || !scenario.advisor) return;
+    if (state.phase !== 'deciding' || !scenario.advisor || beat?.live) return;
     const iv = setInterval(() => {
       const s = ref.current;
       if (s.phase !== 'deciding' || advisorShown.current.has(s.beatId)) return;
@@ -421,7 +428,7 @@ export function useSimWorld(scenarioId) {
     cycle: state.cycle,
     clock: clockLabel(scenario, state.cycle, state.beatId),
     direction: beat?.direction ?? null,
-    beat: beat ? { id: state.beatId, headline: beat.headline, subline: beat.subline } : null,
+    beat: beat ? { id: state.beatId, headline: beat.headline, subline: beat.subline, live: !!beat.live } : null,
     screen,
     vitals: state.vitals,
     stakeholders: scenario.stakeholders.map((s) => ({ ...s, mood: state.moods[s.id], prevMood: state.prevMoods[s.id] })),
@@ -436,6 +443,6 @@ export function useSimWorld(scenarioId) {
     medals: state.medals,
     log: state.log,
     countdown: state.countdown,
-    actions: { begin, preview, commit, advance, touch, setDraft, dismissExperience, restart },
+    actions: { begin, preview, commit, advance, touch, setDraft, dismissExperience, restart, pushFeed, pushExperience },
   };
 }

@@ -115,17 +115,20 @@ export const INPUT_TYPES = new Set([
 export const INSTRUMENT_TYPES = new Set(['data', 'flow_output', 'flow']);
 export const NARRATIVE_TYPES = new Set(['text_output', 'text', 'implication']);
 export const WHISPER_TYPES = new Set(['fast_implication']);
+/** Real-time, spatial / system modules: rendered as a living canvas. */
+export const OPS_TYPES = new Set(['tech_pipe_operation', 'spatial_interaction', 'system_circuit_console', 'spatial_route_command']);
 
 /**
  * Split whatever modules the AI sends into stage roles. This is what makes
  * the layout dynamic: the stage never assumes a fixed screen template.
  */
 export function composeScreen(modules = []) {
-  const roles = { narrative: [], instruments: [], decisions: [], whispers: [], unknown: [] };
+  const roles = { narrative: [], instruments: [], decisions: [], whispers: [], ops: [], unknown: [] };
   for (const m of modules) {
     if (m.skipped) continue;
     const t = moduleType(m);
-    if (INPUT_TYPES.has(t)) roles.decisions.push(m);
+    if (OPS_TYPES.has(t)) roles.ops.push(m);
+    else if (INPUT_TYPES.has(t)) roles.decisions.push(m);
     else if (INSTRUMENT_TYPES.has(t)) roles.instruments.push(m);
     else if (NARRATIVE_TYPES.has(t)) roles.narrative.push(m);
     else if (WHISPER_TYPES.has(t)) roles.whispers.push(m);

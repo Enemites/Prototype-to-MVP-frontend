@@ -206,6 +206,11 @@ function Dossier({ d, i, active, onOpen, best }) {
         <h3 className="xp-display mt-6" style={{ fontSize: 46 }}>
           {d.title}
         </h3>
+        {d.live && (
+          <span className="mt-3 self-start inline-flex items-center gap-1.5 xp-mono text-[9.5px] tracking-[0.14em] uppercase rounded-full px-2 py-1" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: '#ff5b1f' }} /> Operasi langsung
+          </span>
+        )}
         <p className="xp-serif mt-3 text-[15px] leading-snug" style={{ color: locked ? 'var(--xp-ink-4)' : 'var(--xp-paper-ink-2)' }}>
           {d.tagline}
         </p>

@@ -384,3 +384,11 @@
   .xp-vital-value { font-size: 26px; }
   .xp-vital-spark { display: block; }
 }
+
+/* Live ops: flowing particles along lines (dash = particle). */
+@keyframes xp-flow { to { stroke-dashoffset: -32; } }
+.xp-flow { stroke-dasharray: 0 16; stroke-linecap: round; animation: xp-flow 1.6s linear infinite; }
+.xp-flow-rev { animation-direction: reverse; }
+@keyframes xp-ring { 0% { r: 8; opacity: 0.9; } 100% { r: 22; opacity: 0; } }
+.xp-ping { animation: xp-ring 1.6s ease-out infinite; }
+.xp-ops-paused .xp-flow { animation-play-state: paused; }

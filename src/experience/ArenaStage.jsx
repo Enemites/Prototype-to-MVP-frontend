@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Volume2, VolumeX, Layers, X } from 'lucide-react';
 import './xp.css';
-import { composeScreen, moduleId } from './model';
+import { composeScreen, moduleId, computePressure, pressureTier } from './model';
 import { sfx } from './sound';
 import { VitalsStrip, TensionLine } from './stage/Instruments';
 import { Threads, Stakeholders, Feed } from './stage/Rails';
@@ -12,6 +12,7 @@ import { BeatTransition, Fuse, ExperienceLayer, Briefing } from './stage/Overlay
 import { Dock } from './decisions/Dock';
 import { FlowSketch } from './decisions/FlowSketch';
 import { Debrief } from './Debrief';
+import { OpsSurface } from './ops/OpsSurface';
 
 const MEDAL_SHORT = { COMEBACK: 'CB', 'FIRST BLOOD': 'FB', RAMPAGE: 'RP', SAVAGE: 'SV', FLAWLESS: 'FL', GODLIKE: 'GL' };
 
@@ -31,6 +32,24 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
   const mainRef = useRef(null);
   const roles = useMemo(() => composeScreen(world.screen?.modules), [world.screen]);
   const screenId = world.screen?.screen_id;
+  const isOps = roles.ops.length > 0;
+
+  // Live phases stream world values every tick; the instruments follow them.
+  const [live, setLive] = useState(null);
+  useEffect(() => {
+    if (phase === 'outcome' || phase === 'transition') setLive(null);
+  }, [phase, screenId]);
+  const vitals = useMemo(
+    () => (live ? world.vitals.map((v) => (live[v.id] != null ? { ...v, value: Math.min(v.max, Math.max(v.min, live[v.id])) } : v)) : world.vitals),
+    [live, world.vitals]
+  );
+  const pressure = live ? computePressure(vitals, world.direction) : world.pressure;
+  const shown = live ? { ...world, vitals, pressure, tier: pressureTier(pressure), clock: live.clock ? `Pukul ${live.clock}` : world.clock } : world;
+  const opsPrev = useMemo(
+    () => ({ choice: world.log?.at(-1)?.choiceId, ...Object.fromEntries(world.vitals.map((v) => [v.id, v.value])) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [screenId]
+  );
 
   useEffect(() => {
     if (phase !== 'deciding') setForecast(null);
@@ -78,12 +97,12 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
   const showScreen = ['transition', 'deciding', 'committing'].includes(phase);
 
   return (
-    <motion.div className="xp-root" style={{ '--p': world.pressure }} animate={controls}>
+    <motion.div className="xp-root" style={{ '--p': pressure }} animate={controls}>
       <div className="xp-layer xp-stage-grid">
-        <TopBar world={world} onExit={onExit} sound={sound} onSound={() => (sfx.setEnabled(!sound), setSound(!sound))} onSheet={() => setSheet(true)} openCount={openThreads.length} hot={hasNewThread} />
+        <TopBar world={shown} onExit={onExit} sound={sound} onSound={() => (sfx.setEnabled(!sound), setSound(!sound))} onSheet={() => setSheet(true)} openCount={openThreads.length} hot={hasNewThread} />
 
         <div className="pt-1 pb-3">
-          <VitalsStrip vitals={world.vitals} forecast={deciding ? forecast : null} />
+          <VitalsStrip vitals={vitals} forecast={deciding ? forecast : null} />
         </div>
 
         <div className="xp-body min-h-0">
@@ -92,7 +111,42 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
           </aside>
 
           <main ref={mainRef} className="min-h-0 flex flex-col overflow-y-auto xp-noscroll lg:overflow-visible">
-            <div ref={scroller} className="flex-none lg:flex-1 lg:min-h-0 lg:overflow-y-auto xp-scroll">
+            {isOps && showScreen && world.screen && (
+              <motion.div key={`ops-${screenId}`} className="flex-1 min-h-0 flex flex-col pb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pb-3">
+                  <span className="xp-chip" style={{ color: 'var(--xp-signal)', borderColor: 'rgba(255,91,31,0.5)' }}>
+                    <span className="h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: 'var(--xp-signal)' }} /> Live
+                  </span>
+                  <h1 className="xp-serif text-[24px] sm:text-[28px] leading-tight" style={{ fontWeight: 500 }}>
+                    {world.screen.title}
+                  </h1>
+                  {world.screen.dispatch && (
+                    <p className="xp-serif text-[14.5px] leading-snug basis-full max-w-[760px]" style={{ color: 'var(--xp-ink-2)' }}>
+                      {world.screen.dispatch}
+                    </p>
+                  )}
+                </header>
+                {phase === 'deciding' ? (
+                  <div className="flex-1 min-h-[560px]">
+                    <OpsSurface
+                      module={roles.ops[0]}
+                      prev={opsPrev}
+                      onLive={(v) => setLive((prevLive) => ({ ...(prevLive ?? {}), ...v }))}
+                      onFeed={actions.pushFeed}
+                      onExperience={actions.pushExperience}
+                      onComplete={(output) => actions.commit([{ module: roles.ops[0], output }])}
+                    />
+                  </div>
+                ) : (
+                  <div className="flex-1 min-h-[400px] rounded-[16px] border grid place-items-center" style={{ borderColor: 'var(--xp-line)' }}>
+                    <span className="xp-mono text-[11px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-ink-3)' }}>
+                      {phase === 'committing' ? 'Dunia merespons' : 'Menyiapkan jaringan…'}
+                    </span>
+                  </div>
+                )}
+              </motion.div>
+            )}
+            <div ref={scroller} className={`${isOps && showScreen ? 'hidden' : ''} flex-none lg:flex-1 lg:min-h-0 lg:overflow-y-auto xp-scroll`}>
               <div className="mx-auto max-w-[880px] px-1 pt-2 pb-6">
                 <AnimatePresence mode="wait">
                   {showScreen && world.screen && (
@@ -128,14 +182,14 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
                 {deciding && roles.decisions.length > 0 && (
                   <Dock key={`d-${screenId}`} modules={roles.decisions} vitals={world.vitals} onPreview={preview} onDraft={actions.setDraft} onTouch={actions.touch} onCommit={(list) => actions.commit(list)} />
                 )}
-                {deciding && roles.decisions.length === 0 && actions.complete && (
+                {deciding && roles.decisions.length === 0 && !isOps && actions.complete && (
                   <motion.div key="cont" className="flex justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <button className="xp-btn xp-btn-solid h-12 px-6" onClick={actions.complete} disabled={world.busy}>
                       Lanjut
                     </button>
                   </motion.div>
                 )}
-                {phase === 'committing' && <Committing key="c" />}
+                {phase === 'committing' && !isOps && <Committing key="c" />}
               </AnimatePresence>
             </div>
           </main>

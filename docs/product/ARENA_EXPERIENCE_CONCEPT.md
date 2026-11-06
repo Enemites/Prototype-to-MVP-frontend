@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-06
-version: 1
+version: 2
 sources:
   - name: "Modular Arena"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/8683549/Modular+Arena
@@ -18,6 +18,18 @@ sources:
   - name: "Experience Layer"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/8683577/Experience+Layer
     confluence_version: 3
+  - name: "Function Flow Modules"
+    url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354370/Function+Flow+Modules
+    confluence_version: 16
+  - name: "Spatial Interaction"
+    url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
+    confluence_version: 6
+  - name: "Technical Pipe Operation"
+    url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/55967746/Technical+Pipe+Operation
+    confluence_version: 2
+  - name: "AI Node"
+    url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/55345216/AI+Node
+    confluence_version: 5
 ---
 
 # Meja Situasi — Konsep Experience Arena
@@ -149,7 +161,29 @@ UI tetap berjalan dengan DTO saat ini. Field di bawah ini **memperkaya** pengala
 
 Payload modul lain juga bisa membawa `stance_chips`/`signals` (text input), `meta` per item (swipe), `role`/`initials` per item dan `capacity`/`hint`/`tone` per zona (drag & drop), serta `hint` per bar (adjustable bar).
 
-## 11. Peta kode
+## 11. Operasi Langsung — dari "klik lalu AI menjawab" ke simulasi
+
+Grammar di §3 membuat keputusan terasa berbobot, tetapi tetap *turn-based*: dunia beku → pilih → dunia bergerak sekali. Untuk benar-benar terasa sebagai simulasi (world model berbasis tick, sesuai AI Node), arena butuh **fase live**: dunia berjalan sendiri dan pemain mengoperasikannya secara langsung. Fase ini menggabungkan **Spatial Interaction** (unit, navigasi, rencana, deploy) dan **Technical Pipe Operation** (graph, aliran, connect/bend/overclock, build/request) di satu kanvas.
+
+**Hybrid loop.** Arena berselang-seling antara *momen keputusan naratif* (kartu, dek, bilah) dan *fase operasi live*. Keputusan naratif menentukan **kondisi awal** simulasi. Contoh: memilih "Nyalakan PLTG" di siklus 1 membuat PLTG sudah online saat fase live dimulai. Hasil simulasi kembali sebagai **Akibat**, dengan angka dari dunia, bukan dari teks.
+
+| Prinsip | Bentuk di UI |
+| --- | --- |
+| Waktu berjalan | Jam dunia (1 tick = 1 menit), jeda aktif (spasi), kecepatan 1×/2×/4×. Pemain bisa memberi perintah saat dijeda. |
+| Dunia di depan, bukan teks | Kanvas graph: pembangkit → gardu → beban. Aliran bergerak sebagai partikel; kepadatan dan kecepatan = volume/utilisasi. |
+| Manipulasi langsung | Ketuk node/saluran → inspektor + pratinjau satu baris. Tarik dari gardu → bangun saluran. Seret baterai dari baki → deploy. Pilih kru → ketuk gardu (Shift = antre rencana). |
+| Aksi butuh waktu | Start PLTG 8 mnt, kalibrasi baterai 10 mnt, konstruksi saluran 12 mnt, kru berjalan dan memperbaiki. Industri bisa **menolak** permintaan DR (bilateral). |
+| Masalah emergen | Panas gardu naik karena routing pemain, lalu gardu trip dan beban pindah, sehingga gardu lain ikut panas (cascade). Ada juga waduk hidro yang terkuras, matahari terbenam, dan UFLS otomatis. Masalah muncul **di tempat terjadinya** sebagai pin di peta. |
+| Agen otonom | Kru yang berjaga merespons gardu panas sendiri (sensor → goal, seperti AI Node). Proteksi grid bertindak sendiri. |
+| Narasi AI = interupsi | *Crisis Interrupt* menjeda dunia; opsi kartu adalah **perintah** ke simulasi, dengan sumbu waktu nyata 25 detik. "Atur sendiri di peta" selalu tersedia. |
+| Biaya kognitif rendah | HUD di luar peta, maksimal 3 aksi per entitas, pratinjau sebelum perintah. Bahaya otomatis memperlambat waktu ke 1×, dan kegagalan menjeda dunia, sehingga pemain selalu punya jeda untuk merespons. |
+| Experience Layer earned | CRITICAL saat frekuensi menembus batas, COMEBACK saat pulih. Keduanya dipicu oleh state sistem. |
+
+**Kontrak live (untuk world model server):** UI hanya me-*render* snapshot tick (`nodes`, `pipes`, `units`, `events`, `freq/reserve/trust/cost`) dan mengirim *instruksi*. Format log instruksi mengikuti Output Internal di Confluence: `connect`, `disconnect`, `bend`, `overclock`, `build_node`, `request_node`, `nav`, `plan_step`, `operation`. `useOpsSim` (demo, lokal) dapat diganti dengan socket tanpa mengubah `OpsSurface`.
+
+Batasan saat ini: model demo (`ops/opsModel.js`) masih spesifik untuk skenario grid (id node seperti `svc`, `tie`, `rs` di-hardcode di solver). Generalisasi solver per domain adalah tugas world model di backend. Pemetaan domain lain, misalnya startup (investor/pelanggan → tim → pelanggan, dengan aliran kas/talenta/order), cukup berupa data graph baru.
+
+## 12. Peta kode
 
 | Lokasi | Isi |
 | --- | --- |
@@ -161,16 +195,19 @@ Payload modul lain juga bisa membawa `stance_chips`/`signals` (text input), `met
 | `src/experience/Lobby.jsx`, `Debrief.jsx` | Masuk dan keluar arena |
 | `src/experience/sim/*` | **Demo** world model + 2 skenario (Runway, Grid Senja) |
 | `src/experience/live/useLiveWorld.js` | Adapter backend modular-arena → bentuk world yang sama |
+| `src/experience/ops/*` | Operasi Langsung: model tick demo, runtime (jeda/kecepatan/interupsi), kanvas + HUD |
 
 Rute: `/arena` (lobi), `/arena?play=runway|grid` (demo tanpa login), `/arena?id=…` (arena live, butuh login).
 
-## 12. Aksesibilitas
+## 13. Aksesibilitas
 
 Semua gestur punya alternatif: keyboard (1–4, panah, tahan ⏎, Z untuk undo, Esc), tombol, dan ketuk-lalu-ketuk untuk drag & drop. Delta tidak pernah disampaikan hanya lewat warna (selalu ada ▲/▼ dan tanda). Tersedia `aria-live` untuk dispatch dan akibat, `role="timer"` untuk sumbu, dan dukungan reduced motion.
 
-## 13. Pertanyaan terbuka untuk tim
+## 14. Pertanyaan terbuka untuk tim
 
 1. Apakah world model bisa mengembalikan `forecast` per opsi (rentang, bukan angka tunggal)? Ini fitur yang paling menentukan rasa simulasi.
 2. Siapa pemilik persona mentor per domain, Experience Layer atau Problem Generator?
 3. Apakah benang yang belum selesai benar-benar dibawa ke arena berikutnya (loop terbuka lintas sesi)?
 4. Halaman Profil dan Leaderboard masih memakai gaya lama dan perlu dimigrasikan ke sistem visual ini.
+5. Apakah world model server bisa men-stream snapshot tick (±1–2 Hz) lewat WebSocket arena yang sudah ada, dan menerima instruksi live di luar siklus layar?
+6. Bagaimana EMF/EFR membaca fase live? Usulan: setiap instruksi menjadi decision event, plus ringkasan fase (frekuensi terendah, % terlayani, latensi respons terhadap peringatan).
