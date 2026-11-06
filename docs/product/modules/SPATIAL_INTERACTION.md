@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-06
-version: 2
+version: 3
 sources:
   - name: "Spatial Interaction"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
@@ -63,6 +63,58 @@ Kendali wilayah tidak lagi berupa lempengan warna rata. Kendali digambar sebagai
 
 Pemain dibuka sedikit "di dalam" kawasan, condong ke markasnya. Tombol ⤢ menampilkan seluruh lembar.
 
+## 1c. Revisi 3 — peta bergaya game, cangkang "Kota yang Menyala"
+
+Masukan setelah revisi 2:
+
+1. Peta tidak perlu semi-realistis. Cukup seperti game (rujukan: Albion, Rise of Kingdoms). Realisme mahal, dan kalau tanggung justru gagal di dua arah: tidak realistis, tidak juga sintetis.
+2. Di luar peta, versi "Kota yang Menyala" lebih estetis dan intuitif. Ia punya tombol besar yang terasa dinamis (kartu krisis seperti "Lepas data center"), jarum, dan cakrawala. Yang kurang darinya hanya tiga: jalur, peta, dan rantai relasi yang terlalu ramai tanpa maksud.
+
+Jawabannya ada dua lapis.
+
+**Peta game yang dilukis** (`paint.js`). Geografi yang sama dengan yang dimainkan engine dilukis ulang dengan gaya game:
+
+| Unsur | Gaya |
+| --- | --- |
+| Lahan | Bioma datar berpita (padang, rumput, bukit, dataran tinggi, batu, salju), cahaya *toon* dua tingkat, garis teras di setiap pergantian pita |
+| Air | Laut tiga kedalaman dengan beting, garis buih di pantai dan danau, sungai pita dengan inti terang, ombak dan arus bergerak |
+| Sprite | Hutan dari pohon bulat dan cemara, bukit, gunung dua sisi dengan puncak bersalju, rumpun rumput, petak sawah |
+| Malam dan senja | Warna lukisan itu sendiri yang diwarnai, sehingga semua yang di atasnya tetap tajam |
+
+Lukisan dibuat sekali per paket ke kanvas di belakang SVG, lalu digeser dengan transform CSS yang sama dengan `viewBox`. Pan dan zoom tidak pernah melukis ulang.
+
+**Wilayah sebagai papan heksagon** (`hex.js`). Konvensi genre strategi: wilayah adalah petak yang bisa dihitung, bukan gumpalan.
+
+- Setiap heks daratan milik satu wilayah. Wilayah tetap ditumbuhkan di atas medan, sehingga batasnya jatuh di punggung bukit dan sungai.
+- Heks berwarna pemegang wilayah. Heks di sekitar titik yang dipegang ikut berwarna pemegang titik itu, sehingga **setiap perebutan langsung mewarnai peta**.
+- Batas antarwilayah berupa garis putus tipis. Batas antarpemegang berupa garis tebal yang berpendar (gaya teritori aliansi).
+- Saat heks berpindah tangan, ada **gelombang kilat** yang merambat dari titik yang direbut.
+
+**Bangunan dan unit bergaya game.**
+
+- Permukiman tampak 3/4 di atas alas. Pemiliknya ditandai dengan bendera berkibar (warna pihak, bentuk pihak dalam putih), papan nama dengan ikon jenis, bar kekuatan, dan bar perebutan.
+- Unit berupa token pejal warna pihak dengan ikon putih, bar kekuatan, dan panah gerak. Wahana udara melayang dengan bayangan.
+- Unit pemain yang sedang bergerak menarik *garis mars* putus-putus yang bergerak.
+- Saat titik direbut atau lepas, teks "Direbut!" atau "Lepas!" naik dari titik itu.
+
+**Cangkang live bersama** (`kit/Shell.jsx`). Cangkang ini dipakai ulang oleh kedua modul. Isinya diambil dari versi "Kota yang Menyala":
+
+| Posisi | Isi |
+| --- | --- |
+| Atas | `LIVE` dengan misi satu kalimat, jam matahari (matahari bergerak, jeda, 1/2/4×), **jarum tarik-tambang** (kiri lawan, kanan kamu), daftar misi bertitik |
+| Lapangan | Peta. Bilah lensa di pojok kiri atas, kartu pilihan melayang di samping objek yang disentuh, dok krisis di bawah |
+| Bawah | Kas, **kartu krem** untuk cadangan (seret ke titik milikmu), dan **cakrawala**: pangsamu vs pangsa lawan dari awal sampai akhir |
+| Cakrawala | Masa lalu nyata, ramalan 40 langkah ke depan, arsir merah di tempat lawan akan menyalip, dan **bayangan biru** yang menunjukkan akibat perintah yang sedang ditimbang (saat menyeret, atau saat memilih kartu krisis) |
+| Arena | Rail Orang-orang dan Kabar kembali tampil di samping modul |
+
+**Krisis.** World model bisa menghentikan jam dan menanyakan satu hal:
+
+- dok bawah dengan tiga kartu krem besar dan penghitung waktu;
+- kamera menyorot tempat kejadian;
+- tahan untuk memerintahkan, atau "Atur sendiri di peta".
+
+Setiap pilihan hanyalah gabungan **perintah platform** (`actions`) dan **efek skrip** (`effects`). Jadi krisis baru cukup ditulis sebagai konten, tanpa kode baru (lihat §10).
+
 ## 2. Analisis paralel: tiga hipotesis
 
 Tiga hipotesis dinilai 1–5 terhadap kriteria produk:
@@ -106,39 +158,46 @@ Referensi yang dipakai:
 4. **Konsekuensi terlihat di tempat kejadian.** Cincin progres, warna wilayah yang merembes, riak, dan niat lawan, bukan hanya teks log.
 5. **Lawan bernapas.** Lawan diberi jeda di antara langkahnya, sehingga ada jendela yang bisa dibaca dan dimanfaatkan pemain.
 
-## 4. Anatomi layar
+## 4. Anatomi layar (revisi 3)
 
 ```
-┌ Bilah atas: judul · papan skor (kita | diperebutkan | lawan, garis target) · sumber daya · jam ┐
-├ Lensa + Sasaran │              PETA (geser/zoom/cubit)              │ Inspektur / Laporan ┤
-│ (rail kiri)     │  legenda kontekstual · tombol zoom · notice      │ (rail kanan)        │
-└ Strip waktu (kendali dari waktu ke waktu, penanda skrip dunia) · Cadangan (kartu deploy) ┘
+┌ LIVE · misi ─ jam matahari (jeda, 1/2/4×) │ JARUM tarik-tambang │ misi ● ● ● ┐
+├──────────────────────────────── PETA ─────────────────────────────────────────┤
+│ [lensa: Peta · Pangsa · Rantai pasok · …]                      (Lab: Laporan) │
+│        kartu pilihan melayang · tooltip seret · notice · lencana jeda         │
+│ ┌ dok krisis: judul · 3 kartu krem · tahan untuk memerintahkan ┐  [+][−][⤢]   │
+├─ Kas │ kartu krem cadangan (seret) │ petunjuk ─┬─ CAKRAWALA (kamu vs lawan) ──┤
+└──────────────────────────────────────────────┴──────────────────────────────┘
 ```
 
-Urutan lapisan peta dari bawah ke atas (revisi 2):
+Urutan lapisan peta dari bawah ke atas:
 
-1. Gambar medan (hillshade, tutupan lahan, air)
-2. Kontur
-3. Sungai dan nama sungai
-4. Puncak
-5. Area (batas berpendar sesuai pemegang)
-6. Jalan dan jembatan
-7. Lapisan malam
-8. Label area
-9. Bingkai lembar
-10. Kabut pandangan (*viewshed*)
-11. Cuaca
-12. Relasi
-13. Niat lawan
-14. Rencana
-15. Pratinjau seret
-16. Permukiman bergambar dan panji pihak
-17. Kontak terakhir yang hilang dari sensor
-18. Unit, lengkap dengan lampu sorot saat malam
-19. Riak
-20. Vignette
+1. Lukisan lahan (kanvas, diwarnai senja atau malam)
+2. Ombak dan arus sungai
+3. Grid heks dan batas wilayah
+4. Teritori: isi, pendar batas pemegang, gelombang kilat
+5. Jalan dan jembatan
+6. Nama sungai, danau, laut, dan puncak
+7. Nama wilayah dan pemegangnya
+8. Kabut pandangan (*viewshed*)
+9. Cuaca
+10. Relasi
+11. Niat lawan
+12. Garis mars dan rencana
+13. Pratinjau seret
+14. Permukiman bergambar
+15. Kontak hilang
+16. Unit
+17. Riak dan teks naik
+18. Sorotan krisis
+19. Vignette
 
-Di ponsel, rail berubah menjadi chip lensa horizontal di atas peta dan inspektur menjadi lembar bawah. Peta bisa digeser, di-zoom dengan dua jari, dan dimulai di sekitar markas pemain.
+Di ponsel:
+
+- jarum dilipat menjadi bar tarik-tambang di samping jam;
+- bilah lensa bisa digulir;
+- kartu pilihan menjadi lembar bawah di dalam peta;
+- modul bisa digulir, sehingga peta tetap besar dan cakrawala ada di bawahnya.
 
 ## 5. Grammar dan gestur
 
@@ -273,22 +332,30 @@ Paket konten adalah data saja (lihat `src/experience/content/spatial/*.js`).
   relations: [{ type, a, b, label }],                                  // relasi statis dari konten
   doctrine: { when: [{ id, label }], do: [...], on: [...] },          // kosakata Model
   objectives: [{ id, kind: 'share' | 'hold' | 'regions' | 'resource' | 'protect', value | sites | site, label }],
-  script: [{ t, lead?, kind: 'spawn' | 'resource' | 'site' | 'weather', ..., warnText, after, warn?, critical? }],
+  mission?: 'satu kalimat misi untuk bilah LIVE',
+  script: [{ t, lead?, kind: 'spawn' | 'resource' | 'site' | 'weather' | 'unit' | 'hold' | 'crisis', ..., warnText, after, warn?, critical?, mark? }],
+  // crisis: { t, kind: 'crisis', focus?: siteId | unitId, kicker, title, body, seconds?,
+  //           options: [{ id, kicker, label, description, hint?,
+  //                       actions?: [aksi modul: { type: 'order' | 'deploy' | 'doctrine' | 'cancel', ... }],
+  //                       effects?: [entri skrip: { kind: 'resource' | 'site' | 'unit' | 'hold' | 'spawn' | 'weather', ... }],
+  //                       after?, tone? }] }
   text: { deploy, unitDown, siteDown },                                // templat kalimat
   variants: { [choiceId]: { sitePatch?, resources? } },
 }
 ```
 
-Yang **dihasilkan platform** dari data itu (revisi 2):
+Yang **dihasilkan platform** dari data itu (revisi 3):
 
-- **heightfield:** hillshade, kontur, dan puncak;
-- **air:** sungai berkelok yang mengukir lembah, danau, dan pesisir;
-- **tutupan lahan:** hutan dan sawah;
+- **heightfield:** pita bioma, cahaya toon, garis teras, dan puncak;
+- **air:** sungai berkelok yang mengukir lembah, danau, pesisir, buih, dan ombak;
+- **tutupan lahan:** hutan sprite dan petak sawah;
 - **jalan A\*:** lengkap dengan jembatan dan tanjakan;
-- **area:** ditumbuhkan di atas medan, beserta posisi labelnya;
-- **jejak bangunan** setiap permukiman;
-- **bingkai lembar;**
-- semua warna, bingkai, dan label.
+- **wilayah:** ditumbuhkan di atas medan, lalu dipetakan ke **papan heks**;
+- **bangunan 3/4** per skin, bendera, dan papan nama;
+- **cangkang:** jarum, misi, kartu, cakrawala, dan dok krisis;
+- semua warna, bentuk, dan label.
+
+Konten tidak pernah mengirim gambar, warna, atau kode. Krisis ditulis dengan kosakata yang sama dengan skrip.
 
 ## 11. Keluaran (skema Confluence)
 
@@ -322,12 +389,16 @@ Yang **dihasilkan platform** dari data itu (revisi 2):
 
 | File | Isi |
 | --- | --- |
+| `modules/kit/Shell.jsx` | Cangkang live bersama: `LiveTitle`, `SunClock`, `Gauge`, `SplitBar`, `Missions`, `Horizon`, `Toolbox`, `Crisis`, `Coach`, `Verdict`, `PausedBadge` |
+| `modules/kit/crisis.js` | `openCrisis`, `resolveCrisis`, `optionView`. Runtime menjeda saat `state.crisis` muncul (`rt.interrupt`, `rt.choose`) |
+| `modules/spatial/paint.js` | Pelukis peta game: raster bioma, garis teras, pesisir, sungai, sawah, sprite pohon, bukit, dan gunung (sekali per paket) |
+| `modules/spatial/hex.js` | Papan heks: heks per wilayah, grid, batas wilayah, pemegang per heks, jalur isi dan batas |
 | `modules/spatial/terrain.js` | Medan lokal prosedural: heightfield, sungai, tutupan lahan, kontur (*marching squares*), jalan A\* dan jembatan, area geodesik, viewshed, jejak bangunan |
 | `modules/spatial/engine.js` | `setupSpatial`, `tickSpatial`, `applySpatial`, `findRoute`, `previewRoute`, `opsFor`, `forecastOp`, `control`, `sensors`, relasi turunan, doktrin, perilaku AI, `outputOfSpatial` |
-| `modules/spatial/MapLayers.jsx` | Lembar peta (raster medan dibuat sekali per paket), kontur, sungai, puncak, area berpendar, jalan dan jembatan, malam, cuaca, kabut viewshed, bingkai |
-| `modules/spatial/Entities.jsx` | Skin permukiman bergambar dengan panji pihak, `UnitMark` (lampu sorot malam), kontak hilang, `Links`, `Intents`, `Plans`, `DragPreview`, `Bursts` |
-| `modules/spatial/Panels.jsx` | Papan skor, Lensa, Sasaran, Legenda, Inspektur dan Doktrin, Laporan, Cadangan, Strip waktu, kartu operasi |
-| `modules/spatial/Theatre.jsx` | Komposisi, geser/zoom/cubit, seret-lepas, deploy, pintasan |
+| `modules/spatial/MapLayers.jsx` | `LandCanvas` (lukisan di belakang SVG, digeser dengan transform CSS), ombak, grid heks, `Territory` (isi, pendar, gelombang kilat), nama wilayah, jalan dan jembatan, label medan, cuaca, kabut |
+| `modules/spatial/Entities.jsx` | Bangunan 3/4 (`Box`, skin per jenis), bendera, papan nama dengan bar kekuatan dan perebutan, token unit, kontak hilang, `Links`, `Intents`, `Plans` (garis mars), `DragPreview`, `Bursts` |
+| `modules/spatial/Panels.jsx` | Legenda, Inspektur dan Doktrin (di dalam kartu pilihan), Laporan, kartu operasi |
+| `modules/spatial/Theatre.jsx` | Komposisi cangkang, geser/zoom/cubit, seret-lepas, deploy, krisis, cakrawala (ramalan dan bayangan), bilah lensa |
 
 ## 14. Batasan dan pertanyaan terbuka
 
@@ -335,6 +406,8 @@ Yang **dihasilkan platform** dari data itu (revisi 2):
 - Penyerangan unit bergerak memakai titik terdekatnya sebagai tujuan. Pengejaran sejati butuh rute dinamis.
 - Bundel garis untuk lebih dari 25 relasi baru dirancang, belum diimplementasikan; paket contoh berada di bawah batas itu.
 - Rencana belum bisa diurutkan ulang (hanya ditambah atau dibatalkan).
-- Medan dibuat sekali per paket, sekitar 0,5 detik di browser. Untuk lembar yang jauh lebih besar, pembuatan ini perlu dipindah ke Web Worker atau dikirim jadi dari server.
+- Krisis adalah satu pertanyaan dengan pilihan tetap. Krisis bercabang (pertanyaan lanjutan) belum ada.
+- Cakrawala meramal 40 langkah ke depan dengan simulasi ringan (tanpa geometri sensor), dihitung ulang setiap 3 langkah. Untuk world model sungguhan, ramalan ini sebaiknya dikirim server.
+- Medan dibuat dan dilukis sekali per paket, sekitar 0,6–0,8 detik di browser. Untuk lembar yang jauh lebih besar, pembuatan ini perlu dipindah ke Web Worker atau dikirim jadi dari server.
 - Jembatan belum menjadi titik yang bisa direbut atau dirusak. Ini kandidat mekanik berikutnya (titik sempit).
 - Keseimbangan angka (kekuatan lawan, harga operasi) adalah tanggung jawab world model. Nilai di paket contoh hanya untuk peragaan.

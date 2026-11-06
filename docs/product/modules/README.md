@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-06
-version: 1
+version: 2
 sources:
   - name: "Function Flow Modules"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354370/Function+Flow+Modules
@@ -85,7 +85,27 @@ Metrik generik yang dilaporkan:
 | Papan Teater | `share`, `enemyShare`, `resource`, `clock` |
 | Pabrik Skematik | `service`, `purity`, `velocity`, `budget`, `spent`, `clock` |
 
-## 4. Runtime bersama
+## 4. Cangkang live bersama (revisi 3)
+
+Kedua modul memakai satu cangkang. Rupanya diambil dari versi "Kota yang Menyala" yang dinilai paling intuitif.
+
+| Posisi | Isi | Modul spasial | Modul pipa |
+| --- | --- | --- | --- |
+| Atas kiri | `LIVE` · misi · jam matahari dengan jeda dan 1/2/4× | sama | sama |
+| Atas tengah | **Jarum** satu angka | tarik-tambang: kamu vs lawan | keseimbangan pasokan vs kebutuhan (mis. Hz) |
+| Atas kanan | **Misi** bertitik | sasaran paket | sasaran paket |
+| Lapangan | Dunia modul | peta game + papan heks | diorama pabrik |
+| Dok | **Krisis**: tiga kartu krem besar, penghitung waktu, tahan untuk memerintahkan | sama | sama |
+| Bawah kiri | **Kartu krem**: benda yang dibawa ke dunia | cadangan unit | token bangunan, permintaan |
+| Bawah kanan | **Cakrawala**: masa lalu, ramalan, arsir celah, bayangan biru dari perintah yang sedang ditimbang | pangsa kamu vs lawan | kebutuhan vs yang tersampaikan |
+
+Di arena, rail **Orang-orang** dan **Kabar** tetap tampil di samping modul. Pemangku kepentingan bereaksi pada apa yang terjadi di dunia live.
+
+**Krisis.** Krisis adalah entri skrip `kind: 'crisis'`. Saat terjadi, engine menaruhnya di `state.crisis`, runtime menjeda dunia, dan cangkang menampilkan dok. Jawaban pemain masuk sebagai `apply({type: 'crisis', option})`.
+
+Pilihan dibangun dari **aksi modul** (`actions`) dan **entri skrip** (`effects`). Jadi world model bisa menulis krisis apa pun sebagai data, tanpa kode baru.
+
+## 5. Runtime bersama
 
 Setiap modul adalah dua fungsi murni di atas state yang bisa diserialisasi:
 
@@ -98,20 +118,23 @@ apply(state, action)   → state setelah instruksi pemain
 
 - **Jeda aktif:** Spasi untuk jeda, 1/2/3 untuk kecepatan 1×/2×/4×.
 - **Asisten:** event `warn` menurunkan jam ke 1×, event `critical` menjedanya.
+- **Krisis:** saat `state.crisis` muncul, dunia dijeda. `rt.interrupt` berisi krisis itu dan `rt.choose(id | null)` menjawabnya. Spasi tidak berlaku selama dok krisis terbuka.
 - **`project(n)`:** dipakai untuk ramalan bayangan (ghost) sebelum pemain memutuskan.
 
 Di produk live, `useRuntime` adalah sambungan tempat socket world model dipasang: snapshot server menggantikan `tick()`, dan instruksi dikirim alih-alih menjalankan `apply()`. Permukaan modul tidak berubah.
 
-## 5. Kode
+## 6. Kode
 
 ```
 src/experience/modules/
   kit/useRuntime.js      jam dunia, jeda, asisten, project()
   kit/Hud.jsx            Clock, Notice, Briefing, EndCard, StampToast
+  kit/Shell.jsx          cangkang live: SunClock, Gauge, Missions, Horizon, Toolbox, Crisis, Coach, Verdict
+  kit/crisis.js          openCrisis, resolveCrisis (krisis = data)
   kit/glyphs.js          set glyph resmi (konten hanya memilih kunci)
   LiveModule.jsx         sambungan arena ↔ modul (payload, peta live)
   modules.css            token visual kedua modul
-  spatial/               engine.js · terrain.js · Theatre.jsx · MapLayers.jsx · Entities.jsx · Panels.jsx
+  spatial/               engine.js · terrain.js · paint.js · hex.js · Theatre.jsx · MapLayers.jsx · Entities.jsx · Panels.jsx
   pipe/                  engine.js · layout.js · Plant.jsx · Parts.jsx
 src/experience/content/  paket konten mock (spatial/*, pipe/*) + resolvePack()
 src/pages/Lab.jsx        /lab

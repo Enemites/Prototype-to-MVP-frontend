@@ -18,6 +18,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Papan Teater',
+  mission: 'Kuasai papan sampai langkah 120.',
   brief:
     'Semua nama di sini adalah placeholder. Yang kamu lihat hanyalah tata bahasa interaksinya: wilayah sebagai papan skor, jalan sebagai jalur gerak, lensa sebagai filter relasi, dan seret-lepas sebagai perintah.',
   seed: 41,
@@ -35,7 +36,7 @@ export default {
     lakes: [{ name: 'Danau ε', at: [1180, 420], r: 48 }],
     forests: [{ at: [1240, 220], r: 160 }, { at: [560, 820], r: 140 }],
   },
-  light: 0.3,
+  light: 0.04,
   clock: { format: 'step', label: 'Langkah' },
   duration: 120,
   fog: true,
@@ -126,6 +127,20 @@ export default {
     { id: 'o3', kind: 'regions', value: 3, label: 'Kuasai 3 wilayah' },
   ],
   script: [
+    {
+      t: 48,
+      kind: 'crisis',
+      focus: 'd1',
+      kicker: 'Interupsi dunia',
+      title: 'Lawan mengincar D1.',
+      body: 'Dunia berhenti dan menanyakan satu hal. Setiap pilihan hanyalah gabungan perintah platform (actions) dan efek skrip (effects).',
+      seconds: 25,
+      options: [
+        { id: 'jaga', kicker: 'Opsi A', label: 'Kirim P2 ke D1', description: 'Perintah biasa: P2 bergerak ke D1 dan merebutnya.', hint: 'actions: order P2 → D1', actions: [{ type: 'order', unit: 'p2', steps: [{ to: 'd1', op: 'rebut', target: 'd1' }] }], after: 'P2 menuju D1.' },
+        { id: 'tahan', kicker: 'Opsi B', label: 'Bayar jeda', description: 'Efek skrip: sumber daya berkurang, lawan berhenti sejenak.', hint: 'effects: resource −80 · hold lawan 12', effects: [{ kind: 'resource', value: -80 }, { kind: 'hold', side: 'enemy', duration: 12 }], after: 'Lawan berhenti sejenak.', tone: 'good' },
+        { id: 'balas', kicker: 'Opsi C', label: 'Tekan E2', description: 'Perintah serang langsung ke titik lawan terdekat.', hint: 'actions: order P2 → E2 (tekan)', actions: [{ type: 'order', unit: 'p2', steps: [{ to: 'e2', op: 'serang', target: 'e2' }] }], after: 'P2 menekan E2.', tone: 'caution' },
+      ],
+    },
     { t: 34, lead: 8, kind: 'spawn', at: 'e1', unit: { id: 'l3', name: 'L3', side: 'enemy', glyph: 'triangle', power: 0.7, ops: ['rebut', 'serang'], behaviour: { kind: 'expand' }, speed: 22 }, warnText: 'Lawan menyiapkan unit baru di E1.', after: 'L3 keluar dari E1.', warn: true },
     { t: 70, lead: 6, kind: 'site', site: 'd1', patch: { value: 4 }, warnText: 'Nilai D1 akan naik.', after: 'D1 kini bernilai ganda.', tone: 'info' },
   ],

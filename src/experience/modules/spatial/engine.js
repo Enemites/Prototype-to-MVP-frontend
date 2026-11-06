@@ -6,6 +6,7 @@
 // along paths, region control (the scoreboard), fog, intents, doctrine, and
 // the derived relation graph that the surface filters through lenses.
 
+import { openCrisis, resolveCrisis } from '../kit/crisis';
 import { buildLand, buildRoads, buildAreas, viewshed, inView, along, mulberry } from './terrain';
 
 export const LINK_TYPES = ['supply', 'influence', 'threat', 'alliance', 'intel'];
@@ -402,6 +403,12 @@ export function applySpatial(pack, prev, a) {
       logInstr(s, { kind: 'deployment', node_id: id, deploy_to: a.site });
       return s;
     }
+    case 'crisis':
+      return refresh(
+        pack,
+        resolveCrisis(s, a.option, (st, act) => applySpatial(pack, st, act), (st, e) => runEntry(pack, st, e), say),
+        {}
+      );
     case 'doctrine': {
       const u = s.units[a.unit];
       if (!u) return s;
@@ -448,6 +455,30 @@ function startNextStep(pack, s, u) {
 
 // ── Tick ───────────────────────────────────────────────────────────────────
 
+/**
+ * One world-model move, from the script or from a crisis answer. The same
+ * small vocabulary for both: spawn, resource, weather, site, unit.
+ */
+function runEntry(pack, s, e) {
+  const geo = geographyOf(pack);
+  if (e.kind === 'spawn' && e.unit) {
+    const id = `${e.unit.id}-${s.seq++}`;
+    s.units[id] = { ...spawnUnit(pack, geo, { ...e.unit, id }, e.at), born: s.t };
+  }
+  if (e.kind === 'resource') s.res[e.side ?? 'player'] = Math.max(0, s.res[e.side ?? 'player'] + e.value);
+  if (e.kind === 'weather') s.weather = { x: e.at[0], y: e.at[1], r: e.r ?? 170, vx: e.v?.[0] ?? 14, vy: e.v?.[1] ?? 0, until: s.t + (e.duration ?? 30), name: e.name };
+  if (e.kind === 'site' && s.sites[e.site]) Object.assign(s.sites[e.site], e.patch);
+  if (e.kind === 'unit') {
+    const list = e.unit ? [s.units[e.unit]] : Object.values(s.units).filter((u) => u.side === (e.side ?? 'enemy') && !u.dead);
+    for (const u of list) if (u) Object.assign(u, typeof e.patch === 'function' ? e.patch(u) : e.patch);
+  }
+  if (e.kind === 'hold') {
+    // an opponent stands down for a while (a truce, a jammed sensor, a recall)
+    for (const u of Object.values(s.units)) if (u.side === (e.side ?? 'enemy') && !u.dead) u.cool = s.t + (e.duration ?? 10);
+  }
+  return s;
+}
+
 export function tickSpatial(pack, prev, opts = {}) {
   const s = clone(prev);
   s.t = prev.t + 1;
@@ -465,13 +496,11 @@ export function tickSpatial(pack, prev, opts = {}) {
     }
     if (!e.done && s.t >= e.t) {
       e.done = true;
-      if (e.kind === 'spawn' && e.unit) {
-        const id = `${e.unit.id}-${s.seq++}`;
-        s.units[id] = { ...spawnUnit(pack, geo, { ...e.unit, id }, e.at), born: s.t };
+      if (e.kind === 'crisis') {
+        if (!quiet) openCrisis(s, e);
+        continue;
       }
-      if (e.kind === 'resource') s.res[e.side ?? 'player'] += e.value;
-      if (e.kind === 'weather') s.weather = { x: e.at[0], y: e.at[1], r: e.r ?? 170, vx: e.v?.[0] ?? 14, vy: e.v?.[1] ?? 0, until: s.t + (e.duration ?? 30), name: e.name };
-      if (e.kind === 'site' && s.sites[e.site]) Object.assign(s.sites[e.site], e.patch);
+      runEntry(pack, s, e);
       if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, at: e.site ?? e.at, sound: e.sound });
     }
   }
@@ -671,7 +700,7 @@ export function tickSpatial(pack, prev, opts = {}) {
   }
   for (const u of Object.values(s.units)) if (u.scouting) u.scouting -= 1;
 
-  return refresh(pack, s, { quiet, rand });
+  return refresh(pack, s, { quiet, rand, cheap: opts.cheap });
 }
 
 function arrive(pack, s, u, ev) {
@@ -811,11 +840,11 @@ function doctrine(pack, s, u, ev) {
 }
 
 /** Recompute derived state: visibility, control, links, objectives, end. */
-function refresh(pack, s, { quiet } = {}) {
+function refresh(pack, s, { quiet, cheap } = {}) {
   s.fog = pack.fog !== false;
   s.night = nightOf(pack, s.t);
   const land = geographyOf(pack).land;
-  s.views = computeViews(pack, s);
+  s.views = cheap && s.views ? s.views : computeViews(pack, s);
   const vis = {};
   for (const e of Object.values(s.units)) {
     if (e.side === 'player' || e.dead) continue;

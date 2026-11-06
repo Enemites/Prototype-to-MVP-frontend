@@ -23,6 +23,7 @@ export function useRuntime({ init, tick, apply, onEvent, onState, baseMs = BASE_
   const [started, setStarted] = useState(false);
   const [notice, setNotice] = useState(null);
   const ref = useRef(state);
+  const lastCrisis = useRef(null);
   const cb = useRef({ onEvent, onState, tick, apply });
   cb.current = { onEvent, onState, tick, apply };
 
@@ -36,6 +37,14 @@ export function useRuntime({ init, tick, apply, onEvent, onState, baseMs = BASE_
       if (e.critical) assist = { kind: 'pause', ...e };
       else if (e.warn && !assist) assist = { kind: 'slow', ...e };
       if (e.sound && sfx[e.sound]) sfx[e.sound]();
+    }
+    // a crisis (world-model interrupt) stops the world until the player answers
+    if (s.crisis && s.crisis.key !== lastCrisis.current) {
+      lastCrisis.current = s.crisis.key;
+      setPaused(true);
+      setSpeed(1);
+      setNotice(null);
+      return;
     }
     if (assist && !s.ended) {
       if (assist.kind === 'pause') setPaused(true);
@@ -67,6 +76,7 @@ export function useRuntime({ init, tick, apply, onEvent, onState, baseMs = BASE_
   }, []);
 
   const togglePause = useCallback(() => {
+    if (ref.current.crisis) return undefined; // answer the crisis first
     if (!started) return start();
     setPaused((p) => !p);
     setNotice(null);
@@ -78,6 +88,7 @@ export function useRuntime({ init, tick, apply, onEvent, onState, baseMs = BASE_
   useEffect(() => {
     const onKey = (e) => {
       if (e.target?.closest?.('input, textarea, [contenteditable="true"]')) return;
+      if (ref.current.crisis) return; // the crisis dock owns the keyboard
       if (e.code === 'Space' && !e.repeat) {
         e.preventDefault();
         togglePause();
@@ -89,8 +100,21 @@ export function useRuntime({ init, tick, apply, onEvent, onState, baseMs = BASE_
     return () => window.removeEventListener('keydown', onKey);
   }, [togglePause]);
 
+  /** Answer the open crisis: an option id applies its orders and resumes; null leaves the world paused for hand control. */
+  const choose = useCallback(
+    (option) => {
+      if (!ref.current.crisis) return;
+      act({ type: 'crisis', option });
+      if (option) setPaused(false);
+      sfx.commit();
+    },
+    [act]
+  );
+
   return {
     state,
+    interrupt: state.crisis ?? null,
+    choose,
     paused,
     started,
     speed,

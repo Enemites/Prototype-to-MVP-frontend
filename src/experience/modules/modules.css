@@ -172,6 +172,29 @@
   --target: #ffe08a;
 }
 
+/* Theatre on the painted game map: saturated holders and relations that
+   stay legible over grass, forest and water. */
+.th-game {
+  --side-player: #3d8bff;
+  --side-enemy: #ff4a3d;
+  --side-npc: #a066ff;
+  --side-free: #f4e9cf;
+  --side-unknown: #ffc24b;
+  --ln-supply: #fff4d6;
+  --ln-influence: #ff6ad5;
+  --ln-threat: #ffb020;
+  --ln-alliance: #1fe0a6;
+  --ln-intel: #39d0ff;
+  --sel: #ffffff;
+  --target: #ffe08a;
+}
+@keyframes th-flip {
+  0% { opacity: 0; transform: scale(0.3); }
+  35% { opacity: 0.85; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.th-flip { transform-box: fill-box; transform-origin: center; opacity: 0; animation: th-flip 0.9s ease-out both; }
+
 /* ── Plant ───────────────────────────────────────────────────────────── */
 .pl-map { touch-action: none; user-select: none; -webkit-user-select: none; }
 .pl-map .pl-hit { cursor: pointer; }
@@ -183,6 +206,49 @@
 .pl-shimmer { animation: pl-shimmer 0.6s ease-in-out infinite; }
 .pl-starve { animation: pl-starve 0.9s ease-in-out infinite; }
 
+/* ── World motion (shared by every live world) ─────────────────────────
+   Small loops that make a world feel alive: smoke, spinning rotors,
+   blinking lights, glints, waves, flags. All pause with the world. */
+.wm-smoke, .wm-spin, .wm-heat, .wm-sparkle, .wm-bob, .wm-flag, .wm-pop { transform-box: fill-box; }
+@keyframes wm-smoke {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  15% { opacity: var(--o, 0.5); }
+  100% { transform: translate(16px, -46px) scale(2.4); opacity: 0; }
+}
+.wm-smoke { transform-origin: center; animation: wm-smoke 3.6s ease-out infinite; }
+@keyframes wm-spin { to { transform: rotate(360deg); } }
+.wm-spin { transform-origin: center; animation: wm-spin 1.2s linear infinite; }
+@keyframes wm-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.wm-blink { animation: wm-blink 1.4s steps(2, end) infinite; }
+@keyframes wm-glint { from { transform: translateX(-140px); } to { transform: translateX(160px); } }
+.wm-glint { animation: wm-glint 3.8s ease-in-out infinite; }
+@keyframes wm-bolt { 0%, 90%, 100% { opacity: 0; } 91% { opacity: 1; } 93% { opacity: 0.2; } 95% { opacity: 0.9; } }
+.wm-bolt { animation: wm-bolt 4.2s linear infinite; }
+@keyframes wm-wave { 0%, 100% { transform: translateX(0); opacity: 0.25; } 50% { transform: translateX(8px); opacity: 0.6; } }
+.wm-wave { animation: wm-wave 5s ease-in-out infinite; }
+@keyframes wm-heat { 0%, 100% { opacity: var(--h, 0.4); transform: scale(1); } 50% { opacity: calc(var(--h, 0.4) * 0.55); transform: scale(1.08); } }
+.wm-heat { transform-origin: center; animation: wm-heat 1.3s ease-in-out infinite; }
+@keyframes wm-sparkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(30deg); } }
+.wm-sparkle { transform-origin: center; animation: wm-sparkle 0.9s ease-out infinite; }
+@keyframes wm-flicker { 0%, 100% { opacity: 1; } 30% { opacity: 0.2; } 32% { opacity: 1; } 70% { opacity: 0.5; } 72% { opacity: 1; } }
+.wm-flicker { animation: wm-flicker 1.1s linear infinite; }
+@keyframes wm-river { to { stroke-dashoffset: -60; } }
+.wm-river { stroke-dasharray: 6 24; animation: wm-river 3s linear infinite; }
+@keyframes wm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.wm-bob { animation: wm-bob 2.2s ease-in-out infinite; }
+@keyframes wm-flag { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-6deg) scaleX(0.92); } }
+.wm-flag { transform-origin: left center; animation: wm-flag 1.6s ease-in-out infinite; }
+@keyframes wm-pop { 0% { transform: scale(0.2); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.wm-pop { transform-origin: center; animation: wm-pop 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes wm-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.wm-rise { animation: wm-rise 1.6s ease-out forwards; }
+@keyframes wm-march { to { stroke-dashoffset: -28; } }
+.wm-march { animation: wm-march 0.9s linear infinite; }
+.wm-house { transition: fill 0.7s ease, opacity 0.7s ease; }
+.mod-paused .wm-smoke, .mod-paused .wm-spin, .mod-paused .wm-river, .mod-paused .wm-glint, .mod-paused .wm-march,
+.mod-paused .th-flow, .mod-paused .th-flow-slow, .mod-paused .wm-bob, .mod-paused .wm-flag { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) {
-  .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .th-rain, .pl-shimmer, .pl-starve { animation: none !important; }
+  .wm-smoke, .wm-spin, .wm-blink, .wm-glint, .wm-bolt, .wm-wave, .wm-heat, .wm-sparkle, .wm-flicker, .wm-river, .wm-bob, .wm-flag, .wm-march { animation: none !important; }
+  .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .th-rain, .th-flip, .pl-shimmer, .pl-starve { animation: none !important; }
 }

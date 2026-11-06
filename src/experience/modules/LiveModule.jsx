@@ -43,7 +43,7 @@ export function LiveModule({ module, prev, onLive, onFeed, onExperience, onCompl
     );
   const props = { pack, mode: 'arena', onLive: handleLive, onFeed, onExperience, onComplete };
   return (
-    <div className="h-full rounded-[14px] overflow-hidden border" style={{ borderColor: 'var(--xp-line-2)' }}>
+    <div className="h-full">
       <Suspense fallback={<div className="h-full grid place-items-center xp-mono text-[11px] uppercase tracking-[0.14em]">Menyiapkan modul…</div>}>
         {SPATIAL_TYPES.has(type) ? <Theatre {...props} /> : <Plant {...props} />}
       </Suspense>

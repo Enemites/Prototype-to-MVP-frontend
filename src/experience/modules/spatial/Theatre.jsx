@@ -1,33 +1,55 @@
 // PLATFORM · Spatial Interaction surface — "Papan Teater".
 //
-// Grammar: SEE (territory = score, roads = movement) → ASK (lens / select a
-// thing to see only its relations) → DRAG (a unit to a place; the route snaps
-// to roads with ETA and risk) → DROP (≤4 valid operations, default first) →
-// WATCH (time runs, opponents show intent, consequences ripple).
+// A game map inside the shared live shell:
+//   top    — LIVE + mission, sun clock, the tug-of-war needle, missions
+//   field  — painted land, hex territory, roads, buildings, units
+//   bottom — resource + reinforcement cards, the horizon (share forecast)
+// Grammar: SEE (colour on the hexes = who holds what) → ASK (a lens or a tap
+// shows only the relations you asked about) → DRAG (a unit to a place; the
+// route snaps to roads with ETA and risk) → DROP (≤4 operations, default
+// first) → WATCH (time runs, rivals show intent, the world model interrupts
+// with crises that stop the clock and ask one question).
 //
-// Props: { pack, mode: 'lab'|'arena', onComplete(output), onFeed, onExperience, onLive }
+// Props: { pack, mode: 'lab'|'arena', onComplete(output), onFeed, onExperience, onLive, onReplay }
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Minus, Plus } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Maximize2, Minus, Plus, Coins, Move, Layers, X, Swords, CloudRain, AlertTriangle, TrendingUp, Flag as FlagIcon } from 'lucide-react';
 import { useRuntime } from '../kit/useRuntime';
-import { Clock, Notice, StampToast, Briefing, EndCard, SoundToggle, clockLabel } from '../kit/Hud';
+import { Notice, StampToast, SoundToggle, clockLabel } from '../kit/Hud';
+import { LiveTitle, SunClock, Gauge, SplitBar, Missions, Horizon, Toolbox, Crisis, Coach, Verdict, PausedBadge } from '../kit/Shell';
+import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
 import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
-import { Defs, LandSheet, SheetFrame, Areas, RegionLabels, Roads, Night, Weather, Fog } from './MapLayers';
-import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C } from './Entities';
-import { Scoreboard, Resource, LensRail, Objectives, Legend, Inspector, IntelLog, Reserve, TimeStrip, OpRadial } from './Panels';
+import { hexBoard, hexOwners } from './hex';
+import { Defs, LandCanvas, WaterLife, LandLabels, HexGrid, Territory, RegionLabels, Roads, Weather, Fog } from './MapLayers';
+import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C } from './Entities';
+import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
 import { sfx, haptic } from '../../sound';
 import '../modules.css';
 
 let UID = 0;
+/** Keep the board on screen: never pan more than `slack` past the sheet's edge. */
+function clampView(v, geo, slack = 0) {
+  let { x, y } = v;
+  if (v.w <= geo.W + slack * 2) x = Math.max(-slack, Math.min(geo.W + slack - v.w, x));
+  else x = (geo.W - v.w) / 2;
+  if (v.h <= geo.H + slack * 2) y = Math.max(-slack, Math.min(geo.H + slack - v.h, y));
+  else y = (geo.H - v.h) / 2;
+  return { ...v, x, y };
+}
+const pct = (v) => `${Math.round(v * 100)}%`;
 
 export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, onLive, onReplay }) {
   const uid = useMemo(() => `th${++UID}`, []);
   const geo = useMemo(() => geographyOf(pack), [pack]);
+  const board = useMemo(() => hexBoard(geo), [geo]);
   const [log, setLog] = useState([]);
   const [bursts, setBursts] = useState([]);
+  const [pops, setPops] = useState([]);
   const [stamp, setStamp] = useState(null);
   const logId = useRef(0);
+  const sideLabel = useCallback((k) => pack.sides?.[k]?.label ?? k, [pack]);
 
   const onEvent = useCallback(
     (e, s) => {
@@ -42,6 +64,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         setBursts((b) => [...b.slice(-8), { id, x: p.x, y: p.y, color }]);
         setTimeout(() => setBursts((b) => b.filter((q) => q.id !== id)), 1600);
       }
+      if (p && e.capture) {
+        const text = e.capture === 'player' ? 'Direbut!' : e.capture === 'enemy' ? 'Lepas!' : 'Bergabung';
+        setPops((q) => [...q.slice(-6), { id, x: p.x, y: p.y - 30, text, color: SIDE_C[e.capture] }]);
+        setTimeout(() => setPops((q) => q.filter((x) => x.id !== id)), 1700);
+      }
       if (e.stamp) {
         const st = { id, tier: e.stamp, tone: e.tone, message: e.text };
         setStamp(st);
@@ -55,7 +82,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
 
   const rt = useRuntime({
     init: () => setupSpatial(pack),
-    tick: (s, o) => tickSpatial(pack, s, o),
+    // projections (ghosts, horizon) skip the sensor geometry: same outcome, a fraction of the cost
+    tick: (s, o) => tickSpatial(pack, s, o?.quiet ? { ...o, cheap: true } : o),
     apply: (s, a) => applySpatial(pack, s, a),
     onEvent,
     onState: (s) => onLive?.({ share: s.share, enemyShare: s.enemyShare, resource: s.res.player, clock: clockLabel(pack.clock, s.t) }),
@@ -74,42 +102,48 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fit = useCallback((full) => {
-    // fit the land, not the canvas
-    const b = { x0: 0, y0: 0, x1: geo.W, y1: geo.H };
-    const bw = b.x1 - b.x0 + 24;
-    const bh = b.y1 - b.y0 + 24;
-    const A = size.w / Math.max(1, size.h);
-    let w;
-    let h;
-    if (A > 1.05) {
-      if (A >= bw / bh) {
-        h = bh;
-        w = h * A;
-      } else {
-        w = bw;
+  const fit = useCallback(
+    (full) => {
+      const bw = geo.W + 24;
+      const bh = geo.H + 24;
+      const A = size.w / Math.max(1, size.h);
+      const wide = A >= bw / bh;
+      let w;
+      let h;
+      if (full) {
+        // the whole sheet
+        h = wide ? bh : bw / A;
+        w = wide ? bh * A : bw;
+      } else if (A > 1.05) {
+        // open inside the land: fill the field, never show empty margins
+        w = wide ? bw * 0.92 : bh * 0.86 * A;
         h = w / A;
+      } else {
+        h = bh * 0.72;
+        w = h * A;
       }
-    } else {
-      // phones: keep most of the height, start centred on the player's home
-      h = bh * 0.8;
-      w = h * A;
-    }
-    const home = Object.values(s.sites).find((x) => x.owner === 'player' && x.entry)?.pos ?? { x: geo.W / 2, y: geo.H / 2 };
-    const mx = (b.x0 + b.x1) / 2;
-    const my = (b.y0 + b.y1) / 2;
-    // open a little inside the area, leaning towards home — "fit" shows the whole sheet
-    const z = full ? 1 : 0.8;
-    const cx = A > 1.05 ? mx * 0.55 + home.x * 0.45 : home.x + 80;
-    const cy = my * 0.6 + home.y * 0.4;
-    setView({ x: cx - (w * z) / 2, y: cy - (h * z) / 2, w: w * z, h: h * z });
+      const home = Object.values(s.sites).find((x) => x.owner === 'player' && x.entry)?.pos ?? { x: geo.W / 2, y: geo.H / 2 };
+      const z = 1;
+      const cx = A > 1.05 ? (geo.W / 2) * 0.6 + home.x * 0.4 : home.x + 60;
+      const cy = (geo.H / 2) * 0.65 + home.y * 0.35;
+      setView(clampView({ x: cx - (w * z) / 2, y: cy - (h * z) / 2, w: w * z, h: h * z }, geo));
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size.w, size.h, geo]);
+    [size.w, size.h, geo]
+  );
   useEffect(() => {
     fit();
   }, [fit]);
   const zoom = view ? 1400 / Math.max(view.w, (view.h * 1600) / 1000) : 1;
-  const zoomK = Math.max(0.75, Math.min(1.25, 1 / Math.sqrt(Math.max(0.6, zoom))));
+  const zoomK = Math.max(0.8, Math.min(1.3, 1 / Math.sqrt(Math.max(0.6, zoom))));
+  // the painted land is a canvas under the svg, moved with the same transform
+  const tf = useMemo(() => {
+    if (!view) return 'none';
+    const sc = Math.min(size.w / view.w, size.h / view.h);
+    const tx = (size.w - view.w * sc) / 2 - view.x * sc;
+    const ty = (size.h - view.h * sc) / 2 - view.y * sc;
+    return `translate(${tx}px, ${ty}px) scale(${sc})`;
+  }, [view, size]);
 
   const toWorld = useCallback((cx, cy) => {
     const el = svg.current;
@@ -155,6 +189,38 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, [zoomBy]);
+
+  // ── territory and the flip wave ───────────────────────────────────────
+  const ownKey = Object.values(s.sites).map((x) => x.owner ?? '-').join('') + Object.values(s.control).map((c) => c.owner ?? '-').join('');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const own = useMemo(() => hexOwners(board, s.sites, s.control), [board, ownKey]);
+  const prevOwn = useRef(null);
+  const prevSites = useRef(null);
+  const [flips, setFlips] = useState([]);
+  useEffect(() => {
+    const before = prevOwn.current;
+    const sitesBefore = prevSites.current;
+    prevOwn.current = own;
+    prevSites.current = Object.fromEntries(Object.values(s.sites).map((x) => [x.id, x.owner]));
+    if (!before) return undefined;
+    const changed = [];
+    own.forEach((o, i) => {
+      if (o && o !== before[i] && o !== 'contested') changed.push(i);
+    });
+    if (!changed.length) return undefined;
+    const origins = Object.values(s.sites).filter((x) => x.owner && sitesBefore && sitesBefore[x.id] !== x.owner);
+    const stamp = Date.now();
+    const list = changed.map((i) => {
+      const h = board.hexes[i];
+      const src = origins.filter((x) => x.owner === own[i]);
+      const d = src.length ? Math.min(...src.map((x) => Math.hypot(x.pos.x - h.cx, x.pos.y - h.cy))) : 0;
+      return { key: `${stamp}-${i}`, i, o: own[i], delay: Math.min(1100, (d / board.R) * 70) };
+    });
+    setFlips((f) => [...f, ...list].slice(-400));
+    const t = setTimeout(() => setFlips((f) => f.filter((x) => !x.key.startsWith(`${stamp}-`))), 2400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [own]);
 
   // ── selection / lens ───────────────────────────────────────────────────
   const [lens, setLens] = useState(null);
@@ -203,7 +269,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   }, [s, visibleUnit, lens]);
 
   // ── gestures ───────────────────────────────────────────────────────────
-  const [drag, setDrag] = useState(null); // {kind:'unit'|'deploy', unit|pool, from, cursor, target, preview, append}
+  const [drag, setDrag] = useState(null);
   const [radial, setRadial] = useState(null);
   const pan = useRef(null);
   const pointers = useRef(new Map());
@@ -211,7 +277,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   const snapTarget = useCallback(
     (w, unit) => {
       const k = (view?.w ?? 1600) / Math.max(1, size.w);
-      const R = 34 * k;
+      const R = 38 * k;
       let best = null;
       for (const x of Object.values(s.sites)) {
         const d = Math.hypot(x.pos.x - w.x, x.pos.y - w.y);
@@ -303,7 +369,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     p.moved = true;
     const k = p.view.w / Math.max(1, size.w);
     const kk = Math.max(k, p.view.h / Math.max(1, size.h));
-    setView({ ...p.view, x: p.view.x - dx * kk, y: p.view.y - dy * kk });
+    setView(clampView({ ...p.view, x: p.view.x - dx * kk, y: p.view.y - dy * kk }, geo, 90));
   };
 
   const onUp = (e) => {
@@ -312,7 +378,6 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       const d = drag;
       setDrag(null);
       if (!d.live) {
-        // a click, not a drag → select
         if (d.kind === 'unit') {
           setSel((cur) => (cur === d.unit && !d.append ? null : d.unit));
           sfx.tick();
@@ -340,7 +405,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         if (toSite) issue(u.id, [{ to: toSite }], d.append);
         return;
       }
-      const sc = toScreen(tgt.kind === 'site' ? s.sites[tgt.id].pos.x : s.units[tgt.id].pos.x, tgt.kind === 'site' ? s.sites[tgt.id].pos.y : s.units[tgt.id].pos.y);
+      const tp = tgt.kind === 'site' ? s.sites[tgt.id].pos : s.units[tgt.id].pos;
+      const sc = toScreen(tp.x, tp.y);
       setRadial({ unit: u.id, target: tgt, toSite, ops, at: sc, eta: d.preview ? d.preview.ticks : '—', append: d.append });
       sfx.drop();
       return;
@@ -357,10 +423,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     setSel(unitId);
   };
 
-  const startDeploy = (e, p) => {
+  const startDeploy = (e, item) => {
     e.preventDefault();
+    const p = s.pool.find((x) => x.id === item.id);
+    if (!p) return;
     setDrag({ kind: 'deploy', pool: p, start: { x: e.clientX, y: e.clientY }, live: false });
-    // the reserve card lives outside the svg; listen on window for this drag
   };
   useEffect(() => {
     if (drag?.kind !== 'deploy') return undefined;
@@ -391,6 +458,63 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return () => window.removeEventListener('keydown', onKey);
   }, [pack]);
 
+  // a crisis brings its place into view
+  const crisis = rt.interrupt;
+  const [crisisHover, setCrisisHover] = useState(null);
+  const focus = crisis?.focus && (s.sites[crisis.focus]?.pos ?? s.units[crisis.focus]?.pos);
+  useEffect(() => {
+    if (!focus) return;
+    setView((v) => (v ? clampView({ ...v, x: focus.x - v.w / 2, y: focus.y - v.h * 0.38 }, geo, 90) : v));
+    setSel(null);
+    setRadial(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crisis?.key]);
+
+  // ── the horizon: your share against the rival's, now and ahead ────────
+  const span = Math.min(40, s.duration - s.t);
+  const proj = useCallback(
+    (mutate) => {
+      const out = rt.project(span, mutate);
+      return out.filter((x, i) => i % 2 === 1 || i === out.length - 1).map((x) => ({ t: x.t, a: x.enemyShare, b: x.share }));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [s, span]
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const future = useMemo(() => (span > 0 ? [{ t: s.t, a: s.enemyShare, b: s.share }, ...proj()] : []), [Math.floor(s.t / 3), s.log.length, crisis?.key, span]);
+  const dragDefault = drag?.kind === 'unit' && drag.live && drag.target && drag.ops?.[0];
+  const ghost = useMemo(() => {
+    if (span <= 0) return null;
+    if (crisis && crisisHover) return [{ t: s.t, a: s.enemyShare, b: s.share }, ...proj((st) => applySpatial(pack, st, { type: 'crisis', option: crisisHover }))];
+    if (dragDefault) {
+      const toSite = drag.target.kind === 'site' ? drag.target.id : s.units[drag.target.id]?.at;
+      if (!toSite) return null;
+      return [{ t: s.t, a: s.enemyShare, b: s.share }, ...proj((st) => applySpatial(pack, st, { type: 'order', unit: drag.unit, steps: [{ to: toSite, op: dragDefault.id, target: drag.target.id }] }))];
+    }
+    return null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crisisHover, crisis?.key, dragDefault?.id, drag?.target?.id]);
+  const past = useMemo(() => s.hist.map((h) => ({ t: h.t, a: h.enemy, b: h.share })), [s.hist]);
+  const lead = (pts) => {
+    const g = pts.find((p) => p.t > s.t && p.b < p.a);
+    return g ? `${sideLabel('enemy')} menyalip ${clockLabel(pack.clock, g.t)}` : `${sideLabel('player')} unggul s.d. ${clockLabel(pack.clock, pts.at(-1)?.t ?? s.t)}`;
+  };
+  const horizonStatus = future.length > 1 ? lead(future) : s.share >= s.enemyShare ? `${sideLabel('player')} unggul` : `${sideLabel('enemy')} unggul`;
+  const marks = useMemo(
+    () =>
+      s.script
+        .filter((e) => e.done || (e.lead && s.t >= e.t - e.lead))
+        .map((e) => ({
+          t: e.t,
+          icon: e.kind === 'spawn' ? Swords : e.kind === 'weather' ? CloudRain : e.kind === 'crisis' ? AlertTriangle : e.kind === 'site' ? TrendingUp : FlagIcon,
+          text: e.mark ?? (e.kind === 'spawn' ? 'lawan bertambah' : e.kind === 'weather' ? (e.name ?? 'cuaca').toLowerCase() : e.kind === 'crisis' ? 'krisis' : e.kind === 'site' ? 'nilai berubah' : 'peristiwa'),
+          tone: e.kind === 'crisis' || e.kind === 'spawn' ? 'bad' : e.kind === 'weather' ? 'info' : null,
+          span: e.kind === 'weather' ? e.duration ?? 30 : 0,
+        })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [s.script.map((e) => `${e.done}${e.announced}`).join(''), s.t > 0]
+  );
+
   const views = pack.fog === false ? [] : s.views ?? [];
   const highlight = useMemo(() => {
     if (!drag?.preview?.legs || drag.preview.legs === 'air') return null;
@@ -407,7 +531,6 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   if (intents.length && !lensLegend.includes('threat')) lensLegend.push('threat');
 
   const selectedPlanUnit = sel && s.units[sel]?.side === 'player' ? sel : null;
-  // units standing at a site fan out around it so frames never stack
   const shown = useMemo(() => {
     const at = {};
     const out = [];
@@ -415,74 +538,146 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       if (!visibleUnit(u)) continue;
       if (u.at && !u.leg && !u.airTo && s.sites[u.at]) {
         const k = (at[u.at] = (at[u.at] ?? -1) + 1);
-        // park around the foot of the site; its pennant and label own the top
-        const a = ([115, 65, 155, 25][k % 4] * Math.PI) / 180;
+        const a = ([25, 155, 65, 115][k % 4] * Math.PI) / 180;
         const site = s.sites[u.at];
-        const d = (site.kind === 'slot' ? 16 : 18 + (site.size ?? 1) * 7) + 12;
-        out.push({ ...u, pos: { x: site.pos.x + Math.cos(a) * d, y: site.pos.y + Math.sin(a) * d } });
+        const P = site.kind === 'slot' ? 16 : [16, 18, 24, 32][Math.min(3, site.size ?? 1)] * 1.3;
+        const d = P + 14;
+        out.push({ ...u, pos: { x: site.pos.x + Math.cos(a) * d, y: site.pos.y + Math.sin(a) * d * 0.62 + 4 } });
       } else out.push(u);
     }
     return out;
   }, [s, visibleUnit]);
 
+  // ── instruments ────────────────────────────────────────────────────────
+  const bal = Math.max(0, Math.min(1, 0.5 + (s.share - s.enemyShare) * 0.95));
+  const ahead = s.share >= s.enemyShare;
+  const missionValue = (o) => {
+    if (o.kind === 'share') return pct(s.share);
+    if (o.kind === 'regions') return `${Object.values(s.control).filter((c) => c.owner === 'player').length}/${o.value}`;
+    if (o.kind === 'protect') return o.failed ? 'lepas' : 'aman';
+    if (o.kind === 'hold') return `${Math.round((o.progress ?? 0) * o.sites.length)}/${o.sites.length}`;
+    if (o.kind === 'resource') return `${Math.round(s.res.player)}`;
+    return o.done ? '✓' : '…';
+  };
+  const missions = (s.objectives ?? []).map((o) => ({ id: o.id, label: o.label, ok: !!o.done, failed: !!o.failed, value: missionValue(o) }));
+  const res = Math.round(s.res.player);
+  const tools = [
+    ...s.pool.map((p) => ({
+      id: p.id,
+      icon: glyph(p.glyph),
+      title: p.name,
+      sub: p.used ? 'sudah diturunkan' : s.res.player < (p.cost ?? 0) ? `butuh ${p.cost} ${pack.vocab?.resourceUnit ?? ''}` : `${p.cost ?? 0} ${pack.vocab?.resourceUnit ?? ''} · seret ke titikmu`,
+      kind: 'drag',
+      disabled: p.used || s.res.player < (p.cost ?? 0),
+      accent: 'var(--side-player)',
+    })),
+    { id: 'hint-drag', kind: 'hint', icon: Move, title: `Seret ${pack.vocab?.unit?.toLowerCase() ?? 'unit'} di peta`, sub: 'ke sebuah titik' },
+  ];
+  const ticks = [0, 1 / 3, 2 / 3, 1].map((f) => ({ t: Math.round(f * s.duration), label: clockLabel(pack.clock, Math.round(f * s.duration)) }));
+
   return (
-    <div className="mod-root th-warm h-full w-full flex flex-col min-h-0">
-      {/* ── top bar ── */}
-      <div className="flex-none flex items-center gap-3 sm:gap-5 px-3 sm:px-4 py-2.5 flex-wrap" style={{ borderBottom: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
-        <div className="min-w-0 hidden md:block max-w-[260px]">
-          <div className="mod-cap truncate">{pack.kicker}</div>
-          <div className="text-[14px] font-semibold truncate">{pack.title}</div>
+    <div className={`mod-root th-warm th-game h-full w-full flex flex-col min-h-0 gap-2 overflow-y-auto lg:overflow-visible xp-noscroll ${mode === 'lab' ? 'px-2 sm:px-3 pt-2' : ''}`} style={{ background: 'transparent' }}>
+      {/* ── instruments ── */}
+      <div className="flex-none grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-1.5">
+            <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
+            {mode === 'lab' && (
+              <span className="ml-auto sm:ml-2">
+                <SoundToggle />
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <SunClock cfg={pack.clock} t={s.t} duration={s.duration} night={s.night ?? 0} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} />
+            {/* phones: the needle folds into a tug-of-war bar */}
+            <div className="sm:hidden text-right leading-tight">
+              <div className="xp-mono text-[20px]" style={{ color: ahead ? 'var(--side-player)' : 'var(--side-enemy)' }}>
+                {pct(s.share)}
+              </div>
+              <SplitBar a={s.share} b={s.enemyShare} ca="var(--side-player)" cb="var(--side-enemy)" w={84} />
+              <div className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+                {sideLabel('enemy').toLowerCase()} {pct(s.enemyShare)}
+              </div>
+            </div>
+          </div>
         </div>
-        <Scoreboard pack={pack} s={s} />
-        <div className="flex items-center gap-4 ml-auto">
-          <Resource pack={pack} s={s} />
-          <Clock cfg={pack.clock} t={s.t} duration={s.duration} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} compact={size.w < 520} />
-          <SoundToggle />
+        <div className="hidden sm:flex justify-center">
+          <Gauge
+            pos={bal}
+            value={pct(s.share)}
+            label={pack.vocab?.score ?? 'Kendali'}
+            left={sideLabel('enemy').toUpperCase().slice(0, 12)}
+            right={sideLabel('player').toUpperCase().slice(0, 12)}
+            color={ahead ? 'var(--side-player)' : 'var(--side-enemy)'}
+            bands={[
+              [0, 0.42, 'var(--side-enemy)', 0.55],
+              [0.42, 0.5, '#ffc24b', 0.45],
+              [0.5, 0.58, 'var(--side-player)', 0.3],
+              [0.58, 1, 'var(--side-player)', 0.55],
+            ]}
+            sub={
+              <>
+                <span>
+                  {pack.vocab?.score?.toLowerCase() ?? 'kendali'} {pct(s.share)}
+                </span>
+                <SplitBar a={s.share} b={s.enemyShare} ca="var(--side-player)" cb="var(--side-enemy)" />
+                <span>
+                  {sideLabel('enemy').toLowerCase()} {pct(s.enemyShare)}
+                </span>
+              </>
+            }
+          />
+        </div>
+        <div className="hidden lg:flex flex-col items-end gap-1.5">
+          <Missions items={missions} />
         </div>
       </div>
 
-      {/* ── body ── */}
-      <div className="flex-1 min-h-0 flex">
-        <aside className="hidden xl:flex flex-col gap-5 w-[232px] flex-none p-3 overflow-y-auto mod-scroll" style={{ borderRight: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
-          <LensRail pack={pack} s={s} lens={lens} setLens={setLens} counts={counts} />
-          <Objectives s={s} />
-        </aside>
+      {/* ── field ── */}
+      <div className="flex-1 min-h-[360px] lg:min-h-0 flex gap-3">
+        <div
+          ref={wrap}
+          className={`relative flex-1 min-w-0 min-h-[300px] rounded-[18px] border overflow-hidden ${rt.paused && rt.started ? 'mod-paused' : ''}`}
+          style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : 'var(--xp-line-2)', background: '#1a1814' }}
+        >
+          {view && <LandCanvas land={geo.land} tf={tf} night={s.night ?? 0} />}
+          {view && (
+            <svg
+              ref={svg}
+              className={`th-map absolute inset-0 w-full h-full ${pan.current?.moved ? 'is-panning' : ''}`}
+              viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
+              preserveAspectRatio="xMidYMid meet"
+              onPointerDown={onBgDown}
+              onPointerMove={(e) => drag?.kind !== 'deploy' && onMove(e)}
+              onPointerUp={(e) => drag?.kind !== 'deploy' && onUp(e)}
+              onPointerCancel={(e) => drag?.kind !== 'deploy' && onUp(e)}
+              role="application"
+              aria-label={`Peta ${pack.title}. Seret unit ke sebuah titik untuk memberi perintah.`}
+            >
+              <Defs uid={uid} />
+              <clipPath id={`${uid}-clip`}>
+                <rect x="0" y="0" width={geo.W} height={geo.H} />
+              </clipPath>
+              <g clipPath={`url(#${uid}-clip)`}>
+                <WaterLife geo={geo} night={s.night ?? 0} />
+                <HexGrid board={board} night={s.night ?? 0} />
+                <Territory board={board} own={own} flips={flips} uid={uid} night={s.night ?? 0} hoverRegion={hover && s.sites[hover]?.region} />
+              </g>
+              <Roads geo={geo} highlight={highlight} night={s.night ?? 0} />
+              <LandLabels geo={geo} pack={pack} uid={uid} />
+              <RegionLabels pack={pack} geo={geo} control={s.control} zoom={zoom} sideLabel={sideLabel} />
+              {pack.fog !== false && <Fog geo={geo} views={views} uid={uid} night={s.night} />}
+              <Weather w={s.weather} uid={uid} />
+              <Links pack={pack} s={s} links={previewLinks} uid={uid} names={pack.linkNames ?? {}} preview />
+              <Links pack={pack} s={s} links={shownLinks} uid={uid} names={pack.linkNames ?? {}} focus={!!sel} />
+              <Intents pack={pack} s={s} items={intents} uid={uid} />
+              <Plans pack={pack} s={s} selected={selectedPlanUnit} uid={uid} onChipDown={(e, id) => startUnitDrag(e, id, true)} />
+              {drag?.kind === 'unit' && drag.live && <DragPreview preview={drag.preview} cursor={drag.cursor} from={drag.from ?? s.units[drag.unit]?.pos} ok={drag.ops?.length > 0} />}
 
-        <div className="relative flex-1 min-w-0 min-h-0 flex flex-col">
-          <div className="xl:hidden flex-none px-2 pt-2" style={{ background: 'var(--th-bg)' }}>
-            <LensRail pack={pack} s={s} lens={lens} setLens={setLens} counts={counts} vertical={false} />
-          </div>
-          <div ref={wrap} className="relative flex-1 min-h-[320px] overflow-hidden">
-            {view && (
-              <svg
-                ref={svg}
-                className={`th-map absolute inset-0 w-full h-full ${pan.current?.moved ? 'is-panning' : ''}`}
-                viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
-                preserveAspectRatio="xMidYMid meet"
-                onPointerDown={onBgDown}
-                onPointerMove={(e) => drag?.kind !== 'deploy' && onMove(e)}
-                onPointerUp={(e) => drag?.kind !== 'deploy' && onUp(e)}
-                onPointerCancel={(e) => drag?.kind !== 'deploy' && onUp(e)}
-                role="application"
-                aria-label={`Peta ${pack.title}. Seret unit ke sebuah titik untuk memberi perintah.`}
-              >
-                <Defs uid={uid} />
-                <LandSheet geo={geo} uid={uid} pack={pack} />
-                <Areas geo={geo} control={s.control} uid={uid} lens={lens} hoverRegion={hover && s.sites[hover]?.region} />
-                <Roads geo={geo} highlight={highlight} />
-                <Night geo={geo} night={s.night} />
-                <RegionLabels pack={pack} geo={geo} control={s.control} zoom={zoom} />
-                <SheetFrame geo={geo} pack={pack} />
-                {pack.fog !== false && <Fog geo={geo} views={views} uid={uid} night={s.night} />}
-                <Weather w={s.weather} uid={uid} />
-                <Links pack={pack} s={s} links={previewLinks} uid={uid} names={pack.linkNames ?? {}} preview />
-                <Links pack={pack} s={s} links={shownLinks} uid={uid} names={pack.linkNames ?? {}} focus={!!sel} />
-                <Intents pack={pack} s={s} items={intents} uid={uid} />
-                <Plans pack={pack} s={s} selected={selectedPlanUnit} uid={uid} onChipDown={(e, id) => startUnitDrag(e, id, true)} />
-                {drag?.kind === 'unit' && drag.live && <DragPreview preview={drag.preview} cursor={drag.cursor} from={drag.from ?? s.units[drag.unit]?.pos} ok={drag.ops?.length > 0} />}
-
-                {/* sites */}
-                {Object.values(s.sites).map((x) => {
+              {Object.values(s.sites)
+                .sort((a, b) => a.pos.y - b.pos.y)
+                .map((x) => {
                   const isSel = sel === x.id;
                   const isNear = near.has(x.id);
                   const dragTarget = drag?.live && drag.target?.id === x.id;
@@ -499,7 +694,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                       hovered={hover === x.id}
                       target={dragTarget || deployOk}
                       dim={!!sel && !isSel && !isNear}
-                      label={isSel || hover === x.id || isNear || (x.size ?? 0) >= 2 || zoom > 1.3 || dragTarget}
+                      label={isSel || hover === x.id || isNear || (x.size ?? 0) >= 2 || !!x.owner || zoom > 1.25 || dragTarget || x.kind === 'slot'}
                       onDown={(e) => {
                         e.stopPropagation();
                         setSel((cur) => (cur === x.id ? null : x.id));
@@ -510,136 +705,250 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                     />
                   );
                 })}
-                {/* contacts that slipped out of sensor range */}
-                {Object.entries(s.seen).map(([id, seen]) => {
-                  const u = s.units[id];
-                  if (!u || u.dead || visibleUnit(u) || s.t - seen.t > 30) return null;
-                  return <GhostContact key={`g${id}`} id={id} seen={seen} t={s.t} name={u.name} zoomK={zoomK} />;
-                })}
-                {/* units */}
-                {shown.map((u) => (
-                    <UnitMark
-                      key={u.id}
-                      u={u}
-                      t={s.t}
-                      night={s.night}
-                      zoomK={zoomK}
-                      selected={sel === u.id}
-                      hovered={hover === u.id}
-                      target={drag?.live && drag.target?.id === u.id}
-                      dim={!!sel && sel !== u.id && !near.has(u.id)}
-                      label={u.side !== 'npc' && (sel === u.id || hover === u.id || near.has(u.id) || zoom > 1.5 || (u.side === 'player' && (u.leg || u.airTo || !u.at)))}
-                      draggable={u.side === 'player'}
-                      onDown={(e) => startUnitDrag(e, u.id)}
-                      onEnter={enter(u.id)}
-                      onLeave={leave}
-                    />
-                  ))}
-                <Bursts items={bursts} />
-                <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-vignette)`} pointerEvents="none" />
-              </svg>
-            )}
+              {Object.entries(s.seen).map(([id, seen]) => {
+                const u = s.units[id];
+                if (!u || u.dead || visibleUnit(u) || s.t - seen.t > 30) return null;
+                return <GhostContact key={`g${id}`} id={id} seen={seen} t={s.t} name={u.name} zoomK={zoomK} />;
+              })}
+              {shown.map((u) => (
+                <UnitMark
+                  key={u.id}
+                  u={u}
+                  t={s.t}
+                  night={s.night}
+                  zoomK={zoomK}
+                  selected={sel === u.id}
+                  hovered={hover === u.id}
+                  target={drag?.live && drag.target?.id === u.id}
+                  dim={!!sel && sel !== u.id && !near.has(u.id)}
+                  label={u.side !== 'npc' && (sel === u.id || hover === u.id || near.has(u.id) || zoom > 1.5 || (u.side === 'player' && (u.leg || u.airTo || !u.at)))}
+                  draggable={u.side === 'player'}
+                  onDown={(e) => startUnitDrag(e, u.id)}
+                  onEnter={enter(u.id)}
+                  onLeave={leave}
+                />
+              ))}
+              <Bursts items={bursts} />
+              {pops.map((p) => (
+                <g key={p.id} transform={`translate(${p.x},${p.y})`} pointerEvents="none">
+                  <text className="wm-rise" textAnchor="middle" fontSize="15" fontWeight="800" fill={p.color} stroke="#14110c" strokeWidth="3.6" paintOrder="stroke">
+                    {p.text}
+                  </text>
+                </g>
+              ))}
+              {focus && (
+                <g pointerEvents="none">
+                  <mask id={`${uid}-spot`}>
+                    <rect x={view.x - 10} y={view.y - 10} width={view.w + 20} height={view.h + 20} fill="white" />
+                    <circle cx={focus.x} cy={focus.y} r="95" fill="black" />
+                  </mask>
+                  <rect x={view.x - 10} y={view.y - 10} width={view.w + 20} height={view.h + 20} fill="rgba(6,6,6,0.5)" mask={`url(#${uid}-spot)`} />
+                  <circle cx={focus.x} cy={focus.y} r="95" fill="none" stroke="#ff5b1f" strokeWidth="2.4" className="xp-breathe" />
+                </g>
+              )}
+              <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-vignette)`} pointerEvents="none" />
+            </svg>
+          )}
 
-            {/* drag chip: ETA + forecast follows the finger */}
-            {drag?.live && drag.screen && wrap.current && (
-              <DragChip drag={drag} s={s} pack={pack} box={wrap.current.getBoundingClientRect()} />
-            )}
+          {/* lens bar: relations appear only when asked for */}
+          <LensBar pack={pack} lens={lens} setLens={setLens} counts={counts} />
 
+          {drag?.live && drag.screen && wrap.current && <DragChip drag={drag} s={s} pack={pack} box={wrap.current.getBoundingClientRect()} />}
+
+          {lensLegend.length > 0 && (
             <div className="absolute left-2 bottom-2 z-10 hidden sm:block pointer-events-none">
-              <Legend pack={pack} types={lensLegend} roads={!sel && !lens} />
+              <Legend pack={pack} types={lensLegend} roads={false} />
             </div>
-            <div className="absolute right-2 bottom-2 z-10 flex flex-col gap-1">
-              <button className="mod-icon" onClick={() => zoomBy(1 / 1.25)} aria-label="Perbesar">
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-              <button className="mod-icon" onClick={() => zoomBy(1.25)} aria-label="Perkecil">
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <button className="mod-icon" onClick={() => fit(true)} aria-label="Tampilkan seluruh peta">
-                <Maximize2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
+          )}
+          <div className="absolute right-2 bottom-2 z-10 flex flex-col gap-1">
+            <button className="mod-icon" onClick={() => zoomBy(1 / 1.25)} aria-label="Perbesar">
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+            <button className="mod-icon" onClick={() => zoomBy(1.25)} aria-label="Perkecil">
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <button className="mod-icon" onClick={() => fit(true)} aria-label="Tampilkan seluruh peta">
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
 
-            {radial && (
-              <OpRadial
-                at={radial.at}
-                ops={radial.ops}
-                eta={typeof radial.eta === 'number' ? `${radial.eta} langkah` : radial.eta}
-                title={`${s.units[radial.unit]?.name} → ${s.sites[radial.target.id]?.name ?? s.units[radial.target.id]?.name}`}
-                onPick={(o) => {
-                  issue(radial.unit, [radial.target.kind === 'site' ? { to: radial.toSite, op: o.id, target: radial.target.id } : { to: radial.toSite, op: o.id, target: radial.target.id }], radial.append);
-                  setRadial(null);
+          {radial && (
+            <OpRadial
+              at={radial.at}
+              ops={radial.ops}
+              eta={typeof radial.eta === 'number' ? `${radial.eta} langkah` : radial.eta}
+              title={`${s.units[radial.unit]?.name} → ${s.sites[radial.target.id]?.name ?? s.units[radial.target.id]?.name}`}
+              onPick={(o) => {
+                issue(radial.unit, [{ to: radial.toSite, op: o.id, target: radial.target.id }], radial.append);
+                setRadial(null);
+              }}
+              onMoveOnly={() => {
+                if (radial.toSite) issue(radial.unit, [{ to: radial.toSite }], radial.append);
+                setRadial(null);
+              }}
+              onClose={() => setRadial(null)}
+            />
+          )}
+
+          {/* selection card: what this is, what it is tied to, what you can tell it */}
+          <AnimatePresence>
+            {sel && (s.sites[sel] || s.units[sel]) && !radial && !drag?.live && !crisis && (
+              <SelectionCard key={sel} at={(() => {
+                const p = s.sites[sel]?.pos ?? shown.find((u) => u.id === sel)?.pos ?? s.units[sel]?.pos;
+                return toScreen(p.x, p.y);
+              })()} size={size} onClose={() => setSel(null)}>
+                <Inspector pack={pack} s={s} sel={sel} related={related} hoverType={hoverType} setHoverType={setHoverType} onClose={() => setSel(null)} onDoctrine={(id, rule) => rt.act({ type: 'doctrine', unit: id, rule })} onCancel={(id) => rt.act({ type: 'cancel', unit: id })} />
+              </SelectionCard>
+            )}
+          </AnimatePresence>
+
+          <Notice notice={crisis ? null : rt.notice} paused={rt.paused} onResume={rt.togglePause} onClose={rt.clearNotice} />
+          {rt.started && rt.paused && !rt.notice && !crisis && !s.ended && (
+            <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 pointer-events-none">
+              <PausedBadge inline />
+            </div>
+          )}
+          <StampToast stamp={stamp} />
+          <AnimatePresence>
+            {crisis && !s.ended && (
+              <Crisis
+                key={crisis.key}
+                it={{ ...crisis, options: crisis.options.map(optionView) }}
+                onHover={setCrisisHover}
+                onChoose={(id) => {
+                  setCrisisHover(null);
+                  rt.choose(id);
                 }}
-                onMoveOnly={() => {
-                  if (radial.toSite) issue(radial.unit, [{ to: radial.toSite }], radial.append);
-                  setRadial(null);
-                }}
-                onClose={() => setRadial(null)}
               />
             )}
-
-            <Notice notice={rt.notice} paused={rt.paused} onResume={rt.togglePause} onClose={rt.clearNotice} />
-            <StampToast stamp={stamp} />
+          </AnimatePresence>
+          <AnimatePresence>
             {!rt.started && (
-              <Briefing
-                kicker={pack.kicker}
-                title={pack.title}
-                brief={pack.brief}
-                gestures={[
-                  { verb: 'Seret unitmu', how: 'ke sebuah titik. Rute menempel ke jalan, lengkap dengan perkiraan tiba dan ruas berbahaya.' },
-                  { verb: 'Lepaskan', how: 'untuk memilih operasi — pilihan teratas sudah disiapkan. Tarik dari angka di ujung rute untuk menambah langkah.' },
-                  { verb: 'Pilih lensa atau klik apa pun', how: 'untuk melihat relasinya saja. Peta tetap bersih sampai kamu bertanya.' },
+              <Coach
+                key="coach"
+                kicker={pack.kicker ?? 'Dunia dijeda'}
+                dispatch={pack.brief}
+                tips={[
+                  { k: 'Wilayah', v: `Warna heksagon = siapa memegang ${pack.vocab?.region?.toLowerCase() ?? 'wilayah'} itu. Jarum di atas peta menunjukkan siapa unggul.` },
+                  { k: 'Seret', v: `Seret ${pack.vocab?.unit?.toLowerCase() ?? 'unit'}mu ke sebuah titik. Rute menempel ke jalan; lepas untuk memilih operasi.` },
+                  { k: 'Lensa', v: 'Peta tetap bersih. Pilih lensa di pojok kiri atas, atau ketuk sesuatu, untuk melihat relasinya saja.' },
+                  { k: 'Cakrawala', v: 'Di bawah peta: ramalan pangsa. Arsir merah = lawan akan menyalip. Garis biru = akibat perintah yang sedang kamu timbang.' },
                 ]}
+                note="Medan ikut bermain: tanjakan memperlambat, hutan menyamarkan, punggung bukit menghalangi pandangan."
                 onStart={rt.start}
               />
             )}
+          </AnimatePresence>
+          <AnimatePresence>
             {summary && (
-              <EndCard
-                title={`${pack.vocab?.score ?? 'Kendali'} akhir`}
-                verdict={summary.share >= summary.enemyShare ? `${pack.sides?.player?.label ?? 'Kita'} memegang papan.` : `${pack.sides?.enemy?.label ?? 'Lawan'} memegang papan.`}
+              <Verdict
+                key="end"
+                kicker={`${clockLabel(pack.clock, s.t)} · ${pack.vocab?.score ?? 'Kendali'} akhir`}
+                title={summary.share >= summary.enemyShare ? `${sideLabel('player')} memegang papan.` : `${sideLabel('enemy')} memegang papan.`}
                 tone={summary.share >= summary.enemyShare ? 'good' : 'bad'}
                 rows={[
-                  { label: pack.vocab?.score ?? 'Kendali', value: `${Math.round(summary.share * 100)}%`, tone: summary.share >= summary.enemyShare ? 'good' : 'bad' },
-                  { label: pack.sides?.enemy?.label ?? 'Lawan', value: `${Math.round(summary.enemyShare * 100)}%` },
-                  { label: 'Titik dimiliki', value: summary.sites },
-                  { label: pack.vocab?.resource ?? 'Sumber daya', value: Math.round(summary.resource) },
+                  { label: pack.vocab?.score ?? 'Kendali', value: pct(summary.share), tone: summary.share >= summary.enemyShare ? 'good' : 'bad' },
+                  { label: sideLabel('enemy'), value: pct(summary.enemyShare) },
+                  { label: `${pack.vocab?.site ?? 'Titik'} dipegang`, value: summary.sites },
                 ]}
                 objectives={summary.objectives}
                 onCommit={onComplete ? () => onComplete(outputOfSpatial(pack, s)) : undefined}
-                commitLabel={mode === 'arena' ? 'Tahan untuk kembali ke meja' : 'Tahan untuk menyimpan hasil'}
+                commitLabel={mode === 'arena' ? 'Lihat akibatnya' : 'Simpan hasil'}
                 onReplay={onReplay}
               />
             )}
-          </div>
-
-          {/* mobile inspector sheet */}
-          {sel && (s.sites[sel] || s.units[sel]) && (
-            <div className="lg:hidden flex-none max-h-[46%] overflow-y-auto mod-scroll p-3" style={{ borderTop: '1px solid var(--th-edge-2)', background: 'var(--th-panel)' }}>
-              <Inspector pack={pack} s={s} sel={sel} related={related} hoverType={hoverType} setHoverType={setHoverType} onClose={() => setSel(null)} onDoctrine={(id, rule) => rt.act({ type: 'doctrine', unit: id, rule })} onCancel={(id) => rt.act({ type: 'cancel', unit: id })} />
-            </div>
-          )}
+          </AnimatePresence>
         </div>
 
-        <aside className="hidden lg:block w-[300px] flex-none p-3 overflow-y-auto mod-scroll" style={{ borderLeft: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
-          {sel && (s.sites[sel] || s.units[sel]) ? (
-            <Inspector pack={pack} s={s} sel={sel} related={related} hoverType={hoverType} setHoverType={setHoverType} onClose={() => setSel(null)} onDoctrine={(id, rule) => rt.act({ type: 'doctrine', unit: id, rule })} onCancel={(id) => rt.act({ type: 'cancel', unit: id })} />
-          ) : (
-            <>
-              <div className="xl:hidden mb-4">
-                <Objectives s={s} />
-              </div>
-              <IntelLog pack={pack} items={log.slice(0, 18)} />
-            </>
-          )}
-        </aside>
+        {mode === 'lab' && (
+          <aside className="hidden xl:block w-[260px] flex-none overflow-y-auto mod-scroll pr-1">
+            <IntelLog pack={pack} items={log.slice(0, 18)} />
+          </aside>
+        )}
       </div>
 
-      {/* ── bottom: time + reserve ── */}
-      <div className="flex-none flex items-center gap-4 px-3 sm:px-4 py-2" style={{ borderTop: '1px solid var(--th-edge)', background: 'var(--th-panel)' }}>
-        <TimeStrip pack={pack} s={s} />
-        <Reserve pack={pack} s={s} onDragStart={startDeploy} />
+      {/* ── resource, reinforcements, horizon ── */}
+      <div className="flex-none grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 items-end pb-6">
+        <div className="flex items-stretch gap-2 min-w-0">
+          <div className="flex items-center gap-2 pl-2.5 pr-3 rounded-[12px] border shrink-0" style={{ borderColor: 'var(--xp-line-2)' }} title={pack.vocab?.resource ?? 'Sumber daya'}>
+            <Coins className="h-4 w-4" style={{ color: '#ffc24b' }} />
+            <span className="leading-tight">
+              <span className="block xp-kicker">{pack.vocab?.resource ?? 'Sumber daya'}</span>
+              <span className="block xp-mono text-[15px]">
+                {res}
+                <span className="text-[10px] ml-1" style={{ color: 'var(--xp-ink-3)' }}>
+                  {pack.vocab?.resourceUnit ?? ''}
+                </span>
+              </span>
+            </span>
+          </div>
+          <Toolbox items={tools} onDragStart={startDeploy} />
+        </div>
+        <div className="h-[78px] min-w-0">
+          <Horizon
+            t={s.t}
+            duration={s.duration}
+            past={past}
+            future={future}
+            ghost={ghost}
+            ticks={ticks}
+            marks={marks}
+            legend={{ a: sideLabel('enemy').toLowerCase(), b: sideLabel('player').toLowerCase() }}
+            status={horizonStatus}
+            statusTone={(future.length > 1 ? future.some((p) => p.t > s.t && p.b < p.a) : !ahead) ? 'bad' : 'good'}
+            ghostStatus={ghost ? `Jika diperintahkan: ${lead(ghost).toLowerCase()}` : null}
+          />
+        </div>
       </div>
     </div>
+  );
+}
+
+/** The lens bar: one question per chip; the map stays clean until you ask. */
+function LensBar({ pack, lens, setLens, counts }) {
+  const list = pack.lenses ?? [];
+  const cur = list.find((l) => l.type === lens);
+  return (
+    <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-16px)]" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex items-center gap-1 rounded-full p-1 overflow-x-auto mod-scroll" role="toolbar" aria-label="Lensa relasi" style={{ background: 'rgba(14,14,13,0.82)', border: '1px solid var(--xp-line-2)', backdropFilter: 'blur(4px)' }}>
+        <button className="mod-chip h-7" aria-pressed={!lens} onClick={() => setLens(null)} title="Peta bersih: wilayah, jalan, unit">
+          <Layers className="h-3 w-3" /> Peta
+        </button>
+        {list.map((l) => (
+          <button key={l.id} className="mod-chip h-7" aria-pressed={lens === l.type} onClick={() => setLens(lens === l.type ? null : l.type)} title={l.question}>
+            <span className="h-2 w-2 rounded-full" style={{ background: LINK_C[l.type] }} />
+            {l.label}
+            {counts[l.type] ? (
+              <span className="mod-mono text-[9.5px] opacity-70">{counts[l.type]}</span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+      {cur && (
+        <div className="mt-1 ml-2 inline-block rounded-full px-2.5 py-1 text-[11px]" style={{ background: 'rgba(14,14,13,0.82)', color: LINK_C[cur.type] }}>
+          {cur.question}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A floating card next to the thing you touched (bottom sheet on phones). */
+function SelectionCard({ at, size, onClose, children }) {
+  const narrow = size.w < 640;
+  const left = at.x > size.w - 340 ? Math.max(8, at.x - 330) : Math.min(size.w - 316, at.x + 34);
+  const top = Math.max(52, Math.min(size.h - 360, at.y - 120));
+  return (
+    <motion.div
+      className={`absolute z-20 rounded-[14px] border shadow-2xl overflow-y-auto mod-scroll ${narrow ? 'left-2 right-2 bottom-2 max-h-[52%]' : 'w-[300px] max-h-[min(440px,80%)]'}`}
+      style={{ ...(narrow ? {} : { left, top }), background: 'rgba(14,14,13,0.96)', borderColor: 'var(--xp-line-2)' }}
+      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 6 }}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <div className="p-3">{children}</div>
+    </motion.div>
   );
 }
 
@@ -650,21 +959,22 @@ function DragChip({ drag, s, pack, box }) {
   const name = drag.target ? s.sites[drag.target.id]?.name ?? s.units[drag.target.id]?.name : null;
   if (drag.kind === 'deploy') {
     const I = glyph(drag.pool.glyph);
+    const ok = drag.target && s.sites[drag.target.id]?.owner === 'player';
     return (
       <div className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-[130%]" style={{ left: x, top: y }}>
-        <div className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] shadow-xl" style={{ background: 'var(--th-panel)', border: `1px solid ${drag.target && s.sites[drag.target.id]?.owner === 'player' ? 'var(--target)' : 'var(--th-edge-2)'}` }}>
-          <I className="h-4 w-4" style={{ color: 'var(--side-player)' }} />
-          {drag.target && s.sites[drag.target.id]?.owner === 'player' ? `Turunkan di ${name}` : 'Seret ke titik milikmu (berbingkai emas)'}
+        <div className="xp-paper flex items-center gap-2 px-2.5 py-1.5 text-[12px] font-bold shadow-xl" style={{ outline: ok ? '2px solid var(--target)' : 'none' }}>
+          <I className="relative z-[1] h-4 w-4" />
+          <span className="relative z-[1]">{ok ? `Turunkan di ${name}` : 'Lepas di titik milikmu'}</span>
         </div>
       </div>
     );
   }
   return (
     <div className="absolute z-20 pointer-events-none" style={{ left: x + 16, top: y + 16 }}>
-      <div className="rounded-lg px-2.5 py-1.5 text-[12px] shadow-xl max-w-[220px]" style={{ background: 'var(--th-panel)', border: `1px solid ${drag.target ? 'var(--target)' : 'var(--th-edge-2)'}` }}>
+      <div className="rounded-lg px-2.5 py-1.5 text-[12px] shadow-xl max-w-[230px]" style={{ background: 'rgba(14,14,13,0.95)', border: `1px solid ${drag.target ? 'var(--target)' : 'var(--xp-line-2)'}` }}>
         {drag.target ? (
           <>
-            <div className="font-medium truncate">{name}</div>
+            <div className="font-semibold truncate">{name}</div>
             <div className="mod-mono text-[10.5px] mt-0.5" style={{ color: 'var(--th-text-2)' }}>
               {drag.preview ? `tiba ±${drag.preview.ticks} langkah` : 'tidak ada jalur'}
               {drag.preview?.segments?.some((g) => g.risky.some(Boolean)) && <span style={{ color: 'var(--ln-threat)' }}> · lewat zona lawan</span>}

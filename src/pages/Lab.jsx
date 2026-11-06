@@ -13,9 +13,10 @@ const MODULES = {
     label: 'Spatial Interaction',
     name: 'Papan Teater',
     platform: [
-      'Geografi prosedural: garis pantai, relief, batas wilayah, jalan, jejak kota',
-      'Wilayah sebagai papan skor (kendali per pihak, diperebutkan = arsir)',
-      'Simbol: bentuk bingkai = pihak, warna = pihak, glyph dari set resmi',
+      'Peta game yang dilukis dari geografi abstrak: bioma, pesisir, sungai, hutan, gunung, jalan A* + jembatan',
+      'Wilayah sebagai papan heks (warna = pemegang, perebutan mewarnai heks, batas pemegang berpendar)',
+      'Bangunan 3/4 per skin, bendera pihak, papan nama + bar kekuatan; token unit; bentuk = pihak, glyph dari set resmi',
+      'Cangkang live: jam matahari, jarum tarik-tambang, misi, kartu krem, cakrawala dengan bayangan perintah, dok krisis',
       'Lima jenis relasi + aturan tampil (lensa, pilih = relasinya saja, hover = pratinjau)',
       'Gestur: seret unit → rute menempel jalan + ETA + ruas berbahaya → lepas → ≤4 operasi',
       'Rencana berlapis, cadangan (deploy), doktrin KETIKA/LAKUKAN/PADA',
@@ -28,7 +29,8 @@ const MODULES = {
       'Jaringan jalur dan jenisnya (jalan, tol, laut, udara)',
       'Daftar operasi: label, ikon, arketipe engine, biaya, durasi, peluang',
       'Nama tiap jenis relasi + pertanyaan tiap lensa',
-      'Perilaku lawan/NPC, skrip dunia (dengan waktu peringatan), sasaran',
+      'Perilaku lawan/NPC, skrip dunia (dengan waktu peringatan), sasaran, kalimat misi',
+      'Krisis: pertanyaan + pilihan yang tersusun dari aksi modul dan efek skrip',
     ],
   },
   pipe: {

@@ -116,7 +116,7 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
             {isOps && showScreen && world.screen && (
               <motion.div key={`ops-${screenId}`} className="flex-1 min-h-0 flex flex-col pb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 {phase === 'deciding' ? (
-                  <div className="flex-1 h-[min(860px,calc(100dvh-150px))] min-h-[600px]">
+                  <div className="flex-1 h-[max(660px,calc(100dvh-170px))] max-h-[980px]">
                     <LiveModule
                       module={roles.ops[0]}
                       prev={opsPrev}
@@ -183,12 +183,11 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
             </div>
           </main>
 
-          {!(isOps && showScreen) && (
-            <aside className="xp-side xp-rail-dim pt-1 min-h-0" data-hot={deciding && !!forecast}>
-              <Stakeholders people={world.stakeholders} forecast={deciding ? forecast : null} />
-              <Feed feed={world.feed} />
-            </aside>
-          )}
+          {/* people and news stay beside the live world too: they react to what you do in it */}
+          <aside className="xp-side xp-rail-dim pt-1 min-h-0" data-hot={deciding && !!forecast}>
+            <Stakeholders people={world.stakeholders} forecast={deciding ? forecast : null} />
+            <Feed feed={world.feed} />
+          </aside>
         </div>
       </div>
 
