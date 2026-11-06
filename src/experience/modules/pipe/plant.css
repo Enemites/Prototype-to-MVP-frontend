@@ -1,0 +1,9 @@
+/* PLATFORM · Plant diorama motion (pipe module only). */
+@keyframes pl-scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(44px); } }
+.pl-scan { animation: pl-scan 1.6s ease-in-out infinite; }
+@keyframes pl-ripple { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+.pl-ripple { transform-box: fill-box; transform-origin: center; animation: pl-ripple 1s ease-out forwards; }
+.mod-paused .pl-scan { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .pl-scan { animation: none !important; }
+}

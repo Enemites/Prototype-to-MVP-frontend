@@ -7,12 +7,14 @@ import Profile from './pages/Profile.jsx';
 import Leaderboard from './pages/Leaderboard.jsx';
 import Calibration from './pages/Calibration.jsx';
 import Login from './pages/Login.jsx';
+import Lab from './pages/Lab.jsx';
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Layout currentPageName="Home"><Home /></Layout>} />
-      <Route path="/arena" element={<Layout currentPageName="Arena"><Arena /></Layout>} />
+      <Route path="/" element={<Home />} />
+      <Route path="/arena" element={<Arena />} />
+      <Route path="/lab" element={<Lab />} />
       <Route path="/profile" element={<Layout currentPageName="Profile"><Profile /></Layout>} />
       <Route path="/leaderboard" element={<Layout currentPageName="Leaderboard"><Leaderboard /></Layout>} />
       <Route path="/login" element={<Login />} />

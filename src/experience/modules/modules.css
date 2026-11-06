@@ -1,0 +1,254 @@
+/* =====================================================================
+   PLATFORM · instruments for live interaction modules
+   Two surfaces, one family:
+     .th-*  Theatre (spatial) — a quiet dark operating picture.
+            Colour belongs to the data: sides, relations, change.
+     .pl-*  Plant (pipe) — a schematic that is grey when healthy;
+            colour appears only for flow types and for trouble.
+   Fonts come from the experience system (Archivo / IBM Plex Mono).
+   ===================================================================== */
+
+.mod-root {
+  --th-bg: #0b0e12;
+  --th-panel: #111418;
+  --th-panel-2: #161a1f;
+  --th-panel-3: #1c2127;
+  --th-edge: #262c34;
+  --th-edge-2: #383e47;
+  --th-text: #d3d8de;
+  --th-text-2: #abb3bf;
+  --th-text-3: #738091;
+  --th-text-4: #4f5967;
+
+  --th-sea: #0a1016;
+  --th-land: #1a2028;
+  --th-relief: #232a33;
+  --th-coast: #46525e;
+  --th-border: #4a5562;
+  --th-road: #6b7485;
+  --th-road-minor: #3a414b;
+
+  /* sides — frame shape always repeats the colour (colour-blind safe) */
+  --side-player: #4c90f0;
+  --side-enemy: #e76a6e;
+  --side-npc: #32a467;
+  --side-unknown: #f0b726;
+  --side-free: #8a929c;
+
+  /* relation types — deliberately off the side colours */
+  --ln-supply: #dce0e5;
+  --ln-influence: #bd6bbd;
+  --ln-threat: #ec9a3c;
+  --ln-alliance: #13c9ba;
+  --ln-intel: #b6d94c;
+
+  --sel: #68c1ee;
+  --target: #f0b726;
+  --good: #62ffb6;
+  --bad: #ff5b1f;
+  --warn: #ffc24b;
+  --ghost: #8fb3ff;
+
+  position: relative;
+  color: var(--th-text);
+  font-family: var(--xp-sans, 'Archivo', system-ui, sans-serif);
+  background: var(--th-bg);
+}
+
+.mod-mono {
+  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-cap {
+  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--th-text-3);
+}
+
+.mod-panel {
+  background: var(--th-panel);
+  border: 1px solid var(--th-edge);
+}
+
+.mod-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--th-edge-2);
+  background: var(--th-panel-2);
+  color: var(--th-text);
+  font-size: 12px;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.mod-btn:hover { border-color: var(--th-text-3); background: var(--th-panel-3); }
+.mod-btn:focus-visible, .mod-chip:focus-visible, .mod-icon:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+.mod-btn[disabled] { opacity: 0.4; pointer-events: none; }
+.mod-btn-primary { background: var(--th-text); color: var(--th-bg); border-color: var(--th-text); font-weight: 600; }
+.mod-btn-primary:hover { background: #fff; color: var(--th-bg); }
+
+.mod-icon {
+  display: inline-grid;
+  place-items: center;
+  height: 28px;
+  width: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--th-edge-2);
+  background: var(--th-panel-2);
+  color: var(--th-text-2);
+}
+.mod-icon:hover { color: var(--th-text); border-color: var(--th-text-3); }
+
+.mod-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--th-edge-2);
+  color: var(--th-text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  background: transparent;
+}
+.mod-chip[aria-pressed='true'] { color: var(--th-bg); background: var(--th-text); border-color: var(--th-text); }
+
+.mod-scroll { scrollbar-width: thin; scrollbar-color: var(--th-edge-2) transparent; }
+
+/* ── Theatre map ─────────────────────────────────────────────────────── */
+.th-map { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.th-map.is-panning { cursor: grabbing; }
+.th-map .th-hit { cursor: pointer; }
+.th-map .th-drag { cursor: grab; }
+
+@keyframes th-dash { to { stroke-dashoffset: -24; } }
+@keyframes th-dash-slow { to { stroke-dashoffset: -40; } }
+@keyframes th-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes th-ping { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes th-spin { to { transform: rotate(360deg); } }
+@keyframes th-sweep { to { transform: rotate(360deg); } }
+@keyframes th-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.th-flow { animation: th-dash 1.1s linear infinite; }
+.th-flow-slow { animation: th-dash-slow 2.4s linear infinite; }
+.th-pulse { animation: th-pulse 1.4s ease-in-out infinite; }
+.th-ping { animation: th-ping 1.2s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+.th-spin { animation: th-spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
+.th-sweep { animation: th-sweep 4s linear infinite; transform-box: view-box; }
+
+@keyframes th-rain { from { transform: translate(2px, -10px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-4px, 12px); opacity: 0; } }
+.th-rain { animation: th-rain 0.7s linear infinite; }
+
+/* Theatre in the warm "situation table" register: graphite panels, bone ink,
+   an illustrated sheet. Side and relation colours are re-tuned for a warm
+   map so they never sink into the terrain. */
+.th-warm {
+  --th-bg: #0d0d0c;
+  --th-panel: #141413;
+  --th-panel-2: #1b1a18;
+  --th-panel-3: #24221f;
+  --th-edge: #2a2824;
+  --th-edge-2: #3b3833;
+  --th-text: #ede8dd;
+  --th-text-2: rgba(237, 232, 221, 0.74);
+  --th-text-3: rgba(237, 232, 221, 0.5);
+  --th-text-4: rgba(237, 232, 221, 0.3);
+  --side-player: #8fb3ff;
+  --side-enemy: #ff6a3d;
+  --side-npc: #c5b3ff;
+  --side-free: #d8c9a9;
+  --ln-supply: #f4ecd8;
+  --ln-influence: #f29ad8;
+  --ln-threat: #ffc24b;
+  --ln-alliance: #62ffb6;
+  --ln-intel: #8de0ff;
+  --sel: #ffffff;
+  --target: #ffe08a;
+}
+
+/* Theatre on the painted game map: saturated holders and relations that
+   stay legible over grass, forest and water. */
+.th-game {
+  --side-player: #3d8bff;
+  --side-enemy: #ff4a3d;
+  --side-npc: #a066ff;
+  --side-free: #f4e9cf;
+  --side-unknown: #ffc24b;
+  --ln-supply: #fff4d6;
+  --ln-influence: #ff6ad5;
+  --ln-threat: #ffb020;
+  --ln-alliance: #1fe0a6;
+  --ln-intel: #39d0ff;
+  --sel: #ffffff;
+  --target: #ffe08a;
+}
+@keyframes th-flip {
+  0% { opacity: 0; transform: scale(0.3); }
+  35% { opacity: 0.85; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.th-flip { transform-box: fill-box; transform-origin: center; opacity: 0; animation: th-flip 0.9s ease-out both; }
+
+/* ── Plant ───────────────────────────────────────────────────────────── */
+.pl-map { touch-action: none; user-select: none; -webkit-user-select: none; }
+.pl-map .pl-hit { cursor: pointer; }
+.pl-map .pl-port { cursor: crosshair; }
+
+@keyframes pl-calib { to { stroke-dashoffset: 0; } }
+@keyframes pl-shimmer { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+@keyframes pl-starve { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; } }
+.pl-shimmer { animation: pl-shimmer 0.6s ease-in-out infinite; }
+.pl-starve { animation: pl-starve 0.9s ease-in-out infinite; }
+
+/* ── World motion (shared by every live world) ─────────────────────────
+   Small loops that make a world feel alive: smoke, spinning rotors,
+   blinking lights, glints, waves, flags. All pause with the world. */
+.wm-smoke, .wm-spin, .wm-heat, .wm-sparkle, .wm-bob, .wm-flag, .wm-pop { transform-box: fill-box; }
+@keyframes wm-smoke {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  15% { opacity: var(--o, 0.5); }
+  100% { transform: translate(16px, -46px) scale(2.4); opacity: 0; }
+}
+.wm-smoke { transform-origin: center; animation: wm-smoke 3.6s ease-out infinite; }
+@keyframes wm-spin { to { transform: rotate(360deg); } }
+.wm-spin { transform-origin: center; animation: wm-spin 1.2s linear infinite; }
+@keyframes wm-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.wm-blink { animation: wm-blink 1.4s steps(2, end) infinite; }
+@keyframes wm-glint { from { transform: translateX(-140px); } to { transform: translateX(160px); } }
+.wm-glint { animation: wm-glint 3.8s ease-in-out infinite; }
+@keyframes wm-bolt { 0%, 90%, 100% { opacity: 0; } 91% { opacity: 1; } 93% { opacity: 0.2; } 95% { opacity: 0.9; } }
+.wm-bolt { animation: wm-bolt 4.2s linear infinite; }
+@keyframes wm-wave { 0%, 100% { transform: translateX(0); opacity: 0.25; } 50% { transform: translateX(8px); opacity: 0.6; } }
+.wm-wave { animation: wm-wave 5s ease-in-out infinite; }
+@keyframes wm-heat { 0%, 100% { opacity: var(--h, 0.4); transform: scale(1); } 50% { opacity: calc(var(--h, 0.4) * 0.55); transform: scale(1.08); } }
+.wm-heat { transform-origin: center; animation: wm-heat 1.3s ease-in-out infinite; }
+@keyframes wm-sparkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(30deg); } }
+.wm-sparkle { transform-origin: center; animation: wm-sparkle 0.9s ease-out infinite; }
+@keyframes wm-flicker { 0%, 100% { opacity: 1; } 30% { opacity: 0.2; } 32% { opacity: 1; } 70% { opacity: 0.5; } 72% { opacity: 1; } }
+.wm-flicker { animation: wm-flicker 1.1s linear infinite; }
+@keyframes wm-river { to { stroke-dashoffset: -60; } }
+.wm-river { stroke-dasharray: 6 24; animation: wm-river 3s linear infinite; }
+@keyframes wm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.wm-bob { animation: wm-bob 2.2s ease-in-out infinite; }
+@keyframes wm-flag { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-6deg) scaleX(0.92); } }
+.wm-flag { transform-origin: left center; animation: wm-flag 1.6s ease-in-out infinite; }
+@keyframes wm-pop { 0% { transform: scale(0.2); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.wm-pop { transform-origin: center; animation: wm-pop 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes wm-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.wm-rise { animation: wm-rise 1.6s ease-out forwards; }
+@keyframes wm-march { to { stroke-dashoffset: -28; } }
+.wm-march { animation: wm-march 0.9s linear infinite; }
+.wm-house { transition: fill 0.7s ease, opacity 0.7s ease; }
+.mod-paused .wm-smoke, .mod-paused .wm-spin, .mod-paused .wm-river, .mod-paused .wm-glint, .mod-paused .wm-march,
+.mod-paused .th-flow, .mod-paused .th-flow-slow, .mod-paused .wm-bob, .mod-paused .wm-flag { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-smoke, .wm-spin, .wm-blink, .wm-glint, .wm-bolt, .wm-wave, .wm-heat, .wm-sparkle, .wm-flicker, .wm-river, .wm-bob, .wm-flag, .wm-march { animation: none !important; }
+  .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .th-rain, .th-flip, .pl-shimmer, .pl-starve { animation: none !important; }
+}
