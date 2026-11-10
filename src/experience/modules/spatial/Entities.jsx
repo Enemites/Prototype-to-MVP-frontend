@@ -2,7 +2,9 @@
 // glyph = type (content-supplied, from the approved set), colour = side.
 
 import { memo } from 'react';
+import { Flag as FlagI, Swords as SwordsI, AlertTriangle as AlertI } from 'lucide-react';
 import { glyph } from '../kit/glyphs';
+import { palette } from '../pipe/Skins';
 import { geographyOf, findRoute } from './engine';
 import { along } from './terrain';
 
@@ -24,79 +26,65 @@ export function framePath(side, r) {
 
 const LIT = '#ffd27d';
 
-// ── Buildings, in a 3/4 game view ─────────────────────────────────────────
-// A box is anchored at its front-left foot (x, y): w wide, d deep (drawn up
-// and to the right), h tall. Roofs: flat, gable or none. Windows light up
-// at night. Every skin is a small composition of boxes on a ground pad.
+// ── Settlements in the diorama register (shared with Pabrik Hidup) ────────
+// Same 3/4 "model railway" boxes, the same warm-dark palette and the same
+// lit-window language as the plant: a place that is held and healthy glows,
+// a place under pressure flickers. Holder = ring + pennant + stat line.
 
-const shadeOf = (hex, k) => {
-  const n = parseInt(hex.slice(1), 16);
-  const f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
-};
+const ROOFS = ['#73685b', '#6b5a4c', '#5d544b', '#7a6656', '#5a5f66'];
+const hashOf = (id) => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-function Box({ x, y, w, d, h, wall = '#efe4cc', roof = '#c65f3d', kind = 'gable', win = 0, night = 0, glass }) {
+function House({ x, y, w, d = 8, h, c, roof, flat, lit = 0, k = 0, flick }) {
   const dx = d * 0.5;
-  const dy = d * 0.5;
-  const side = shadeOf(wall, 0.78);
   const top = y - h;
-  const rh = kind === 'gable' ? Math.min(7, w * 0.42) : 0;
-  const lit = night > 0.25;
-  const rows = win ? Math.max(1, Math.floor((h - 3) / 5)) : 0;
-  const cols = win ? Math.max(1, Math.floor((w - 2) / 4)) : 0;
+  const rh = flat ? 0 : Math.min(6, w * 0.4);
+  const rows = Math.max(1, Math.floor((h - 3) / 5));
+  const cols = Math.max(1, Math.floor((w - 2) / 4));
+  const n = rows * cols;
   return (
     <g>
-      <path d={`M${x + w},${y} l${dx},${-dy} v${-h} l${-dx},${dy} Z`} fill={side} />
-      <rect x={x} y={top} width={w} height={h} fill={glass ?? wall} />
-      {Array.from({ length: rows * cols }, (_, i) => {
-        const r = Math.floor(i / cols);
-        const c = i % cols;
-        const on = lit && (i * 7 + r) % 5 !== 0;
-        return <rect key={i} x={x + 1.6 + c * ((w - 2.4) / cols)} y={top + 2 + r * 5} width={Math.max(1.2, (w - 2.4) / cols - 1.4)} height="2.4" fill={on ? LIT : glass ? '#cfe6f5' : '#5d544a'} opacity={on ? 0.95 : glass ? 0.55 : 0.55} className="wm-house" />;
+      <path d={`M${x + w},${y} l${dx},${-dx} v${-h} l${-dx},${dx} Z`} fill={c.side} />
+      <rect x={x} y={top} width={w} height={h} fill={c.wall} stroke={c.edge} strokeWidth="0.5" />
+      {Array.from({ length: n }, (_, i) => {
+        const on = ((i * 37 + k * 11) % 100) / 100 < lit;
+        return <rect key={i} x={x + 1.6 + (i % cols) * ((w - 2.4) / cols)} y={top + 2 + Math.floor(i / cols) * 5} width={Math.max(1.1, (w - 2.4) / cols - 1.4)} height="2.3" fill={on ? LIT : c.dark} opacity={on ? 0.55 + c.night * 0.45 : 0.9} className={on && flick && i % 3 === 0 ? 'wm-flicker' : 'wm-house'} />;
       })}
-      {kind === 'flat' && <path d={`M${x},${top} h${w} l${dx},${-dy} h${-w} Z`} fill={roof} />}
-      {kind === 'gable' && (
+      {flat ? (
+        <path d={`M${x},${top} h${w} l${dx},${-dx} h${-w} Z`} fill={roof ?? c.roof} />
+      ) : (
         <>
-          <path d={`M${x - 0.8},${top} h${w + 1.6} l${dx / 2},${-dy / 2 - rh} h${-w - 1.6} Z`} fill={roof} />
-          <path d={`M${x + dx / 2 - 0.8},${top - dy / 2 - rh} h${w + 1.6} l${dx / 2 + 0.8},${-dy / 2 + rh} h${-w - 1.6} Z`} fill={shadeOf(roof.startsWith('#') ? roof : '#c65f3d', 0.72)} />
-          <path d={`M${x + w},${top} l${dx},${-dy} l${-dx / 2},${dy / 2 - rh} Z`} fill={side} />
+          <path d={`M${x - 0.8},${top} h${w + 1.6} l${dx / 2},${-dx / 2 - rh} h${-w - 1.6} Z`} fill={roof ?? c.roof} />
+          <path d={`M${x + dx / 2 - 0.8},${top - dx / 2 - rh} h${w + 1.6} l${dx / 2 + 0.8},${-dx / 2 + rh} h${-w - 1.6} Z`} fill={c.side} opacity="0.9" />
+          <path d={`M${x + w},${top} l${dx},${-dx} l${-dx / 2},${dx / 2 - rh} Z`} fill={c.side} />
         </>
       )}
-      <path d={`M${x},${y} h${w} l${dx},${-dy} v${-h} M${x},${y} v${-h} h${w} v${h}`} fill="none" stroke="#2e2418" strokeOpacity="0.45" strokeWidth="0.6" />
     </g>
   );
 }
 
-const ROOFS = ['#c65f3d', '#b5493a', '#d27a45', '#6e7a8c', '#3f7f7a'];
-const hashOf = (id) => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-
-/** Footprint compositions per skin (deterministic per site). */
 function layoutOf(site, kind) {
-  const r = (() => {
-    let a = hashOf(site.id);
-    return () => {
-      a = (a * 1664525 + 1013904223) >>> 0;
-      return a / 4294967296;
-    };
-  })();
+  let a = hashOf(site.id);
+  const r = () => {
+    a = (a * 1664525 + 1013904223) >>> 0;
+    return a / 4294967296;
+  };
   const roof = () => ROOFS[Math.floor(r() * ROOFS.length)];
   const out = [];
-  if (kind === 'village') {
-    for (const [x, y] of [[-15, 4], [-1, -5], [5, 9]]) out.push({ x: x + r() * 3, y: y + r() * 2, w: 9, d: 8, h: 6, roof: '#d4aa5c' });
-  } else if (kind === 'town') {
-    for (const [x, y] of [[-20, 4], [-8, -7], [5, -3], [-12, 12], [6, 11]]) out.push({ x: x + r() * 3, y: y + r() * 2, w: 10 + r() * 3, d: 8, h: 7 + r() * 3, roof: roof(), win: 1 });
-    out.push({ x: 14, y: 2, w: 8, d: 8, h: 15, roof: '#7b5236', win: 1 });
+  if (kind === 'village') for (const [x, y] of [[-15, 4], [-1, -5], [5, 9]]) out.push({ x: x + r() * 3, y: y + r() * 2, w: 9, h: 6, roof: '#6f5d43' });
+  else if (kind === 'town') {
+    for (const [x, y] of [[-20, 4], [-8, -7], [5, -3], [-12, 12], [6, 11]]) out.push({ x: x + r() * 3, y: y + r() * 2, w: 10 + r() * 3, h: 7 + r() * 3, roof: roof() });
+    out.push({ x: 14, y: 2, w: 8, h: 15, roof: '#5d4a3a' });
   } else if (kind === 'city') {
-    out.push({ x: -10, y: -6, w: 11, d: 10, h: 34, kind: 'flat', wall: '#dfe5ec', roof: '#93a1b2', glass: '#9fc4dd', win: 1 });
-    out.push({ x: 4, y: -10, w: 10, d: 9, h: 26, kind: 'flat', wall: '#e9e3d6', roof: '#a7a093', win: 1 });
-    for (const [x, y, h] of [[-28, 6, 13], [-17, 14, 10], [16, 4, 14], [8, 15, 9], [-2, 18, 8], [22, 14, 8], [-30, -6, 9]]) out.push({ x: x + r() * 2, y: y + r() * 2, w: 11 + r() * 3, d: 9, h, roof: roof(), kind: h > 12 ? 'flat' : 'gable', wall: h > 12 ? '#e6dccb' : '#efe4cc', win: 1 });
+    out.push({ x: -10, y: -6, w: 11, h: 32, flat: true, roof: '#4a4f57' });
+    out.push({ x: 4, y: -10, w: 10, h: 24, flat: true, roof: '#565048' });
+    for (const [x, y, h] of [[-28, 6, 13], [-17, 14, 10], [16, 4, 14], [8, 15, 9], [-2, 18, 8], [22, 14, 8], [-30, -6, 9]]) out.push({ x: x + r() * 2, y: y + r() * 2, w: 11 + r() * 3, h, roof: roof(), flat: h > 12 });
   } else if (kind === 'farm') {
-    out.push({ x: -14, y: 6, w: 16, d: 10, h: 9, roof: '#a33c2c', wall: '#c95b43' });
-    out.push({ x: 6, y: 2, w: 6, d: 6, h: 16, kind: 'flat', wall: '#d9d4c7', roof: '#b9b2a2' });
+    out.push({ x: -14, y: 6, w: 16, h: 9, roof: '#7a3f31' });
+    out.push({ x: 6, y: 2, w: 6, h: 16, flat: true, roof: c0.concrete });
   }
-  return out.sort((a, b) => a.y - b.y || a.x - b.x);
+  return out.sort((p, q) => p.y - q.y || p.x - q.x);
 }
-
+const c0 = { concrete: '#7b7468' };
 const LAYOUT = new Map();
 function layoutFor(site, kind) {
   const key = `${site.id}:${kind}`;
@@ -108,27 +96,27 @@ export const skinOf = (site) => site.skin ?? (site.kind === 'hub' ? 'depot' : si
 export const padOf = (site) => (site.kind === 'slot' ? 15 : [16, 18, 24, 32][Math.min(3, site.size ?? 1)] + (['base', 'depot', 'port'].includes(skinOf(site)) ? 6 : 0));
 
 /** Illustrated site skins (platform-owned). Content picks a skin by key. */
-function Skin({ site, night, uid }) {
+function Skin({ site, night, uid, lit, flick }) {
   const kind = skinOf(site);
   const P = padOf(site);
+  const c = palette(night);
   const owned = site.owner && site.owner !== 'npc';
-  const sideC = site.owner ? `var(--side-${site.owner})` : '#d8c9a9';
-  const pad = (fill = '#e7d7ad') => (
+  const sideC = site.owner ? `var(--side-${site.owner})` : c.steel;
+  const pad = (
     <>
-      <ellipse cx={2} cy={3} rx={P + 2} ry={(P + 2) * 0.5} fill="#2a1d0e" opacity="0.22" />
-      <ellipse rx={P} ry={P * 0.5} fill={fill} stroke="#6b5233" strokeOpacity="0.5" strokeWidth="1" />
+      <ellipse cx={1.5} cy={2.5} rx={P + 2} ry={(P + 2) * 0.5} fill="#000" opacity="0.3" />
+      <ellipse rx={P} ry={P * 0.5} fill="rgba(237,232,221,0.045)" stroke="rgba(237,232,221,0.12)" strokeWidth="0.8" />
     </>
   );
-  const glow = night > 0.15 && kind !== 'slot' && <ellipse rx={P * 1.8} ry={P * 1.1} fill={`url(#${uid}-glow)`} opacity={Math.min(0.9, night)} />;
+  const glow = lit > 0 && kind !== 'slot' && <ellipse rx={P * 1.9} ry={P * 1.15} fill={`url(#${uid}-glow)`} opacity={Math.min(0.85, lit * (0.15 + night * 0.7))} style={{ transition: 'opacity 0.8s' }} />;
   if (kind === 'slot')
     return (
       <g>
-        <path d={`M0,${-P * 0.55} L${P},0 L0,${P * 0.55} L${-P},0 Z`} fill="#c9a676" stroke="#6b5233" strokeWidth="1" opacity="0.95" />
-        <path d={`M0,${-P * 0.55} L${P},0 L0,${P * 0.55} L${-P},0 Z`} fill="none" stroke="#fff6dc" strokeWidth="1.4" strokeDasharray="3 3" className="th-pulse" />
+        <path d={`M0,${-P * 0.55} L${P},0 L0,${P * 0.55} L${-P},0 Z`} fill="rgba(237,232,221,0.04)" stroke="rgba(237,232,221,0.35)" strokeWidth="1" strokeDasharray="3 3" className="th-pulse" />
         {[[-P, 0], [P, 0], [0, -P * 0.55], [0, P * 0.55]].map(([x, y], i) => (
-          <rect key={i} x={x - 1} y={y - 6} width="2" height="7" fill="#7b5236" />
+          <rect key={i} x={x - 0.8} y={y - 5} width="1.6" height="6" fill={c.steel} />
         ))}
-        <path d="M-4,0 H4 M0,-4 V4" stroke="#fff6dc" strokeWidth="2" strokeLinecap="round" />
+        <path d="M-4,0 H4 M0,-4 V4" stroke="rgba(237,232,221,0.6)" strokeWidth="1.6" strokeLinecap="round" />
       </g>
     );
   if (['village', 'town', 'city', 'farm'].includes(kind)) {
@@ -136,193 +124,189 @@ function Skin({ site, night, uid }) {
     return (
       <g>
         {glow}
-        {pad(kind === 'city' ? '#ddd3bf' : '#e7d7ad')}
-        {kind === 'village' && <circle cx={14} cy={-2} r={5} fill="#5a9a44" stroke="#2f5a25" strokeWidth="0.6" />}
+        {pad}
+        {kind === 'village' && <circle cx={14} cy={-2} r={5} fill={c.green} stroke="rgba(0,0,0,0.4)" strokeWidth="0.6" />}
         {L.map((b, i) => (
-          <Box key={i} {...b} night={night} />
+          <House key={i} {...b} c={c} lit={lit} k={i} flick={flick} />
         ))}
       </g>
     );
   }
   if (kind === 'market') {
     const stalls = [[-16, 2], [-4, -6], [8, 2], [-6, 10], [12, -8]];
-    const aw = ['#d9493b', '#2f7dd1', '#e6a33a', '#3a9a6a', '#c0439a'];
+    const aw = ['#a5503f', '#3f6a8f', '#a8823f', '#4f7a5a', '#8a4f7a'];
     return (
       <g>
         {glow}
-        {pad('#ead9b0')}
+        {pad}
         {stalls.map(([x, y], i) => (
           <g key={i}>
-            <Box x={x} y={y} w={9} d={6} h={4} wall="#efe4cc" kind="none" night={night} />
-            <path d={`M${x - 1.5},${y - 4} h12 l2,-4 h-12 Z`} fill={aw[i % aw.length]} />
+            <House x={x} y={y} w={9} h={4} c={c} flat roof={c.roof} lit={lit} k={i} />
+            <path d={`M${x - 1.5},${y - 4} h12 l2,-4 h-12 Z`} fill={aw[i % aw.length]} opacity="0.9" />
             {[0, 1, 2].map((k) => (
-              <path key={k} d={`M${x - 1.5 + 2 + k * 4},${y - 4} h2 l2,-4 h-2 Z`} fill="#fff8ec" opacity="0.85" />
+              <path key={k} d={`M${x + 0.5 + k * 4},${y - 4} h2 l2,-4 h-2 Z`} fill="rgba(237,232,221,0.55)" />
             ))}
           </g>
         ))}
-        {night > 0.3 && [[-12, -2], [4, -10], [10, -2]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.6} fill={LIT} />)}
+        {lit > 0.3 && night > 0.3 && [[-12, -2], [4, -10], [10, -2]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.6} fill={LIT} />)}
       </g>
     );
   }
-  if (kind === 'depot') {
+  if (kind === 'depot')
     return (
       <g>
         {glow}
-        {pad('#d9ccb0')}
-        <Box x={-20} y={4} w={30} d={14} h={11} wall="#d7d2c6" roof="#9aa6ad" kind="flat" night={night} />
+        {pad}
+        <House x={-20} y={4} w={30} h={11} d={14} c={c} flat roof={c.metal} lit={lit * 0.6} />
         {Array.from({ length: 7 }, (_, i) => (
-          <line key={i} x1={-20 + i * 4.3 + 3.5} y1={-7} x2={-20 + i * 4.3 + 7} y2={-14} stroke="#6f7b82" strokeWidth="0.7" />
+          <line key={i} x1={-20 + i * 4.3 + 3.5} y1={-7} x2={-20 + i * 4.3 + 7} y2={-14} stroke={c.dark} strokeWidth="0.7" />
         ))}
-        <rect x={-14} y={-3} width={8} height={7} fill="#5d544a" />
-        <rect x={-2} y={-3} width={8} height={7} fill={night > 0.3 ? LIT : '#5d544a'} opacity="0.9" />
-        {/* truck */}
         <g transform="translate(14,9)">
-          <Box x={0} y={0} w={10} d={6} h={6} wall={owned ? '#f2efe8' : '#e3dccb'} kind="flat" roof={owned ? sideC : '#bdb4a2'} night={night} />
-          <Box x={10} y={0} w={4} d={6} h={4.5} wall="#c9c2b2" kind="flat" roof="#8a8375" night={night} />
+          <rect x="0" y="-6" width="10" height="6" rx="1" fill={owned ? sideC : c.steel} />
+          <rect x="10" y="-4.5" width="4" height="4.5" rx="1" fill={c.metal} />
+          {night > 0.3 && <path d="M14,-3 L26,-7 L26,1 Z" fill="#fff4cf" opacity={0.2 * night} />}
         </g>
         {[[12, -2], [16, -4]].map(([x, y], i) => (
-          <Box key={i} x={x} y={y} w={4} d={4} h={4} wall="#b98a52" kind="flat" roof="#d1a468" />
+          <rect key={i} x={x} y={y - 4} width="4" height="4" fill="#6b5536" stroke="rgba(0,0,0,0.4)" strokeWidth="0.5" />
         ))}
       </g>
     );
-  }
-  if (kind === 'port') {
+  if (kind === 'port')
     return (
       <g>
         {glow}
-        {pad('#d9ccb0')}
-        <path d="M6,6 l22,11 l-5,3 l-22,-11 Z" fill="#a8763f" stroke="#5a3e22" strokeWidth="0.8" />
-        <Box x={-18} y={4} w={18} d={10} h={9} wall="#e5ddcb" roof="#6e7a8c" kind="flat" night={night} />
-        <path d="M2,-2 V-24 M2,-24 H18 M14,-24 V-14" stroke="#e5a32a" strokeWidth="2" fill="none" />
-        <path d="M2,-24 L-4,-18" stroke="#e5a32a" strokeWidth="1.4" />
-        <g transform="translate(22,22)">
-          <path d="M-8,0 h16 l-3,4 h-10 Z" fill={owned ? sideC : '#8f3b2c'} stroke="#2e2418" strokeWidth="0.6" />
-          <rect x={-3} y={-4} width={6} height={4} fill="#f2efe8" />
+        {pad}
+        <path d="M6,6 l22,11 l-5,3 l-22,-11 Z" fill="#5b4632" stroke="rgba(0,0,0,0.5)" strokeWidth="0.8" />
+        <House x={-18} y={4} w={18} h={9} d={10} c={c} flat roof={c.roof} lit={lit} />
+        <path d="M2,-2 V-24 M2,-24 H18 M14,-24 V-14" stroke="#b08a3a" strokeWidth="1.8" fill="none" />
+        <g transform="translate(22,22)" className="wm-bob">
+          <path d="M-8,0 h16 l-3,4 h-10 Z" fill={owned ? sideC : '#6a3a2c'} stroke="rgba(0,0,0,0.5)" strokeWidth="0.6" />
+          <rect x={-3} y={-4} width={6} height={4} fill={c.wall} />
         </g>
       </g>
     );
-  }
-  if (kind === 'base') {
-    const wallC = '#b8ab92';
+  if (kind === 'base')
     return (
       <g>
         {glow}
-        <ellipse cx={2} cy={4} rx={P + 4} ry={(P + 4) * 0.5} fill="#2a1d0e" opacity="0.22" />
-        <path d={`M${-P},0 L0,${-P * 0.55} L${P},0 L0,${P * 0.55} Z`} fill="#c7bb9c" stroke="#6b5233" strokeWidth="1" />
-        <path d={`M${-P},0 L0,${-P * 0.55} L${P},0 L0,${P * 0.55} Z`} fill="none" stroke={wallC} strokeWidth="3.2" />
+        <ellipse cx={2} cy={4} rx={P + 4} ry={(P + 4) * 0.5} fill="#000" opacity="0.3" />
+        <path d={`M${-P},0 L0,${-P * 0.55} L${P},0 L0,${P * 0.55} Z`} fill="rgba(237,232,221,0.05)" stroke={c.concrete} strokeWidth="3" />
         {[[-P, 0], [0, -P * 0.55], [P, 0], [0, P * 0.55]].map(([x, y], i) => (
-          <Box key={i} x={x - 3} y={y + 2} w={6} d={5} h={7} wall="#cfc3a8" roof="#8d826c" kind="flat" night={night} />
+          <House key={i} x={x - 3} y={y + 2} w={6} h={7} d={5} c={c} flat roof={c.concrete} lit={lit} k={i} />
         ))}
-        <rect x={-P * 0.55} y={-2.5} width={P * 1.1} height={5} fill="#4f4a42" transform="rotate(-27)" />
-        <line x1={-P * 0.5} y1={0} x2={P * 0.5} y2={0} stroke="#f2efe8" strokeWidth="0.8" strokeDasharray="3 3" transform="rotate(-27)" />
-        <g transform="translate(-8,-4)">
-          <path d="M0,0 h14 v-5 a7,5 0 0 0 -14,0 Z" fill="#9aa39b" stroke="#4a4f48" strokeWidth="0.6" />
-        </g>
+        <rect x={-P * 0.55} y={-2.5} width={P * 1.1} height={5} fill={c.dark} transform="rotate(-27)" />
+        <line x1={-P * 0.5} y1={0} x2={P * 0.5} y2={0} stroke="rgba(237,232,221,0.4)" strokeWidth="0.8" strokeDasharray="3 3" transform="rotate(-27)" />
+        <path d="M-8,-4 h14 v-5 a7,5 0 0 0 -14,0 Z" fill={c.metal} stroke="rgba(0,0,0,0.5)" strokeWidth="0.6" />
       </g>
     );
-  }
-  if (kind === 'radar') {
+  if (kind === 'radar')
     return (
       <g>
-        {pad('#d9ccb0')}
-        <Box x={-8} y={6} w={12} d={8} h={7} wall="#e5ddcb" roof="#7b8794" kind="flat" night={night} />
-        <path d="M4,-2 V-16" stroke="#6b6f74" strokeWidth="2" />
+        {pad}
+        <House x={-8} y={6} w={12} h={7} d={8} c={c} flat roof={c.roof} lit={lit} />
+        <path d="M4,-2 V-16" stroke={c.steel} strokeWidth="2" />
         <g transform="translate(4,-18)">
-          <ellipse rx={9} ry={4} fill="#eef1f4" stroke="#5b636c" strokeWidth="0.8" transform="rotate(-20)" />
-          <line x1={0} y1={0} x2={4} y2={-5} stroke="#5b636c" />
+          <ellipse rx={9} ry={4} fill={c.steel} stroke={c.dark} strokeWidth="0.8" transform="rotate(-20)" />
+          <line x1={0} y1={0} x2={4} y2={-5} stroke={c.dark} />
         </g>
         {owned && (
           <g>
-            <path d="M0,0 L58,-14 A60,60 0 0 1 58,14 Z" fill={sideC} opacity="0.22" />
+            <path d="M0,0 L58,-14 A60,60 0 0 1 58,14 Z" fill={sideC} opacity="0.16" />
             <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite" />
           </g>
         )}
       </g>
     );
-  }
   if (kind === 'tower')
     return (
       <g>
-        <ellipse cx={1} cy={2} rx={9} ry={4} fill="#2a1d0e" opacity="0.22" />
-        <path d="M-7,2 L0,-30 L7,2 M-5,-6 H5 M-3.5,-14 H3.5 M-2,-22 H2 M-6,-1 L4,-10 M6,-1 L-4,-10 M-4,-9 L3,-18 M4,-9 L-3,-18" stroke="#c0453a" strokeWidth="1.3" fill="none" />
-        <circle cy={-31} r={2.6} fill="#ff4b3a" className="wm-blink" />
+        <ellipse cx={1} cy={2} rx={9} ry={4} fill="#000" opacity="0.3" />
+        <path d="M-7,2 L0,-30 L7,2 M-5,-6 H5 M-3.5,-14 H3.5 M-2,-22 H2 M-6,-1 L4,-10 M6,-1 L-4,-10 M-4,-9 L3,-18 M4,-9 L-3,-18" stroke={c.steel} strokeWidth="1.2" fill="none" />
+        <circle cy={-31} r={2.4} fill="#ff5b1f" className="wm-blink" />
+        {night > 0.3 && <circle cy={-31} r={8} fill="#ff5b1f" opacity={0.15 * night} />}
       </g>
     );
   return (
     <g>
-      {pad()}
-      <Box x={-6} y={4} w={12} d={8} h={8} night={night} />
+      {pad}
+      <House x={-6} y={4} w={12} h={8} c={c} lit={lit} />
     </g>
   );
 }
 
-/** Flag on a pole: holder colour, holder shape in white (colour-blind safe). */
-function Flag({ side, x, y, k = 1 }) {
-  const c = `var(--side-${side})`;
+/** Pennant on a pole: holder colour, holder shape in the cloth (colour-blind safe). */
+function Pennant({ side, x, y, k = 1 }) {
+  const col = `var(--side-${side})`;
   return (
     <g transform={`translate(${x},${y}) scale(${k})`}>
-      <line x1={0} y1={0} x2={0} y2={-26} stroke="#3b2c1c" strokeWidth="1.6" />
-      <circle cy={-26.5} r="1.4" fill="#f2e3b8" />
-      <g className="wm-flag" style={{ transformOrigin: '0px -20px' }}>
-        <path d="M0,-25 h15 l-3,4.5 l3,4.5 h-15 Z" fill={c} stroke="#14110c" strokeWidth="0.8" />
-        <path d={framePath(side, 2.4)} transform="translate(6.5,-20.5)" fill="#fff" opacity="0.92" />
+      <line x1={0} y1={0} x2={0} y2={-24} stroke="rgba(237,232,221,0.55)" strokeWidth="1.1" />
+      <g className="wm-flag" style={{ transformOrigin: '0px -19px' }}>
+        <path d="M0,-24 h13 l-2.6,4 l2.6,4 h-13 Z" fill={col} stroke="#0d0d0c" strokeWidth="0.7" />
+        <path d={framePath(side, 2.2)} transform="translate(5.6,-20)" fill="#0d0d0c" opacity="0.85" />
       </g>
     </g>
   );
 }
 
-export const SiteMark = memo(function SiteMark({ site, capture, selected, hovered, target, label, dim, zoomK, night, uid, onDown, onEnter, onLeave }) {
+const TONE_C = { bad: '#ff5b1f', warn: '#ffc24b', good: '#62ffb6', info: '#8fb3ff' };
+/** SimCity-style issue bubbles, the same ones the plant uses. */
+function Bubbles({ items, y }) {
+  if (!items.length) return null;
+  const w = 22;
+  return (
+    <g transform={`translate(${-((items.length - 1) * (w + 4)) / 2} ${y})`} pointerEvents="none">
+      {items.map((b, i) => (
+        <g key={b.k} transform={`translate(${i * (w + 4)} 0)`}>
+          <g className="wm-bob" style={{ animationDelay: `${i * 0.3}s` }}>
+            <path d={`M${-w / 2},-21 h${w} a4,4 0 0 1 4,4 v11 a4,4 0 0 1 -4,4 h${-w / 2 + 4} l-4,5 l-4,-5 h${-w / 2 + 4} a4,4 0 0 1 -4,-4 v-11 a4,4 0 0 1 4,-4 z`} fill="#ece6d8" stroke={TONE_C[b.tone]} strokeWidth="1.4" />
+            <b.I x={-6} y={-18} width={12} height={12} color={TONE_C[b.tone]} strokeWidth={2.4} />
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export const SiteMark = memo(function SiteMark({ site, capture, threatened, selected, hovered, target, label, dim, zoomK, night, uid, pack, onDown, onEnter, onLeave }) {
   const side = site.owner ?? (site.kind === 'slot' ? 'slot' : 'free');
   const color = SIDE_C[side] ?? 'var(--side-free)';
-  const Icon = glyph(site.glyph);
-  const P = padOf(site) * (site.kind === 'slot' ? 1.1 : 1.3);
+  const scale = site.kind === 'slot' ? 1.15 : 1.45;
+  const P = padOf(site) * scale;
   const k = zoomK;
-  const plateY = P * 0.5 + 8;
-  const name = site.name;
-  const pw = Math.max(46, name.length * 6.6 + 26) * k;
-  const str = site.strength / (site.maxStrength ?? 100);
+  const str = Math.max(0, Math.min(1, site.strength / (site.maxStrength ?? 100)));
+  // a held place glows with its strength; a free one keeps a few lights on
+  const lit = site.owner ? 0.35 + str * 0.65 : 0.28;
+  const issues = [];
+  if (capture) issues.push({ k: 'capture', I: FlagI, tone: capture.side === 'player' ? 'info' : 'bad' });
+  if (threatened && !capture) issues.push({ k: 'threat', I: SwordsI, tone: 'warn' });
+  if (site.owner === 'player' && str < 0.35) issues.push({ k: 'weak', I: AlertI, tone: 'bad' });
+  const holder = site.owner ? pack?.sides?.[site.owner]?.label ?? site.owner : site.kind === 'slot' ? 'lahan kosong' : 'bebas';
+  const stat = site.owner ? `${holder} · ${Math.round(str * 100)}%` : holder;
   return (
     <g transform={`translate(${site.pos.x},${site.pos.y})`} opacity={dim ? 0.45 : 1} style={{ transition: 'opacity 0.25s' }}>
-      {site.range && site.owner === 'enemy' && (hovered || selected) && <circle r={site.range} fill="var(--side-enemy)" fillOpacity="0.07" stroke="var(--side-enemy)" strokeDasharray="5 5" strokeOpacity="0.8" />}
+      {site.range && site.owner === 'enemy' && (hovered || selected) && <circle r={site.range} fill="var(--side-enemy)" fillOpacity="0.06" stroke="var(--side-enemy)" strokeDasharray="5 5" strokeOpacity="0.7" />}
       {site.owner && (
         <>
-          <ellipse rx={P + 5} ry={(P + 5) * 0.5} fill="none" stroke={color} strokeOpacity="0.35" strokeWidth="7" />
-          <ellipse rx={P + 5} ry={(P + 5) * 0.5} fill="none" stroke={color} strokeWidth="2.4" />
+          <ellipse rx={P + 5} ry={(P + 5) * 0.5} fill="none" stroke={color} strokeOpacity="0.22" strokeWidth="7" />
+          <ellipse rx={P + 5} ry={(P + 5) * 0.5} fill="none" stroke={color} strokeOpacity="0.85" strokeWidth="1.6" />
         </>
       )}
-      {capture && <ellipse rx={P + 9} ry={(P + 9) * 0.5} fill="none" stroke={SIDE_C[capture.side]} strokeWidth="3" strokeDasharray="6 4" className="th-pulse" />}
-      <g transform={`scale(${site.kind === 'slot' ? 1.1 : 1.3})`}>
-        <Skin site={site} night={night ?? 0} uid={uid} />
+      {capture && <ellipse rx={P + 9} ry={(P + 9) * 0.5} fill="none" stroke={SIDE_C[capture.side]} strokeWidth="2.4" strokeDasharray={`${capture.frac * 2 * Math.PI * (P + 9) * 0.78} 999`} />}
+      <g transform={`scale(${scale})`}>
+        <Skin site={site} night={night ?? 0} uid={uid} lit={lit} flick={!!capture || threatened} />
       </g>
-      {site.owner && <Flag side={site.owner} x={-P * 0.72} y={-P * 0.12} k={Math.min(1.25, 0.9 * k + 0.1)} />}
-      {selected && <ellipse rx={P + 12} ry={(P + 12) * 0.5} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="4 3" />}
-      {target && <ellipse rx={P + 12} ry={(P + 12) * 0.5} fill="none" stroke="var(--target)" strokeWidth="2.6" className="th-pulse" />}
+      {site.owner && <Pennant side={site.owner} x={-P * 0.72} y={-P * 0.1} k={Math.min(1.2, 0.85 * k + 0.15)} />}
+      <Bubbles items={issues} y={-P * 0.55 - 30} />
+      {selected && <ellipse rx={P + 12} ry={(P + 12) * 0.5} fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 3" />}
+      {target && <ellipse rx={P + 12} ry={(P + 12) * 0.5} fill="none" stroke="var(--target)" strokeWidth="2.4" className="th-pulse" />}
       {label && (
-        <g transform={`translate(0,${plateY})`} pointerEvents="none">
-          <rect x={-pw / 2} y={0} width={pw} height={17 * k} rx={4 * k} fill="#17130e" fillOpacity="0.86" stroke={selected || hovered ? '#fff' : color} strokeOpacity={site.owner ? 0.95 : 0.4} strokeWidth="1.1" />
-          <rect x={-pw / 2} y={0} width={4 * k} height={17 * k} rx={2 * k} fill={site.owner ? color : 'transparent'} />
-          <Icon x={-pw / 2 + 7 * k} y={3.5 * k} width={10 * k} height={10 * k} color={site.owner ? color : '#e9dcbd'} strokeWidth={2.4} />
-          <text x={-pw / 2 + 20 * k} y={12.2 * k} fontSize={11.5 * k} fontWeight="700" fill="#fff8ea">
-            {name}
+        <g transform={`translate(0,${P * 0.5 + 14 * k})`} pointerEvents="none">
+          <text textAnchor="middle" fontSize={12.5 * k} fontWeight="600" fill="#ede8dd" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3.4 }}>
+            {site.name}
           </text>
-          {site.owner && (
-            <g transform={`translate(${-pw / 2 + 4 * k},${19 * k})`}>
-              <rect width={pw - 8 * k} height={3.6 * k} rx={1.8 * k} fill="#17130e" fillOpacity="0.8" />
-              <rect width={(pw - 8 * k) * Math.max(0, Math.min(1, str))} height={3.6 * k} rx={1.8 * k} fill={str < 0.35 ? '#ff5b1f' : color} />
-            </g>
-          )}
-          {capture && (
-            <g transform={`translate(${-pw / 2 + 4 * k},${(site.owner ? 25 : 19) * k})`}>
-              <rect width={pw - 8 * k} height={3.6 * k} rx={1.8 * k} fill="#17130e" fillOpacity="0.8" />
-              <rect width={(pw - 8 * k) * capture.frac} height={3.6 * k} rx={1.8 * k} fill={SIDE_C[capture.side]} />
-            </g>
-          )}
-        </g>
-      )}
-      {!label && capture && (
-        <g transform={`translate(-16,${plateY})`} pointerEvents="none">
-          <rect width={32} height={4} rx={2} fill="#17130e" fillOpacity="0.8" />
-          <rect width={32 * capture.frac} height={4} rx={2} fill={SIDE_C[capture.side]} />
+          <text y={14 * k} textAnchor="middle" fontSize={10.5 * k} className="mod-mono" fill={site.owner ? color : 'rgba(237,232,221,0.55)'} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
+            {stat}
+          </text>
         </g>
       )}
       <ellipse rx={P + 8} ry={(P + 8) * 0.62} cy={-P * 0.2} fill="transparent" className="th-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
@@ -330,57 +314,76 @@ export const SiteMark = memo(function SiteMark({ site, capture, selected, hovere
   );
 });
 
+/** Units are vehicles on the board: vans and trucks on roads, drones in the air. */
 export const UnitMark = memo(function UnitMark({ u, t, night = 0, selected, hovered, target, dim, label, zoomK, draggable, onDown, onEnter, onLeave }) {
-  const r = 11 * zoomK;
+  const r = 10 * zoomK;
   const Icon = glyph(u.glyph);
   const color = SIDE_C[u.side];
+  const c = palette(night);
   const air = u.mobility === 'air';
   const moving = !!(u.leg || u.airTo);
   const flash = u.ruleFlash != null && t - u.ruleFlash < 2;
-  const lift = air ? 9 : 0;
+  const deg = ((u.heading ?? 0) * 180) / Math.PI;
+  const flip = Math.cos(u.heading ?? 0) < 0;
+  const lift = air ? 12 : 0;
   return (
     <g transform={`translate(${u.pos.x},${u.pos.y})`} opacity={dim ? 0.4 : 1} style={{ transition: 'transform 0.68s linear, opacity 0.25s' }}>
-      <ellipse cx={air ? 6 : 1.5} cy={air ? 10 : r * 0.85} rx={r * 0.95} ry={r * 0.36} fill="#120d06" opacity={air ? 0.28 : 0.35} />
-      {moving && night > 0.3 && u.side !== 'npc' && <path d={`M0,0 L${Math.cos(u.heading - 0.35) * 50},${Math.sin(u.heading - 0.35) * 50} L${Math.cos(u.heading + 0.35) * 50},${Math.sin(u.heading + 0.35) * 50} Z`} fill="#fff4cf" opacity={0.22 * night} />}
+      <ellipse cx={air ? 5 : 0} cy={air ? 6 : 3} rx={r * 1.05} ry={r * 0.34} fill="#000" opacity={air ? 0.25 : 0.4} />
       {u.clash != null && t - u.clash < 2 && (
         <g>
-          <circle r={r + 10} fill="none" stroke="#ff5b1f" strokeWidth="2" className="th-pulse" />
-          <path d={`M${r * 0.6},${-r * 1.6} l3,5 l-3,0 l3,5`} stroke="#ffd27d" strokeWidth="1.6" fill="none" className="wm-sparkle" />
+          <circle r={r + 12} fill="none" stroke="#ff5b1f" strokeWidth="1.8" className="th-pulse" />
+          <path d={`M${r * 0.6},${-r * 1.8} l3,5 l-3,0 l3,5`} stroke="#ffd27d" strokeWidth="1.6" fill="none" className="wm-sparkle" />
         </g>
       )}
       <g transform={`translate(0,${-lift})`} className={air ? 'wm-bob' : undefined}>
-        {moving && <path d={`M${Math.cos(u.heading) * (r + 5)},${Math.sin(u.heading) * (r + 5)} l${Math.cos(u.heading + 2.5) * 6},${Math.sin(u.heading + 2.5) * 6} M${Math.cos(u.heading) * (r + 5)},${Math.sin(u.heading) * (r + 5)} l${Math.cos(u.heading - 2.5) * 6},${Math.sin(u.heading - 2.5) * 6}`} stroke={color} strokeWidth="2.6" strokeLinecap="round" />}
-        <path d={framePath(u.side, r)} fill="#0e1118" transform="translate(0,1.6)" opacity="0.6" />
-        <path d={framePath(u.side, r)} fill={color} stroke="#0e1118" strokeWidth="1.8" />
-        <path d={framePath(u.side, r * 0.78)} fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1" />
-        <Icon x={-r * 0.58} y={-r * 0.58} width={r * 1.16} height={r * 1.16} color="#ffffff" strokeWidth={2.6} />
-        {u.task && (
-          <circle r={r * 1.42} fill="none" stroke="#ffffff" strokeWidth="2.4" strokeDasharray={`${(u.task.prog / u.task.total) * 2 * Math.PI * r * 1.42} 999`} transform="rotate(-90)" strokeLinecap="round" />
+        {air ? (
+          <g>
+            {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy], i) => (
+              <g key={i} transform={`translate(${sx * r * 0.8},${sy * r * 0.55})`}>
+                <line x1={0} y1={0} x2={-sx * r * 0.5} y2={-sy * r * 0.35} stroke={c.steel} strokeWidth="1.4" />
+                <ellipse rx={r * 0.42} ry={r * 0.14} fill="rgba(237,232,221,0.35)" className="wm-spin" style={{ animationDuration: '0.25s' }} />
+              </g>
+            ))}
+            <ellipse rx={r * 0.55} ry={r * 0.38} fill={color} stroke="#0d0d0c" strokeWidth="1.2" />
+          </g>
+        ) : (
+          <g transform={`rotate(${flip ? deg + 180 : deg}) scale(${flip ? -1 : 1},1)`}>
+            {moving && night > 0.25 && u.side !== 'npc' && <path d={`M${r},-2 L${r * 4.4},${-r * 0.9} L${r * 4.4},${r * 0.9} L${r},2 Z`} fill="#fff4cf" opacity={0.2 * night} />}
+            <rect x={-r * 1.1} y={-r * 0.48} width={r * 1.45} height={r * 0.96} rx="1.6" fill={u.side === 'npc' ? c.steel : color} stroke="#0d0d0c" strokeWidth="1" />
+            <rect x={r * 0.35} y={-r * 0.48} width={r * 0.62} height={r * 0.96} rx="1.6" fill={c.metal} stroke="#0d0d0c" strokeWidth="1" />
+            <rect x={r * 0.62} y={-r * 0.32} width={r * 0.25} height={r * 0.64} fill="rgba(143,193,216,0.7)" />
+            {moving && <rect x={-r * 1} y={-r * 0.66} width={r * 0.7} height={2} rx="1" fill="#ffc24b" className="wm-blink" />}
+          </g>
         )}
+        {/* the side badge rides on top: frame shape = side, glyph = type */}
+        <g transform={`translate(0,${-r * 1.55})`}>
+          <path d={framePath(u.side, r * 0.62)} fill="#0d0d0c" stroke={color} strokeWidth="1.4" />
+          <Icon x={-r * 0.38} y={-r * 0.38} width={r * 0.76} height={r * 0.76} color={color} strokeWidth={2.6} />
+        </g>
+        {u.task && <circle cy={-r * 1.55} r={r * 0.95} fill="none" stroke="#ede8dd" strokeWidth="1.8" strokeDasharray={`${(u.task.prog / u.task.total) * 2 * Math.PI * r * 0.95} 999`} transform={`rotate(-90 0 ${-r * 1.55})`} strokeLinecap="round" />}
         {u.doctrine && (
-          <g transform={`translate(${r * 1.15},${-r * 1.05})`}>
-            <circle r="5.5" fill={flash ? '#fff' : '#17130e'} stroke="#fff" strokeWidth="1" />
-            <text textAnchor="middle" y="3" fontSize="7.5" className="mod-mono" fill={flash ? '#17130e' : '#fff'}>
+          <g transform={`translate(${r * 0.95},${-r * 2.2})`}>
+            <circle r="5" fill={flash ? '#fff' : '#0d0d0c'} stroke="#ede8dd" strokeWidth="0.9" />
+            <text textAnchor="middle" y="2.8" fontSize="7" className="mod-mono" fill={flash ? '#0d0d0c' : '#ede8dd'}>
               ƒ
             </text>
           </g>
         )}
-        {selected && <circle r={r * 1.7} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="4 3" />}
-        {target && <circle r={r * 1.7} fill="none" stroke="var(--target)" strokeWidth="2.6" className="th-pulse" />}
-        <g transform={`translate(${-r},${r + 4})`}>
-          <rect width={r * 2} height={3.4} rx={1.7} fill="#17130e" fillOpacity="0.85" />
-          <rect width={r * 2 * Math.max(0, u.strength / 100)} height={3.4} rx={1.7} fill={u.strength < 35 ? '#ff5b1f' : u.side === 'player' ? '#62ffb6' : color} />
-        </g>
+        {u.strength < 99 && (
+          <g transform={`translate(${-r},${r * 0.75})`}>
+            <rect width={r * 2} height={2.6} rx={1.3} fill="#0d0d0c" fillOpacity="0.85" />
+            <rect width={r * 2 * Math.max(0, u.strength / 100)} height={2.6} rx={1.3} fill={u.strength < 35 ? '#ff5b1f' : color} />
+          </g>
+        )}
+        {selected && <circle cy={-r * 0.4} r={r * 2} fill="none" stroke="#fff" strokeWidth="1.5" strokeDasharray="4 3" />}
+        {target && <circle cy={-r * 0.4} r={r * 2} fill="none" stroke="var(--target)" strokeWidth="2.2" className="th-pulse" />}
       </g>
       {label && (
-        <g transform={`translate(0,${r + 12 - lift})`} pointerEvents="none">
-          <rect x={-(u.name.length * 3.3 + 6) * Math.min(1.2, zoomK)} y={0} width={(u.name.length * 6.6 + 12) * Math.min(1.2, zoomK)} height={14 * Math.min(1.2, zoomK)} rx={3} fill="#17130e" fillOpacity="0.8" />
-          <text x={0} y={10.5 * Math.min(1.2, zoomK)} textAnchor="middle" fontSize={10.5 * Math.min(1.2, zoomK)} fontWeight="700" fill="#fff8ea">
-            {u.name}
-          </text>
-        </g>
+        <text y={r * 1.9} textAnchor="middle" className="mod-mono" fontSize={10.5 * Math.min(1.2, zoomK)} fill={color} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }} pointerEvents="none">
+          {u.name}
+        </text>
       )}
-      <circle r={r + 9} cy={-lift} fill="transparent" className={draggable ? 'th-drag' : 'th-hit'} onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
+      <circle r={r + 10} cy={-lift - r * 0.6} fill="transparent" className={draggable ? 'th-drag' : 'th-hit'} onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
     </g>
   );
 });

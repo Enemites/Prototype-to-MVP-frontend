@@ -21,8 +21,7 @@ import { LiveTitle, SunClock, Gauge, SplitBar, Missions, Horizon, Toolbox, Crisi
 import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
 import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
-import { hexBoard, hexOwners } from './hex';
-import { Defs, LandCanvas, WaterLife, LandLabels, HexGrid, Territory, RegionLabels, Roads, Weather, Fog } from './MapLayers';
+import { Defs, LandCanvas, WaterLife, LandLabels, Zones, RegionLabels, Roads, Weather, Fog } from './MapLayers';
 import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C } from './Entities';
 import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
 import { sfx, haptic } from '../../sound';
@@ -43,7 +42,6 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, onLive, onReplay }) {
   const uid = useMemo(() => `th${++UID}`, []);
   const geo = useMemo(() => geographyOf(pack), [pack]);
-  const board = useMemo(() => hexBoard(geo), [geo]);
   const [log, setLog] = useState([]);
   const [bursts, setBursts] = useState([]);
   const [pops, setPops] = useState([]);
@@ -189,38 +187,6 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, [zoomBy]);
-
-  // ── territory and the flip wave ───────────────────────────────────────
-  const ownKey = Object.values(s.sites).map((x) => x.owner ?? '-').join('') + Object.values(s.control).map((c) => c.owner ?? '-').join('');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const own = useMemo(() => hexOwners(board, s.sites, s.control), [board, ownKey]);
-  const prevOwn = useRef(null);
-  const prevSites = useRef(null);
-  const [flips, setFlips] = useState([]);
-  useEffect(() => {
-    const before = prevOwn.current;
-    const sitesBefore = prevSites.current;
-    prevOwn.current = own;
-    prevSites.current = Object.fromEntries(Object.values(s.sites).map((x) => [x.id, x.owner]));
-    if (!before) return undefined;
-    const changed = [];
-    own.forEach((o, i) => {
-      if (o && o !== before[i] && o !== 'contested') changed.push(i);
-    });
-    if (!changed.length) return undefined;
-    const origins = Object.values(s.sites).filter((x) => x.owner && sitesBefore && sitesBefore[x.id] !== x.owner);
-    const stamp = Date.now();
-    const list = changed.map((i) => {
-      const h = board.hexes[i];
-      const src = origins.filter((x) => x.owner === own[i]);
-      const d = src.length ? Math.min(...src.map((x) => Math.hypot(x.pos.x - h.cx, x.pos.y - h.cy))) : 0;
-      return { key: `${stamp}-${i}`, i, o: own[i], delay: Math.min(1100, (d / board.R) * 70) };
-    });
-    setFlips((f) => [...f, ...list].slice(-400));
-    const t = setTimeout(() => setFlips((f) => f.filter((x) => !x.key.startsWith(`${stamp}-`))), 2400);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [own]);
 
   // ── selection / lens ───────────────────────────────────────────────────
   const [lens, setLens] = useState(null);
@@ -369,7 +335,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     p.moved = true;
     const k = p.view.w / Math.max(1, size.w);
     const kk = Math.max(k, p.view.h / Math.max(1, size.h));
-    setView(clampView({ ...p.view, x: p.view.x - dx * kk, y: p.view.y - dy * kk }, geo, 90));
+    setView(clampView({ ...p.view, x: p.view.x - dx * kk, y: p.view.y - dy * kk }, geo, 40));
   };
 
   const onUp = (e) => {
@@ -464,7 +430,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   const focus = crisis?.focus && (s.sites[crisis.focus]?.pos ?? s.units[crisis.focus]?.pos);
   useEffect(() => {
     if (!focus) return;
-    setView((v) => (v ? clampView({ ...v, x: focus.x - v.w / 2, y: focus.y - v.h * 0.38 }, geo, 90) : v));
+    setView((v) => (v ? clampView({ ...v, x: focus.x - v.w / 2, y: focus.y - v.h * 0.38 }, geo, 40) : v));
     setSel(null);
     setRadial(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -526,6 +492,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return c;
   }, [s, pack]);
   const validDeploy = drag?.kind === 'deploy';
+  // places a visible rival is heading for get a bubble, like a plant in trouble
+  const threatened = useMemo(() => new Set(intents.map((u) => u.intent.target)), [intents]);
   const summary = s.ended ? summarizeSpatial(pack, s) : null;
   const lensLegend = [...new Set([...shownLinks, ...previewLinks].map((l) => l.type))];
   if (intents.length && !lensLegend.includes('threat')) lensLegend.push('threat');
@@ -540,7 +508,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         const k = (at[u.at] = (at[u.at] ?? -1) + 1);
         const a = ([25, 155, 65, 115][k % 4] * Math.PI) / 180;
         const site = s.sites[u.at];
-        const P = site.kind === 'slot' ? 16 : [16, 18, 24, 32][Math.min(3, site.size ?? 1)] * 1.3;
+        const P = site.kind === 'slot' ? 17 : [16, 18, 24, 32][Math.min(3, site.size ?? 1)] * 1.45;
         const d = P + 14;
         out.push({ ...u, pos: { x: site.pos.x + Math.cos(a) * d, y: site.pos.y + Math.sin(a) * d * 0.62 + 4 } });
       } else out.push(u);
@@ -576,7 +544,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   const ticks = [0, 1 / 3, 2 / 3, 1].map((f) => ({ t: Math.round(f * s.duration), label: clockLabel(pack.clock, Math.round(f * s.duration)) }));
 
   return (
-    <div className={`mod-root th-warm th-game h-full w-full flex flex-col min-h-0 gap-2 overflow-y-auto lg:overflow-visible xp-noscroll ${mode === 'lab' ? 'px-2 sm:px-3 pt-2' : ''}`} style={{ background: 'transparent' }}>
+    <div className={`mod-root th-warm h-full w-full flex flex-col min-h-0 gap-2 overflow-y-auto lg:overflow-visible xp-noscroll ${mode === 'lab' ? 'px-2 sm:px-3 pt-2' : ''}`} style={{ background: 'transparent' }}>
       {/* ── instruments ── */}
       <div className="flex-none grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1">
         <div className="min-w-0">
@@ -639,7 +607,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         <div
           ref={wrap}
           className={`relative flex-1 min-w-0 min-h-[300px] rounded-[18px] border overflow-hidden ${rt.paused && rt.started ? 'mod-paused' : ''}`}
-          style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : 'var(--xp-line-2)', background: '#1a1814' }}
+          style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : 'var(--xp-line-2)', background: '#1f1b18' }}
         >
           {view && <LandCanvas land={geo.land} tf={tf} night={s.night ?? 0} />}
           {view && (
@@ -661,8 +629,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               </clipPath>
               <g clipPath={`url(#${uid}-clip)`}>
                 <WaterLife geo={geo} night={s.night ?? 0} />
-                <HexGrid board={board} night={s.night ?? 0} />
-                <Territory board={board} own={own} flips={flips} uid={uid} night={s.night ?? 0} hoverRegion={hover && s.sites[hover]?.region} />
+                <Zones geo={geo} control={s.control} uid={uid} night={s.night ?? 0} hoverRegion={hover && s.sites[hover]?.region} />
               </g>
               <Roads geo={geo} highlight={highlight} night={s.night ?? 0} />
               <LandLabels geo={geo} pack={pack} uid={uid} />
@@ -690,6 +657,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                       night={s.night}
                       zoomK={zoomK}
                       capture={captures[x.id]}
+                      threatened={threatened.has(x.id)}
+                      pack={pack}
                       selected={isSel}
                       hovered={hover === x.id}
                       target={dragTarget || deployOk}
@@ -829,7 +798,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                 kicker={pack.kicker ?? 'Dunia dijeda'}
                 dispatch={pack.brief}
                 tips={[
-                  { k: 'Wilayah', v: `Warna heksagon = siapa memegang ${pack.vocab?.region?.toLowerCase() ?? 'wilayah'} itu. Jarum di atas peta menunjukkan siapa unggul.` },
+                  { k: 'Wilayah', v: `Garis berpendar = siapa memegang ${pack.vocab?.region?.toLowerCase() ?? 'wilayah'} itu. Kota yang terang sedang kuat; gelembung di atasnya berarti ada masalah. Jarum di atas menunjukkan siapa unggul.` },
                   { k: 'Seret', v: `Seret ${pack.vocab?.unit?.toLowerCase() ?? 'unit'}mu ke sebuah titik. Rute menempel ke jalan; lepas untuk memilih operasi.` },
                   { k: 'Lensa', v: 'Peta tetap bersih. Pilih lensa di pojok kiri atas, atau ketuk sesuatu, untuk melihat relasinya saja.' },
                   { k: 'Cakrawala', v: 'Di bawah peta: ramalan pangsa. Arsir merah = lawan akan menyalip. Garis biru = akibat perintah yang sedang kamu timbang.' },

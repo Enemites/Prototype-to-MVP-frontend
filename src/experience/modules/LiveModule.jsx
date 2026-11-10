@@ -10,9 +10,13 @@
 
 import { lazy, Suspense, useCallback, useMemo } from 'react';
 import { resolvePack } from '../content';
+import { moduleForType } from './registry';
 
-const Theatre = lazy(() => import('./spatial/Theatre').then((m) => ({ default: m.Theatre })));
-const Plant = lazy(() => import('./pipe/Plant').then((m) => ({ default: m.Plant })));
+const CACHE = new Map();
+const componentOf = (mod) => {
+  if (!CACHE.has(mod.id)) CACHE.set(mod.id, lazy(mod.load));
+  return CACHE.get(mod.id);
+};
 
 export const SPATIAL_TYPES = new Set(['spatial_interaction', 'spatial_route_command']);
 export const PIPE_TYPES = new Set(['tech_pipe_operation', 'system_circuit_console']);
@@ -45,7 +49,11 @@ export function LiveModule({ module, prev, onLive, onFeed, onExperience, onCompl
   return (
     <div className="h-full">
       <Suspense fallback={<div className="h-full grid place-items-center xp-mono text-[11px] uppercase tracking-[0.14em]">Menyiapkan modul…</div>}>
-        {SPATIAL_TYPES.has(type) ? <Theatre {...props} /> : <Plant {...props} />}
+        {(() => {
+          const mod = moduleForType(type) ?? moduleForType(SPATIAL_TYPES.has(type) ? 'spatial_interaction' : 'tech_pipe_operation');
+          const Comp = componentOf(mod);
+          return <Comp {...props} />;
+        })()}
       </Suspense>
     </div>
   );

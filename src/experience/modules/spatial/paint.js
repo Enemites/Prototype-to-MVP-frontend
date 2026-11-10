@@ -14,21 +14,23 @@ import { CELL, isolines, chaikin } from './terrain';
 const K = 1.5; // backing-store pixels per world unit
 
 const C = {
-  deep: [46, 103, 137],
-  sea: [60, 126, 158],
-  shallow: [88, 162, 184],
-  lagoon: [126, 194, 196],
-  lake: [74, 146, 178],
-  sand: [231, 214, 160],
-  low: [163, 196, 96],
-  grass: [143, 184, 86],
-  meadow: [156, 180, 90],
-  hill: [174, 170, 102],
-  high: [160, 142, 108],
-  rock: [146, 134, 122],
-  snow: [240, 242, 238],
-  forest: [84, 136, 64],
-  field: [184, 200, 104],
+  // the same warm, dark diorama ground as the plant (Pabrik Hidup), so both
+  // live modules read as one world: earth tones, muted greens, slate water
+  deep: [22, 35, 45],
+  sea: [29, 48, 62],
+  shallow: [39, 64, 78],
+  lagoon: [52, 80, 92],
+  lake: [37, 60, 76],
+  sand: [70, 62, 49],
+  low: [47, 41, 36],
+  grass: [44, 38, 34],
+  meadow: [50, 44, 38],
+  hill: [57, 50, 43],
+  high: [65, 57, 48],
+  rock: [76, 67, 57],
+  snow: [118, 111, 100],
+  forest: [37, 46, 35],
+  field: [60, 53, 40],
 };
 const BANDS = [
   [0.16, 'low'],
@@ -39,8 +41,8 @@ const BANDS = [
   [0.88, 'rock'],
   [9, 'snow'],
 ];
-const TREES = ['#4c8a3a', '#5a9a44', '#447d35', '#61a14a'];
-const FIELDS = ['#e0c766', '#cdd473', '#b8cc63', '#e5b95e', '#d6d98a'];
+const TREES = ['#3f5236', '#4a5e3c', '#38492f', '#53663f'];
+const FIELDS = ['#4a4130', '#433d2c', '#4d4431', '#3f3a2b', '#514632'];
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const sstep = (a, b, x) => {
@@ -170,7 +172,7 @@ export function paintLand(land) {
         if (fi > 0) col = mixC(col, C.field, fi * 0.25);
         if (bil(seaDist, gw, gh, x, y) < 1.5 && v < 0.2) col = C.sand;
         const sh = bil(shade, gw, gh, x, y);
-        const f = sh > 0.012 ? 1.08 : sh < -0.03 ? 0.78 : sh < -0.012 ? 0.87 : 1;
+        const f = sh > 0.012 ? 1.09 : sh < -0.03 ? 0.8 : sh < -0.012 ? 0.9 : 1;
         col = [col[0] * f, col[1] * f, col[2] * f];
       }
       const o = (py * bw + qx) * 4;
@@ -202,7 +204,7 @@ export function paintLand(land) {
 
   // 2 · terrace edges (stylised contours, darker as you climb)
   [0.32, 0.46, 0.6, 0.74, 0.88].forEach((lv, i) => {
-    ctx.strokeStyle = `rgba(62,44,24,${0.12 + i * 0.04})`;
+    ctx.strokeStyle = `rgba(0,0,0,${0.14 + i * 0.04})`;
     ctx.lineWidth = 1.1;
     for (const l of lines(hw, lv)) {
       poly(l.pts, l.closed);
@@ -218,17 +220,17 @@ export function paintLand(land) {
     lakeMask[k] = water[k] === 2 ? 1 : 0;
   }
   for (const [mask, dark] of [
-    [seaMask, 'rgba(36,82,104,0.35)'],
-    [lakeMask, 'rgba(36,82,104,0.45)'],
+    [seaMask, 'rgba(8,16,22,0.55)'],
+    [lakeMask, 'rgba(8,16,22,0.6)'],
   ]) {
     const ls = lines(mask, 0.5);
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.strokeStyle = 'rgba(143,193,216,0.08)';
     ctx.lineWidth = 9;
     for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
     ctx.strokeStyle = dark;
     ctx.lineWidth = 3.2;
     for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
-    ctx.strokeStyle = 'rgba(250,252,248,0.85)';
+    ctx.strokeStyle = 'rgba(237,232,221,0.32)';
     ctx.lineWidth = 1.5;
     for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
   }
@@ -239,9 +241,9 @@ export function paintLand(land) {
     const n = pts.length;
     const wAt = (i) => (r.width ?? 1) * (2.5 + 5 * (i / (n - 1)));
     for (const [extra, color, kmul] of [
-      [3.2, 'rgba(46,104,140,0.9)', 1],
-      [0, '#62b2dc', 1],
-      [0, 'rgba(190,232,248,0.8)', 0.32],
+      [3.2, '#1b3242', 1],
+      [0, '#4a7c98', 1],
+      [0, 'rgba(143,193,216,0.55)', 0.3],
     ])
       for (let i = 1; i < n; i++) {
         ctx.strokeStyle = color;
@@ -262,7 +264,7 @@ export function paintLand(land) {
       const jx = x + (rnd() - 0.5) * 8;
       const jy = y + (rnd() - 0.5) * 6;
       const keep = rnd();
-      if (land.fieldAt(jx, jy) < 0.75 || keep < 0.38 || !dry(jx, jy, 8)) continue;
+      if (land.fieldAt(jx, jy) < 0.78 || keep < 0.5 || !dry(jx, jy, 8)) continue;
       const ang = (land.fbm(jx / 260, jy / 260 + 3) - 0.5) * 1.6;
       const w = 15 + rnd() * 8;
       const hh = 9 + rnd() * 5;
@@ -270,10 +272,10 @@ export function paintLand(land) {
       ctx.translate(jx, jy);
       ctx.rotate(ang);
       ctx.fillStyle = FIELDS[Math.floor(rnd() * FIELDS.length)];
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = 0.6;
       ctx.fillRect(-w / 2, -hh / 2, w, hh);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = 'rgba(70,60,20,0.16)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.16)';
       ctx.lineWidth = 0.7;
       for (let f = -w / 2 + 3; f < w / 2; f += 3.2) {
         ctx.beginPath();
@@ -281,7 +283,7 @@ export function paintLand(land) {
         ctx.lineTo(f, hh / 2 - 1);
         ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(64,96,40,0.45)';
+      ctx.strokeStyle = 'rgba(20,26,16,0.55)';
       ctx.lineWidth = 1.1;
       ctx.strokeRect(-w / 2, -hh / 2, w, hh);
       ctx.restore();
@@ -327,7 +329,7 @@ export function paintLand(land) {
   for (const sp of sprites) {
     const { x, y } = sp;
     if (sp.k === 'tuft') {
-      ctx.strokeStyle = 'rgba(70,110,40,0.45)';
+      ctx.strokeStyle = 'rgba(107,106,74,0.35)';
       ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(x - 2.5, y - 2.5);
@@ -338,17 +340,17 @@ export function paintLand(land) {
       ctx.stroke();
     } else if (sp.k === 'hill') {
       const s = sp.s;
-      ctx.fillStyle = 'rgba(40,30,10,0.18)';
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
       ctx.beginPath();
       ctx.ellipse(x + 2, y + 1.5, s * 1.15, s * 0.32, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#b9b472';
+      ctx.fillStyle = '#4a4137';
       ctx.beginPath();
       ctx.moveTo(x - s, y);
       ctx.quadraticCurveTo(x - s * 0.2, y - s * 1.05, x + s, y);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = 'rgba(80,70,30,0.28)';
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath();
       ctx.moveTo(x + s * 0.05, y - s * 0.52);
       ctx.quadraticCurveTo(x + s * 0.55, y - s * 0.35, x + s, y);
@@ -357,39 +359,39 @@ export function paintLand(land) {
       ctx.fill();
     } else if (sp.k === 'tree') {
       const s = sp.s;
-      ctx.fillStyle = 'rgba(20,40,10,0.28)';
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
       ctx.beginPath();
       ctx.ellipse(x + 1.8, y + s * 0.75, s * 0.95, s * 0.42, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#5b4630';
+      ctx.fillStyle = '#3b2f24';
       ctx.fillRect(x - 0.6, y, 1.2, s * 0.7);
       ctx.fillStyle = sp.c;
       ctx.beginPath();
       ctx.arc(x, y - s * 0.15, s, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(160,215,110,0.55)';
+      ctx.fillStyle = 'rgba(140,170,110,0.3)';
       ctx.beginPath();
       ctx.arc(x - s * 0.32, y - s * 0.5, s * 0.45, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(30,60,20,0.35)';
+      ctx.strokeStyle = 'rgba(8,12,6,0.55)';
       ctx.lineWidth = 0.6;
       ctx.beginPath();
       ctx.arc(x, y - s * 0.15, s, 0, Math.PI * 2);
       ctx.stroke();
     } else if (sp.k === 'pine') {
       const s = sp.s * 1.15;
-      ctx.fillStyle = 'rgba(20,40,10,0.28)';
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
       ctx.beginPath();
       ctx.ellipse(x + 2, y + 1.5, s * 0.8, s * 0.3, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#3d6b38';
+      ctx.fillStyle = '#34452f';
       ctx.beginPath();
       ctx.moveTo(x, y - s * 1.9);
       ctx.lineTo(x + s * 0.85, y + 0.8);
       ctx.lineTo(x - s * 0.85, y + 0.8);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = 'rgba(130,185,100,0.45)';
+      ctx.fillStyle = 'rgba(120,150,100,0.26)';
       ctx.beginPath();
       ctx.moveTo(x, y - s * 1.9);
       ctx.lineTo(x, y + 0.8);
@@ -399,19 +401,19 @@ export function paintLand(land) {
     } else if (sp.k === 'mtn') {
       const s = sp.s;
       const top = { x: x + s * 0.05, y: y - s };
-      ctx.fillStyle = 'rgba(30,20,10,0.25)';
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
       ctx.ellipse(x + s * 0.25, y + s * 0.38, s * 1.05, s * 0.3, 0, 0, Math.PI * 2);
       ctx.fill();
       // lit face (light from the west) and shadow face
-      ctx.fillStyle = sp.named ? '#c7b9a6' : '#bcae9c';
+      ctx.fillStyle = sp.named ? '#7a6d5d' : '#6e6254';
       ctx.beginPath();
       ctx.moveTo(x - s * 0.95, y + s * 0.38);
       ctx.lineTo(top.x, top.y);
       ctx.lineTo(x + s * 0.22, y + s * 0.42);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = sp.named ? '#86786a' : '#7f7266';
+      ctx.fillStyle = sp.named ? '#463c33' : '#3e362e';
       ctx.beginPath();
       ctx.moveTo(top.x, top.y);
       ctx.lineTo(x + s * 0.95, y + s * 0.38);
@@ -419,7 +421,7 @@ export function paintLand(land) {
       ctx.closePath();
       ctx.fill();
       if (sp.snow) {
-        ctx.fillStyle = '#f4f6f2';
+        ctx.fillStyle = '#d6cdbb';
         ctx.beginPath();
         ctx.moveTo(top.x, top.y);
         ctx.lineTo(x + s * 0.34, y - s * 0.5);
@@ -429,7 +431,7 @@ export function paintLand(land) {
         ctx.lineTo(x - s * 0.38, y - s * 0.5);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = 'rgba(150,170,190,0.55)';
+        ctx.fillStyle = 'rgba(80,90,110,0.45)';
         ctx.beginPath();
         ctx.moveTo(top.x, top.y);
         ctx.lineTo(x + s * 0.34, y - s * 0.5);
@@ -437,7 +439,7 @@ export function paintLand(land) {
         ctx.closePath();
         ctx.fill();
       }
-      ctx.strokeStyle = 'rgba(50,38,28,0.55)';
+      ctx.strokeStyle = 'rgba(12,10,8,0.7)';
       ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(x - s * 0.95, y + s * 0.38);

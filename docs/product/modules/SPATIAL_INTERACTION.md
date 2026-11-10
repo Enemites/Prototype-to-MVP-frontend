@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-06
-version: 3
+last_updated: 2026-11-10
+version: 4
 sources:
   - name: "Spatial Interaction"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
@@ -115,6 +115,23 @@ Lukisan dibuat sekali per paket ke kanvas di belakang SVG, lalu digeser dengan t
 
 Setiap pilihan hanyalah gabungan **perintah platform** (`actions`) dan **efek skrip** (`effects`). Jadi krisis baru cukup ditulis sebagai konten, tanpa kode baru (lihat §10).
 
+## 1d. Revisi 4 — satu dunia dengan Pabrik Hidup
+
+Masukan setelah revisi 3: peta terlalu mirip Rise of Kingdoms. "Seperti RoK" maksudnya analogi *kartunisasi*, bukan meniru RoK. Warna dan desainnya justru tidak tepat. Modul pipa, sebaliknya, dinilai 100% tepat.
+
+Jawabannya adalah memakai register yang sama dengan Pabrik Hidup, sehingga kedua modul live terbaca sebagai satu dunia.
+
+| Unsur | Revisi 3 (ditinggalkan) | Revisi 4 |
+| --- | --- | --- |
+| Tanah | Bioma hijau terang | Tanah diorama gelap hangat (seperti halaman pabrik). Pita relief tipis, hutan hijau redup, air slate, salju kusam |
+| Wilayah | Papan heksagon berwarna | **Halaman** seperti zona pabrik: garis putus krem saat bebas; saat dipegang, sapuan warna tipis dan pendar lembut di dalam batas. Diperebutkan = arsir |
+| Nama wilayah | Huruf kapital tebal ala game | Mono kapital berjarak, seperti nama zona pabrik, dengan pemegang dan nilai di bawahnya |
+| Permukiman | Rumah terang beratap merah, papan nama gelap | Bangunan 3/4 dari palet pabrik, **jendela menyala sebanding kekuatan**, cincin dan panji pihak, nama krem dan baris stat mono, **gelembung masalah** yang sama dengan pabrik (direbut, terancam, lemah) |
+| Jalan | Jalan krem bergaya game | Pita aspal seperti jalan servis pabrik: garis tengah putus, lampu di jalan utama, **lalu lintas yang bergerak** |
+| Unit | Token pejal | Kendaraan: van atau truk berwarna pihak dengan lampu sorot saat malam, drone dengan rotor berputar. Lencana bentuk pihak dan glyph tetap di atasnya |
+
+Papan heksagon (`hex.js`) dihapus. Kendali wilayah tetap papan skor. Perubahannya terlihat dari pendar halaman, cincin titik, dan teks naik "Direbut!" atau "Lepas!".
+
 ## 2. Analisis paralel: tiga hipotesis
 
 Tiga hipotesis dinilai 1–5 terhadap kriteria produk:
@@ -174,8 +191,7 @@ Urutan lapisan peta dari bawah ke atas:
 
 1. Lukisan lahan (kanvas, diwarnai senja atau malam)
 2. Ombak dan arus sungai
-3. Grid heks dan batas wilayah
-4. Teritori: isi, pendar batas pemegang, gelombang kilat
+3. Halaman wilayah: garis putus saat bebas; saat dipegang, sapuan dan pendar batas
 5. Jalan dan jembatan
 6. Nama sungai, danau, laut, dan puncak
 7. Nama wilayah dan pemegangnya
@@ -391,12 +407,11 @@ Konten tidak pernah mengirim gambar, warna, atau kode. Krisis ditulis dengan kos
 | --- | --- |
 | `modules/kit/Shell.jsx` | Cangkang live bersama: `LiveTitle`, `SunClock`, `Gauge`, `SplitBar`, `Missions`, `Horizon`, `Toolbox`, `Crisis`, `Coach`, `Verdict`, `PausedBadge` |
 | `modules/kit/crisis.js` | `openCrisis`, `resolveCrisis`, `optionView`. Runtime menjeda saat `state.crisis` muncul (`rt.interrupt`, `rt.choose`) |
-| `modules/spatial/paint.js` | Pelukis peta game: raster bioma, garis teras, pesisir, sungai, sawah, sprite pohon, bukit, dan gunung (sekali per paket) |
-| `modules/spatial/hex.js` | Papan heks: heks per wilayah, grid, batas wilayah, pemegang per heks, jalur isi dan batas |
+| `modules/spatial/paint.js` | Pelukis peta diorama (palet tanah Pabrik Hidup): raster pita relief, garis teras, pesisir, sungai, sawah, sprite pohon, bukit, dan gunung. Dibuat sekali per paket |
 | `modules/spatial/terrain.js` | Medan lokal prosedural: heightfield, sungai, tutupan lahan, kontur (*marching squares*), jalan A\* dan jembatan, area geodesik, viewshed, jejak bangunan |
 | `modules/spatial/engine.js` | `setupSpatial`, `tickSpatial`, `applySpatial`, `findRoute`, `previewRoute`, `opsFor`, `forecastOp`, `control`, `sensors`, relasi turunan, doktrin, perilaku AI, `outputOfSpatial` |
-| `modules/spatial/MapLayers.jsx` | `LandCanvas` (lukisan di belakang SVG, digeser dengan transform CSS), ombak, grid heks, `Territory` (isi, pendar, gelombang kilat), nama wilayah, jalan dan jembatan, label medan, cuaca, kabut |
-| `modules/spatial/Entities.jsx` | Bangunan 3/4 (`Box`, skin per jenis), bendera, papan nama dengan bar kekuatan dan perebutan, token unit, kontak hilang, `Links`, `Intents`, `Plans` (garis mars), `DragPreview`, `Bursts` |
+| `modules/spatial/MapLayers.jsx` | `LandCanvas` (lukisan di belakang SVG, digeser dengan transform CSS), ombak, `Zones` (halaman wilayah), nama wilayah, jalan dengan lampu dan lalu lintas, jembatan, label medan, cuaca, kabut |
+| `modules/spatial/Entities.jsx` | Bangunan 3/4 dengan palet `pipe/Skins.palette`, jendela menyala, panji, gelembung masalah, kendaraan dan drone, kontak hilang, `Links`, `Intents`, `Plans` (garis mars), `DragPreview`, `Bursts` |
 | `modules/spatial/Panels.jsx` | Legenda, Inspektur dan Doktrin (di dalam kartu pilihan), Laporan, kartu operasi |
 | `modules/spatial/Theatre.jsx` | Komposisi cangkang, geser/zoom/cubit, seret-lepas, deploy, krisis, cakrawala (ramalan dan bayangan), bilah lensa |
 

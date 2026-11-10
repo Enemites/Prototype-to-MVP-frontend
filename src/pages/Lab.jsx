@@ -1,76 +1,42 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Braces, X } from 'lucide-react';
-import { PACKS, packById } from '../experience/content';
+import { ArrowLeft, Braces, X, LayoutGrid, ExternalLink } from 'lucide-react';
+import { MODULES, moduleById, KIND_LABEL } from '../experience/modules/registry';
 import '../experience/xp.css';
 import '../experience/modules/modules.css';
 
-const Theatre = lazy(() => import('../experience/modules/spatial/Theatre').then((m) => ({ default: m.Theatre })));
-const Plant = lazy(() => import('../experience/modules/pipe/Plant').then((m) => ({ default: m.Plant })));
-
-const MODULES = {
-  spatial: {
-    label: 'Spatial Interaction',
-    name: 'Papan Teater',
-    platform: [
-      'Peta game yang dilukis dari geografi abstrak: bioma, pesisir, sungai, hutan, gunung, jalan A* + jembatan',
-      'Wilayah sebagai papan heks (warna = pemegang, perebutan mewarnai heks, batas pemegang berpendar)',
-      'Bangunan 3/4 per skin, bendera pihak, papan nama + bar kekuatan; token unit; bentuk = pihak, glyph dari set resmi',
-      'Cangkang live: jam matahari, jarum tarik-tambang, misi, kartu krem, cakrawala dengan bayangan perintah, dok krisis',
-      'Lima jenis relasi + aturan tampil (lensa, pilih = relasinya saja, hover = pratinjau)',
-      'Gestur: seret unit → rute menempel jalan + ETA + ruas berbahaya → lepas → ≤4 operasi',
-      'Rencana berlapis, cadangan (deploy), doktrin KETIKA/LAKUKAN/PADA',
-      'Jam dunia, jeda aktif, asisten (melambat/menjeda), niat lawan, kabut sensor',
-      'Keluaran sesuai skema spatial_interaction (instructions, plans, deployments, models)',
-    ],
-    content: [
-      'Nama wilayah, titik, unit, pihak, dan satuan',
-      'Posisi abstrak (pusat wilayah, titik) + arketipe medan + seed',
-      'Jaringan jalur dan jenisnya (jalan, tol, laut, udara)',
-      'Daftar operasi: label, ikon, arketipe engine, biaya, durasi, peluang',
-      'Nama tiap jenis relasi + pertanyaan tiap lensa',
-      'Perilaku lawan/NPC, skrip dunia (dengan waktu peringatan), sasaran, kalimat misi',
-      'Krisis: pertanyaan + pilihan yang tersusun dari aksi modul dan efek skrip',
-    ],
-  },
-  pipe: {
-    label: 'Technical Pipe Operation',
-    name: 'Pabrik Hidup',
-    platform: [
-      'Diorama dari tata letak berlapis otomatis: halaman per kolom, jalan servis, air, siang–malam',
-      'Pustaka skin mesin & distrik (pembangkit, gardu, tangki, server, kota…); konten hanya memilih kunci skin',
-      'Distrik menyala sebanding pasokan; asap, rotor, level tangki mengikuti state; gelembung masalah',
-      'Pipa tiga lapis: selubung = kapasitas, inti = volume, partikel = kecepatan; butir kotor = kemurnian',
-      'Jendela kecepatan × kemurnian di setiap Tujuan (kotak = kebutuhan AI, titik = kenyataan)',
-      'Gestur: tarik kabel dari port, sayat untuk memutus, tahan untuk overclock, jatuhkan token ke pipa',
-      'Bypass bertingkat, katup pembagi, kalibrasi, guncangan, permintaan node (persetujuan)',
-      'Cangkang live: jam matahari, jarum keseimbangan, misi, kartu krem, cakrawala, dok krisis',
-      'Jam dunia, pengumuman perubahan kebutuhan sebelum terjadi, asisten jeda',
-      'Keluaran sesuai skema tech_pipe_operation (actions + confirmed)',
-    ],
-    content: [
-      'Nama node, jenis aliran (maks. 4) dan satuannya',
-      'Peran & asal tiap node, kapasitas, kemurnian, cadangan',
-      'Pipa awal, node yang bisa dibangun dan biayanya',
-      'Node dunia nyata yang bisa diajukan + syarat persetujuan',
-      'Skrip kebutuhan (kapan kotak bergeser, dengan waktu peringatan)',
-      'Kosakata: nama kecepatan/kemurnian/layanan dalam domain itu',
-      'Kunci skin tiap node, pemetaan jarum (mis. Hz), kalimat misi, krisis (aksi + efek)',
-    ],
-  },
+// one lazy component per module, created once
+const CACHE = new Map();
+const componentOf = (mod) => {
+  if (!CACHE.has(mod.id)) CACHE.set(mod.id, lazy(mod.load));
+  return CACHE.get(mod.id);
 };
 
+const STATUS = { defined: 'Defined', experimental: 'Eksperimental' };
+
+/**
+ * Lab: every interaction module from the registry, each with a neutral
+ * platform pack and example content packs. Proves the platform/content split:
+ * the same component, gestures and visuals run on any pack.
+ */
 export default function Lab() {
   const [q, setQ] = useSearchParams();
-  const m = q.get('m') === 'pipe' ? 'pipe' : 'spatial';
-  const packs = PACKS[m];
-  const pack = packById(q.get('p')) && packById(q.get('p')).module === m ? packById(q.get('p')) : packs[0];
+  const mod = moduleById(q.get('m')) ?? MODULES[0];
+  const packs = mod.packs;
+  const pack = packs.find((p) => p.id === q.get('p')) ?? packs[0];
   const [run, setRun] = useState(0);
   const [drawer, setDrawer] = useState(false);
+  const [gallery, setGallery] = useState(false);
   const [result, setResult] = useState(null);
-  const mod = MODULES[m];
   const json = useMemo(() => JSON.stringify(pack, (k, v) => (k === 'variants' ? undefined : v), 2), [pack]);
-  const isPlatform = pack.id.endsWith('platform');
+  const isPlatform = pack?.id?.endsWith('platform');
+  const Comp = componentOf(mod);
+  const go = (m, p) => {
+    setQ(p ? { m, p } : { m });
+    setRun((r) => r + 1);
+    setResult(null);
+  };
+  const groups = Object.keys(KIND_LABEL).map((k) => [k, MODULES.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
 
   return (
     <div className="xp-root" style={{ height: '100dvh', overflow: 'hidden' }}>
@@ -80,27 +46,18 @@ export default function Lab() {
             <ArrowLeft className="h-3.5 w-3.5" />
           </Link>
           <div className="leading-tight">
-            <div className="mod-cap">Lab modul interaksi</div>
+            <div className="mod-cap">Lab modul interaksi · {MODULES.length} modul</div>
             <div className="text-[13px] font-semibold">Platform dipisah dari konten</div>
           </div>
-          <div className="flex rounded-md overflow-hidden" style={{ border: '1px solid var(--th-edge-2)' }} role="tablist" aria-label="Modul">
-            {Object.entries(MODULES).map(([k, v]) => (
-              <button
-                key={k}
-                role="tab"
-                aria-selected={m === k}
-                onClick={() => {
-                  setQ({ m: k });
-                  setRun((r) => r + 1);
-                  setResult(null);
-                }}
-                className="h-8 px-3 text-[12.5px]"
-                style={{ background: m === k ? 'var(--th-text)' : 'transparent', color: m === k ? 'var(--th-bg)' : 'var(--th-text-2)' }}
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
+          <button className="mod-btn h-9" onClick={() => setGallery(true)} aria-haspopup="dialog" data-testid="module-picker">
+            <LayoutGrid className="h-3.5 w-3.5" />
+            <span className="text-left leading-tight">
+              <span className="block text-[12.5px] font-semibold">{mod.label}</span>
+              <span className="block text-[10.5px]" style={{ color: 'var(--th-text-3)' }}>
+                {mod.name}
+              </span>
+            </span>
+          </button>
           <div className="flex items-center gap-1.5 overflow-x-auto mod-scroll" role="radiogroup" aria-label="Paket konten">
             <span className="mod-cap mr-1 hidden md:inline">Konten</span>
             {packs.map((p) => (
@@ -110,11 +67,7 @@ export default function Lab() {
                 aria-checked={p.id === pack.id}
                 aria-pressed={p.id === pack.id}
                 className="mod-chip"
-                onClick={() => {
-                  setQ({ m, p: p.id });
-                  setRun((r) => r + 1);
-                  setResult(null);
-                }}
+                onClick={() => go(mod.id, p.id)}
                 style={p.id.endsWith('platform') && p.id !== pack.id ? { borderStyle: 'dashed' } : undefined}
               >
                 {p.label}
@@ -127,19 +80,62 @@ export default function Lab() {
         </header>
         {isPlatform && (
           <div className="flex-none px-4 py-1.5 text-[12px]" style={{ background: 'rgba(104,193,238,0.08)', color: 'var(--sel)', borderBottom: '1px solid var(--th-edge)' }}>
-            Mode platform: semua nama adalah placeholder. Yang terlihat hanyalah desain interaksi {mod.name}; paket lain memakai engine dan gestur yang sama persis.
+            Mode platform: semua nama adalah placeholder. Yang terlihat hanyalah desain interaksi {mod.name}; paket lain memakai komponen dan gestur yang sama persis.
           </div>
         )}
         <main className="flex-1 min-h-0">
           <Suspense fallback={<div className="h-full grid place-items-center mod-cap">Memuat modul…</div>}>
-            {m === 'spatial' ? (
-              <Theatre key={`${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} onReplay={() => setRun((r) => r + 1)} />
-            ) : (
-              <Plant key={`${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} onReplay={() => setRun((r) => r + 1)} />
-            )}
+            <Comp key={`${mod.id}-${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} onReplay={() => setRun((r) => r + 1)} />
           </Suspense>
         </main>
       </div>
+
+      {gallery && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-8 overflow-y-auto" style={{ background: 'rgba(0,0,0,0.65)' }} onClick={() => setGallery(false)} role="dialog" aria-label="Pilih modul">
+          <div className="mod-root w-full max-w-[1100px] rounded-xl p-4 sm:p-6" onClick={(e) => e.stopPropagation()} style={{ border: '1px solid var(--th-edge-2)', background: '#0d0d0c' }}>
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="mod-cap">Modul interaksi Function Flow</div>
+                <h2 className="text-[20px] font-semibold">Pilih modul</h2>
+              </div>
+              <button className="mod-icon" onClick={() => setGallery(false)} aria-label="Tutup">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            {groups.map(([k, list]) => (
+              <section key={k} className="mt-5">
+                <h3 className="mod-cap">{KIND_LABEL[k]}</h3>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {list.map((m) => (
+                    <button
+                      key={m.id}
+                      onClick={() => {
+                        go(m.id);
+                        setGallery(false);
+                      }}
+                      className="text-left rounded-lg p-3 transition-colors"
+                      style={{ background: m.id === mod.id ? 'var(--th-panel-3)' : 'var(--th-panel)', border: `1px solid ${m.id === mod.id ? 'var(--th-text-3)' : 'var(--th-edge)'}` }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13.5px] font-semibold">{m.label}</span>
+                        <span className="mod-mono text-[9.5px] uppercase tracking-[0.12em]" style={{ color: m.status === 'defined' ? 'var(--good)' : 'var(--warn)' }}>
+                          {STATUS[m.status] ?? m.status}
+                        </span>
+                      </div>
+                      <div className="text-[12px] mt-0.5" style={{ color: 'var(--th-text-2)' }}>
+                        {m.name}
+                      </div>
+                      <div className="text-[11.5px] mt-1 leading-snug" style={{ color: 'var(--th-text-3)' }}>
+                        {m.summary}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      )}
 
       {(drawer || result) && (
         <div className="fixed inset-0 z-50 flex justify-end" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={() => (setDrawer(false), setResult(null))}>
@@ -153,12 +149,17 @@ export default function Lab() {
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
+            {mod.confluence?.url && !result && (
+              <a href={mod.confluence.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[12px] underline" style={{ color: 'var(--th-text-2)' }}>
+                Spesifikasi Confluence: {mod.confluence.title} <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
             {result ? (
               <>
                 <p className="mt-2 text-[13px]" style={{ color: 'var(--th-text-2)' }}>
-                  Inilah yang dikirim modul ke arena / world model saat operasi selesai — skema yang sama untuk semua paket konten.
+                  Inilah yang dikirim modul ke arena / world model saat selesai — skema yang sama untuk semua paket konten.
                 </p>
-                <pre className="mt-3 text-[11px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
+                <pre data-testid="module-output" className="mt-3 text-[11px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
                   {JSON.stringify(result, null, 2)}
                 </pre>
               </>
@@ -170,7 +171,7 @@ export default function Lab() {
                       Platform (sama untuk semua konten)
                     </h3>
                     <ul className="mt-2 grid gap-1.5 text-[12.5px] leading-snug list-disc pl-4" style={{ color: 'var(--th-text-2)' }}>
-                      {mod.platform.map((t) => (
+                      {(mod.platform ?? []).map((t) => (
                         <li key={t}>{t}</li>
                       ))}
                     </ul>
@@ -178,12 +179,12 @@ export default function Lab() {
                   <section className="rounded-lg p-3" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge-2)' }}>
                     <h3 className="mod-cap">Konten (ditulis world model / AI)</h3>
                     <ul className="mt-2 grid gap-1.5 text-[12.5px] leading-snug list-disc pl-4" style={{ color: 'var(--th-text-2)' }}>
-                      {mod.content.map((t) => (
+                      {(mod.content ?? []).map((t) => (
                         <li key={t}>{t}</li>
                       ))}
                     </ul>
                     <p className="mt-2 text-[11.5px]" style={{ color: 'var(--th-text-3)' }}>
-                      Konten tidak bisa menambah warna, bentuk bingkai, jenis relasi, atau gestur.
+                      Konten tidak bisa menambah warna, bentuk, gestur, atau aturan tampil.
                     </p>
                   </section>
                 </div>
