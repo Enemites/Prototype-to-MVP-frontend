@@ -1,0 +1,212 @@
+/* PLATFORM · Consequence Domino — Rantai Domino.
+   A warm wooden table under one lamp (Pabrik Hidup register): cream bone
+   dominoes with a 3/4 edge, a lacquered first domino, brass pins on the joints.
+   Reality is always steel-blue; verdicts glow green / amber / orange. */
+
+.cd-table {
+  position: relative;
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 50% at 30% 0%, rgba(255, 214, 140, 0.14), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #3a3029 0%, #2c2622 52%, #1c1815 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 10px #231b16,
+    inset 0 0 0 11px rgba(237, 232, 221, 0.07),
+    inset 0 22px 70px rgba(0, 0, 0, 0.5),
+    0 30px 70px -24px rgba(0, 0, 0, 0.85);
+  isolation: isolate;
+}
+.cd-table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: repeating-linear-gradient(92deg, rgba(255, 230, 190, 0.08) 0 2px, transparent 2px 9px), repeating-linear-gradient(88deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 23px);
+  z-index: 0;
+}
+.cd-table > * { position: relative; z-index: 1; }
+
+.cd-zone {
+  font-family: var(--xp-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(237, 232, 221, 0.34);
+}
+
+/* the floor the dominoes stand on */
+.cd-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.55), transparent 75%);
+  pointer-events: none;
+}
+
+/* engraved groove for one domino */
+.cd-slot {
+  position: relative;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(237, 232, 221, 0.2);
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.cd-slot[data-filled='true'] { border-color: transparent; background: rgba(0, 0, 0, 0.12); }
+.cd-slot[data-hot='true'] {
+  border-color: var(--xp-info);
+  background: rgba(143, 179, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(143, 179, 255, 0.25), 0 0 24px rgba(143, 179, 255, 0.18);
+}
+.cd-slot[data-next='true'] { border-color: rgba(237, 232, 221, 0.38); }
+
+/* a bone domino: cream face, darker 3/4 edge */
+.cd-tile {
+  position: relative;
+  border-radius: 12px;
+  color: var(--xp-paper-ink);
+  background: linear-gradient(180deg, #f3eee2 0%, #e6dfcd 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(26, 25, 21, 0.12),
+    inset 0 -3px 0 rgba(26, 25, 21, 0.08),
+    4px 4px 0 -1px #b3a78e,
+    5px 6px 0 -1px rgba(0, 0, 0, 0.3),
+    0 14px 22px -10px rgba(0, 0, 0, 0.75);
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.cd-tile:focus-visible { box-shadow: 0 0 0 2px #0d0d0c, 0 0 0 4px var(--xp-info), 4px 4px 0 -1px #b3a78e; }
+.cd-tile[data-v='hit'], .cd-tile[data-v='strong'] { box-shadow: inset 0 0 0 2px var(--xp-stable), 4px 4px 0 -1px #b3a78e, 0 0 26px rgba(98, 255, 182, 0.28); }
+.cd-tile[data-v='shift'] { box-shadow: inset 0 0 0 2px var(--xp-caution), 4px 4px 0 -1px #b3a78e, 0 0 22px rgba(255, 194, 75, 0.22); }
+.cd-tile[data-v='false'] { box-shadow: inset 0 0 0 2px var(--xp-signal), 4px 4px 0 -1px #8f8574, 0 0 22px rgba(255, 91, 31, 0.25); filter: saturate(0.7); }
+.cd-tile[data-lifted='true'] { opacity: 0.25; }
+
+/* split line with a brass rivet */
+.cd-split { position: relative; flex: none; background: rgba(26, 25, 21, 0.18); }
+.cd-split::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f6d48a, #a8792f 70%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.cd-pips {
+  display: grid;
+  grid-template-columns: repeat(3, var(--pip, 7px));
+  grid-template-rows: repeat(3, var(--pip, 7px));
+  gap: calc(var(--pip, 7px) * 0.55);
+}
+.cd-pip { border-radius: 50%; }
+.cd-pip[data-on='true'] { background: var(--xp-paper-ink); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5); }
+.cd-pipq { font-family: var(--xp-serif); font-size: 20px; color: rgba(26, 25, 21, 0.22); }
+
+/* the first domino: lacquered, it is the decision itself */
+.cd-source {
+  position: relative;
+  border-radius: 12px;
+  color: var(--xp-ink);
+  background: linear-gradient(180deg, #2f2722 0%, #1b1714 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 91, 31, 0.45),
+    inset 0 3px 0 rgba(255, 91, 31, 0.75),
+    4px 4px 0 -1px #120f0d,
+    0 16px 26px -10px rgba(0, 0, 0, 0.85),
+    0 0 34px rgba(255, 91, 31, 0.12);
+}
+.cd-source .cd-split { background: rgba(255, 91, 31, 0.35); }
+.cd-source .cd-pip[data-on='true'] { background: var(--xp-signal); box-shadow: 0 0 6px rgba(255, 91, 31, 0.8); }
+
+/* the joint between two dominoes; a brass pin when the user is sure */
+.cd-joint { position: relative; display: grid; place-items: center; }
+.cd-joint::before {
+  content: '';
+  position: absolute;
+  background: rgba(237, 232, 221, 0.12);
+}
+.cd-joint[data-o='h']::before { left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; }
+.cd-joint[data-o='v']::before { top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; }
+.cd-joint[data-pinned='true']::before { background: linear-gradient(90deg, #a8792f, #f6d48a, #a8792f); box-shadow: 0 0 10px rgba(255, 194, 75, 0.45); }
+.cd-joint[data-o='v'][data-pinned='true']::before { width: 4px; margin-left: -2px; }
+.cd-joint[data-o='h'][data-pinned='true']::before { height: 4px; margin-top: -2px; }
+.cd-pin {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: rgba(237, 232, 221, 0.55);
+  background: #241e1a;
+  border: 1px solid rgba(237, 232, 221, 0.18);
+  transition: transform 0.15s, background 0.2s, color 0.2s, border-color 0.2s;
+}
+.cd-pin:hover:not(:disabled) { transform: scale(1.12); color: var(--xp-ink); border-color: rgba(237, 232, 221, 0.4); }
+.cd-pin:focus-visible { outline: 2px solid var(--xp-info); outline-offset: 2px; }
+.cd-pin[aria-checked='true'] { color: #2a1d08; background: radial-gradient(circle at 35% 30%, #ffe2a0, #c08a35 72%); border-color: #f6d48a; box-shadow: 0 0 14px rgba(255, 194, 75, 0.5); }
+.cd-pin:disabled { opacity: 0.35; cursor: default; }
+.cd-badge {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1b1714;
+  border: 1.5px solid currentColor;
+  box-shadow: 0 0 14px color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* where the chain lands */
+.cd-plate {
+  position: relative;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(237, 232, 221, 0.22);
+  background: rgba(0, 0, 0, 0.18);
+}
+.cd-plate[data-open='true'] {
+  border: 0;
+  color: var(--xp-paper-ink);
+  background: linear-gradient(180deg, #f3eee2, #e2dbca);
+  box-shadow: 0 0 0 1px rgba(26, 25, 21, 0.14), 0 18px 36px -14px rgba(0, 0, 0, 0.85), 0 0 40px rgba(255, 214, 140, 0.16);
+}
+
+/* the dominoes on the table, not yet in the chain */
+.cd-tray-ph {
+  border-radius: 12px;
+  border: 1.5px dashed rgba(143, 179, 255, 0.4);
+  background: rgba(143, 179, 255, 0.04);
+}
+
+.cd-bubble {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f3eee2, #e8e1d0);
+  box-shadow: 0 0 0 1px rgba(26, 25, 21, 0.12), 0 14px 30px -14px rgba(0, 0, 0, 0.8);
+}
+
+.cd-float { position: fixed; z-index: 80; pointer-events: none; }
+
+.cd-wobble { animation: cd-wobble 0.9s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes cd-wobble { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
+.cd-shake { animation: cd-shake 0.42s ease-in-out; }
+@keyframes cd-shake { 0%, 100% { translate: 0; } 20% { translate: -6px; } 40% { translate: 5px; } 60% { translate: -3px; } 80% { translate: 2px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-wobble, .cd-shake { animation: none !important; }
+}
