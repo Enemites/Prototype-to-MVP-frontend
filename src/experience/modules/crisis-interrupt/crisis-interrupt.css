@@ -1,0 +1,84 @@
+/* PLATFORM · Crisis Interrupt (Sirene) — module styles. Content never touches these. */
+
+.ci-ground {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(237, 232, 221, 0.08);
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(255, 196, 120, 0.07), transparent 70%),
+    linear-gradient(180deg, #2c2622 0%, #221d1a 100%);
+  transition: border-color 0.4s ease;
+}
+.ci-ground[data-phase='interrupt'] { border-color: rgba(255, 91, 31, 0.45); }
+.ci-ground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(237, 232, 221, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(237, 232, 221, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* the rail ahead: dashed, marching while the mission runs */
+.ci-dash {
+  height: 2px;
+  background-image: linear-gradient(90deg, rgba(237, 232, 221, 0.38) 50%, transparent 50%);
+  background-size: 12px 2px;
+  animation: ci-dash 0.9s linear infinite;
+}
+.ci-dash[data-stopped='true'] { animation-play-state: paused; background-image: linear-gradient(90deg, rgba(255, 91, 31, 0.5) 50%, transparent 50%); }
+@keyframes ci-dash { to { background-position: 12px 0; } }
+
+/* alarm band across the top of the arena */
+.ci-band {
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, #ff5b1f 0 8px, #1a1410 8px 16px);
+  background-size: 200% 100%;
+  animation: ci-band 0.8s linear infinite;
+}
+@keyframes ci-band { to { background-position: 22.6px 0; } }
+
+.ci-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(80% 90% at 50% 40%, transparent 45%, rgba(255, 91, 31, 0.32) 100%);
+  transition: opacity 0.5s ease;
+}
+
+.ci-ring { animation: ci-ring 1.3s ease-out infinite; }
+@keyframes ci-ring { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(2.1); opacity: 0; } }
+
+.ci-hatch {
+  background-image: repeating-linear-gradient(-45deg, rgba(26, 25, 21, 0.09) 0 6px, transparent 6px 12px);
+}
+.ci-danger {
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 91, 31, 0.35) 0 3px, transparent 3px 6px);
+}
+.ci-shake { animation: ci-shake 0.38s ease-in-out; }
+@keyframes ci-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
+.ci-coin {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, #fff8e8, #ece6d8 55%, #b9b09b);
+  box-shadow: 0 2px 0 #8d846f, 0 3px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s cubic-bezier(.2,.9,.3,1.3), opacity 0.4s ease, box-shadow 0.25s ease;
+}
+.ci-coin[data-state='at-stake'] { transform: translateY(-5px); box-shadow: 0 0 0 2px #ff5b1f, 0 6px 10px rgba(0, 0, 0, 0.5); }
+.ci-coin[data-state='spent'] { opacity: 0.16; transform: translateY(2px) scale(0.85); box-shadow: none; }
+
+.ci-card { transition: box-shadow 0.2s ease; }
+.ci-card:focus-visible { outline: 2px solid var(--xp-info) !important; outline-offset: 3px; }
+.ci-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ci-clamp3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-dash, .ci-band, .ci-ring, .ci-shake { animation: none !important; }
+  .ci-coin { transition: none; }
+}
