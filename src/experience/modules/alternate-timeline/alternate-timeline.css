@@ -1,0 +1,164 @@
+/* PLATFORM · Alternate Timeline — Dua Dunia.
+   A warm survey table under one lamp (Pabrik Hidup register). Reality is
+   cream paper and lit windows; the world not taken is steel-blue, dashed and
+   slightly foggy — the same "ghost" language as forecasts elsewhere.
+   Amber marks the moments the worlds split. */
+
+.at-table {
+  position: relative;
+  border-radius: 28px;
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(255, 214, 140, 0.12), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #3a3029 0%, #2c2622 52%, #1c1815 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 10px #231b16,
+    inset 0 0 0 11px rgba(237, 232, 221, 0.07),
+    inset 0 22px 70px rgba(0, 0, 0, 0.5),
+    0 30px 70px -24px rgba(0, 0, 0, 0.85);
+  isolation: isolate;
+}
+.at-table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 0.75  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  z-index: 0;
+}
+.at-table > * { position: relative; z-index: 1; }
+
+.at-zone {
+  font-family: var(--xp-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(237, 232, 221, 0.36);
+}
+.at-board { border-color: rgba(237, 232, 221, 0.07); }
+.at-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* the committed choice: stamped paper */
+.at-stamp {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  padding: 2px 7px;
+  border: 2px solid #c23a0c;
+  border-radius: 5px;
+  color: #c23a0c;
+  font-family: var(--xp-mono);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  opacity: 0.88;
+}
+
+/* a path not taken: a blueprint card */
+.at-alt {
+  position: relative;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(143, 179, 255, 0.45);
+  background: linear-gradient(180deg, rgba(143, 179, 255, 0.08), rgba(143, 179, 255, 0.02));
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.at-alt:hover { border-color: rgba(143, 179, 255, 0.8); }
+.at-alt[data-on='true'] {
+  border-style: solid;
+  border-color: #8fb3ff;
+  background: linear-gradient(180deg, rgba(143, 179, 255, 0.18), rgba(143, 179, 255, 0.07));
+  box-shadow: 0 0 0 4px rgba(143, 179, 255, 0.08), 0 18px 40px -16px rgba(143, 179, 255, 0.5);
+}
+.at-alt:focus-visible { outline: 2px solid var(--xp-info); outline-offset: 3px; }
+.at-alt[disabled] { cursor: default; }
+
+.at-pip { width: 5px; height: 9px; border-radius: 1.5px; background: rgba(143, 179, 255, 0.22); }
+.at-pip[data-on='true'] { background: #8fb3ff; }
+.at-pip[data-light='true'] { background: rgba(60, 90, 158, 0.22); }
+.at-pip[data-light='true'][data-on='true'] { background: #3c5a9e; }
+
+/* the other world's segment: pale blue paper, dashed edge, fog by certainty */
+.at-ghost {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #dfe5f0, #d2dae9);
+  color: #1a1915;
+  border: 1.5px dashed rgba(60, 90, 158, 0.5);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.at-ghost::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(120% 80% at 100% 100%, rgba(255, 255, 255, 0.75), transparent 60%);
+}
+.at-ghost[data-fog='likely']::after { opacity: 0.35; }
+.at-ghost[data-fog='speculative']::after { opacity: 0.8; animation: at-fog 3.4s ease-in-out infinite; }
+
+.at-callout {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 194, 75, 0.45);
+  background: linear-gradient(90deg, rgba(255, 194, 75, 0.14), rgba(255, 194, 75, 0.04));
+}
+.at-diamond {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 2px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  background: #ffc24b;
+  box-shadow: 0 0 14px rgba(255, 194, 75, 0.5);
+}
+.at-diamond > span { transform: rotate(-45deg); font-family: var(--xp-mono); font-size: 10px; font-weight: 600; color: #1a1915; }
+
+/* lesson markers */
+.at-lesson { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.at-lesson[data-on='true'] { box-shadow: 0 0 0 2px #c23a0c, 0 18px 36px -12px rgba(0, 0, 0, 0.75); }
+.at-lesson:focus-visible { outline: 2px solid var(--xp-ink); outline-offset: 3px; }
+.at-locked {
+  border-radius: 14px;
+  border: 1.5px dashed rgba(237, 232, 221, 0.14);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--xp-ink-4);
+  min-height: 52px;
+}
+.at-own {
+  border-radius: 14px;
+  border: 1.5px dashed rgba(237, 232, 221, 0.22);
+  color: var(--xp-ink-3);
+  transition: border-color 0.2s, background 0.2s;
+}
+.at-own[data-on='true'] { border-style: solid; border-color: rgba(237, 232, 221, 0.5); background: rgba(237, 232, 221, 0.05); color: var(--xp-ink); }
+.at-input { background: transparent; color: var(--xp-ink); resize: none; outline: none; }
+.at-input::placeholder { color: var(--xp-ink-4); }
+
+/* the twin rail */
+.at-rails { user-select: none; -webkit-user-select: none; border-radius: 14px; }
+.at-rails[data-scrub='on'] svg { touch-action: pan-y; cursor: ew-resize; }
+.at-rails:focus-visible { outline: 2px solid var(--xp-info); outline-offset: 4px; }
+.at-rails text { font-family: var(--xp-mono); }
+.at-svg-tick { font-size: 10px; fill: rgba(237, 232, 221, 0.4); letter-spacing: 0.04em; }
+.at-svg-tick[data-on='true'] { fill: #ede8dd; }
+.at-svg-zone { font-size: 8.5px; fill: rgba(237, 232, 221, 0.32); letter-spacing: 0.22em; text-transform: uppercase; }
+.at-svg-hint { font-size: 10.5px; fill: rgba(143, 179, 255, 0.6); letter-spacing: 0.04em; }
+.at-svg-num { font-size: 9.5px; font-weight: 600; }
+.at-svg-pill { font-size: 10.5px; font-weight: 600; fill: #1a1915; letter-spacing: 0.04em; }
+
+@keyframes at-fog { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.at-fog { animation: at-fog 3.2s ease-in-out infinite; }
+
+.at-landed .at-alt:not([data-on='true']) { opacity: 0.45; }
+
+@media (prefers-reduced-motion: reduce) {
+  .at-fog, .at-ghost::after, .at-rails .wm-march, .at-rails .wm-spin, .at-rails .wm-flag { animation: none !important; }
+}
