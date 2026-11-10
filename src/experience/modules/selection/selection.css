@@ -1,0 +1,188 @@
+/* PLATFORM · Selection — Meja Kartu.
+   A warm felt card table under one lamp, the same diorama register as
+   Pabrik Hidup: cream paper, brass instruments, mono numbers.
+   Ghost (forecast) is always steel-blue and dashed; change is what glows. */
+
+.sel-felt {
+  position: relative;
+  border-radius: 28px;
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(255, 214, 140, 0.13), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #3a3029 0%, #2c2622 52%, #1c1815 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 10px #231b16,
+    inset 0 0 0 11px rgba(237, 232, 221, 0.07),
+    inset 0 22px 70px rgba(0, 0, 0, 0.5),
+    0 30px 70px -24px rgba(0, 0, 0, 0.85);
+  isolation: isolate;
+}
+.sel-felt::before {
+  content: '';
+  position: absolute;
+  inset: 18px;
+  border-radius: 18px;
+  border: 1px dashed rgba(237, 232, 221, 0.07);
+  pointer-events: none;
+  z-index: 0;
+}
+.sel-felt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 0.75  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  z-index: 0;
+}
+.sel-felt > * { position: relative; z-index: 1; }
+
+.sel-zone {
+  font-family: var(--xp-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(237, 232, 221, 0.34);
+}
+
+/* engraved slot on the felt */
+.sel-slot {
+  position: relative;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(237, 232, 221, 0.2);
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.sel-slot[data-optional='true'] { border-color: rgba(237, 232, 221, 0.1); }
+.sel-slot[data-hot='true'] {
+  border-color: var(--xp-info);
+  background: rgba(143, 179, 255, 0.08);
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(143, 179, 255, 0.1);
+}
+.sel-slot[data-filled='true'] { border-style: solid; border-color: rgba(237, 232, 221, 0.08); }
+
+/* the cards */
+.sel-card {
+  position: relative;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-x;
+  cursor: grab;
+}
+.sel-card:active { cursor: grabbing; }
+.sel-card[aria-disabled='true'] { cursor: not-allowed; }
+.sel-card .sel-hatch {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(26, 25, 21, 0.09) 0 6px, transparent 6px 13px);
+}
+.sel-tape {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 44%;
+  height: 26px;
+  transform: rotate(-7deg);
+  background: #ffc24b;
+  color: #1a1915;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--xp-mono);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sel-medal {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #1a1915;
+  color: var(--xp-paper);
+  box-shadow: inset 0 0 0 2px #b08d57, inset 0 0 0 4px #1a1915, 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.sel-stamp {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 3px 8px;
+  border: 2px solid #c23a0c;
+  border-radius: 6px;
+  color: #c23a0c;
+  font-family: var(--xp-mono);
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sel-bubble {
+  position: relative;
+  background: var(--xp-paper);
+  color: var(--xp-paper-ink);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+}
+.sel-bubble::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  background: var(--xp-paper);
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+.sel-hand {
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  overscroll-behavior-x: contain;
+}
+.sel-hand > * { scroll-snap-align: center; }
+.sel-handcard { width: min(56vw, 212px); flex: none; }
+.sel-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 1024px) {
+  .sel-hand { scroll-snap-type: none; }
+  .sel-handcard { width: 206px; }
+}
+
+.sel-float {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@keyframes sel-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.sel-shake { animation: sel-shake 0.42s ease-in-out; }
+
+@keyframes sel-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+.sel-glow { animation: sel-glow 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sel-shake, .sel-glow { animation: none; }
+}

@@ -1,0 +1,86 @@
+// CONTENT (example) · Healthcare — emergency triage, rank who is treated first.
+// Pure data: names, numbers, rules. The platform draws everything.
+
+export default {
+  id: 'selection-triase',
+  module: 'selection',
+  label: 'Contoh · Triase IGD',
+  kicker: 'Kesehatan · IGD malam',
+  title: 'Satu tim resusitasi, lima pasien',
+  prompt: 'Pukul 02.10. Tim resusitasi hanya bisa menangani satu pasien dalam satu waktu. Urutkan tiga pasien yang ditangani lebih dulu — urutan pertama mendapat perhatian penuh.',
+
+  selection_mode: 'ranked',
+  required: true,
+  constraints: { min: 3, max: 3, rank_weights: [1, 0.55, 0.3] },
+
+  vitals: [
+    { id: 'mortality', label: 'Risiko kematian', unit: 'idx', value: 64, min: 0, max: 100, danger: { above: 55 }, invert: true },
+    { id: 'wait', label: 'Waktu tunggu', unit: 'mnt', value: 38, min: 0, max: 90, danger: { above: 60 }, invert: true },
+    { id: 'load', label: 'Beban perawat', unit: 'idx', value: 61, min: 0, max: 100, danger: { above: 85 }, invert: true },
+    { id: 'trust', label: 'Kepercayaan keluarga', unit: 'idx', value: 48, min: 0, max: 100, danger: { below: 25 } },
+  ],
+  options: [
+    {
+      id: 'bed3',
+      kicker: 'Bed 3 · 67 th',
+      label: 'Pak Darmo',
+      description: 'Nyeri dada menjalar ke lengan kiri, keringat dingin sejak 40 menit.',
+      hint: 'Suspek serangan jantung: tiap 10 menit tanpa tindakan memperluas kerusakan otot jantung.',
+      tags: ['EKG belum', 'TD 90/60'],
+      glyph: 'health',
+    },
+    {
+      id: 'bed5',
+      kicker: 'Bed 5 · 6 th',
+      label: 'Sinta',
+      description: 'Demam 40 °C, kejang dua menit lalu, sekarang mengantuk.',
+      hint: 'Kejang berulang bisa datang kapan saja. Orang tuanya berdiri di depan tirai.',
+      tags: ['SpO₂ 95%', 'kejang 1×'],
+      glyph: 'activity',
+    },
+    {
+      id: 'bed2',
+      kicker: 'Bed 2 · 81 th',
+      label: 'Oma Lien',
+      description: 'Sesak sejak sore, saturasi 89% dengan kanul.',
+      hint: 'Butuh oksigen aliran tinggi dan foto toraks — perawat sudah memasang monitor.',
+      tags: ['SpO₂ 89%', 'RR 28'],
+      glyph: 'wind',
+    },
+    {
+      id: 'bed7',
+      kicker: 'Bed 7 · 22 th',
+      label: 'Mas Joko',
+      description: 'Kecelakaan motor, sadar penuh, nyeri panggul saat digerakkan.',
+      hint: 'Tampak stabil, tetapi patah panggul bisa berdarah diam-diam.',
+      tags: ['GCS 15', 'nadi 112'],
+      glyph: 'siren',
+    },
+    {
+      id: 'bed1',
+      kicker: 'Bed 1 · 34 th',
+      label: 'Bu Rina',
+      description: 'Luka robek lengan 6 cm, perdarahan sudah terkontrol dengan balut tekan.',
+      hint: 'Cepat selesai dan membebaskan satu bed — tapi bukan yang paling mendesak.',
+      tags: ['stabil', '15 menit'],
+      glyph: 'shieldcheck',
+    },
+    {
+      id: 'bed9',
+      kicker: 'Bed 9 · 45 th',
+      label: 'Pasien rujukan',
+      description: 'Rujukan dari puskesmas, berkas belum tiba.',
+      tags: ['menunggu berkas'],
+      glyph: 'file',
+    },
+  ],
+  effects: {
+    bed3: { mortality: -22, wait: 6, load: 9, trust: 4 },
+    bed5: { mortality: -12, wait: 4, load: 7, trust: 10 },
+    bed2: { mortality: -16, wait: 5, load: 10, trust: 3 },
+    bed7: { mortality: -9, wait: 4, load: 6, trust: 2 },
+    bed1: { mortality: -2, wait: -9, load: 2, trust: 5 },
+    bed9: { mortality: -4, wait: 3, load: 4 },
+  },
+  disabled_state: { bed9: 'Belum bisa dinilai: berkas rujukan dan hasil lab belum tiba.' },
+};

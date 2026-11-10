@@ -1,0 +1,637 @@
+// PLATFORM · Selection — "Meja Kartu".
+//
+// option set → compare → select → confirm, as a card table:
+//   look   (hover / focus / centre the card on a phone) → its forecast ghosts on the dials
+//   play   (tap, or drag the card up onto the felt)      → the card lies in a slot, the
+//          dials draw what it will push (arc + dashed needle); look at another card to compare
+//   take back (tap the card on the table, or drag it off) → deliberation is recorded
+//   decide (hold)                                        → stamp, needles swing, consequence stays
+// Modes: single (one slot), multi (min..max slots), ranked (numbered slots,
+// later ranks weigh less). Content never draws: it fills options, effects,
+// constraints and disabled reasons.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Lock, RotateCcw } from 'lucide-react';
+import { ModuleStage, CommitBar } from '../kit/Frame';
+import { sfx, haptic } from '../../sound';
+import { normalize, effectsFor, withOption, actionData, ready as isReady, fmtDelta, isGood } from './model';
+import { Dial } from './Dial';
+import { CardFace, SlotFace } from './Card';
+import './selection.css';
+
+const fine = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
+
+function modeChip(m) {
+  if (m.mode === 'single') return 'Satu kartu';
+  if (m.mode === 'ranked') return `Urutkan ${m.max}`;
+  return m.min === m.max ? `Pilih ${m.max}` : `Pilih ${m.min}–${m.max}`;
+}
+
+function hintOf(m, ids) {
+  if (m.mode === 'single') return 'Angkat satu kartu ke meja';
+  if (ids.length < m.min) {
+    const left = m.min - ids.length;
+    return m.mode === 'ranked' ? `Isi ${left} urutan lagi` : `Mainkan ${left} kartu lagi`;
+  }
+  return `Mainkan hingga ${m.max} kartu`;
+}
+
+function slotLabel(m, i) {
+  if (m.mode === 'single') return 'Mainkan di sini';
+  if (m.mode === 'ranked') return `Prioritas ${i + 1}`;
+  return i < m.min ? `Kartu ${i + 1}` : `Kartu ${i + 1} · opsional`;
+}
+
+export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsProp, onComplete, onReplay, onChange, onPreview }) {
+  const m = useMemo(() => normalize(pack, vitalsProp), [pack, vitalsProp]);
+  const reduce = useReducedMotion();
+  const dock = mode === 'dock';
+  const [ids, setIds] = useState(() => (pack?.user_output?.selected_option_ids ?? []).filter((id) => m.options.some((o) => o.id === id)));
+  const [changes, setChanges] = useState(0);
+  const [focus, setFocus] = useState(null);
+  const [story, setStory] = useState(null);
+  const [drag, setDrag] = useState(null);
+  const [shake, setShake] = useState(null);
+  const [landed, setLanded] = useState(false);
+  const [say, setSay] = useState('');
+  const canHover = useMemo(fine, []);
+  const slotRefs = useRef([]);
+  const tableRef = useRef(null);
+  const handRef = useRef(null);
+  const press = useRef(null);
+  const suppress = useRef(false);
+  const viaDrag = useRef(null);
+  const state = useRef({ ids, landed });
+  state.current = { ids, landed };
+
+  const opt = useCallback((id) => m.options.find((o) => o.id === id), [m]);
+  const nSlots = m.mode === 'single' ? 1 : m.max;
+
+  /* ── selection grammar ─────────────────────────────────────────── */
+  const apply = useCallback(
+    (next, verb, id) => {
+      const prev = state.current.ids;
+      if (next.join('|') === prev.join('|')) return;
+      if (prev.length > 0) setChanges((c) => c + 1);
+      setIds(next);
+      const o = opt(id);
+      if (verb === 'play') {
+        sfx.lift();
+        haptic(8);
+        setStory(id);
+        setSay(`${o?.label} di meja${m.mode === 'ranked' ? `, prioritas ${next.indexOf(id) + 1}` : ''}.`);
+      } else {
+        sfx.drop();
+        setSay(`${o?.label} kembali ke tangan.`);
+        if (story === id) setStory(next.at(-1) ?? null);
+      }
+    },
+    [opt, m.mode, story]
+  );
+
+  const reject = useCallback((key, text) => {
+    sfx.thud?.();
+    haptic([10, 30, 10]);
+    setShake(key);
+    if (text) setSay(text);
+    setTimeout(() => setShake((s) => (s === key ? null : s)), 450);
+  }, []);
+
+  const play = useCallback(
+    (id, at) => {
+      if (state.current.landed) return;
+      const o = opt(id);
+      if (!o) return;
+      if (o.disabled) return reject(id, `${o.label} terkunci: ${o.disabled}`);
+      const cur = state.current.ids;
+      let next;
+      if (m.mode === 'single') next = [id];
+      else if (m.mode === 'ranked') {
+        const rest = cur.filter((x) => x !== id);
+        const k = at == null ? (cur.includes(id) ? cur.indexOf(id) : rest.length) : Math.min(at, rest.length);
+        next = [...rest.slice(0, k), id, ...rest.slice(k)].slice(0, m.max);
+      } else {
+        if (cur.includes(id)) return;
+        if (cur.length < m.max) next = [...cur, id];
+        else if (at != null && cur[at]) next = cur.map((x, i) => (i === at ? id : x));
+        else return reject('slots', `Meja penuh: paling banyak ${m.max} kartu. Ambil satu kartu dulu.`);
+      }
+      apply(next, 'play', id);
+    },
+    [opt, m.mode, m.max, apply, reject]
+  );
+
+  const remove = useCallback(
+    (id) => {
+      if (state.current.landed) return;
+      apply(
+        state.current.ids.filter((x) => x !== id),
+        'remove',
+        id
+      );
+    },
+    [apply]
+  );
+
+  const toggle = useCallback((id) => (state.current.ids.includes(id) ? remove(id) : play(id)), [play, remove]);
+
+  /* ── drag: lift a card and lay it on a slot ───────────────────── */
+  const slotAt = (x, y) => {
+    for (let i = 0; i < slotRefs.current.length; i++) {
+      const el = slotRefs.current[i];
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (x >= r.left - 14 && x <= r.right + 14 && y >= r.top - 14 && y <= r.bottom + 14) return i;
+    }
+    const t = tableRef.current?.getBoundingClientRect();
+    if (t && x >= t.left && x <= t.right && y >= t.top && y <= t.bottom) return 'table';
+    return null;
+  };
+
+  const onDown = (e, id, from) => {
+    if (state.current.landed || dock) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    press.current = { id, from, x0: e.clientX, y0: e.clientY, r, pid: e.pointerId, el: e.currentTarget, dragging: false };
+  };
+
+  useEffect(() => {
+    const move = (e) => {
+      const p = press.current;
+      if (!p || e.pointerId !== p.pid) return;
+      const dx = e.clientX - p.x0;
+      const dy = e.clientY - p.y0;
+      if (!p.dragging) {
+        if (Math.hypot(dx, dy) < 9) return;
+        if (p.from === 'hand' && e.pointerType !== 'mouse' && Math.abs(dx) > Math.abs(dy)) {
+          press.current = null; // a horizontal swipe scrolls the hand
+          return;
+        }
+        const o = opt(p.id);
+        if (o?.disabled) {
+          press.current = null;
+          reject(p.id, `${o.label} terkunci: ${o.disabled}`);
+          return;
+        }
+        p.dragging = true;
+        try {
+          p.el.setPointerCapture?.(p.pid);
+        } catch {
+          /* capture is best-effort */
+        }
+        sfx.tick();
+      }
+      e.preventDefault?.();
+      setDrag({ id: p.id, from: p.from, x: e.clientX - (p.x0 - p.r.left), y: e.clientY - (p.y0 - p.r.top), w: p.r.width, h: p.r.height, dy, over: slotAt(e.clientX, e.clientY) });
+    };
+    const end = (e, cancelled) => {
+      const p = press.current;
+      if (!p || e.pointerId !== p.pid) return;
+      press.current = null;
+      if (!p.dragging) return;
+      suppress.current = true;
+      setTimeout(() => (suppress.current = false), 0);
+      setDrag(null);
+      if (cancelled) return;
+      const over = slotAt(e.clientX, e.clientY);
+      const dy = e.clientY - p.y0;
+      viaDrag.current = p.id;
+      setTimeout(() => (viaDrag.current = null), 400);
+      if (p.from === 'hand') {
+        if (typeof over === 'number') play(p.id, over);
+        else if (over === 'table' || dy < -90) play(p.id);
+      } else if (typeof over === 'number') {
+        if (m.mode === 'ranked') play(p.id, over);
+      } else if (over !== 'table') remove(p.id);
+    };
+    const up = (e) => end(e, false);
+    const cancel = (e) => end(e, true);
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+    };
+  });
+
+  /* ── keyboard: 1–9 play/take back, Esc clears ─────────────────── */
+  useEffect(() => {
+    const key = (e) => {
+      if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target?.tagName) || state.current.landed) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= Math.min(9, m.options.length)) {
+        e.preventDefault();
+        toggle(m.options[n - 1].id);
+      }
+      if (e.key === 'Escape' && state.current.ids.length) {
+        setIds([]);
+        setChanges((c) => c + 1);
+        sfx.drop();
+        setSay('Meja dikosongkan.');
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [m.options, toggle]);
+
+  /* ── phones: the card centred in the hand is the one you are looking at ── */
+  const onHandScroll = () => {
+    if (canHover || !handRef.current) return;
+    const box = handRef.current.getBoundingClientRect();
+    const mid = box.left + box.width / 2;
+    let best = null;
+    let bd = Infinity;
+    for (const el of handRef.current.querySelectorAll('[data-card]')) {
+      const r = el.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - mid);
+      if (d < bd) {
+        bd = d;
+        best = el.dataset.card;
+      }
+    }
+    if (best && best !== focus) setFocus(best);
+  };
+
+  /* ── outputs ──────────────────────────────────────────────────── */
+  const ok = isReady(m, ids);
+  useEffect(() => {
+    if (!dock && !onChange) return;
+    if (!ids.length && m.required) onChange?.(null);
+    else onChange?.({ ...actionData(m, ids, changes, true), ...(ok ? {} : { partial: true }) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids, changes]);
+  useEffect(() => {
+    if (!onPreview) return;
+    const look = focus && !ids.includes(focus) && !opt(focus)?.disabled ? withOption(m, ids, focus) : ids;
+    onPreview(look.length ? actionData(m, look, changes, false) : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, ids]);
+
+  const commit = () => {
+    if (landed || !ok) return;
+    setLanded(true);
+    setFocus(null);
+    setTimeout(() => sfx.stamp?.(), 140);
+    haptic([14, 50, 24]);
+    setSay(ids.length ? `Diputuskan: ${ids.map((id) => opt(id)?.label).join(', ')}.` : 'Diputuskan tanpa kartu.');
+    const out = {
+      module_type: 'selection',
+      feature_type: 'selection',
+      action_data: actionData(m, ids, changes, true),
+      captured_at: new Date().toISOString(),
+    };
+    setTimeout(() => onComplete?.(out), reduce ? 300 : 1500);
+  };
+
+  /* ── forecast for the dials ───────────────────────────────────── */
+  const plan = useMemo(() => effectsFor(m, ids), [m, ids]);
+  const looking = focus && !ids.includes(focus) && !opt(focus)?.disabled && !landed ? focus : null;
+  const cmp = useMemo(() => (looking ? effectsFor(m, withOption(m, ids, looking)) : null), [m, ids, looking]);
+  const storyOpt = opt(looking ?? story ?? ids.at(-1));
+
+  /* ── render ───────────────────────────────────────────────────── */
+  const hand = (
+    <Hand
+      m={m}
+      ids={ids}
+      focus={focus}
+      setFocus={setFocus}
+      landed={landed}
+      dragId={drag?.id}
+      shake={shake}
+      canHover={canHover}
+      handRef={handRef}
+      onScroll={onHandScroll}
+      onDown={onDown}
+      onTap={(id) => {
+        if (suppress.current) return;
+        toggle(id);
+      }}
+      reduce={reduce}
+      dock={dock}
+    />
+  );
+
+  if (dock) {
+    return (
+      <div className="w-full">
+        {m.prompt && (
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <span className="xp-kicker">{m.prompt}</span>
+            {m.mode !== 'single' && <span className="xp-chip">{modeChip(m)}</span>}
+          </div>
+        )}
+        {m.mode !== 'single' && ids.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-1.5 mb-1" aria-label="Di meja">
+            {ids.map((id, i) => (
+              <button key={id} type="button" className="xp-chip" onClick={() => remove(id)} style={{ color: 'var(--xp-ink)' }}>
+                {m.mode === 'ranked' ? `#${i + 1} ` : ''}
+                {opt(id)?.label} ×
+              </button>
+            ))}
+          </div>
+        )}
+        {hand}
+        <span className="sr-only" aria-live="polite">
+          {say}
+        </span>
+      </div>
+    );
+  }
+
+  const ghostTotal = Object.keys(plan).length > 0;
+  const commitBar = landed ? (
+    <Landed m={m} ids={ids} plan={plan} onReplay={onReplay} />
+  ) : (
+    <CommitBar
+      ready={ok}
+      hint={hintOf(m, ids)}
+      label={ids.length ? (m.mode === 'single' ? 'Tahan untuk memainkan' : `Tahan untuk memainkan ${ids.length} kartu`) : 'Tahan untuk melewati'}
+      onCommit={commit}
+      note={!ok && ids.length > 0 && m.mode !== 'single' ? `${ids.length}/${m.min} terisi` : null}
+    />
+  );
+  const row = !canHover && nSlots !== 2;
+  const dials = (
+    <div className="min-w-0">
+      <div className="sel-zone text-center">Papan akibat {ghostTotal && !landed ? '· ramalan' : landed ? '· terjadi' : ''}</div>
+      <div
+        className="mt-3 grid gap-x-1 gap-y-2 sm:gap-x-4 sm:gap-y-3 justify-items-center mx-auto"
+        style={{ gridTemplateColumns: `repeat(${canHover ? Math.min(2, m.vitals.length) : Math.min(4, m.vitals.length > 4 ? 3 : m.vitals.length)}, minmax(0, 1fr))`, maxWidth: canHover ? 300 : undefined }}
+      >
+        {m.vitals.map((v) => (
+          <Dial key={v.id} v={v} base={v.value} plan={v.value + (plan[v.id] ?? 0)} compare={cmp ? v.value + (cmp[v.id] ?? 0) : null} landed={landed} compact={!canHover} />
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-center gap-4 xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-4)' }}>
+        <span className="inline-flex items-center gap-1.5">
+          <svg width="16" height="6" aria-hidden>
+            <line x1="0" y1="3" x2="16" y2="3" stroke="#8fb3ff" strokeWidth="2" strokeDasharray="3 3" />
+          </svg>
+          di meja
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <svg width="10" height="10" aria-hidden>
+            <circle cx="5" cy="5" r="3.5" fill="none" stroke="#ede8dd" strokeWidth="1.4" />
+          </svg>
+          sedang dilihat
+        </span>
+      </div>
+    </div>
+  );
+  const slots = (
+    <div className="min-w-0">
+      <div className="sel-zone text-center">{m.mode === 'ranked' ? 'Urutan di meja' : 'Meja'}</div>
+      <div
+        className={`mt-3 mx-auto grid gap-3 ${nSlots > 1 ? 'max-w-[820px]' : 'max-w-[340px]'} ${shake === 'slots' ? 'sel-shake' : ''}`}
+        style={{ gridTemplateColumns: canHover ? `repeat(${Math.min(nSlots, 4)}, minmax(0, 1fr))` : nSlots === 2 ? 'repeat(2, minmax(0,1fr))' : '1fr' }}
+      >
+        {Array.from({ length: nSlots }, (_, i) => {
+          const id = ids[i];
+          const o = id ? opt(id) : null;
+          return (
+            <div
+              key={i}
+              ref={(el) => (slotRefs.current[i] = el)}
+              className={`sel-slot ${row ? 'min-h-[58px]' : 'min-h-[112px]'}`}
+              data-hot={drag && drag.over === i ? 'true' : 'false'}
+              data-filled={o ? 'true' : 'false'}
+              data-optional={i >= m.min && m.mode !== 'single' ? 'true' : 'false'}
+              data-testid={`slot-${i}`}
+            >
+              {!o && (
+                <div className={`absolute inset-0 flex ${row ? 'items-center px-4 gap-3' : 'flex-col items-center justify-center gap-1'} pointer-events-none`}>
+                  {m.mode === 'ranked' && (
+                    <span className="xp-mono text-[22px] leading-none" style={{ color: 'rgba(237,232,221,0.18)' }}>
+                      {i + 1}
+                    </span>
+                  )}
+                  <span className="sel-zone" style={{ letterSpacing: '0.2em' }}>
+                    {slotLabel(m, i)}
+                  </span>
+                </div>
+              )}
+              {o && (
+                <motion.button
+                  key={o.id}
+                  type="button"
+                  layoutId={reduce || viaDrag.current === o.id ? undefined : `sel-${o.id}`}
+                  className="xp-paper sel-card absolute"
+                  style={{ touchAction: 'none', borderRadius: 12, left: 4, top: 4, width: 'calc(100% - 8px)', height: 'calc(100% - 8px)' }}
+                  initial={reduce ? false : viaDrag.current === o.id ? { scale: 1.08, opacity: 0.6 } : false}
+                  animate={{ scale: landed ? [1.06, 1] : 1, opacity: drag?.id === o.id ? 0.25 : 1 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+                  onPointerDown={(e) => onDown(e, o.id, 'slot')}
+                  onClick={() => !suppress.current && !landed && remove(o.id)}
+                  onMouseEnter={() => canHover && setStory(o.id)}
+                  aria-label={`${o.label} di meja${m.mode === 'ranked' ? `, prioritas ${i + 1}` : ''}. Ketuk untuk mengembalikan.`}
+                  disabled={landed}
+                >
+                  <SlotFace o={o} vitals={m.vitals} rank={m.mode === 'ranked' ? i + 1 : null} played={landed} row={row} />
+                </motion.button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {/* the story of the card you are looking at */}
+      <div className="mt-4 mx-auto max-w-[680px] min-h-[58px]">
+        <AnimatePresence mode="wait">
+          {storyOpt && (storyOpt.hint || storyOpt.disabled) && (
+            <motion.div key={`${storyOpt.id}-${looking ? 'l' : 't'}-${landed}`} className="sel-bubble px-4 py-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }} aria-live="polite">
+              <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                {landed ? 'Terjadi' : looking ? 'Sedang dilihat' : 'Di meja'} · {storyOpt.label}
+              </div>
+              <p className="xp-serif text-[14px] sm:text-[15px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink)' }}>
+                {storyOpt.disabled ? (
+                  <span className="inline-flex gap-1.5">
+                    <Lock className="h-3.5 w-3.5 mt-1 flex-none" aria-hidden /> {storyOpt.disabled}
+                  </span>
+                ) : (
+                  storyOpt.hint
+                )}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+  return (
+    <ModuleStage
+      chip="Pilihan"
+      kicker={pack?.kicker}
+      title={pack?.title ?? m.title}
+      prompt={pack?.prompt ?? m.prompt}
+      meta={<span className="xp-chip">{modeChip(m)}</span>}
+      wide
+      footer={
+        canHover ? (
+          commitBar
+        ) : (
+          <div className="-mx-3 -mt-3">
+            {!landed && hand}
+            <div className={landed ? 'pt-3 px-3' : 'px-3'}>{commitBar}</div>
+          </div>
+        )
+      }
+    >
+      <div className={`sel-felt px-3 pt-5 sm:px-8 sm:pt-7 ${canHover ? 'pb-[84px]' : 'pb-5'}`} ref={tableRef}>
+        {canHover ? (
+          <div className="grid gap-8 items-start" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
+            {slots}
+            <div className="pl-8 border-l" style={{ borderColor: 'rgba(237,232,221,0.06)' }}>
+              {dials}
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-5">
+            {dials}
+            {slots}
+          </div>
+        )}
+      </div>
+
+      {/* the hand, held over the near edge of the table (on phones it lives in the thumb zone) */}
+      {canHover && (
+        <motion.div className="-mt-[72px]" animate={landed ? { y: 40, opacity: 0.35 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+          {hand}
+        </motion.div>
+      )}
+
+      {drag && opt(drag.id) && (
+        <div className="sel-float" style={{ left: 0, top: 0, width: drag.w, height: drag.h, transform: `translate(${drag.x}px, ${drag.y}px) rotate(${Math.max(-6, Math.min(6, drag.dy / -40))}deg) scale(1.04)` }} aria-hidden>
+          <div className="xp-paper h-full" style={{ boxShadow: '0 30px 60px -10px rgba(0,0,0,0.8)', borderRadius: 14 }}>
+            {drag.from === 'slot' ? <SlotFace o={opt(drag.id)} vitals={m.vitals} /> : <CardFace o={opt(drag.id)} vitals={m.vitals} />}
+          </div>
+        </div>
+      )}
+      <span className="sr-only" aria-live="polite">
+        {say}
+      </span>
+    </ModuleStage>
+  );
+}
+
+/* ── the hand ──────────────────────────────────────────────────────── */
+function Hand({ m, ids, focus, setFocus, landed, dragId, shake, canHover, handRef, onScroll, onDown, onTap, reduce, dock }) {
+  const n = m.options.length;
+  const W = n >= 6 ? 190 : 206;
+  const overlap = canHover ? Math.max(14, (n * W - 1100) / Math.max(1, n - 1)) : 0;
+  return (
+    <div
+      ref={handRef}
+      onScroll={onScroll}
+      className={`sel-hand flex ${canHover ? 'justify-center overflow-visible px-2 pt-4 pb-2' : 'gap-2.5 overflow-x-auto xp-noscroll px-[22vw] pt-4 pb-1'}`}
+      role="listbox"
+      aria-multiselectable={m.mode !== 'single'}
+      aria-label={m.prompt ?? 'Kartu di tangan'}
+    >
+      {m.options.map((o, i) => {
+        const on = ids.includes(o.id);
+        const mid = (n - 1) / 2;
+        const rot = canHover ? (i - mid) * 2.4 : 0;
+        const arcY = canHover ? Math.abs(i - mid) ** 1.6 * 5 : 0;
+        const looked = focus === o.id;
+        const dim = ids.length > 0 && !on && !looked;
+        const size = { width: canHover ? W : undefined, marginLeft: canHover && i > 0 ? -overlap : undefined, minHeight: canHover ? (dock ? 210 : 246) : 138 };
+        if (on)
+          return (
+            <motion.button
+              key={`${o.id}-ph`}
+              type="button"
+              data-card={o.id}
+              data-testid={`card-${o.id}`}
+              role="option"
+              aria-selected
+              aria-label={`${o.label} sedang di meja. Ketuk untuk mengambil kembali.`}
+              className="sel-card sel-handcard rounded-[14px] grid place-items-center"
+              style={{ ...size, zIndex: 1, border: '1.5px dashed rgba(143,179,255,0.45)', background: 'rgba(143,179,255,0.04)' }}
+              animate={{ y: arcY + 10, rotate: rot, opacity: landed ? 0 : 1 }}
+              transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 24 }}
+              onClick={() => !landed && onTap(o.id)}
+              onFocus={() => setFocus(o.id)}
+              disabled={landed}
+            >
+              <span className="xp-mono text-[10px] tracking-[0.18em] uppercase text-center px-3" style={{ color: 'rgba(143,179,255,0.8)' }}>
+                {o.label}
+                <br />
+                <span style={{ color: 'var(--xp-ink-4)' }}>di meja</span>
+              </span>
+            </motion.button>
+          );
+        return (
+          <motion.button
+            key={o.id}
+            type="button"
+            layoutId={reduce ? undefined : `sel-${o.id}`}
+            data-card={o.id}
+            data-testid={`card-${o.id}`}
+            role="option"
+            aria-selected={false}
+            aria-disabled={!!o.disabled}
+            aria-label={`${o.kicker}: ${o.label}. ${o.description}${o.disabled ? ` Terkunci: ${o.disabled}` : ''}`}
+            className={`xp-paper sel-card sel-handcard ${shake === o.id ? 'sel-shake' : ''}`}
+            style={{ ...size, zIndex: looked ? 30 : 10 + i }}
+            initial={reduce ? false : { y: 80, opacity: 0, rotate: rot * 2 }}
+            animate={{
+              y: looked ? -22 : arcY,
+              rotate: looked ? 0 : rot,
+              scale: looked && canHover ? 1.04 : 1,
+              opacity: dragId === o.id ? 0.3 : o.disabled ? 0.82 : dim ? 0.86 : 1,
+            }}
+            transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 22 }}
+            onPointerDown={(e) => onDown(e, o.id, 'hand')}
+            onClick={() => !landed && onTap(o.id)}
+            onMouseEnter={() => canHover && setFocus(o.id)}
+            onMouseLeave={() => canHover && setFocus((f) => (f === o.id ? null : f))}
+            onFocus={() => setFocus(o.id)}
+            onBlur={() => canHover && setFocus((f) => (f === o.id ? null : f))}
+            disabled={landed}
+          >
+            <CardFace o={o} vitals={m.vitals} badge={canHover && i < 9 ? i + 1 : null} compact={!canHover} />
+            {o.disabled && (
+              <>
+                <span className="sel-hatch" />
+                <span className="sel-tape">
+                  <Lock className="h-3 w-3" aria-hidden /> Terkunci
+                </span>
+              </>
+            )}
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── after the decision lands ──────────────────────────────────────── */
+function Landed({ m, ids, plan, onReplay }) {
+  const moved = m.vitals.filter((v) => Math.abs(plan[v.id] ?? 0) > 1e-9);
+  return (
+    <motion.div className="mx-auto w-full max-w-[760px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="flex-1 min-w-0 text-center sm:text-left">
+        <div className="xp-kicker">{ids.length ? 'Kartu dimainkan · akibat langsung' : 'Tidak ada kartu dimainkan'}</div>
+        <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
+          {moved.map((v) => {
+            const d = plan[v.id];
+            const good = isGood(v, d);
+            return (
+              <span key={v.id} className="xp-chip wm-pop" style={{ color: good ? 'var(--xp-stable)' : 'var(--xp-signal)', borderColor: good ? 'rgba(98,255,182,0.35)' : 'rgba(255,91,31,0.4)' }}>
+                {v.label} {fmtDelta(v, d)}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      {onReplay && (
+        <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
+          <RotateCcw className="h-3.5 w-3.5" /> Main lagi
+        </button>
+      )}
+    </motion.div>
+  );
+}
