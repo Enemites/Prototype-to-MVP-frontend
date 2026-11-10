@@ -25,7 +25,7 @@ import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
 import { setupPipe, tick, applyPipe, canConnect, canBend, shockOf, emits, outPipes, outputOf, summarizePipe, objectivesOf, throughputOf, pipeCapacity, storageOf, seriesOf, nightOfPipe } from './engine';
 import { layoutPlant, routePipes, pointAt, distToRoute, crosses, NODE_R } from './layout';
-import { NodeShape, PipeShape, NeedWindow, ClipDefs, flowColor, fmtU, FLOW_SLOTS, FLOW_GLYPH } from './Parts';
+import { NodeShape, PipeShape, TraceShape, NeedWindow, ClipDefs, flowColor, fmtU, FLOW_SLOTS, FLOW_GLYPH } from './Parts';
 import { SkinDefs } from './Skins';
 import { Ground } from './Ground';
 import { sfx, haptic } from '../../sound';
@@ -113,6 +113,9 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   });
   const s = rt.state;
   const night = nightOfPipe(pack, s.t);
+  // circuit motif with a named die: copper traces, signal pulses, die ground
+  const chip = pack.motif === 'circuit' && !!pack.die;
+  const Run = chip ? TraceShape : PipeShape;
 
   // ── layout (recomputed only when the topology changes) ─────────────────
   const orderRef = useRef({});
@@ -180,7 +183,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
 
   // ── particles: one canvas, fixed spacing, speed = velocity, grit = impurity
   const live = useRef({ s, routes, L, box });
-  live.current = { s, routes, L, box, pipeColor, paused: rt.paused };
+  live.current = { s, routes, L, box, pipeColor, paused: rt.paused, chip };
   useEffect(() => {
     const cv = canvas.current;
     if (!cv) return undefined;
@@ -189,7 +192,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     let last = performance.now();
     const phase = {};
     const draw = (now) => {
-      const { s: st, routes: R, L: lay, box: bx, pipeColor: pc, paused } = live.current;
+      const { s: st, routes: R, L: lay, box: bx, pipeColor: pc, paused, chip: die } = live.current;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(bx.w * dpr) || cv.height !== Math.round(bx.h * dpr)) {
         cv.width = Math.round(bx.w * dpr);
@@ -226,6 +229,10 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
             const x = ox + q.x * k;
             const y = oy + q.y * k;
             const grit = ((i * 40503 + p.id.length * 97) % 1000) / 1000 < 1 - (p.pur ?? 0.8);
+            if (die) {
+              signal(ctx, route, d, x, y, ox, oy, k, color, grit, p, reduce, now, i);
+              continue;
+            }
             if (grit) {
               const j = reduce ? 0 : Math.sin(now / 90 + i) * 1.2 * k;
               ctx.fillStyle = 'rgba(150,145,135,0.85)';
@@ -723,7 +730,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                   const isSel = sel?.kind === 'pipe' && sel.id === p.id;
                   return (
                     <g key={p.id}>
-                      <PipeShape
+                      <Run
                         r={r}
                         p={p}
                         color={color}
@@ -738,7 +745,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                         onEnter={() => setHover(p.id)}
                         onLeave={() => setHover(null)}
                       />
-                      {p.bypass && routes[`${p.id}:bypass`] && <BypassLoop r={routes[`${p.id}:bypass`]} share={p.bypassShare} color={color} />}
+                      {p.bypass && routes[`${p.id}:bypass`] && <BypassLoop r={routes[`${p.id}:bypass`]} share={p.bypassShare} color={color} chip={chip} />}
                     </g>
                   );
                 })}
@@ -783,6 +790,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                       onEnter={() => setHover(n.id)}
                       onLeave={() => setHover(null)}
                       onPortDown={onPortDown(n.id)}
+                      chip={chip}
                     />
                   );
                 })}
@@ -1012,10 +1020,54 @@ function shape(ctx, kind, x, y, r) {
   ctx.fill();
 }
 
-function BypassLoop({ r, share, color }) {
+/** Circuit motif: a signal pulse (streak + bright head); impure share = jittering noise. */
+function signal(ctx, route, d, x, y, ox, oy, k, color, noisy, p, reduce, now, i) {
+  const ahead = pointAt(route, d + 1);
+  let nx = -(ahead.y - (y - oy) / k);
+  let ny = ahead.x - (x - ox) / k;
+  const nl = Math.hypot(nx, ny) || 1;
+  nx /= nl;
+  ny /= nl;
+  if (noisy) {
+    // bit errors: static specks scattered across the trace, re-rolled every frame
+    ctx.fillStyle = 'rgba(237,232,221,0.7)';
+    for (let s = 0; s < 3; s++) {
+      const a = reduce ? (s - 1) * 0.7 : Math.random() * 2 - 1;
+      const b = reduce ? (s - 1) * 0.8 : Math.random() * 2 - 1;
+      const q = pointAt(route, d + a * 5);
+      ctx.fillRect(ox + (q.x + nx * b * 5.5) * k - 0.9 * k, oy + (q.y + ny * b * 5.5) * k - 0.9 * k, 1.8 * k, 1.8 * k);
+    }
+    return;
+  }
+  const len = 6 + 5 * (p.vel ?? 1) + 6 * (p.oc ?? 0);
+  const tail = pointAt(route, d - len);
+  const half = pointAt(route, d - len * 0.45);
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'round';
+  ctx.globalAlpha = 0.32;
+  ctx.lineWidth = 3.6 * k;
+  ctx.beginPath();
+  ctx.moveTo(ox + tail.x * k, oy + tail.y * k);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.globalAlpha = 0.95;
+  ctx.lineWidth = 1.8 * k;
+  ctx.beginPath();
+  ctx.moveTo(ox + half.x * k, oy + half.y * k);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.fillStyle = '#f6fffc';
+  ctx.beginPath();
+  ctx.arc(x, y, 1.5 * k, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.lineCap = 'butt';
+}
+
+function BypassLoop({ r, share, color, chip }) {
   return (
     <g pointerEvents="none">
-      <path d={r.d} stroke="#3a3530" strokeWidth={6 + share * 6} fill="none" strokeLinejoin="round" />
+      <path d={r.d} stroke={chip ? '#7c5130' : '#3a3530'} strokeWidth={6 + share * 6} fill="none" strokeLinejoin="round" />
       <path d={r.d} stroke={color} strokeOpacity="0.4" strokeWidth={2 + share * 3} fill="none" strokeDasharray="6 4" strokeLinejoin="round" />
       <g transform={`translate(${r.mid.x},${r.mid.y})`}>
         <rect x="-28" y="-11" width="56" height="20" rx="10" fill="#0d0d0c" stroke="#ffc24b" strokeOpacity="0.7" />

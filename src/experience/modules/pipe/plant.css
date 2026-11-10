@@ -3,7 +3,12 @@
 .pl-scan { animation: pl-scan 1.6s ease-in-out infinite; }
 @keyframes pl-ripple { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
 .pl-ripple { transform-box: fill-box; transform-origin: center; animation: pl-ripple 1s ease-out forwards; }
-.mod-paused .pl-scan { animation-play-state: paused; }
+/* circuit motif: signal noise jitter, thermal glow on copper */
+@keyframes pl-jitter { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0.8px, -1px); } 50% { transform: translate(-0.6px, 0.9px); } 75% { transform: translate(0.5px, 0.6px); } }
+.pl-jitter { animation: pl-jitter 0.24s steps(1, end) infinite; }
+@keyframes pl-thermal { 0%, 100% { opacity: var(--h, 0.4); } 50% { opacity: calc(var(--h, 0.4) * 0.55); } }
+.pl-thermal { animation: pl-thermal 1.6s ease-in-out infinite; }
+.mod-paused .pl-scan, .mod-paused .pl-jitter, .mod-paused .pl-thermal { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .pl-scan { animation: none !important; }
+  .pl-scan, .pl-jitter, .pl-thermal { animation: none !important; }
 }

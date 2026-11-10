@@ -93,7 +93,7 @@ function statOf(n, sig, vocab, t) {
   return [`${fmtU(n.got.vol, vocab)} / ${fmtU(n.need?.rate, vocab)} ${u}`, sig.frac < 0.5 ? 'bad' : sig.frac < 0.85 || sig.dirty || sig.slow ? 'warn' : 'good'];
 }
 
-export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow2, vocab, t, selected, hovered, drop, dim, onDown, onEnter, onLeave, onPortDown, portGlow, ghost }) {
+export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow2, vocab, t, selected, hovered, drop, dim, onDown, onEnter, onLeave, onPortDown, portGlow, ghost, chip }) {
   const skin = skinOf(n);
   const [x0, y0, x1, y1] = FOOT[skin];
   const off = n.state === 'offline' || n.state === 'depleted';
@@ -104,6 +104,8 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
   const [stat, tone] = statOf(n, sig, vocab, t);
   const r = NODE_R;
   const fcol = flow ?? '#8a94a1';
+  // couplings: brass for the plant, gold bond pads on a die
+  const coupling = chip ? mix('#d8b15a', '#7a6538', night) : mix('#8a7a5a', '#4a4436', night);
   return (
     <g transform={`translate(${at.x},${at.y})`} opacity={dim ? 0.4 : pending ? 0.62 : 1} style={{ transition: 'transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.25s' }}>
       <ellipse cx={(x0 + x1) / 2} cy={y1 - 2} rx={(x1 - x0) / 2 + 4} ry="9" fill="rgba(0,0,0,0.28)" />
@@ -111,7 +113,7 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
         <rect x={x0 - 10} y={y0 - 10} width={x1 - x0 + 20} height={y1 - y0 + 20} rx="16" fill={selected ? 'rgba(255,255,255,0.05)' : 'none'} stroke={drop ? GOLD : selected ? '#ffffff' : 'rgba(237,232,221,0.4)'} strokeWidth={selected ? 1.6 : 1} strokeDasharray={selected ? undefined : '5 5'} />
       )}
       <g style={{ filter: pending ? 'grayscale(0.7)' : undefined }}>
-        <Skin skin={skin} n={n} night={night} util={sig.util} level={sig.level} frac={sig.frac} color={fcol} color2={flow2} dirty={sig.dirty} short={sig.frac < 0.85} hot={hot || n.heat > 70} off={off} busy={calib || pending} bypassed={sig.bypassed} sun={sig.sun} />
+        <Skin skin={skin} n={n} night={night} util={sig.util} level={sig.level} frac={sig.frac} color={fcol} color2={flow2} dirty={sig.dirty} short={sig.frac < 0.85} hot={hot || n.heat > 70} off={off} busy={calib || pending} bypassed={sig.bypassed} sun={sig.sun} heat={n.heat} />
       </g>
       {pending && <rect x={x0 - 4} y={y0 - 4} width={x1 - x0 + 8} height={y1 - y0 + 8} rx="12" fill="none" stroke="#8fb3ff" strokeDasharray="4 4" />}
       {calib && (
@@ -138,7 +140,7 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
       <rect x={x0 - 6} y={y0 - 6} width={x1 - x0 + 12} height={y1 - y0 + 12} fill="transparent" className="pl-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
       {n.role !== 'sink' && !pending && (
         <g transform={`translate(${r + 6},0)`}>
-          <rect x="-6" y="-7" width="10" height="14" rx="2" fill={mix('#8a7a5a', '#4a4436', night)} />
+          <rect x="-6" y="-7" width="10" height="14" rx="2" fill={coupling} />
           <circle r={hovered || selected ? 7.5 : 5.5} fill="#141413" stroke={fcol} strokeWidth="2" style={{ transition: 'r 0.15s' }} />
           <circle r="2.2" fill={fcol} />
           <circle r="16" fill="transparent" className="pl-port" onPointerDown={onPortDown}>
@@ -148,7 +150,7 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
       )}
       {n.role !== 'source' && (
         <g transform={`translate(${-r - 6},0)`}>
-          <rect x="-4" y="-7" width="10" height="14" rx="2" fill={mix('#8a7a5a', '#4a4436', night)} />
+          <rect x="-4" y="-7" width="10" height="14" rx="2" fill={coupling} />
           <circle r={portGlow ? 9 : 4.5} fill={portGlow === 'ok' ? GOLD : portGlow === 'bad' ? '#ff5b1f' : '#141413'} stroke={portGlow ? 'none' : 'rgba(237,232,221,0.4)'} strokeWidth="1.4" style={{ transition: 'r 0.15s' }} />
         </g>
       )}
@@ -226,6 +228,122 @@ export const PipeShape = memo(function PipeShape({ r, p, color, night, motif, se
         </g>
       )}
       <path d={r.d} stroke="transparent" strokeWidth={Math.max(20, casing + 10)} fill="none" className="pl-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
+    </g>
+  );
+});
+
+/**
+ * Copper trace / bus for the `circuit` die motif. Same channels as a pipe:
+ * width = capacity (and lane count), lit core = volume, vias at the bends,
+ * jagged noise when purity (signal integrity) drops, thermal glow for heat.
+ * Signal pulses (velocity) are drawn on the particle canvas.
+ */
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+function viasOf(r) {
+  const out = [];
+  for (let i = 1; i < r.pts.length; i++) {
+    const a = r.pts[i - 1];
+    const b = r.pts[i];
+    if (Math.abs(b.x - a.x) > 0.5 && Math.abs(b.y - a.y) > 0.5) out.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  }
+  return out;
+}
+
+/** A zigzag that hugs the route: perpendicular offsets, seeded, amplitude `amp`. */
+function noisePath(r, amp, seed) {
+  if (amp <= 0) return '';
+  let h = seed;
+  const rnd = () => {
+    h = (h * 1103515245 + 12345) & 0x7fffffff;
+    return h / 0x7fffffff;
+  };
+  const parts = [];
+  for (let d = 4; d < r.len - 4; d += 5) {
+    const q = pointAt(r, d);
+    const q2 = pointAt(r, d + 1);
+    const dx = q2.x - q.x;
+    const dy = q2.y - q.y;
+    const L = Math.hypot(dx, dy) || 1;
+    const o = (rnd() - 0.5) * 2 * amp;
+    parts.push(`${parts.length ? 'L' : 'M'}${(q.x - (dy / L) * o).toFixed(1)},${(q.y + (dx / L) * o).toFixed(1)}`);
+  }
+  return parts.join(' ');
+}
+
+export const TraceShape = memo(function TraceShape({ r, p, color, night, selected, hovered, drop, cut, dim, onDown, onEnter, onLeave }) {
+  const cap = p.capacity ?? 20;
+  const w = Math.max(4.5, Math.min(14, 2.6 + cap * 0.36));
+  const lanes = cap >= 24 ? 3 : cap >= 14 ? 2 : 1;
+  const util = clamp01(p.util ?? 0);
+  const hot = p.state === 'overheated';
+  const building = p.state === 'building';
+  const heat = clamp01(((p.heat ?? 0) - 15) / 85);
+  const noise = !building && util > 0.03 ? clamp01((0.94 - (p.pur ?? 1)) / 0.34) : 0;
+  const ampQ = Math.round(noise * 4) / 4; // quantised so the zigzag is recomputed rarely
+  const pressure = p.pressure > 0.6;
+  const sparks = !building && (hot || p.heat > 70 || (p.util ?? 0) > 1.05);
+  const vias = useMemo(() => viasOf(r), [r]);
+  const zig = useMemo(() => noisePath(r, ampQ * (w / 2 + 3), p.id.length * 131 + Math.round(r.len)), [r, ampQ, w, p.id]);
+  const mid = useMemo(() => pointAt(r, r.len * 0.5), [r]);
+  const gateAt = useMemo(() => pointAt(r, Math.min(r.len - 20, 30)), [r]);
+  const copper = mix('#c4864a', '#7c5130', night);
+  const sheen = mix('#f0c08a', '#a8784c', night);
+  const gap = 'rgba(22,17,13,0.9)';
+  const c3 = (w - 2.2) / 3;
+  return (
+    <g opacity={dim ? 0.32 : 1} style={{ transition: 'opacity 0.25s' }}>
+      {(selected || hovered || drop) && <path d={r.d} stroke={drop ? GOLD : '#ffffff'} strokeOpacity={selected ? 0.4 : 0.22} strokeWidth={w + 10} fill="none" strokeLinejoin="round" />}
+      {/* clearance cut through the copper pour, then a 3/4 drop shadow */}
+      <path d={r.d} stroke="rgba(10,9,8,0.55)" strokeWidth={w + 6} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={r.d} stroke="rgba(0,0,0,0.35)" strokeWidth={w + 1} fill="none" strokeLinejoin="round" strokeLinecap="round" transform="translate(0 2.5)" />
+      {(heat > 0.02 || hot) && <path d={r.d} stroke="#ff5b1f" strokeWidth={w + 12} fill="none" strokeLinejoin="round" filter="url(#pl-glow)" className="pl-thermal" style={{ '--h': hot ? 0.75 : 0.15 + heat * 0.55 }} />}
+      <path d={r.d} stroke={hot ? '#b4532f' : copper} strokeWidth={w} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={building ? '6 5' : undefined} opacity={building ? 0.6 : 1} />
+      {lanes === 2 && <path d={r.d} stroke={gap} strokeWidth={1.3} fill="none" strokeLinejoin="round" />}
+      {lanes === 3 && (
+        <>
+          <path d={r.d} stroke={gap} strokeWidth={c3 + 2.2} fill="none" strokeLinejoin="round" />
+          <path d={r.d} stroke={hot ? '#b4532f' : copper} strokeWidth={c3} fill="none" strokeLinejoin="round" />
+        </>
+      )}
+      <path d={r.d} stroke={sheen} strokeOpacity="0.45" strokeWidth="1" fill="none" strokeLinejoin="round" transform={`translate(0 ${-w / 2 + 1})`} />
+      {/* volume: the lit core of the bus */}
+      {!building && util > 0.02 && <path d={r.d} stroke={color} strokeOpacity={0.25 + (p.pur ?? 0.8) * 0.4} strokeWidth={Math.max(1, (w - 3) * util)} fill="none" strokeLinejoin="round" strokeLinecap="round" style={{ transition: 'stroke-width 0.6s' }} />}
+      {night > 0.3 && !building && util > 0.1 && <path d={r.d} stroke={color} strokeOpacity={0.16 * night} strokeWidth={w + 6} fill="none" filter="url(#pl-glow)" strokeLinejoin="round" />}
+      {heat > 0.3 && <path d={r.d} stroke="#ffb36b" strokeOpacity={heat * 0.5} strokeWidth={Math.max(1.2, w * 0.35)} fill="none" strokeLinejoin="round" />}
+      {/* signal integrity: noise hugging the trace */}
+      {zig && (
+        <path d={zig} stroke={noise > 0.6 ? '#ffc24b' : '#ede8dd'} strokeOpacity={0.2 + noise * 0.55} strokeWidth="1" fill="none" strokeLinejoin="bevel" className="pl-jitter" pointerEvents="none" />
+      )}
+      {vias.map((v, i) => (
+        <g key={i} transform={`translate(${v.x} ${v.y})`} pointerEvents="none">
+          <circle r={Math.min(7.5, w / 2 + 3)} fill={hot ? '#b4532f' : copper} stroke="rgba(0,0,0,0.45)" strokeWidth="0.8" />
+          <circle r={Math.min(7.5, w / 2 + 3) - 1.2} fill="none" stroke={sheen} strokeOpacity="0.35" strokeWidth="0.8" />
+          <circle r="2" fill="#120f0c" />
+        </g>
+      ))}
+      {building && <path d={r.d} stroke="#62ffb6" strokeWidth="2" fill="none" strokeDasharray="3 7" className="th-flow" strokeLinejoin="round" />}
+      {p.oc > 0 && !building && <path d={r.d} stroke="#ffc24b" strokeOpacity={0.18 + p.oc * 0.08} strokeWidth={w + 7} fill="none" strokeLinejoin="round" className="xp-breathe" />}
+      {pressure && <path d={r.d} stroke="#ffc24b" strokeOpacity={Math.min(0.7, p.pressure - 0.3)} strokeWidth={w + 2} fill="none" strokeDasharray="2 10" strokeLinejoin="round" className="th-flow" style={{ animationDirection: 'reverse' }} />}
+      {hot && <path d={r.d} stroke="#ff5b1f" strokeWidth={w + 3} strokeOpacity="0.35" fill="none" className="pl-shimmer" strokeLinejoin="round" />}
+      {cut && <path d={r.d} stroke="#ff5b1f" strokeWidth={w} strokeOpacity="0.6" fill="none" strokeDasharray="3 4" strokeLinejoin="round" />}
+      {sparks && (
+        <g transform={`translate(${mid.x} ${mid.y})`} pointerEvents="none">
+          <path d="M-7,-3 L-1,1 L-4,5 L7,-3 L1,-1 L4,-6 Z" fill="#ffd27d" className="wm-sparkle" />
+          <path d="M6,6 l3,-5 l-3,0 l3,-5" stroke="#ffd27d" strokeWidth="1.4" fill="none" className="wm-sparkle" style={{ animationDelay: '0.4s' }} />
+        </g>
+      )}
+      {/* valve on a die = a clock gate */}
+      {p.weight < 0.999 && !building && (
+        <g transform={`translate(${gateAt.x} ${gateAt.y - w / 2 - 10})`} pointerEvents="none">
+          <rect x="-8" y="-7" width="16" height="14" rx="3" fill="#141413" stroke="#c9573f" strokeWidth="1.6" />
+          <path d="M-4,-4 h3 a4,4 0 0 1 0,8 h-3 z" fill="none" stroke="#ffc24b" strokeWidth="1.3" />
+          <text x="12" y="3.5" className="mod-mono" fontSize="9.5" fill="#ffc24b" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+            {Math.round(p.weight * 100)}%
+          </text>
+        </g>
+      )}
+      <path d={r.d} stroke="transparent" strokeWidth={Math.max(20, w + 10)} fill="none" className="pl-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
     </g>
   );
 });
