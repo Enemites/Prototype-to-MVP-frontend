@@ -36,7 +36,7 @@ export function issuesOf(n, sig) {
     if (sig.dirty) out.push({ I: Droplet, tone: 'warn', k: 'kurang bersih' });
     // in the box: the star bubble's outline fills as the streak runs to the lock (15 steps)
     const st = n.streak ?? 0;
-    if (!out.length && n.inBox && st > 0) out.push({ I: Star, tone: 'gold', k: st >= 15 ? 'terkunci di target' : `menuju kunci ${st}/15`, prog: Math.min(1, st / 15), locked: st >= 15 });
+    if (!out.length && n.inBox && st > 0) out.push({ id: 'star', I: Star, tone: 'gold', k: st >= 15 ? 'terkunci di target' : `menuju kunci ${st}/15`, prog: Math.min(1, st / 15), locked: st >= 15 });
   }
   return out.slice(0, 2);
 }
@@ -45,7 +45,7 @@ const TONE = { bad: '#ff5b1f', warn: '#ffc24b', info: '#8fb3ff', gold: GOLD };
 
 const BUBBLE = (w) => `M${-w / 2},-24 h${w} a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h${-w / 2 + 5} l-5,6 l-5,-6 h${-w / 2 + 5} a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z`;
 
-/** Destination meter under the plate: how satisfied (fill) and, when vital, a red tag. */
+/** Destination meter right under the building, above its name (a game health bar): how satisfied (fill), the target tick, and a red VITAL tag. Sits above the plate so the next row's art never covers it. */
 function SinkMeter({ y, n, sig }) {
   const sat = Math.max(0, Math.min(1, n.sat ?? 0));
   const locked = n.inBox && (n.streak ?? 0) >= 15;
@@ -72,7 +72,7 @@ function Bubbles({ items, x = 0, y, column }) {
   return (
     <g transform={`translate(${column ? x : x - ((items.length - 1) * (w + 4)) / 2} ${y})`} pointerEvents="none">
       {items.map((b, i) => (
-        <g key={b.k} transform={column ? `translate(0 ${i * 32})` : `translate(${i * (w + 4)} 0)`}>
+        <g key={b.id ?? b.k} transform={column ? `translate(0 ${i * 32})` : `translate(${i * (w + 4)} 0)`}>
           <g className="wm-bob" style={{ animationDelay: `${i * 0.3}s` }}>
             <title>{b.k}</title>
             <path d={BUBBLE(w)} fill={b.locked ? GOLD : '#ece6d8'} stroke={b.prog != null && !b.locked ? 'rgba(240,195,90,0.3)' : TONE[b.tone]} strokeWidth="1.6" />
@@ -157,8 +157,8 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
       )}
       {n.shocked > 0 && <circle r={r + 18} fill="none" stroke="#ff5b1f" strokeWidth="2" className="th-ping" />}
       {n.role === 'sink' ? <Bubbles items={issues} x={x1 + 22} y={-2} column /> : <Bubbles items={issues} y={y0 + (n.oc > 0 ? -4 : 6)} />}
-      <Plate y={y1 + 20} name={n.name} stat={stat} tone={tone} ghost={ghost} dim={off} />
-      {n.role === 'sink' && !pending && <SinkMeter y={y1 + 43} n={n} sig={sig} />}
+      {n.role === 'sink' && !pending && <SinkMeter y={y1 + 4} n={n} sig={sig} />}
+      <Plate y={y1 + (n.role === 'sink' && !pending ? 25 : 20)} name={n.name} stat={stat} tone={tone} ghost={ghost} dim={off} />
       {n.vital && (n.role !== 'sink' || pending) && (
         <text y={y1 + 50} textAnchor="middle" className="mod-mono" fontSize="9" fill="#ff5b1f" letterSpacing="2" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
           VITAL

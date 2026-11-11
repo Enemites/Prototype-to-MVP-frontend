@@ -14,7 +14,7 @@
 //             of the world and shows the best one as a ghost gesture
 //   SinkStrip one dot per destination (its state, its lock), tap to go there
 
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Lightbulb, X, Star } from 'lucide-react';
 import { mix, LIGHT, FOOT, skinOf } from './Skins';
 import { NODE_R, pointAt } from './layout';
@@ -35,8 +35,9 @@ export function hourOf(clock, t) {
 
 /* ── sky ──────────────────────────────────────────────────────────────── */
 
-export const Sky = memo(function Sky({ W, padX = 0, padY = 0, night, hour, service = 1, seed = 7 }) {
-  const top = -SKY - padY - 4;
+export const Sky = memo(function Sky({ W, band = SKY, padX = 0, padY = 0, night, hour, service = 1, seed = 7 }) {
+  // band: the reserved top band (SKY or taller, to make room for the sink strip)
+  const top = -band - padY - 4;
   const x0 = -padX - 40;
   const x1 = W + padX + 40;
   const k1 = clamp(night * 2);
@@ -46,14 +47,14 @@ export const Sky = memo(function Sky({ W, padX = 0, padY = 0, night, hour, servi
   const dusk = 4 * night * (1 - night); // peaks at sunset
   const dayFrac = hour == null ? 0.62 : clamp((hour - 6) / 13);
   const sunX = W * (0.12 + 0.76 * dayFrac);
-  const sunY = -8 - (SKY - 20) * clamp(1 - night * 1.8);
+  const sunY = -8 - (band - 20) * clamp(1 - night * 1.8);
   const sunO = clamp((0.66 - night) / 0.16);
   const moonO = clamp((night - 0.5) / 0.25);
   const moonX = W * (0.16 + 0.18 * (hour == null ? 0.5 : clamp((hour - 18) / 8 + 0.2)));
   const moonY = -18 - 24 * clamp((night - 0.5) * 2);
   const starO = clamp((night - 0.45) * 2.2);
   const r = (i, s) => hash(i, seed * 13 + s);
-  const stars = Array.from({ length: 46 }, (_, i) => ({ x: x0 + r(i, 1) * (x1 - x0), y: top + 6 + r(i, 2) * (SKY + padY - 24), s: 0.5 + r(i, 3) * 1.1, tw: r(i, 4) > 0.7 }));
+  const stars = Array.from({ length: 46 }, (_, i) => ({ x: x0 + r(i, 1) * (x1 - x0), y: top + 6 + r(i, 2) * (band + padY - 24), s: 0.5 + r(i, 3) * 1.1, tw: r(i, 4) > 0.7 }));
   // a far skyline behind the destination column; windows light with the service
   const sx0 = W * 0.64;
   const towers = [];
@@ -64,6 +65,21 @@ export const Sky = memo(function Sky({ W, padX = 0, padY = 0, night, hour, servi
     x += w + 1 + r(i, 7) * 4;
   }
   const lit = night > 0.3 ? clamp((night - 0.3) / 0.4) : 0;
+  const skyline = useMemo(() => {
+    const t = [];
+    const l = ['', '', '', ''];
+    for (const tw of towers) {
+      t.push(`M${tw.x.toFixed(1)},${(-tw.h - 4).toFixed(1)}h${tw.w.toFixed(1)}v${(tw.h + 4).toFixed(1)}h${(-tw.w).toFixed(1)}z`);
+      const cols = Math.max(1, Math.floor(tw.w / 6));
+      const n = Math.floor(tw.h / 6) * cols;
+      for (let j = 0; j < n; j++) {
+        if (hash(j, tw.i * 7 + seed) >= service * 0.85) continue;
+        const b = Math.min(3, Math.floor(hash(j, tw.i) * 4));
+        l[b] += `M${(tw.x + 2.5 + (j % cols) * 6).toFixed(1)},${(-tw.h + 1.5 + Math.floor(j / cols) * 6).toFixed(1)}h1.8v2.2h-1.8z`;
+      }
+    }
+    return { towers: t.join(''), lit: l };
+  }, [W, padX, seed, service]); // eslint-disable-line react-hooks/exhaustive-deps
   const hill = `M${x0},0 L${x0},-9 C${W * 0.08},-20 ${W * 0.18},-12 ${W * 0.27},-17 S${W * 0.45},-8 ${W * 0.55},-14 S${W * 0.68},-6 ${x1},-10 L${x1},0 Z`;
   const ridge = `M${x0},0 L${x0},-16 C${W * 0.1},-30 ${W * 0.22},-22 ${W * 0.34},-27 S${W * 0.5},-18 ${W * 0.62},-24 L${W * 0.62},0 Z`;
   return (
@@ -97,7 +113,7 @@ export const Sky = memo(function Sky({ W, padX = 0, padY = 0, night, hour, servi
           </g>
         )}
         {/* sun and the dusk glow on the horizon */}
-        {dusk > 0.05 && <ellipse cx={sunX} cy="0" rx={W * 0.32} ry={SKY * 0.8} fill="url(#pl-sunglow)" opacity={dusk * 0.9} />}
+        {dusk > 0.05 && <ellipse cx={sunX} cy="0" rx={W * 0.32} ry={band * 0.8} fill="url(#pl-sunglow)" opacity={dusk * 0.9} />}
         {sunO > 0 && (
           <g opacity={sunO}>
             <circle cx={sunX} cy={sunY} r="26" fill="url(#pl-sunglow)" />
@@ -107,7 +123,7 @@ export const Sky = memo(function Sky({ W, padX = 0, padY = 0, night, hour, servi
         {/* clouds drifting */}
         {[0, 1, 2, 3].map((i) => {
           const cx = x0 + (0.1 + i * 0.26 + r(i, 9) * 0.1) * (x1 - x0);
-          const cy = top + 14 + r(i, 10) * (SKY * 0.45);
+          const cy = top + 14 + r(i, 10) * (band * 0.45);
           const w = 40 + r(i, 11) * 50;
           const col = night < 0.5 ? mix('#8a8780', '#c27a58', k1) : mix('#c27a58', '#262833', k2);
           return (
@@ -127,19 +143,9 @@ export const Sky = memo(function Sky({ W, padX = 0, padY = 0, night, hour, servi
           ))}
         {/* far ridge, hills and the skyline */}
         <path d={ridge} fill={mix('#4a4640', '#15161d', night)} opacity="0.55" />
-        {towers.map((tw) => (
-          <g key={tw.i}>
-            <rect x={tw.x} y={-tw.h - 4} width={tw.w} height={tw.h + 4} fill={mix('#3b3733', '#101117', night)} />
-            {lit > 0 &&
-              Array.from({ length: Math.floor(tw.h / 6) * Math.max(1, Math.floor(tw.w / 6)) }, (_, j) => {
-                const cols = Math.max(1, Math.floor(tw.w / 6));
-                const cx = tw.x + 2.5 + (j % cols) * 6;
-                const cy = -tw.h + 1.5 + Math.floor(j / cols) * 6;
-                const on = hash(j, tw.i * 7 + seed) < service * 0.85;
-                return on ? <rect key={j} x={cx} y={cy} width="1.8" height="2.2" fill={LIGHT} opacity={lit * (0.5 + hash(j, tw.i) * 0.45)} /> : null;
-              })}
-          </g>
-        ))}
+        {/* the skyline as one path, its lit windows as a few paths (one per brightness): ~6 nodes, not ~200 */}
+        <path d={skyline.towers} fill={mix('#3b3733', '#101117', night)} />
+        {lit > 0 && skyline.lit.map((d, b) => (d ? <path key={b} d={d} fill={LIGHT} opacity={lit * (0.5 + (b + 0.5) * 0.1125)} /> : null))}
         <path d={hill} fill={mix('#3d3832', '#121318', night)} />
         {lit > 0 && <ellipse cx={(sx0 + x1) / 2} cy="0" rx={(x1 - sx0) / 2} ry="16" fill={LIGHT} opacity={0.07 * lit * service} />}
         {/* haze where the backdrop meets the table */}
@@ -442,7 +448,7 @@ export function suggestOf(s, pack, project) {
   for (const p of Object.values(s.pipes)) {
     const t = s.nodes[p.to];
     if (!t || p.bypassShare > 0 || !(t.state === 'calibrating' || t.state === 'overheated')) continue;
-    if (canBend(s, p.id).ok) add({ verb: 'bend', a: { type: 'bend', pipe: p.id, share: 1 }, sink: null, pipe: p.id, skip: t.id });
+    if (canBend(s, p.id).ok) add({ verb: 'bend', a: { type: 'bend', pipe: p.id, share: 0.5 }, sink: null, pipe: p.id, skip: t.id }); // the ≈ handle's first tap gives 50%
   }
   if (!cands.length) return null;
   const mean = (states) => (states.length ? states.reduce((a, st) => a + (st.metrics.service ?? 0), 0) / states.length : 0);
@@ -502,23 +508,25 @@ export function NudgeGhost({ nudge, L, routes }) {
   );
 }
 
-/** World point of the nudge's gesture (for the label). */
-export function nudgeAt(nudge, L, routes) {
-  if (!nudge) return null;
+/**
+ * Candidate world points for the nudge card, best first: along the ghost
+ * cable for a connect, along the pipe's run otherwise. Plant places the card
+ * at the one whose card rectangle covers the fewest machines.
+ */
+export function nudgeAnchors(nudge, L, routes) {
+  if (!nudge) return [];
   if (nudge.verb === 'connect') {
-    // the middle of the ghost cable: usually open ground between the rows
     const A = L.pos[nudge.from];
     const B = L.pos[nudge.sink];
-    if (!A || !B) return null;
+    if (!A || !B) return [];
     const a = { x: A.x + NODE_R + 6, y: A.y };
     const b = { x: B.x - NODE_R - 6, y: B.y };
     const c = { x: (a.x + b.x) / 2, y: Math.max(a.y, b.y) + 50 };
     const at = (t) => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
-    const room = (q) => Math.min(...Object.values(L.pos).map((p) => Math.hypot(p.x - q.x, (p.y - q.y) * 1.6)));
-    return [0.3, 0.42, 0.5, 0.58, 0.7].map(at).sort((u, v) => room(v) - room(u))[0];
+    return [0.5, 0.42, 0.58, 0.3, 0.7].map(at);
   }
   const r = routes[nudge.pipe];
-  return r ? pointAt(r, r.len / 2) : null;
+  return r ? [0.5, 0.35, 0.65, 0.22, 0.78].map((f) => pointAt(r, r.len * f)) : [];
 }
 
 export function nudgeText(nudge, s, pack) {
@@ -532,12 +540,12 @@ export function nudgeText(nudge, s, pack) {
   return { title: `Seret ${nudge.spec?.name ?? 'proses'} ke pipa ini`, sub: `${(v.purity ?? 'kemurnian').toLowerCase()} untuk ${N(nudge.sink)}` };
 }
 
-export function NudgeCard({ nudge, s, pack, at, onClose }) {
+export function NudgeCard({ nudge, s, pack, at, below, onClose }) {
   const t = nudgeText(nudge, s, pack);
   const gain = Math.round(nudge.gain * 100);
   return (
-    <div className="absolute z-20 pl-nudge-card" style={{ left: at.x, top: at.y }} role="status" aria-live="polite">
-      <div className="xp-paper flex items-start gap-2 pl-2 pr-1.5 py-1.5 shadow-xl max-w-[230px]" onPointerDown={(e) => e.stopPropagation()}>
+    <div className={`absolute z-20 pl-nudge-card ${below ? 'pl-nudge-below' : ''}`} style={{ left: at.x, top: at.y }} role="status" aria-live="polite">
+      <div className="xp-paper flex items-start gap-2 pl-2 pr-1.5 py-1.5 shadow-xl max-w-[230px] pointer-events-none">
         <span className="relative z-[1] grid place-items-center h-6 w-6 rounded-md flex-none mt-0.5" style={{ background: 'var(--xp-paper-ink)', color: '#f0c35a' }}>
           <Lightbulb className="h-3.5 w-3.5" />
         </span>
@@ -547,7 +555,7 @@ export function NudgeCard({ nudge, s, pack, at, onClose }) {
             {t.sub} · <b style={{ color: '#3b63c4' }}>+{gain} poin {(pack.vocab?.service ?? 'layanan').toLowerCase()}</b>
           </span>
         </span>
-        <button type="button" className="relative z-[1] grid place-items-center h-5 w-5 rounded flex-none" onClick={onClose} aria-label="Tutup saran" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <button type="button" className="relative z-[1] grid place-items-center h-6 w-6 -m-0.5 rounded flex-none pointer-events-auto" onPointerDown={(e) => e.stopPropagation()} onClick={onClose} aria-label="Tutup saran" style={{ color: 'var(--xp-paper-ink-3)' }}>
           <X className="h-3 w-3" />
         </button>
       </div>
@@ -573,7 +581,7 @@ export function SinkStrip({ s, label, onPick, pop }) {
   const sinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending');
   const locked = sinks.filter((n) => sinkState(n) === 'locked').length;
   return (
-    <div className="absolute left-2 bottom-2 md:bottom-auto md:top-2 z-10 flex items-center gap-1 rounded-full pl-2.5 pr-1 py-1 border" style={{ background: 'rgba(13,13,12,0.86)', borderColor: locked ? 'rgba(240,195,90,0.55)' : 'var(--xp-line-2)' }} onPointerDown={(e) => e.stopPropagation()}>
+    <div className="absolute left-2 top-1.5 z-10 flex items-center gap-0.5 rounded-full pl-2.5 pr-1 py-0.5 border" style={{ background: 'rgba(13,13,12,0.86)', borderColor: locked ? 'rgba(240,195,90,0.55)' : 'var(--xp-line-2)' }} onPointerDown={(e) => e.stopPropagation()}>
       <span className="xp-mono text-[9px] tracking-[0.14em] uppercase mr-1 hidden sm:inline" style={{ color: 'var(--xp-ink-3)' }}>
         {label}
       </span>

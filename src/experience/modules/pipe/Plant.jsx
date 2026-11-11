@@ -30,7 +30,7 @@ import { SkinDefs, FOOT, skinOf } from './Skins';
 import { Ground, lookOf } from './Ground';
 import { SchematicGround, NetShape, NetDots, drawPulses, timingOf } from './Schematic';
 import { PINS } from './Symbols';
-import { SKY, LOCK, Sky, Crews, jobsOf, updateCrews, Bursts, suggestOf, NudgeGhost, NudgeCard, nudgeAt, SinkStrip, sinkState, hourOf } from './Life';
+import { SKY, LOCK, Sky, Crews, jobsOf, updateCrews, Bursts, suggestOf, NudgeGhost, NudgeCard, nudgeAnchors, SinkStrip, sinkState, hourOf } from './Life';
 import { sfx, haptic } from '../../sound';
 import '../modules.css';
 import './plant.css';
@@ -38,6 +38,7 @@ import './plant.css';
 const ROLE_LABEL = { source: 'Sumber', relay: 'Relay', buffer: 'Penyangga', transformer: 'Proses', sink: 'Tujuan' };
 const ORIGIN_LABEL = { natural: 'dunia nyata', built: 'dibangun', infrastructure: 'infrastruktur' };
 const REV_MS = 1500; // full rev (0 → 3)
+const STRIP_PX = 42; // the sink strip on the top band: its inset, height and a small gap (screen px)
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** What each node is doing, in 0..1 signals the skins understand. */
@@ -122,8 +123,6 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const board = look === 'board';
   const schem = look === 'schematic';
   const Run = board ? TraceShape : schem ? NetShape : PipeShape;
-  // the yards get a backdrop band (sky, far skyline); boards and sheets stay flat
-  const sky = look === 'plant' ? SKY : 0;
   const kindOf = useCallback((st, p) => pack.flows?.find((f) => f.id === emits(st, p.from))?.kind ?? 'data', [pack]);
 
   // ── layout (recomputed only when the topology changes) ─────────────────
@@ -162,6 +161,20 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // the top band: the yards get a backdrop (sky, far skyline); every look
+  // reserves at least STRIP_PX screen pixels there for the sink strip, so the
+  // strip never sits on a machine, a zone header or a rail label
+  const sky = useMemo(() => {
+    const base = look === 'plant' ? SKY : 0;
+    const h = Math.max(160, fieldBox.h);
+    const kOf = (band) => {
+      const ww = fieldBox.w < 760 ? Math.max(fieldBox.w, Math.min(L.W * 0.85, (L.W * h) / (L.H + band))) : fieldBox.w;
+      return Math.min(ww / L.W, h / (L.H + band)) || 1;
+    };
+    let band = base;
+    for (let i = 0; i < 3; i++) band = Math.max(base, STRIP_PX / kOf(band));
+    return Math.ceil(band);
+  }, [look, fieldBox.w, fieldBox.h, L.W, L.H]);
   useEffect(() => {
     const el = wrap.current;
     if (!el) return undefined;
@@ -321,12 +334,15 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     if (a.type === 'disconnect') return 'putus';
     return null;
   };
+  // when the player last gave an order (the Saran waits for 5 idle steps)
+  const lastAct = useRef({ t: 0 });
   /** Every order lands somewhere on the plant: ripple + floating cost/verb there. */
   const act = useCallback(
     (a) => {
       const before = rt.state;
       const at = where(a, before);
       const next = rt.act(a);
+      if (next) lastAct.current = { t: next.t };
       if (!at || !next) return next;
       const cost = before.budget - next.budget;
       const items = [];
@@ -591,15 +607,47 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   // ── life layer (revisi 6) ────────────────────────────────────────────
   const svcNow = s.metrics.service || 0;
   const svcTarget = pack.objectives?.find((o) => o.kind === 'service')?.value ?? 0.8;
-  // nudge: idle while a gap is open or coming → the best real order, tried on a copy of the world
-  const lastAct = useRef({ n: 0, t: 0 });
-  if (s.log.length !== lastAct.current.n) lastAct.current = { n: s.log.length, t: s.t };
+  // nudge: no order for 5 steps while a gap is open or coming → the best real
+  // order, tried on a copy of the world
+  if (s.t < lastAct.current.t) lastAct.current = { t: 0 }; // replay
   const [nudgeMute, setNudgeMute] = useState(-99);
   const trouble = svcNow < svcTarget - 0.01 || (fg && fg.t - s.t <= 10);
-  const nudgeOn = rt.started && !rt.interrupt && !s.ended && !cable && !token && !rev && !sel && s.t - lastAct.current.t >= 5 && s.t - nudgeMute > 15 && !!trouble;
-  const nudgeKey = nudgeOn ? Math.floor(s.t / 5) : null;
-  const nudge = useMemo(() => (nudgeKey == null ? null : suggestOf(rt.state, pack, rt.project)), [nudgeKey, topoKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const nudgePt = nudge ? nudgeAt(nudge, L, routes) : null;
+  const gesturing = !!(cable || token || rev || sel);
+  const idleOk = rt.started && !rt.interrupt && !s.ended && s.t - lastAct.current.t >= 5 && s.t - nudgeMute > 15 && !!trouble;
+  // searched off the render path (an idle callback), at most every 5 steps;
+  // after a miss it waits until the topology, budget or an order changes, or 15 steps
+  const nudgeKey = idleOk && !gesturing ? `${Math.floor(s.t / 5)}|${topoKey}` : null;
+  const [nudgeRaw, setNudgeRaw] = useState(null);
+  const nudgeMiss = useRef(null);
+  useEffect(() => {
+    if (!idleOk) setNudgeRaw(null);
+  }, [idleOk]);
+  useEffect(() => {
+    if (nudgeKey == null) return undefined;
+    const m = nudgeMiss.current;
+    const st0 = rt.state;
+    if (m && m.topo === topoKey && m.budget === Math.round(st0.budget) && m.act === lastAct.current.t && st0.t < m.until) return undefined;
+    let gone = false;
+    const run = () => {
+      if (gone) return;
+      const st = rt.state;
+      const r = suggestOf(st, pack, rt.project);
+      if (gone) return;
+      nudgeMiss.current = r ? null : { topo: topoKey, budget: Math.round(st.budget), act: lastAct.current.t, until: st.t + 15 };
+      setNudgeRaw(r);
+    };
+    const ric = typeof window !== 'undefined' && window.requestIdleCallback;
+    const id = ric ? ric(run, { timeout: 500 }) : setTimeout(run, 30);
+    return () => {
+      gone = true;
+      if (ric) window.cancelIdleCallback(id);
+      else clearTimeout(id);
+    };
+  }, [nudgeKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // shown while idle; while the player performs the gesture it teaches, the
+  // ghost (the target pipe or sink) stays and only the card steps aside
+  const nudge = idleOk && nudgeRaw ? nudgeRaw : null;
+  const nudgeCardOn = !!nudge && !gesturing;
 
   // crews: sent to whatever the engine says is being built, overheated or down
   const crewMap = useRef({});
@@ -679,6 +727,54 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const scroller = useRef(null);
+  const [scrollX, setScrollX] = useState(0);
+  const scrollRaf = useRef(0);
+  const onScroll = () => {
+    if (scrollRaf.current) return;
+    scrollRaf.current = requestAnimationFrame(() => {
+      scrollRaf.current = 0;
+      setScrollX(scroller.current?.scrollLeft ?? 0);
+    });
+  };
+  useEffect(() => () => cancelAnimationFrame(scrollRaf.current), []);
+  const cardAt = useMemo(() => {
+    if (!nudge) return null;
+    const pts = nudgeAnchors(nudge, L, routes);
+    if (!pts.length) return null;
+    const CW = 240;
+    const CH = 68;
+    const GAP = 18;
+    const vw = Math.min(box.w, scroller.current?.clientWidth || box.w);
+    const lo = scrollX + CW / 2 + 6;
+    const hi = Math.max(lo, scrollX + vw - CW / 2 - 6);
+    // below the top band (the sink strip) and, while one is up, below the notice
+    const narrow = typeof window !== 'undefined' && window.innerWidth < 1024;
+    const noticeBottom = rt.notice ? (narrow ? 48 : 12) + (fieldBox.w < 640 ? 88 : 52) : 0;
+    const top0 = Math.max(sky * view.k + 6, noticeBottom);
+    const rects = Object.values(s.nodes)
+      .map((n) => {
+        const at = L.pos[n.id];
+        if (!at) return null;
+        const f = FOOT[skinOf(n)] ?? [-40, -40, 40, 30];
+        // the machine, its bubbles and its plate (name, stat, meter)
+        return { x0: view.ox + (at.x + f[0] - 8) * view.k, x1: view.ox + (at.x + Math.max(f[2], 60) + 8) * view.k, y0: view.oy + (at.y + f[1] - 28) * view.k, y1: view.oy + (at.y + f[3] + 54) * view.k };
+      })
+      .filter(Boolean);
+    const cover = (r) => rects.reduce((a, q) => a + Math.max(0, Math.min(r.x1, q.x1) - Math.max(r.x0, q.x0)) * Math.max(0, Math.min(r.y1, q.y1) - Math.max(r.y0, q.y0)), 0);
+    let best = null;
+    pts.forEach((p, i) => {
+      const x = Math.max(lo, Math.min(hi, view.ox + p.x * view.k));
+      const y = view.oy + p.y * view.k;
+      for (const below of [false, true]) {
+        const top = below ? y + GAP : y - GAP - CH;
+        if (top < top0 || top + CH > box.h - 6) continue;
+        const cost = cover({ x0: x - CW / 2, x1: x + CW / 2, y0: top, y1: top + CH }) + i * 60 + (below ? 90 : 0) + Math.abs(x - (view.ox + p.x * view.k)) * 4;
+        if (!best || cost < best.cost) best = { x, y, below, cost };
+      }
+    });
+    return best;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nudge, L, routes, topoKey, scrollX, view, box.w, box.h, sky, !!rt.notice, fieldBox.w]);
   const pickSink = (id) => {
     setSel({ kind: 'node', id });
     sfx.tick();
@@ -686,6 +782,17 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     const at = L.pos[id];
     if (el && at && el.scrollWidth > el.clientWidth + 4) el.scrollTo({ left: Math.max(0, view.ox + at.x * view.k - el.clientWidth / 2 + 40), behavior: 'smooth' });
   };
+
+  // phone needle: scaled to the room the clock leaves
+  const gaugeSlot = useRef(null);
+  const [gScale, setGScale] = useState(0.7);
+  useEffect(() => {
+    const el = gaugeSlot.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(([e]) => setGScale(Math.max(0.4, Math.min(0.7, e.contentRect.width / 200))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // ── the needle ──────────────────────────────────────────────────────
   const svc = s.metrics.service || 0;
@@ -806,18 +913,25 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
 
   return (
     <div className="mod-root th-warm h-full w-full flex min-h-0" style={{ background: 'var(--xp-bg, #0d0d0c)' }}>
-      <div className="flex-1 min-w-0 flex flex-col min-h-0 gap-2 px-2 sm:px-3 pt-2 overflow-y-auto xp-noscroll">
+      <div className="flex-1 min-w-0 flex flex-col min-h-0 gap-2 px-2 sm:px-3 pt-2 overflow-y-auto overflow-x-hidden xp-noscroll">
         {/* ── instruments ── (phone: clock and a smaller needle side by side, the world starts higher) */}
         <div className="flex-none sm:hidden">
           <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
-          <div className="mt-1 flex items-center justify-between gap-2">
-            <SunClock cfg={pack.clock} t={s.t} duration={s.duration} night={night} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} />
-            <div className="relative flex-none" style={{ width: 140, height: 86 }}>
-              <div style={{ width: 200, transform: 'scale(0.7)', transformOrigin: 'top left' }}>
+          <div className="mt-1 flex items-center gap-2">
+            <div className="flex-none">
+              <SunClock cfg={pack.clock} t={s.t} duration={s.duration} night={night} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} />
+            </div>
+            <div ref={gaugeSlot} className="relative flex-1 min-w-0 max-w-[140px] ml-auto overflow-hidden" style={{ height: Math.round(123 * gScale) }}>
+              <div className="absolute right-0 top-0" style={{ width: 200, transform: `scale(${gScale})`, transformOrigin: 'top right' }}>
                 <Gauge pos={gauge.pos} value={gauge.value} unit={gauge.unit} left={gauge.left} right={gauge.right} bands={gauge.bands} color={gauge.color} label={gauge.label} />
               </div>
             </div>
           </div>
+          {gauge.sub && (
+            <div className="mt-0.5 flex items-center justify-end gap-1.5 xp-mono text-[10px] whitespace-nowrap overflow-hidden" style={{ color: 'var(--xp-ink-3)' }}>
+              {gauge.sub}
+            </div>
+          )}
         </div>
         <div className="flex-none hidden sm:grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
           <div className="min-w-0">
@@ -837,7 +951,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
 
         {/* ── the world ── */}
         <div ref={field} className={`relative flex-1 ${crisis || s.ended ? 'min-h-[660px] md:min-h-[340px]' : 'min-h-[380px] md:min-h-[340px]'} rounded-[18px] border overflow-hidden ${rt.paused ? 'mod-paused' : ''}`} style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : crisis ? 'rgba(255,91,31,0.5)' : 'var(--xp-line-2, #2a2824)' }}>
-          <div ref={scroller} className="absolute inset-0 overflow-x-auto overflow-y-hidden xp-noscroll">
+          <div ref={scroller} onScroll={onScroll} className="absolute inset-0 overflow-x-auto overflow-y-hidden xp-noscroll">
             <div ref={wrap} className="relative h-full" style={{ minWidth: fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / (L.H + sky)) : 0 }}>
               <svg
                 ref={svg}
@@ -858,7 +972,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                 ) : (
                   <Ground W={L.W} H={L.H} layers={L.layers} motif={pack.motif} night={night} pack={pack} seed={pack.seed ?? 7} padX={pad.x} padY={pad.y} />
                 )}
-                {sky > 0 && <Sky W={L.W} padX={pad.x} padY={pad.y} night={Math.round(night * 50) / 50} hour={hourOf(pack.clock, s.t) == null ? null : Math.round(hourOf(pack.clock, s.t) * 10) / 10} service={Math.round(svcNow * 20) / 20} seed={pack.seed ?? 7} />}
+                {look === 'plant' && <Sky W={L.W} band={sky} padX={pad.x} padY={pad.y} night={Math.round(night * 50) / 50} hour={hourOf(pack.clock, s.t) == null ? null : Math.round(hourOf(pack.clock, s.t) * 10) / 10} service={Math.round(svcNow * 20) / 20} seed={pack.seed ?? 7} />}
                 {/* pipes */}
                 {Object.values(s.pipes).map((p) => {
                   const r = routes[p.id];
@@ -1008,7 +1122,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               <canvas ref={canvas} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden />
 
               {rev && <RevDial rev={rev} level={revLevel} sweet={revSweet} />}
-              {nudge && nudgePt && <NudgeCard nudge={nudge} s={s} pack={pack} at={{ x: Math.max(120, Math.min(box.w - 120, view.ox + nudgePt.x * view.k)), y: Math.max(64, view.oy + nudgePt.y * view.k) }} onClose={() => setNudgeMute(s.t)} />}
+              {nudgeCardOn && cardAt && <NudgeCard nudge={nudge} s={s} pack={pack} at={cardAt} below={cardAt.below} onClose={() => setNudgeMute(s.t)} />}
               {cable?.target && !cable.ok && cable.why && (
                 <div className="absolute left-1/2 top-3 -translate-x-1/2 z-20 rounded-full px-3 py-1.5 text-[12px] pointer-events-none" style={{ background: 'rgba(14,14,13,0.95)', border: '1px solid #ff5b1f', color: '#ffb4a0' }}>
                   {cable.why}
@@ -1031,8 +1145,11 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
             ⟷ geser
           </span>
           {rt.started && !crisis && <SinkStrip s={s} label={pack.zones?.sink ?? 'Tujuan'} onPick={pickSink} pop={stripPop} />}
-          {rt.started && rt.paused && !rt.notice && !crisis && !s.ended && <PausedBadge />}
-          <Notice notice={crisis ? null : rt.notice} paused={rt.paused} onResume={rt.togglePause} onClose={rt.clearNotice} />
+          {/* below lg the centred notice / paused badge would meet the strip: drop them under it */}
+          <div className={`absolute inset-x-0 h-0 z-30 ${rt.started && !crisis ? 'top-9 lg:top-0' : 'top-0'}`}>
+            {rt.started && rt.paused && !rt.notice && !crisis && !s.ended && <PausedBadge />}
+            <Notice notice={crisis ? null : rt.notice} paused={rt.paused} onResume={rt.togglePause} onClose={rt.clearNotice} />
+          </div>
           <StampToast stamp={stamp} />
 
           {/* inspector card: on the plant, not in a side panel */}
@@ -1056,6 +1173,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                   setCrisisHover(null);
                   const at = L.pos[crisis.focus];
                   rt.choose(id);
+                  lastAct.current = { t: rt.state.t };
                   if (at && id) {
                     const fidv = ++fid.current;
                     const item = { id: `cr${fidv}`, kind: 'ripple', x: at.x, y: at.y };
@@ -1101,6 +1219,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               }}
               onTap={(item) => {
                 rt.act({ type: 'request', id: item.req.id });
+                lastAct.current = { t: rt.state.t };
                 sfx.commit();
               }}
             />

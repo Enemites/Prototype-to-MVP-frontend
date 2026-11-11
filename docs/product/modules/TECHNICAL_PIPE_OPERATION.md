@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-11
-version: 6
+version: 7
 sources:
   - name: "Technical Pipe Operation"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/55967746/Technical+Pipe+Operation
@@ -37,14 +37,34 @@ Masukan pemilik: *"optimalkan lagi visualisasi, keseruan, dan desainnya … ada 
 | Perubahan | Sumber engine | Wujud |
 | --- | --- | --- |
 | Lingkaran kunci terlihat | `inBox`, `streak` | Garis gelembung bintang terisi emas menuju kunci (15 langkah), lalu bintang emas penuh |
-| Meter tujuan | `sat`, `got/need` | Bar kecil di bawah pelat: isi = kepuasan, garis = target 85%, warna = keadaan, VITAL di depannya |
+| Meter tujuan | `sat`, `got/need` | Bar kecil tepat di bawah bangunan, di atas namanya, seperti bar nyawa: isi = kepuasan, garis = target 85%, warna = keadaan, VITAL di depannya |
 | Pita tujuan | sama | Satu titik per tujuan (keadaan, cincin kunci, titik vital) dan hitungan ★ n/m. Ketuk untuk memilih; di ponsel sekaligus menggeser peta ke sana |
 | Momen bangun | selisih dua state | *MENYALA* (distrik gelap menyala lagi), *★ TERKUNCI* (kilau + konfeti), *AKTIF* (kalibrasi selesai), *DISETUJUI*, *PULIH*. Sapuan cahaya di pipa baru saat aliran pertamanya lewat. **Kembang api di semua tujuan + stempel "SEMUA TERKUNCI"** bila semuanya terkunci serentak |
 | Saran (nudge) | `project()` + `applyPipe()` | Bila pemain diam ≥5 langkah sementara layanan di bawah sasaran atau celah ≤10 langkah lagi, engine mencoba beberapa perintah nyata pada salinan dunia selama 30 langkah. Kandidatnya: sambung node yang punya sisa, buka katup, dorong pipa pemasok ×1, sisipkan proses pembersih, atau bypass tahap yang sedang kalibrasi/panas. Yang terbaik tampil sebagai **gestur hantu** (kabel emas dengan ujung jari bergerak, cincin ketuk, atau cincin tahan) + kartu krem dengan dampaknya ("+8 poin terlayani"). Hilang saat pemain bertindak, bisa ditutup, dan menyalakan kartu bangun yang dimaksud |
 | Kru | `state` node/pipa | Van menyusuri jalan servis; pekerja (helm, kunci pas, selang, percikan las) bekerja di node yang kalibrasi, kepanasan, atau mati, dan di pipa yang sedang dipasang, lalu pergi. Di papan dan skematik krunya drone servis dengan lampu kerja |
 | Langit (tampilan pabrik) | `nightOfPipe`, jam, `metrics.service` | Pita latar di atas halaman: gradien langit, matahari mengikuti jam lalu tenggelam ke pendar senja, bulan dan bintang berkelip, awan dan burung, punggung bukit, dan **kota jauh yang jendelanya menyala sesuai layanan** |
-| Ponsel | — | Jam dan jarum (70%) berdampingan sehingga dunia naik ±115 px; pita tujuan di kiri bawah; bidang memanjang saat vonis |
+| Ponsel | — | Jam dan jarum berdampingan sehingga dunia naik ±100 px. Jarum mengecil sesuai ruang yang tersisa dari jam, dan baris pasokan/butuh tetap tampil di bawahnya. Bidang memanjang saat vonis |
 | Vonis | — | Baris tambahan: *Tujuan terkunci*, *Kunci serentak*, *Sisa anggaran* |
+
+**Perbaikan setelah review independen (revisi 6.1).** Diff revisi 6 diperiksa dari tiga sudut (kebenaran, performa, regresi visual/ponsel), dan tiap temuan diverifikasi ulang secara adversarial. Delapan temuan terkonfirmasi, semuanya diperbaiki:
+
+| Temuan | Perbaikan |
+| --- | --- |
+| Saran tidak pernah muncul selama permintaan node menunggu jawaban. `record()` menambah ke array log yang dipakai bersama oleh state hasil `clone()`, sehingga ramalan menambah catatan hantu ke log state hidup, dan gerbang "diam" yang membaca panjang log terus tereset | `record()` kini menambah tanpa mutasi (`s.log = [...s.log, …]`). Gerbang diam membaca waktu perintah terakhir pemain (gestur, jawaban krisis, permintaan), bukan panjang log. Ini juga menghapus catatan hantu di `action_data.actions` dan hitungan "Perintah" di vonis (bug lama) |
+| Simulasi Saran berjalan sinkron di dalam render dan menimbulkan tugas panjang berulang di CPU lambat, bahkan saat tidak menemukan apa-apa | Dihitung di luar render lewat idle callback. Setelah gagal, ia menunggu sampai topologi, anggaran, atau perintah berubah, atau 15 langkah berlalu |
+| Ponsel: kartu Saran ditempatkan terhadap lebar gulir penuh, sehingga terpotong atau di luar layar | Posisi dijepit ke jendela yang terlihat dan diperbarui saat digeser |
+| Kartu Saran menutupi mesin dan menghalangi ketukan | Kartu memilih titik dan sisi (atas/bawah) yang menutupi paling sedikit mesin dan pelat, menghindari pita atas dan notifikasi. Badannya meneruskan ketukan; hanya tombol tutup yang interaktif |
+| Ponsel: jarum 140 px di samping jam meluap (terpotong di arena, kolom bisa tergeser ke samping) | Jarum diskalakan dari ruang yang tersisa; kolom tidak bisa digulir horizontal |
+| Desktop: pita tujuan menutupi kepala zona dan label rel di papan dan skematik | Setiap tampilan kini punya **pita atas** (langit di pabrik, pita kosong di papan/skematik) yang tingginya dihitung agar pita tujuan selalu muat. Pita tujuan selalu di sana, di semua ukuran layar |
+| Ponsel: pita tujuan di kiri bawah menutupi pelat baris bawah | Sama: dipindah ke pita atas |
+| Meter tujuan tertimpa bangunan tujuan berikutnya, dan di papan jatuh ke luar bingkai zona | Meter dipindah ke atas pelat, tepat di bawah bangunannya sendiri |
+
+Temuan kecil yang juga diperbaiki:
+- Gelembung bintang tidak lagi dibuat ulang setiap langkah, sehingga isinya beranimasi.
+- Saat pemain memulai gestur yang diajarkan Saran, hantunya (pipa atau tujuan sasaran) tetap tampil dan hanya kartunya yang minggir.
+- Saran bypass menghitung dampak 50%, sama dengan ketukan pertama gagang ≈.
+- Notifikasi dan lencana jeda turun ke bawah pita tujuan pada layar di bawah `lg`.
+- Siluet kota di langit digambar sebagai beberapa path, bukan ±200 elemen.
 
 **Yang sengaja tidak dikerjakan:**
 
@@ -565,8 +585,8 @@ Cakrawala menandai crosstalk, jitter, timing (krisis), CTS, re-lock, dan freeze.
 - Papan integrasi: lebar jalur dan pad bersifat dekoratif, bukan aturan desain. Titik akhir selalu di papan di luar pelat karena kolom terakhir selalu berisi tujuan.
 - Skematik: nilai `1`/`0` di pin adalah ritme aktivitas, bukan simulasi bit; slack adalah terjemahan kecepatan engine, bukan STA sungguhan. Menyisipkan sel di jalur menambah kolom, sehingga sebagian net menjadi lompatan jauh lewat kanal atas/bawah dan bisa panjang. Pada graf padat persilangan masih mungkin, dan label tunda di setiap net bisa ramai.
 - Revisi 6:
-  - Pita langit mengecilkan skala pabrik sekitar 8% bila bidang dibatasi tinggi.
+  - Pita atas (langit, atau ruang untuk pita tujuan di papan/skematik) mengecilkan skala pabrik sekitar 5–8% bila bidang dibatasi tinggi.
   - Saran dipilih dari rata-rata layanan 30 langkah ke depan, jadi bisa menyarankan dorongan ×1 yang panasnya baru terasa sesudah jendela itu; kartunya karena itu berkata "lepas lagi sebelum panas".
-  - Di ponsel kartu saran bisa berada di luar layar bila gesturnya juga di luar layar.
+  - Di ponsel, bila gestur yang disarankan berada di luar layar, kartu tetap di tepi layar tanpa panah ke arahnya.
   - Kunci serentak dan tujuan terkunci hanya presentasi; keduanya tidak masuk keluaran.
 - Ramalan cakrawala menjalankan ulang engine sampai akhir setiap langkah (±5–10 ms untuk 120 langkah). Untuk graf besar perlu sampling lebih jarang atau worker.

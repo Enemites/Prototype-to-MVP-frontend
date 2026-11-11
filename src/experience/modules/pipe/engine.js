@@ -247,7 +247,9 @@ function say(s, text, tone = 'info', extra = {}) {
 }
 
 function record(s, entry) {
-  s.log.push({ ...entry, t: s.t, captured_at: new Date().toISOString() });
+  // append without mutating: clone() shares the log array, so a push here
+  // would leak projected (what-if) records into the live state's log
+  s.log = [...s.log, { ...entry, t: s.t, captured_at: new Date().toISOString() }];
 }
 
 export function applyPipe(prev, act) {
