@@ -357,7 +357,7 @@ export function Fog({ geo, views, uid, night }) {
           <path key={v.id} d={pathOf(v.pts, true)} fill="#000" />
         ))}
       </mask>
-      <rect x={0} y={0} width={geo.land.W} height={geo.land.H} fill="#0a0908" opacity={0.26 + (night ?? 0) * 0.1} mask={`url(#${uid}-fog)`} />
+      <rect x={0} y={0} width={geo.land.W} height={geo.land.H} fill="#0a0908" opacity={0.18 + (night ?? 0) * 0.12} mask={`url(#${uid}-fog)`} />
       {views.map((v) => (
         <path key={`o${v.id}`} d={pathOf(v.pts, true)} fill="none" stroke="var(--side-player)" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="2 5" />
       ))}

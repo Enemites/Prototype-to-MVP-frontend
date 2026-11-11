@@ -130,6 +130,15 @@ Jawabannya adalah memakai register yang sama dengan Pabrik Hidup, sehingga kedua
 | Jalan | Jalan krem bergaya game | Pita aspal seperti jalan servis pabrik: garis tengah putus, lampu di jalan utama, **lalu lintas yang bergerak** |
 | Unit | Token pejal | Kendaraan: van atau truk berwarna pihak dengan lampu sorot saat malam, drone dengan rotor berputar. Lencana bentuk pihak dan glyph tetap di atasnya |
 
+**Permukaan lahan** (masukan berikutnya: lahan terasa kosong):
+- Setiap pita ketinggian kini menjadi **lempeng bertingkat**, dengan bayangan jatuh di bawah tepinya dan bibir terang di atasnya, seperti diorama berlapis.
+- Dataran dipecah menjadi **tambalan padang dan tanah kering**, ditambah butiran halus pada permukaan.
+- Tepi sungai dan danau menjadi **lahan basah** dengan alang-alang dan genangan.
+- Lereng terjal diberi **bebatuan**, lereng tengah diberi **semak**.
+- Di sekitar permukiman ada **kebun berbaris** dan petak sawah dengan ukuran bervariasi.
+
+Semua ini dihasilkan dari geografi yang sama, tanpa tambahan data konten.
+
 Papan heksagon (`hex.js`) dihapus. Kendali wilayah tetap papan skor. Perubahannya terlihat dari pendar halaman, cincin titik, dan teks naik "Direbut!" atau "Lepas!".
 
 ## 2. Analisis paralel: tiga hipotesis

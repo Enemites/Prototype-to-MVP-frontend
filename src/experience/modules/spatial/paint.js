@@ -22,18 +22,23 @@ const C = {
   lagoon: [52, 80, 92],
   lake: [37, 60, 76],
   sand: [70, 62, 49],
-  low: [47, 41, 36],
-  grass: [44, 38, 34],
-  meadow: [50, 44, 38],
-  hill: [57, 50, 43],
-  high: [65, 57, 48],
-  rock: [76, 67, 57],
+  low: [43, 38, 33],
+  low2: [48, 42, 36],
+  grass: [53, 46, 39],
+  meadow: [57, 50, 42],
+  hill: [63, 55, 46],
+  high: [70, 61, 51],
+  rock: [79, 70, 59],
   snow: [118, 111, 100],
   forest: [37, 46, 35],
   field: [60, 53, 40],
+  meadow2: [64, 70, 46], // grassy patches
+  dirt: [92, 76, 56], // dry, bare ground
+  marsh: [38, 49, 43], // wet ground by rivers and lakes
 };
 const BANDS = [
-  [0.16, 'low'],
+  [0.1, 'low'],
+  [0.2, 'low2'],
   [0.32, 'grass'],
   [0.46, 'meadow'],
   [0.6, 'hill'],
@@ -42,7 +47,7 @@ const BANDS = [
   [9, 'snow'],
 ];
 const TREES = ['#3f5236', '#4a5e3c', '#38492f', '#53663f'];
-const FIELDS = ['#4a4130', '#433d2c', '#4d4431', '#3f3a2b', '#514632'];
+const FIELDS = ['#5a4d33', '#4b4a30', '#5d5236', '#454731', '#62553a', '#4f5634'];
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const sstep = (a, b, x) => {
@@ -114,7 +119,11 @@ export function paintedLand(land) {
     for (let i = 0; i < gw; i++) shade[j * gw + i] = -(at(h, i + 1, j) - at(h, i - 1, j) + (at(h, i, j + 1) - at(h, i, j - 1))) * 0.5;
   const seaDist = distField(gw, gh, (k) => water[k] === 1); // land cells: how far from the sea
   const landDist = distField(gw, gh, (k) => water[k] !== 1 && water[k] !== 2); // water cells: how far from land
-  const out = { hw, shade, seaDist, landDist, canvas: null, K };
+  const wetDist = distField(gw, gh, (k) => water[k] === 2 || water[k] === 3); // how far from rivers and lakes
+  // coarse patches of ground cover (meadow, bare earth) so no plain stays plain
+  const cover = new Float32Array(N);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) cover[j * gw + i] = fbm(i / 6 + 40, j / 6 + 17);
+  const out = { hw, shade, seaDist, landDist, wetDist, cover, canvas: null, K };
   CACHE.set(land, out);
   return out;
 }
@@ -140,7 +149,7 @@ export function paintLand(land) {
   const P = paintedLand(land);
   if (P.canvas) return P.canvas;
   const { W, H, gw, gh, water } = land;
-  const { hw, shade, seaDist, landDist } = P;
+  const { hw, shade, seaDist, landDist, wetDist, cover } = P;
 
   // 1 · flat biome raster at 0.75 px / unit, upscaled (soft, painterly edges)
   const S0 = 0.75;
@@ -170,9 +179,20 @@ export function paintLand(land) {
         if (fo > 0) col = mixC(col, C.forest, fo * 0.85);
         const fi = sstep(0.4, 0.62, land.fieldAt(x, y));
         if (fi > 0) col = mixC(col, C.field, fi * 0.25);
+        // ground cover: grassy patches and bare earth break up the plains
+        if (fo < 0.3 && fi < 0.3 && v < 0.58) {
+          const cv = bil(cover, gw, gh, x, y);
+          if (cv > 0.56) col = mixC(col, C.meadow2, sstep(0.56, 0.66, cv) * 0.75);
+          else if (cv < 0.4) col = mixC(col, C.dirt, sstep(0.4, 0.28, cv) * 0.6);
+        }
+        // wet ground along rivers and lakes
+        const wd = bil(wetDist, gw, gh, x, y);
+        if (wd < 2.4 && v < 0.34) col = mixC(col, C.marsh, (1 - wd / 2.4) * 0.6);
         if (bil(seaDist, gw, gh, x, y) < 1.5 && v < 0.2) col = C.sand;
         const sh = bil(shade, gw, gh, x, y);
-        const f = sh > 0.012 ? 1.09 : sh < -0.03 ? 0.8 : sh < -0.012 ? 0.9 : 1;
+        // a fine grain so a surface reads as ground, not as a flat fill
+        const grain = 0.955 + ((((qx * 73856093) ^ (py * 19349663)) >>> 0) % 997) / 997 * 0.09;
+        const f = (sh > 0.012 ? 1.09 : sh < -0.03 ? 0.8 : sh < -0.012 ? 0.9 : 1) * grain;
         col = [col[0] * f, col[1] * f, col[2] * f];
       }
       const o = (py * bw + qx) * 4;
@@ -202,14 +222,25 @@ export function paintLand(land) {
   };
   const lines = (field, level) => isolines(field, gw, gh, level).filter((l) => l.pts.length > 3).map((l) => ({ pts: chaikin(l.pts, l.closed, 2), closed: l.closed }));
 
-  // 2 · terrace edges (stylised contours, darker as you climb)
-  [0.32, 0.46, 0.6, 0.74, 0.88].forEach((lv, i) => {
-    ctx.strokeStyle = `rgba(0,0,0,${0.14 + i * 0.04})`;
-    ctx.lineWidth = 1.1;
-    for (const l of lines(hw, lv)) {
-      poly(l.pts, l.closed);
-      ctx.stroke();
-    }
+  // 2 · stepped terraces: every height band is a raised plate of the
+  //     diorama — a drop shadow below its edge, a lit lip above it
+  [0.1, 0.2, 0.32, 0.46, 0.6, 0.74, 0.88].forEach((lv, i) => {
+    const ls = lines(hw, lv);
+    ctx.save();
+    ctx.translate(1.8, 2.6);
+    ctx.strokeStyle = `rgba(0,0,0,${0.2 + i * 0.04})`;
+    ctx.lineWidth = 3.6;
+    for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
+    ctx.restore();
+    ctx.save();
+    ctx.translate(-0.7, -1);
+    ctx.strokeStyle = `rgba(237,232,221,${0.07 + i * 0.018})`;
+    ctx.lineWidth = 1.2;
+    for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
+    ctx.restore();
+    ctx.strokeStyle = `rgba(0,0,0,${0.22 + i * 0.04})`;
+    ctx.lineWidth = 1;
+    for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
   });
 
   // 3 · coast and lake shores: a soft band, then a crisp foam line
@@ -258,21 +289,88 @@ export function paintLand(land) {
   const rnd = rng((land.seed ?? 7) * 977 + 13);
   const dry = (x, y, pad = 6) => !land.isWater(x, y) && !land.isWater(x + pad, y) && !land.isWater(x - pad, y) && !land.isWater(x, y + pad) && !land.isWater(x, y - pad);
 
+  // 4b · wet ground: reeds and puddles along rivers and lakes
+  for (let y = 4; y < H; y += 10)
+    for (let x = 4; x < W; x += 11) {
+      const jx = x + rnd() * 9;
+      const jy = y + rnd() * 8;
+      if (land.isWater(jx, jy)) continue;
+      const wd = bil(wetDist, gw, gh, jx, jy);
+      const v = bil(hw, gw, gh, jx, jy);
+      if (wd > 2.6 || v > 0.34 || rnd() > 0.6) continue;
+      if (rnd() < 0.22) {
+        ctx.fillStyle = 'rgba(40,70,88,0.85)';
+        ctx.beginPath();
+        ctx.ellipse(jx, jy, 2.8 + rnd() * 3.2, 1.4 + rnd() * 1.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(143,193,216,0.3)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = 'rgba(128,134,84,0.6)';
+        ctx.lineWidth = 0.8;
+        for (let r = -1; r <= 1; r++) {
+          const h = 3.5 + rnd() * 3;
+          ctx.beginPath();
+          ctx.moveTo(jx + r * 1.6, jy);
+          ctx.lineTo(jx + r * 1.6 + r * 0.8, jy - h);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(60,44,30,0.8)';
+        ctx.fillRect(jx - 0.6, jy - 6.4, 1.2, 2.2);
+      }
+    }
+
+  // 4c · orchards: rows of small trees in the ring around the fields
+  for (let y = 8; y < H; y += 46)
+    for (let x = 8; x < W; x += 54) {
+      const cx = x + rnd() * 20;
+      const cy = y + rnd() * 16;
+      const fz = land.fieldAt(cx, cy);
+      if (fz < 0.3 || fz > 0.78 || rnd() < 0.4 || !dry(cx, cy, 16)) continue;
+      if (bil(hw, gw, gh, cx, cy) > 0.5 || land.forestAt(cx, cy) > 0.3) continue;
+      const ang = (land.fbm(cx / 200, cy / 200 + 9) - 0.5) * 1.4;
+      const rows = 3 + Math.floor(rnd() * 2);
+      const cols = 4 + Math.floor(rnd() * 2);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const tx = (c - (cols - 1) / 2) * 6.2;
+          const ty = (r - (rows - 1) / 2) * 6;
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath();
+          ctx.ellipse(tx + 1.2, ty + 1.6, 2.4, 1.1, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#4a5c3a';
+          ctx.beginPath();
+          ctx.arc(tx, ty, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(150,170,110,0.3)';
+          ctx.beginPath();
+          ctx.arc(tx - 0.7, ty - 0.8, 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      ctx.restore();
+    }
+
   // 5 · patchwork fields around settlements
   for (let y = 6; y < H; y += 19)
     for (let x = 6; x < W; x += 24) {
       const jx = x + (rnd() - 0.5) * 8;
       const jy = y + (rnd() - 0.5) * 6;
       const keep = rnd();
-      if (land.fieldAt(jx, jy) < 0.78 || keep < 0.5 || !dry(jx, jy, 8)) continue;
+      if (land.fieldAt(jx, jy) < 0.7 || keep < 0.38 || !dry(jx, jy, 8)) continue;
       const ang = (land.fbm(jx / 260, jy / 260 + 3) - 0.5) * 1.6;
-      const w = 15 + rnd() * 8;
-      const hh = 9 + rnd() * 5;
+      const big = rnd() < 0.25;
+      const w = big ? 24 + rnd() * 10 : 12 + rnd() * 10;
+      const hh = big ? 14 + rnd() * 6 : 8 + rnd() * 6;
       ctx.save();
       ctx.translate(jx, jy);
       ctx.rotate(ang);
       ctx.fillStyle = FIELDS[Math.floor(rnd() * FIELDS.length)];
-      ctx.globalAlpha = 0.6;
+      ctx.globalAlpha = 0.8;
       ctx.fillRect(-w / 2, -hh / 2, w, hh);
       ctx.globalAlpha = 1;
       ctx.strokeStyle = 'rgba(0,0,0,0.16)';
@@ -296,7 +394,7 @@ export function paintLand(land) {
       const jx = x + rnd() * 18;
       const jy = y + rnd() * 18;
       const v = bil(hw, gw, gh, jx, jy);
-      if (v > 0.1 && v < 0.46 && rnd() < 0.3 && dry(jx, jy, 4) && land.forestAt(jx, jy) < 0.3 && land.fieldAt(jx, jy) < 0.3) sprites.push({ k: 'tuft', x: jx, y: jy });
+      if (v > 0.06 && v < 0.5 && rnd() < 0.55 && dry(jx, jy, 4) && land.forestAt(jx, jy) < 0.3 && land.fieldAt(jx, jy) < 0.3) sprites.push({ k: 'tuft', x: jx, y: jy });
     }
   for (let y = 6; y < H; y += 30)
     for (let x = 6; x < W; x += 34) {
@@ -324,12 +422,56 @@ export function paintLand(land) {
       sprites.push({ k: 'mtn', x: jx, y: jy, s: 9 + (v - 0.63) * 62 + rnd() * 5, snow: v > 0.8 });
     }
   for (const p of land.peaks ?? []) sprites.push({ k: 'mtn', x: p.x, y: p.y + 6, s: 34, snow: true, named: true });
+  // rocky ground on steep or high slopes, scrub on the mid slopes
+  for (let y = 4; y < H; y += 16)
+    for (let x = 4; x < W; x += 17) {
+      const jx = x + rnd() * 14;
+      const jy = y + rnd() * 12;
+      if (!dry(jx, jy, 4) || land.forestAt(jx, jy) > 0.4) continue;
+      const v = bil(hw, gw, gh, jx, jy);
+      const sl = bil(land.slope, gw, gh, jx, jy);
+      if ((sl > 0.012 || (v > 0.5 && v < 0.75)) && rnd() < 0.32) sprites.push({ k: 'rock', x: jx, y: jy, s: 1.6 + rnd() * 2.2, n: 1 + Math.floor(rnd() * 3) });
+      else if (v > 0.28 && v < 0.56 && rnd() < 0.18 && land.fieldAt(jx, jy) < 0.4) sprites.push({ k: 'scrub', x: jx, y: jy, s: 1.6 + rnd() * 1.2 });
+    }
   sprites.sort((a, b) => a.y - b.y);
 
   for (const sp of sprites) {
     const { x, y } = sp;
+    if (sp.k === 'rock') {
+      for (let r = 0; r < sp.n; r++) {
+        const rx = x + r * sp.s * 1.6 - sp.s;
+        const ry = y + (r % 2) * sp.s * 0.7;
+        const rs = sp.s * (1 - r * 0.18);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(rx + 0.8, ry + 0.9, rs * 1.1, rs * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#665d52';
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, rs, rs * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(160,150,132,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(rx - rs * 0.25, ry - rs * 0.25, rs * 0.5, rs * 0.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      continue;
+    }
+    if (sp.k === 'scrub') {
+      for (const [dx, dy] of [[0, 0], [sp.s * 1.3, sp.s * 0.4], [-sp.s * 1.1, sp.s * 0.5]]) {
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.beginPath();
+        ctx.arc(x + dx + 0.7, y + dy + 0.8, sp.s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3f4a31';
+        ctx.beginPath();
+        ctx.arc(x + dx, y + dy, sp.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      continue;
+    }
     if (sp.k === 'tuft') {
-      ctx.strokeStyle = 'rgba(107,106,74,0.35)';
+      ctx.strokeStyle = 'rgba(120,124,80,0.5)';
       ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(x - 2.5, y - 2.5);
