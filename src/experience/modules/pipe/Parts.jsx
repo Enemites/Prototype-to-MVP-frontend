@@ -34,12 +34,37 @@ export function issuesOf(n, sig) {
     if (sig.frac < 0.85) out.push({ I: ZapOff, tone: sig.frac < 0.5 ? 'bad' : 'warn', k: 'kurang pasokan' });
     if (sig.slow) out.push({ I: Snail, tone: 'warn', k: 'terlalu lambat' });
     if (sig.dirty) out.push({ I: Droplet, tone: 'warn', k: 'kurang bersih' });
-    if (!out.length && n.inBox && (n.streak ?? 0) > 3) out.push({ I: Star, tone: 'gold', k: 'terkunci di target' });
+    // in the box: the star bubble's outline fills as the streak runs to the lock (15 steps)
+    const st = n.streak ?? 0;
+    if (!out.length && n.inBox && st > 0) out.push({ I: Star, tone: 'gold', k: st >= 15 ? 'terkunci di target' : `menuju kunci ${st}/15`, prog: Math.min(1, st / 15), locked: st >= 15 });
   }
   return out.slice(0, 2);
 }
 
 const TONE = { bad: '#ff5b1f', warn: '#ffc24b', info: '#8fb3ff', gold: GOLD };
+
+const BUBBLE = (w) => `M${-w / 2},-24 h${w} a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h${-w / 2 + 5} l-5,6 l-5,-6 h${-w / 2 + 5} a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z`;
+
+/** Destination meter under the plate: how satisfied (fill) and, when vital, a red tag. */
+function SinkMeter({ y, n, sig }) {
+  const sat = Math.max(0, Math.min(1, n.sat ?? 0));
+  const locked = n.inBox && (n.streak ?? 0) >= 15;
+  const col = locked ? GOLD : n.inBox ? '#62ffb6' : sig.frac < 0.5 ? '#ff5b1f' : '#ffc24b';
+  const w = n.vital ? 52 : 64;
+  const x = n.vital ? -w / 2 + 22 : -w / 2;
+  return (
+    <g transform={`translate(0 ${y})`} pointerEvents="none">
+      {n.vital && (
+        <text x={x - 6} y="4.4" textAnchor="end" className="mod-mono" fontSize="9" fill="#ff5b1f" letterSpacing="2" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+          VITAL
+        </text>
+      )}
+      <rect x={x - 1.5} y="-1.5" width={w + 3} height="8" rx="4" fill="rgba(10,10,9,0.78)" stroke={locked ? GOLD : 'rgba(237,232,221,0.16)'} strokeWidth="1" />
+      <rect x={x} y="0" width={Math.max(0.01, sat * w)} height="5" rx="2.5" fill={col} style={{ transition: 'width 0.6s cubic-bezier(.2,.8,.2,1), fill 0.4s' }} />
+      <line x1={x + w * 0.85} y1="-1" x2={x + w * 0.85} y2="6" stroke="rgba(237,232,221,0.45)" strokeWidth="1" />
+    </g>
+  );
+}
 
 function Bubbles({ items, x = 0, y, column }) {
   if (!items.length) return null;
@@ -50,8 +75,9 @@ function Bubbles({ items, x = 0, y, column }) {
         <g key={b.k} transform={column ? `translate(0 ${i * 32})` : `translate(${i * (w + 4)} 0)`}>
           <g className="wm-bob" style={{ animationDelay: `${i * 0.3}s` }}>
             <title>{b.k}</title>
-            <path d={`M${-w / 2},-24 h${w} a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h${-w / 2 + 5} l-5,6 l-5,-6 h${-w / 2 + 5} a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z`} fill="#ece6d8" stroke={TONE[b.tone]} strokeWidth="1.6" />
-            <b.I x={-7} y={-20} width={14} height={14} color={TONE[b.tone]} strokeWidth={2.4} />
+            <path d={BUBBLE(w)} fill={b.locked ? GOLD : '#ece6d8'} stroke={b.prog != null && !b.locked ? 'rgba(240,195,90,0.3)' : TONE[b.tone]} strokeWidth="1.6" />
+            {b.prog != null && !b.locked && <path d={BUBBLE(w)} pathLength="1" fill="none" stroke={GOLD} strokeWidth="2.6" strokeDasharray={`${b.prog} 1`} style={{ transition: 'stroke-dasharray 0.5s' }} />}
+            <b.I x={-7} y={-20} width={14} height={14} color={b.locked ? '#14120f' : TONE[b.tone]} fill={b.locked ? '#14120f' : 'none'} strokeWidth={2.4} />
           </g>
         </g>
       ))}
@@ -132,7 +158,8 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
       {n.shocked > 0 && <circle r={r + 18} fill="none" stroke="#ff5b1f" strokeWidth="2" className="th-ping" />}
       {n.role === 'sink' ? <Bubbles items={issues} x={x1 + 22} y={-2} column /> : <Bubbles items={issues} y={y0 + (n.oc > 0 ? -4 : 6)} />}
       <Plate y={y1 + 20} name={n.name} stat={stat} tone={tone} ghost={ghost} dim={off} />
-      {n.vital && (
+      {n.role === 'sink' && !pending && <SinkMeter y={y1 + 43} n={n} sig={sig} />}
+      {n.vital && (n.role !== 'sink' || pending) && (
         <text y={y1 + 50} textAnchor="middle" className="mod-mono" fontSize="9" fill="#ff5b1f" letterSpacing="2" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
           VITAL
         </text>

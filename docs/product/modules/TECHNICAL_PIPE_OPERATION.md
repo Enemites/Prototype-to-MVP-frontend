@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
 last_updated: 2026-11-11
-version: 5
+version: 6
 sources:
   - name: "Technical Pipe Operation"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/55967746/Technical+Pipe+Operation
@@ -16,6 +16,45 @@ sources:
 > Satu pabrik aliran untuk pipeline data, jaringan energi, aliran dana, talenta, atau rantai pasok. Ketegangan intinya selalu sama: **kecepatan × kualitas**, di bawah kebutuhan yang terus digeser dunia.
 
 Nama sebelumnya: *Pabrik Skematik* (v1–v2). Logika, gestur, dan kontrak data tetap; yang berubah adalah wujudnya (§0).
+
+## Penilaian & peningkatan (revisi 6)
+
+Masukan pemilik: *"optimalkan lagi visualisasi, keseruan, dan desainnya … ada yang kurang, saya tidak tahu apa."* Kelima paket dimainkan ujung ke ujung (1440×900 dan iPhone 13, plus arena Grid Senja). Dioramanya sudah kuat. Yang kurang ada di sekelilingnya: **dunia belum menjawab pemain**, dan **pemain belum melihat kemajuannya menuju sesuatu**.
+
+**Temuan, dari dampak terbesar:**
+
+1. **Tidak ada lingkaran kemajuan dan hadiah.** Engine sudah punya mekanik kunci (15 langkah di dalam kotak), tetapi hanya muncul sebagai baris kabar. Tidak ada yang terisi, terhitung, atau dirayakan.
+2. **Tujuan tiap sink sulit dibaca.** Keadaannya tersebar di angka kecil, lampu, dan gelembung. Di ponsel, tujuan berada di luar layar dan panel misi tersembunyi.
+3. **"Sekarang harus apa?"** Gestur hanya dijelaskan sebelum main. Saat cakrawala memerah, tidak ada petunjuk dalam konteks tentang apa yang bisa disentuh dan apa akibatnya.
+4. **Dunia tanpa orang.** Gangguan, panas, kalibrasi, dan pemasangan pipa hanya berupa gelembung. Tidak ada kru yang dikirim.
+5. **Akibat gestur mendarat diam-diam.** Pipa baru, mesin yang selesai kalibrasi, dan permintaan yang disetujui tidak punya momen.
+6. **Dunia datar tanpa kedalaman.** Senja hanya terbaca dari jam kecil dan tanah yang menggelap.
+7. **Hierarki di ponsel.** Instrumen menumpuk, sehingga dunia baru mulai di sekitar 60% layar pertama.
+8. **Vonis tidak bercerita tentang cara bermain.**
+
+**Yang berubah.** Semuanya aditif, milik platform, dan membaca state engine. Paket konten tidak berubah.
+
+| Perubahan | Sumber engine | Wujud |
+| --- | --- | --- |
+| Lingkaran kunci terlihat | `inBox`, `streak` | Garis gelembung bintang terisi emas menuju kunci (15 langkah), lalu bintang emas penuh |
+| Meter tujuan | `sat`, `got/need` | Bar kecil di bawah pelat: isi = kepuasan, garis = target 85%, warna = keadaan, VITAL di depannya |
+| Pita tujuan | sama | Satu titik per tujuan (keadaan, cincin kunci, titik vital) dan hitungan ★ n/m. Ketuk untuk memilih; di ponsel sekaligus menggeser peta ke sana |
+| Momen bangun | selisih dua state | *MENYALA* (distrik gelap menyala lagi), *★ TERKUNCI* (kilau + konfeti), *AKTIF* (kalibrasi selesai), *DISETUJUI*, *PULIH*. Sapuan cahaya di pipa baru saat aliran pertamanya lewat. **Kembang api di semua tujuan + stempel "SEMUA TERKUNCI"** bila semuanya terkunci serentak |
+| Saran (nudge) | `project()` + `applyPipe()` | Bila pemain diam ≥5 langkah sementara layanan di bawah sasaran atau celah ≤10 langkah lagi, engine mencoba beberapa perintah nyata pada salinan dunia selama 30 langkah. Kandidatnya: sambung node yang punya sisa, buka katup, dorong pipa pemasok ×1, sisipkan proses pembersih, atau bypass tahap yang sedang kalibrasi/panas. Yang terbaik tampil sebagai **gestur hantu** (kabel emas dengan ujung jari bergerak, cincin ketuk, atau cincin tahan) + kartu krem dengan dampaknya ("+8 poin terlayani"). Hilang saat pemain bertindak, bisa ditutup, dan menyalakan kartu bangun yang dimaksud |
+| Kru | `state` node/pipa | Van menyusuri jalan servis; pekerja (helm, kunci pas, selang, percikan las) bekerja di node yang kalibrasi, kepanasan, atau mati, dan di pipa yang sedang dipasang, lalu pergi. Di papan dan skematik krunya drone servis dengan lampu kerja |
+| Langit (tampilan pabrik) | `nightOfPipe`, jam, `metrics.service` | Pita latar di atas halaman: gradien langit, matahari mengikuti jam lalu tenggelam ke pendar senja, bulan dan bintang berkelip, awan dan burung, punggung bukit, dan **kota jauh yang jendelanya menyala sesuai layanan** |
+| Ponsel | — | Jam dan jarum (70%) berdampingan sehingga dunia naik ±115 px; pita tujuan di kiri bawah; bidang memanjang saat vonis |
+| Vonis | — | Baris tambahan: *Tujuan terkunci*, *Kunci serentak*, *Sisa anggaran* |
+
+**Yang sengaja tidak dikerjakan:**
+
+- Cangkang bersama (Shell/Hud/Toolbox) tidak diubah, termasuk kartu baki yang terpotong dan notifikasi yang sempat bertumpuk.
+- Langit untuk papan dan skematik tidak ditambahkan, karena papan atau lembar IC yang dilihat dari atas tidak punya cakrawala.
+- Tidak ada bunyi latar baru.
+- Tidak ada pejalan kaki maupun properti di halaman kosong.
+- Skor, combo, dan engine tidak diubah; kontrak keluaran tetap.
+- Saran tidak dijalankan otomatis: ia mengajarkan gestur, bukan bermain untukmu.
+- Zoom di ponsel belum ada.
 
 ## 0. Revisi 3 — dari skema ke diorama hidup
 
@@ -510,6 +549,7 @@ Cakrawala menandai crosstalk, jitter, timing (krisis), CTS, re-lock, dan freeze.
 | `modules/pipe/Schematic.jsx` | `SchematicGround` (kanvas tata letak IC), `NetShape` (net: lapisan, via, bus, slack, glitch, pendar), `NetDots`, `drawPulses` (pulsa gelombang kotak di kanvas), `timingOf`, `busBits` |
 | `modules/pipe/Ground.jsx` | `lookOf(pack)` → `plant` / `board` / `schematic`; `Ground` memilih `YardGround` (halaman kolom, jalan servis + lampu + lalu lintas, air, pepohonan, motif) atau `BoardGround` (papan integrasi: pelat, seal ring, pad, area blok, silkscreen, via, dua rel) |
 | `modules/pipe/Parts.jsx` | `NodeShape` (skin + kopling, pad emas, atau terminal pin menurut `look` + pelat + gelembung), `PipeShape` (penyangga, selubung, inti, percikan, katup), `TraceShape` (jalur papan: lebar, lajur, via, derau, pendar termal, clock gate), `NeedWindow` |
+| `modules/pipe/Life.jsx` | Lapisan hidup (rev 6): `Sky` (pita langit), `Crews` / `jobsOf` / `updateCrews` (kru), `Bursts` (momen bangun, kembang api), `suggestOf` / `NudgeGhost` / `NudgeCard` (saran yang dicoba pada salinan dunia), `SinkStrip` / `sinkState` |
 | `modules/pipe/Plant.jsx` | Komposisi dalam cangkang live (`kit/Shell.jsx`): jarum, misi, dunia menurut `lookOf` (pipa/jalur/net, tanah, partikel butir / `signal()` / `drawPulses()`), gestur, juice, inspektur di atas pabrik, krisis, cakrawala via `project()` |
 | `modules/pipe/plant.css` | Gerak khusus pabrik (sinar pemindai, riak, getar derau `pl-jitter`, pendar termal `pl-thermal`, keluaran tinggi/rendah `pl-hi`/`pl-lo`, gulir probe `pl-wave`) |
 | `content/pipe/integrasi.js` | Paket contoh `pipe-integrasi` (papan integrasi: arsitektur pembayaran 11.11) |
@@ -524,4 +564,9 @@ Cakrawala menandai crosstalk, jitter, timing (krisis), CTS, re-lock, dan freeze.
 - Skin digambar SVG tangan dalam satu gaya. Menambah domain baru berarti menambah skin di platform, bukan di konten.
 - Papan integrasi: lebar jalur dan pad bersifat dekoratif, bukan aturan desain. Titik akhir selalu di papan di luar pelat karena kolom terakhir selalu berisi tujuan.
 - Skematik: nilai `1`/`0` di pin adalah ritme aktivitas, bukan simulasi bit; slack adalah terjemahan kecepatan engine, bukan STA sungguhan. Menyisipkan sel di jalur menambah kolom, sehingga sebagian net menjadi lompatan jauh lewat kanal atas/bawah dan bisa panjang. Pada graf padat persilangan masih mungkin, dan label tunda di setiap net bisa ramai.
+- Revisi 6:
+  - Pita langit mengecilkan skala pabrik sekitar 8% bila bidang dibatasi tinggi.
+  - Saran dipilih dari rata-rata layanan 30 langkah ke depan, jadi bisa menyarankan dorongan ×1 yang panasnya baru terasa sesudah jendela itu; kartunya karena itu berkata "lepas lagi sebelum panas".
+  - Di ponsel kartu saran bisa berada di luar layar bila gesturnya juga di luar layar.
+  - Kunci serentak dan tujuan terkunci hanya presentasi; keduanya tidak masuk keluaran.
 - Ramalan cakrawala menjalankan ulang engine sampai akhir setiap langkah (±5–10 ms untuk 120 langkah). Untuk graf besar perlu sampling lebih jarang atau worker.

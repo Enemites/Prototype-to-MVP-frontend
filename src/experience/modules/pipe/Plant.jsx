@@ -26,10 +26,11 @@ import { glyph } from '../kit/glyphs';
 import { setupPipe, tick, applyPipe, canConnect, canBend, shockOf, emits, outPipes, outputOf, summarizePipe, objectivesOf, throughputOf, pipeCapacity, storageOf, seriesOf, nightOfPipe } from './engine';
 import { layoutPlant, routePipes, routeNets, pointAt, distToRoute, crosses, NODE_R } from './layout';
 import { NodeShape, PipeShape, TraceShape, NeedWindow, ClipDefs, flowColor, fmtU, FLOW_SLOTS, FLOW_GLYPH } from './Parts';
-import { SkinDefs } from './Skins';
+import { SkinDefs, FOOT, skinOf } from './Skins';
 import { Ground, lookOf } from './Ground';
 import { SchematicGround, NetShape, NetDots, drawPulses, timingOf } from './Schematic';
 import { PINS } from './Symbols';
+import { SKY, LOCK, Sky, Crews, jobsOf, updateCrews, Bursts, suggestOf, NudgeGhost, NudgeCard, nudgeAt, SinkStrip, sinkState, hourOf } from './Life';
 import { sfx, haptic } from '../../sound';
 import '../modules.css';
 import './plant.css';
@@ -121,6 +122,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const board = look === 'board';
   const schem = look === 'schematic';
   const Run = board ? TraceShape : schem ? NetShape : PipeShape;
+  // the yards get a backdrop band (sky, far skyline); boards and sheets stay flat
+  const sky = look === 'plant' ? SKY : 0;
   const kindOf = useCallback((st, p) => pack.flows?.find((f) => f.id === emits(st, p.from))?.kind ?? 'data', [pack]);
 
   // ── layout (recomputed only when the topology changes) ─────────────────
@@ -168,9 +171,14 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   }, []);
   // world units visible beyond the layout on each side (svg "meet")
   const pad = useMemo(() => {
-    const k = Math.min(box.w / L.W, box.h / L.H) || 1;
-    return { x: Math.max(0, (box.w / k - L.W) / 2), y: Math.max(0, (box.h / k - L.H) / 2) };
-  }, [box.w, box.h, L.W, L.H]);
+    const k = Math.min(box.w / L.W, box.h / (L.H + sky)) || 1;
+    return { x: Math.max(0, (box.w / k - L.W) / 2), y: Math.max(0, (box.h / k - L.H - sky) / 2) };
+  }, [box.w, box.h, L.W, L.H, sky]);
+  // world → wrap pixels (for cards placed on the plant)
+  const view = useMemo(() => {
+    const k = Math.min(box.w / L.W, box.h / (L.H + sky)) || 1;
+    return { k, ox: (box.w - L.W * k) / 2, oy: (box.h - (L.H + sky) * k) / 2 + sky * k };
+  }, [box.w, box.h, L.W, L.H, sky]);
   const toWorld = useCallback((cx, cy) => {
     const el = svg.current;
     const pt = el.createSVGPoint();
@@ -190,7 +198,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
 
   // ── particles: one canvas, fixed spacing, speed = velocity, grit = impurity
   const live = useRef({ s, routes, L, box });
-  live.current = { s, routes, L, box, pipeColor, paused: rt.paused, look, kindOf };
+  live.current = { s, routes, L, box, pipeColor, paused: rt.paused, look, kindOf, sky };
   useEffect(() => {
     const cv = canvas.current;
     if (!cv) return undefined;
@@ -199,7 +207,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     let last = performance.now();
     const phase = {};
     const draw = (now) => {
-      const { s: st, routes: R, L: lay, box: bx, pipeColor: pc, paused, look: lk, kindOf: kd } = live.current;
+      const { s: st, routes: R, L: lay, box: bx, pipeColor: pc, paused, look: lk, kindOf: kd, sky: skyH = 0 } = live.current;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(bx.w * dpr) || cv.height !== Math.round(bx.h * dpr)) {
         cv.width = Math.round(bx.w * dpr);
@@ -208,9 +216,9 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       const ctx = cv.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, bx.w, bx.h);
-      const k = Math.min(bx.w / lay.W, bx.h / lay.H);
+      const k = Math.min(bx.w / lay.W, bx.h / (lay.H + skyH));
       const ox = (bx.w - lay.W * k) / 2;
-      const oy = (bx.h - lay.H * k) / 2;
+      const oy = (bx.h - (lay.H + skyH) * k) / 2 + skyH * k;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       for (const p of Object.values(st.pipes)) {
@@ -580,6 +588,105 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const status = fg == null ? `cukup sampai ${endLabel}` : fg.t <= s.t + 1 ? 'kurang sekarang' : `celah mulai ${clockLabel(pack.clock, fg.t)}`;
   const ghostStatus = `${crisisHover ? 'Jika perintah ini' : 'Jika dilakukan'}: ${gg == null ? 'celah tertutup' : gg.t <= s.t + 1 ? 'masih kurang' : `celah mulai ${clockLabel(pack.clock, gg.t)}`}`;
 
+  // ── life layer (revisi 6) ────────────────────────────────────────────
+  const svcNow = s.metrics.service || 0;
+  const svcTarget = pack.objectives?.find((o) => o.kind === 'service')?.value ?? 0.8;
+  // nudge: idle while a gap is open or coming → the best real order, tried on a copy of the world
+  const lastAct = useRef({ n: 0, t: 0 });
+  if (s.log.length !== lastAct.current.n) lastAct.current = { n: s.log.length, t: s.t };
+  const [nudgeMute, setNudgeMute] = useState(-99);
+  const trouble = svcNow < svcTarget - 0.01 || (fg && fg.t - s.t <= 10);
+  const nudgeOn = rt.started && !rt.interrupt && !s.ended && !cable && !token && !rev && !sel && s.t - lastAct.current.t >= 5 && s.t - nudgeMute > 15 && !!trouble;
+  const nudgeKey = nudgeOn ? Math.floor(s.t / 5) : null;
+  const nudge = useMemo(() => (nudgeKey == null ? null : suggestOf(rt.state, pack, rt.project)), [nudgeKey, topoKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nudgePt = nudge ? nudgeAt(nudge, L, routes) : null;
+
+  // crews: sent to whatever the engine says is being built, overheated or down
+  const crewMap = useRef({});
+  const crews = useMemo(() => updateCrews(crewMap.current, jobsOf(s), performance.now()), [s]);
+
+  // build moments: read from the change between two engine states
+  const prevS = useRef(null);
+  const tally = useRef({ dark: {}, ever: new Set(), best: 0 });
+  const [bursts, setBursts] = useState([]);
+  const [stripPop, setStripPop] = useState(0);
+  useEffect(() => {
+    const prev = prevS.current;
+    prevS.current = s;
+    if (!prev || prev === s) return;
+    if (s.t < prev.t) {
+      tally.current = { dark: {}, ever: new Set(), best: 0 };
+      return;
+    }
+    const m = tally.current;
+    const add = [];
+    const nid = () => `bu${++fid.current}`;
+    const center = (n) => {
+      const at = L.pos[n.id];
+      if (!at) return null;
+      const f = FOOT[skinOf(n)] ?? [-40, -40, 40, 30];
+      return { x: at.x + (f[0] + f[2]) / 2, y: at.y + (f[1] + f[3]) / 2, rx: (f[2] - f[0]) / 2 + 12, ry: (f[3] - f[1]) / 2 + 10, by: (f[1] - f[3]) / 2 - 20 };
+    };
+    const sinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending');
+    const lockedOf = (st, n) => !!n && n.inBox && (n.streak ?? 0) >= LOCK;
+    for (const n of Object.values(s.nodes)) {
+      const o = prev.nodes[n.id];
+      const c = center(n);
+      if (!c) continue;
+      const color = flowColor(pack, n.role === 'sink' ? n.need?.flow ?? emits(s, n.id) : emits(s, n.id));
+      if (n.role === 'sink' && n.state !== 'pending') {
+        const frac = (n.got?.vol ?? 0) / Math.max(0.001, n.need?.rate ?? 1);
+        if (frac < 0.4 && s.t > 3) m.dark[n.id] = true;
+        if (lockedOf(s, n) && !lockedOf(prev, o)) {
+          m.ever.add(n.id);
+          add.push({ id: nid(), kind: 'lock', ...c, cx: 0, cy: 0, color });
+          haptic([10, 40, 10, 40, 16]);
+        } else if (m.dark[n.id] && frac >= 0.85) {
+          m.dark[n.id] = false;
+          add.push({ id: nid(), kind: 'lit', ...c, cx: 0, cy: 0, color });
+          sfx.up();
+          haptic([8, 24, 8]);
+        }
+      }
+      if (!o) continue;
+      if (o.state === 'calibrating' && n.state === 'active') add.push({ id: nid(), kind: 'online', ...c, color });
+      else if (o.state === 'pending' && n.state === 'active') add.push({ id: nid(), kind: 'approved', ...c, color });
+      else if ((o.state === 'offline' || o.state === 'overheated') && n.state === 'active') add.push({ id: nid(), kind: 'fixed', ...c, color });
+    }
+    for (const p of Object.values(s.pipes)) {
+      const o = prev.pipes[p.id];
+      if (o && o.state === 'building' && p.state !== 'building') add.push({ id: nid(), kind: 'sweep', pipe: p.id, color: flowColor(pack, emits(s, p.from)) });
+    }
+    const lockedNow = sinks.filter((n) => lockedOf(s, n)).length;
+    const lockedPrev = sinks.filter((n) => lockedOf(prev, prev.nodes[n.id])).length;
+    if (lockedNow > lockedPrev) setStripPop((x) => x + 1);
+    m.best = Math.max(m.best, lockedNow);
+    if (sinks.length >= 2 && lockedNow === sinks.length && lockedPrev < sinks.length) {
+      // every destination locked at once: fireworks over the whole far column
+      sinks.forEach((n, i) => {
+        const c = center(n);
+        if (c) add.push({ id: nid(), kind: 'firework', x: c.x, y: c.y + c.by - 20, delay: i * 0.22, color: flowColor(pack, n.need?.flow ?? emits(s, n.id)) });
+      });
+      const sid = ++logId.current;
+      setStamp({ id: sid, tier: 'SEMUA TERKUNCI', tone: 'good', message: `${sinks.length} dari ${sinks.length} tujuan di dalam targetnya.` });
+      setTimeout(() => setStamp((cur) => (cur?.id === sid ? null : cur)), 2600);
+      sfx.stamp();
+    }
+    if (!add.length) return;
+    setBursts((b) => [...b.slice(-14), ...add]);
+    const ids = new Set(add.map((x) => x.id));
+    setTimeout(() => setBursts((b) => b.filter((x) => !ids.has(x.id))), 2600);
+  }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const scroller = useRef(null);
+  const pickSink = (id) => {
+    setSel({ kind: 'node', id });
+    sfx.tick();
+    const el = scroller.current;
+    const at = L.pos[id];
+    if (el && at && el.scrollWidth > el.clientWidth + 4) el.scrollTo({ left: Math.max(0, view.ox + at.x * view.k - el.clientWidth / 2 + 40), behavior: 'smooth' });
+  };
+
   // ── the needle ──────────────────────────────────────────────────────
   const svc = s.metrics.service || 0;
   const target = pack.objectives?.find((o) => o.kind === 'service')?.value ?? 0.8;
@@ -648,7 +755,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const tools = [
     ...(pack.build ?? []).map((b) => {
       const afford = s.budget >= b.cost;
-      return { id: `b-${b.kind}`, spec: b, icon: glyph(b.glyph), title: b.name, sub: afford ? `seret ke pipa · ${b.cost} ${vocab.budgetUnit ?? ''}` : 'anggaran kurang', kind: 'drag', disabled: !afford };
+      return { id: `b-${b.kind}`, spec: b, icon: glyph(b.glyph), title: b.name, sub: afford ? `seret ke pipa · ${b.cost} ${vocab.budgetUnit ?? ''}` : 'anggaran kurang', kind: 'drag', disabled: !afford, hot: nudge?.verb === 'build' && nudge.spec?.kind === b.kind };
     }),
     ...s.requests.map((r) => ({
       id: `r-${r.id}`,
@@ -700,8 +807,19 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   return (
     <div className="mod-root th-warm h-full w-full flex min-h-0" style={{ background: 'var(--xp-bg, #0d0d0c)' }}>
       <div className="flex-1 min-w-0 flex flex-col min-h-0 gap-2 px-2 sm:px-3 pt-2 overflow-y-auto xp-noscroll">
-        {/* ── instruments ── */}
-        <div className="flex-none grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+        {/* ── instruments ── (phone: clock and a smaller needle side by side, the world starts higher) */}
+        <div className="flex-none sm:hidden">
+          <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <SunClock cfg={pack.clock} t={s.t} duration={s.duration} night={night} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} />
+            <div className="relative flex-none" style={{ width: 140, height: 86 }}>
+              <div style={{ width: 200, transform: 'scale(0.7)', transformOrigin: 'top left' }}>
+                <Gauge pos={gauge.pos} value={gauge.value} unit={gauge.unit} left={gauge.left} right={gauge.right} bands={gauge.bands} color={gauge.color} label={gauge.label} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="flex-none hidden sm:grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
           <div className="min-w-0">
             <div className="mb-1.5">
               <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
@@ -718,13 +836,13 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         </div>
 
         {/* ── the world ── */}
-        <div ref={field} className={`relative flex-1 ${crisis ? 'min-h-[660px] md:min-h-[340px]' : 'min-h-[380px] md:min-h-[340px]'} rounded-[18px] border overflow-hidden ${rt.paused ? 'mod-paused' : ''}`} style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : crisis ? 'rgba(255,91,31,0.5)' : 'var(--xp-line-2, #2a2824)' }}>
-          <div className="absolute inset-0 overflow-x-auto overflow-y-hidden xp-noscroll">
-            <div ref={wrap} className="relative h-full" style={{ minWidth: fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / L.H) : 0 }}>
+        <div ref={field} className={`relative flex-1 ${crisis || s.ended ? 'min-h-[660px] md:min-h-[340px]' : 'min-h-[380px] md:min-h-[340px]'} rounded-[18px] border overflow-hidden ${rt.paused ? 'mod-paused' : ''}`} style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : crisis ? 'rgba(255,91,31,0.5)' : 'var(--xp-line-2, #2a2824)' }}>
+          <div ref={scroller} className="absolute inset-0 overflow-x-auto overflow-y-hidden xp-noscroll">
+            <div ref={wrap} className="relative h-full" style={{ minWidth: fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / (L.H + sky)) : 0 }}>
               <svg
                 ref={svg}
                 className="pl-map absolute inset-0 w-full h-full"
-                viewBox={`0 0 ${L.W} ${L.H}`}
+                viewBox={`0 ${-sky} ${L.W} ${L.H + sky}`}
                 preserveAspectRatio="xMidYMid meet"
                 onPointerDown={onBgDown}
                 onPointerMove={onMove}
@@ -740,6 +858,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                 ) : (
                   <Ground W={L.W} H={L.H} layers={L.layers} motif={pack.motif} night={night} pack={pack} seed={pack.seed ?? 7} padX={pad.x} padY={pad.y} />
                 )}
+                {sky > 0 && <Sky W={L.W} padX={pad.x} padY={pad.y} night={Math.round(night * 50) / 50} hour={hourOf(pack.clock, s.t) == null ? null : Math.round(hourOf(pack.clock, s.t) * 10) / 10} service={Math.round(svcNow * 20) / 20} seed={pack.seed ?? 7} />}
                 {/* pipes */}
                 {Object.values(s.pipes).map((p) => {
                   const r = routes[p.id];
@@ -815,6 +934,10 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                     />
                   );
                 })}
+                {/* crews at work, the suggested gesture, build moments */}
+                <Crews crews={crews} L={L} routes={routes} s={s} look={look} night={night} padX={pad.x} padY={pad.y} />
+                <NudgeGhost nudge={nudge} L={L} routes={routes} />
+                <Bursts items={bursts} routes={routes} />
                 {/* bypass handles on intermediaries (≈) */}
                 {Object.values(s.pipes).map((p) => {
                   const ok = canBend(s, p.id);
@@ -885,6 +1008,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               <canvas ref={canvas} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden />
 
               {rev && <RevDial rev={rev} level={revLevel} sweet={revSweet} />}
+              {nudge && nudgePt && <NudgeCard nudge={nudge} s={s} pack={pack} at={{ x: Math.max(120, Math.min(box.w - 120, view.ox + nudgePt.x * view.k)), y: Math.max(64, view.oy + nudgePt.y * view.k) }} onClose={() => setNudgeMute(s.t)} />}
               {cable?.target && !cable.ok && cable.why && (
                 <div className="absolute left-1/2 top-3 -translate-x-1/2 z-20 rounded-full px-3 py-1.5 text-[12px] pointer-events-none" style={{ background: 'rgba(14,14,13,0.95)', border: '1px solid #ff5b1f', color: '#ffb4a0' }}>
                   {cable.why}
@@ -906,6 +1030,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
           <span className="md:hidden absolute right-3 top-3 xp-mono text-[9.5px] tracking-[0.12em] uppercase rounded-full px-2.5 py-1 border pointer-events-none" style={{ background: 'rgba(13,13,12,0.85)', borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-3)' }}>
             ⟷ geser
           </span>
+          {rt.started && !crisis && <SinkStrip s={s} label={pack.zones?.sink ?? 'Tujuan'} onPick={pickSink} pop={stripPop} />}
           {rt.started && rt.paused && !rt.notice && !crisis && !s.ended && <PausedBadge />}
           <Notice notice={crisis ? null : rt.notice} paused={rt.paused} onResume={rt.togglePause} onClose={rt.clearNotice} />
           <StampToast stamp={stamp} />
@@ -941,7 +1066,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               />
             )}
           </AnimatePresence>
-          <AnimatePresence>{!rt.started && <Coach key="coach" dispatch={pack.brief} tips={coachTips} note="Ketuk apa pun di pabrik untuk melihat dan mengatur. Dunia berhenti sendiri saat ada keputusan besar." onStart={rt.start} startLabel="Mulai operasi" />}</AnimatePresence>
+          <AnimatePresence>{!rt.started && <Coach key="coach" dispatch={pack.brief} tips={coachTips} note="Ketuk apa pun di pabrik untuk mengatur. Jaga tiap tujuan di targetnya sampai terkunci ★. Dunia berhenti sendiri saat ada keputusan besar, dan saran muncul di peta bila kamu diam saat celah datang." onStart={rt.start} startLabel="Mulai operasi" />}</AnimatePresence>
           {summary && (
             <Verdict
               kicker={pack.clock?.format === 'time' ? `Pukul ${clockLabel(pack.clock, s.t)}` : clockLabel(pack.clock, s.t)}
@@ -949,8 +1074,11 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               tone={good ? 'good' : bad ? 'bad' : null}
               rows={[
                 { label: `${vocab.service ?? 'Layanan'} rata²`, value: `${Math.round(summary.serviceAvg * 100)}%`, tone: summary.serviceAvg >= target ? 'good' : 'bad' },
-                { label: 'Guncangan · panas', value: `${summary.shocks} · ${summary.overheats}` },
+                { label: 'Tujuan terkunci', value: `★ ${tally.current.ever.size}/${Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending').length}`, tone: tally.current.ever.size ? 'good' : null },
                 { label: 'Perintah', value: s.log.length },
+                { label: 'Guncangan · panas', value: `${summary.shocks} · ${summary.overheats}` },
+                { label: 'Kunci serentak', value: tally.current.best },
+                { label: `Sisa ${(vocab.budget ?? 'anggaran').toLowerCase()}`, value: `${Math.round(s.budget)} ${vocab.budgetUnit ?? ''}`.trim(), tone: s.budget < 0 ? 'bad' : null },
               ]}
               objectives={objectives}
               onCommit={onComplete ? () => onComplete(outputOf(s)) : undefined}
