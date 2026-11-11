@@ -142,7 +142,7 @@ export function Chamber({ model, st, narrow, ghost, dragOver, setDragOver, done,
   const sealPos = drag ?? restAt;
 
   return (
-    <div ref={box} className="bc-chamber relative w-full select-none" style={{ aspectRatio: `${L.W} / ${L.H}` }}>
+    <div ref={box} className="bc-chamber relative w-full select-none" style={{ aspectRatio: `${L.W} / ${L.H}`, '--bc-ar': L.W / L.H }}>
       <svg viewBox={`0 0 ${L.W} ${L.H}`} className="absolute inset-0 w-full h-full" aria-hidden>
         <defs>
           <linearGradient id="bc-wall" x1="0" y1="0" x2="0" y2="1">

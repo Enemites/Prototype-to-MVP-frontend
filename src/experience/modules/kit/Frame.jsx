@@ -5,15 +5,22 @@
 // A module renders inside <ModuleStage>; in the arena the decision dock owns
 // the commit instead (mode 'dock'), so the module hides its own CommitBar.
 
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { HoldToCommit } from '../../decisions/HoldToCommit';
+import { useFitZoom, fitStyle } from './fit';
 
 /** Page frame for a module in the Lab (and full-screen arena moments). */
 export function ModuleStage({ chip = 'Keputusan', chipTone = 'signal', kicker, title, prompt, meta, aside, children, footer, wide }) {
   const tone = chipTone === 'info' ? 'var(--xp-info)' : chipTone === 'good' ? 'var(--xp-stable)' : chipTone === 'warn' ? 'var(--xp-caution)' : 'var(--xp-signal)';
+  // desktop: the whole stage fits the screen (zoomed down if taller), nothing below the fold
+  const box = useRef(null);
+  const inner = useRef(null);
+  const zoom = useFitZoom(box, inner);
   return (
     <div className="h-full w-full flex flex-col min-h-0">
-      <div className="flex-1 min-h-0 overflow-y-auto xp-scroll">
+      <div ref={box} className="flex-1 min-h-0 overflow-y-auto xp-scroll">
+        <div ref={inner} className="mod-fit" style={fitStyle(zoom)}>
         <div className={`mx-auto w-full ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'} px-3 sm:px-6 pt-4 sm:pt-6 pb-6 grid gap-6 ${aside ? 'xl:grid-cols-[minmax(0,1fr)_280px]' : ''}`}>
           <div className="min-w-0">
             <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-4 sm:mb-6">
@@ -36,6 +43,7 @@ export function ModuleStage({ chip = 'Keputusan', chipTone = 'signal', kicker, t
             {children}
           </div>
           {aside && <aside className="min-w-0">{aside}</aside>}
+        </div>
         </div>
       </div>
       {footer && <div className="flex-none border-t px-3 sm:px-6 py-3" style={{ borderColor: 'var(--xp-line)', background: 'rgba(13,13,12,0.92)' }}>{footer}</div>}

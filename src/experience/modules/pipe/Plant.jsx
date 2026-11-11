@@ -907,12 +907,18 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     { k: 'Cakrawala', v: `Di bawah peta: ramalan sampai ${endLabel}. Arsir merah adalah celah yang akan datang — tutup sebelum tiba.` },
     { k: 'Tangan', v: 'Tarik kabel dari kopling kanan, tahan pipa atau mesin untuk mendorong, sayat untuk memutus, seret kartu ke pipa untuk menyisipkan.' },
   ];
+  const coachWide = fieldBox.h > 0 && fieldBox.h < 420;
+  const coachEl = (
+    <Coach key="coach" dispatch={pack.brief} tips={coachTips} note="Ketuk apa pun di pabrik untuk mengatur. Jaga tiap tujuan di targetnya sampai terkunci ★. Dunia berhenti sendiri saat ada keputusan besar, dan saran muncul di peta bila kamu diam saat celah datang." onStart={rt.start} startLabel="Mulai operasi" />
+  );
   const good = summary && summary.serviceAvg >= target && !s.flags.vitalStarved;
   const bad = summary && (summary.serviceAvg < 0.5 || (s.flags.vitalStarved && summary.serviceAvg < target));
   const verdicts = pack.verdicts ?? {};
 
   return (
-    <div className="mod-root th-warm h-full w-full flex min-h-0" style={{ background: 'var(--xp-bg, #0d0d0c)' }}>
+    <div className="mod-root th-warm relative h-full w-full flex min-h-0" style={{ background: 'var(--xp-bg, #0d0d0c)' }}>
+      {/* a short field (small laptop screens) cannot hold the briefing card: it then covers the whole module */}
+      <AnimatePresence>{!rt.started && coachWide && coachEl}</AnimatePresence>
       <div className="flex-1 min-w-0 flex flex-col min-h-0 gap-2 px-2 sm:px-3 pt-2 overflow-y-auto overflow-x-hidden xp-noscroll">
         {/* ── instruments ── (phone: clock and a smaller needle side by side, the world starts higher) */}
         <div className="flex-none sm:hidden">
@@ -950,7 +956,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         </div>
 
         {/* ── the world ── */}
-        <div ref={field} className={`relative flex-1 ${crisis || s.ended ? 'min-h-[660px] md:min-h-[340px]' : 'min-h-[380px] md:min-h-[340px]'} rounded-[18px] border overflow-hidden ${rt.paused ? 'mod-paused' : ''}`} style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : crisis ? 'rgba(255,91,31,0.5)' : 'var(--xp-line-2, #2a2824)' }}>
+        <div ref={field} className={`relative flex-1 ${crisis || s.ended ? 'min-h-[660px] md:min-h-[230px]' : 'min-h-[380px] md:min-h-[230px]'} rounded-[18px] border overflow-hidden ${rt.paused ? 'mod-paused' : ''}`} style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : crisis ? 'rgba(255,91,31,0.5)' : 'var(--xp-line-2, #2a2824)' }}>
           <div ref={scroller} onScroll={onScroll} className="absolute inset-0 overflow-x-auto overflow-y-hidden xp-noscroll">
             <div ref={wrap} className="relative h-full" style={{ minWidth: fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / (L.H + sky)) : 0 }}>
               <svg
@@ -1184,7 +1190,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               />
             )}
           </AnimatePresence>
-          <AnimatePresence>{!rt.started && <Coach key="coach" dispatch={pack.brief} tips={coachTips} note="Ketuk apa pun di pabrik untuk mengatur. Jaga tiap tujuan di targetnya sampai terkunci ★. Dunia berhenti sendiri saat ada keputusan besar, dan saran muncul di peta bila kamu diam saat celah datang." onStart={rt.start} startLabel="Mulai operasi" />}</AnimatePresence>
+          <AnimatePresence>{!rt.started && !coachWide && coachEl}</AnimatePresence>
           {summary && (
             <Verdict
               kicker={pack.clock?.format === 'time' ? `Pukul ${clockLabel(pack.clock, s.t)}` : clockLabel(pack.clock, s.t)}

@@ -157,7 +157,7 @@ export function Roster({ model, st, onSelect, onHover }) {
           {st.inspected.length}/{model.advisors.length} didengar
         </span>
       </div>
-      <ul className="mt-2 grid gap-1.5">
+      <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">
         {model.advisors.map((a) => {
           const conf = st.conf[a.id] ?? a.confidence;
           const heard = st.inspected.includes(a.id);

@@ -11,6 +11,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { spreadAt } from './model';
+import { kOf, layoutWidth } from '../kit/fit';
 
 const smooth = (u) => u * u * (3 - 2 * u);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -21,7 +22,7 @@ function useWidth(ref, fallback = 880) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    setW(Math.round(el.getBoundingClientRect().width) || fallback);
+    setW(Math.round(layoutWidth(el)) || fallback);
     if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width) || fallback));
     ro.observe(el);
@@ -91,7 +92,7 @@ export function Rails({ m, alt, t, reached, landed, reduce, onScrubStart, onScru
 
   const toT = (e) => {
     const r = box.current?.getBoundingClientRect();
-    return r ? clamp(((e.clientX - r.left - x0) / span) * N, 0, N) : t;
+    return r ? clamp((((e.clientX - r.left) / kOf(box.current) - x0) / span) * N, 0, N) : t;
   };
   const down = (e) => {
     if (!alt || landed || !box.current) return;

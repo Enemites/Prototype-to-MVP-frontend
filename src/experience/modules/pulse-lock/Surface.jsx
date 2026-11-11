@@ -571,10 +571,13 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
             onClick={() => api.current.lockAll()}
             aria-label="Kunci semua lajur yang masih terbuka sekaligus (tombol L)"
           >
-            <span className="flex items-center gap-1.5 min-w-0">
+            <span className="flex items-center gap-1.5 min-w-0 max-w-full">
               <span className="xp-kbd hidden sm:inline-grid">L</span>
-              <Lock className="h-4 w-4 flex-none" aria-hidden />
-              <span className="truncate text-[12px] sm:text-[13px] font-semibold">Kunci semua</span>
+              <Lock className="h-4 w-4 flex-none hidden sm:block" aria-hidden />
+              <span className="truncate text-[12px] sm:text-[13px] font-semibold">
+                <span className="sm:hidden">Semua</span>
+                <span className="hidden sm:inline">Kunci semua</span>
+              </span>
             </span>
             <span className="xp-mono text-[9.5px] tracking-[0.14em] uppercase mt-1 opacity-70">serentak</span>
           </button>
@@ -644,9 +647,9 @@ function Lane({ m, lane, i, r, fx, reff }) {
             <G className="h-3.5 w-3.5" />
           </span>
           <span className="min-w-0 leading-tight">
-            <span className="block xp-mono text-[9px] tracking-[0.16em] uppercase truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              {lane.kicker}
-              {lane.weight !== 1 && <span title="bobot"> · ×{fmtNum(lane.weight)}</span>}
+            <span className="flex min-w-0 xp-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <span className="truncate">{lane.kicker}</span>
+              {lane.weight !== 1 && <span className="flex-none whitespace-pre" title="bobot"> · ×{fmtNum(lane.weight)}</span>}
             </span>
             <span className="block xp-serif text-[14px] sm:text-[15px] truncate">{lane.label}</span>
           </span>

@@ -22,6 +22,7 @@ import { sfx, haptic } from '../../sound';
 import { normalize, FIT, signed } from './model';
 import { Prop, TONE } from './Props';
 import './drag-drop.css';
+import { kOf } from '../kit/fit';
 
 const empty = (initial) => ({ where: { ...initial }, order: Object.keys(initial), pos: {} });
 const isTouch = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
@@ -919,8 +920,9 @@ function Token({ unit, big, count, held, dragging, clash, landing, onLanded, onD
   useLayoutEffect(() => {
     if (!landing || landing.key !== unit.key || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
-    const dx = landing.x - (r.left + r.width / 2);
-    const dy = landing.y - (r.top + r.height / 2);
+    const kz = kOf(ref.current);
+    const dx = (landing.x - (r.left + r.width / 2)) / kz;
+    const dy = (landing.y - (r.top + r.height / 2)) / kz;
     onLanded();
     if (reduce) return;
     controls.set({ x: dx, y: dy, scale: 1.14 });

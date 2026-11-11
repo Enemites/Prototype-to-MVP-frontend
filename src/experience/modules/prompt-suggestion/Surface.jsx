@@ -20,6 +20,7 @@ import { Slip } from '../text-input/Slip';
 import { normalize as normalizeText, readText, wordsOf } from '../text-input/read';
 import '../text-input/text-input.css';
 import './prompt-suggestion.css';
+import { kOf } from '../kit/fit';
 
 function useNarrow(ref, at = 640) {
   const [n, setN] = useState(false);
@@ -130,10 +131,11 @@ function Thread({ host, live }) {
         const R = box.getBoundingClientRect();
         const A = a.getBoundingClientRect();
         const B = b.getBoundingClientRect();
-        const ax = A.left + A.width / 2 - R.left;
-        const ay = A.top + A.height / 2 - R.top;
-        const bx = B.left + B.width / 2 - R.left;
-        const by = B.top + B.height / 2 - R.top;
+        const k = kOf(box); // screen → layout px when the stage is zoomed to fit
+        const ax = (A.left + A.width / 2 - R.left) / k;
+        const ay = (A.top + A.height / 2 - R.top) / k;
+        const bx = (B.left + B.width / 2 - R.left) / k;
+        const by = (B.top + B.height / 2 - R.top) / k;
         const dy = Math.max(40, Math.abs(by - ay) * 0.5);
         path.current.setAttribute('d', `M${ax},${ay} C${ax},${ay + dy} ${bx},${by - dy} ${bx},${by}`);
         dot.current?.setAttribute('cx', ax);
@@ -279,9 +281,11 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
       if (!box || !tgt) return;
       const R = box.getBoundingClientRect();
       const T = tgt.getBoundingClientRect();
-      const w = Math.min(430, R.width);
-      const want = T.left + T.width / 2 - R.left - w / 2;
-      setCardLeft(Math.max(0, Math.min(R.width - w, want)));
+      const k = kOf(box);
+      const RW = R.width / k;
+      const w = Math.min(430, RW);
+      const want = (T.left + T.width / 2 - R.left) / k - w / 2;
+      setCardLeft(Math.max(0, Math.min(RW - w, want)));
     };
     measure();
     const id = setTimeout(() => {

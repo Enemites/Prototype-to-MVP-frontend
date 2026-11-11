@@ -18,6 +18,7 @@ import { Chamber } from './Chamber';
 import { ClaimBoard, AdvisorCard, Reasons, Decree, Roster } from './Board';
 import { normalize, outputOf, readiness, synthesisFor, decisionOf } from './model';
 import './bot-council.css';
+import { layoutWidth } from '../kit/fit';
 
 const EMPTY = { selected: null, inspected: [], followed: [], rejected: [], challenged: [], conf: {}, pinned: [], custom: '', rejectAll: false, deferred: false };
 const add = (list, id) => (list.includes(id) ? list : [...list, id]);
@@ -29,7 +30,7 @@ function useWidth(ref) {
     if (!ref.current) return undefined;
     const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
     ro.observe(ref.current);
-    setW(ref.current.getBoundingClientRect().width);
+    setW(layoutWidth(ref.current));
     return () => ro.disconnect();
   }, [ref]);
   return w;
@@ -168,7 +169,8 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
           onCombine={combine}
         />
       </div>
-      <div className={`mt-3 grid gap-3 items-start ${narrow ? '' : 'grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]'}`}>
+      {/* wide desktop: roster, claims and reasons side by side so the council fits one screen */}
+      <div className={`mt-3 grid gap-3 items-start ${narrow ? '' : `grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] ${dock ? '' : 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]'}`}`}>
         <div className="min-w-0">
           <AnimatePresence mode="wait">
             {sel ? (
@@ -193,7 +195,7 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
             )}
           </AnimatePresence>
         </div>
-        <div className="min-w-0 grid gap-3">
+        <div className={`min-w-0 grid gap-3 ${narrow || dock ? '' : 'xl:contents'}`}>
           <ClaimBoard model={model} st={st} ghostId={ghost} onHover={setHover} />
           <Reasons model={model} st={st} done={done} onPin={pin} onCustom={setCustom} />
         </div>

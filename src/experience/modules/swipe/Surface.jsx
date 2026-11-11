@@ -20,6 +20,7 @@ import { normalize, VERB, signed, goodness } from './normalize';
 import { Bin } from './Bins';
 import { Ledger } from './Ledger';
 import './swipe.css';
+import { kOf } from '../kit/fit';
 
 const AXIS = { left: 'x', right: 'x', up: 'y', down: 'y' };
 const KEY = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
@@ -146,7 +147,8 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
       const deck = deckRef.current?.getBoundingClientRect();
       const m = mouths.current[action.id]?.getBoundingClientRect();
       const fallback = { right: [420, 0], left: [-420, 0], up: [0, -320], down: [0, 320] }[action.dir];
-      const to = deck && m ? { dx: m.left + m.width / 2 - (deck.left + deck.width / 2), dy: m.top + m.height / 2 - (deck.top + deck.height / 2) } : { dx: fallback[0], dy: fallback[1] };
+      const kz = kOf(deckRef.current);
+      const to = deck && m ? { dx: (m.left + m.width / 2 - (deck.left + deck.width / 2)) / kz, dy: (m.top + m.height / 2 - (deck.top + deck.height / 2)) / kz } : { dx: fallback[0], dy: fallback[1] };
       const key = `${current.id}-${Date.now()}`;
       setInflight((f) => [...f, { key, item: current, action, from, to }]);
       const next = [...procRef.current, { item_id: current.id, action: action.id }];
@@ -195,7 +197,8 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
     const last = list[list.length - 1];
     const deck = deckRef.current?.getBoundingClientRect();
     const m = mouths.current[last.action]?.getBoundingClientRect();
-    setEnter(deck && m && !reduce ? { dx: m.left + m.width / 2 - (deck.left + deck.width / 2), dy: m.top + m.height / 2 - (deck.top + deck.height / 2) } : 'stack');
+    const kz = kOf(deckRef.current);
+    setEnter(deck && m && !reduce ? { dx: (m.left + m.width / 2 - (deck.left + deck.width / 2)) / kz, dy: (m.top + m.height / 2 - (deck.top + deck.height / 2)) / kz } : 'stack');
     const next = list.slice(0, -1);
     procRef.current = next;
     undoRef.current += 1;
@@ -251,10 +254,11 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
     const deck = deckRef.current.getBoundingClientRect();
     const m = mouths.current[lean.action.id]?.getBoundingClientRect();
     if (!m) return setArc(null);
-    const x0 = deck.left + deck.width / 2 - desk.left;
-    const y0 = deck.top + deck.height / 2 - desk.top;
-    const x1 = m.left + m.width / 2 - desk.left;
-    const y1 = m.top + m.height / 2 - desk.top;
+    const kz = kOf(deskRef.current);
+    const x0 = (deck.left + deck.width / 2 - desk.left) / kz;
+    const y0 = (deck.top + deck.height / 2 - desk.top) / kz;
+    const x1 = (m.left + m.width / 2 - desk.left) / kz;
+    const y1 = (m.top + m.height / 2 - desk.top) / kz;
     const vertical = AXIS[lean.action.dir] === 'y';
     const cx = vertical ? (x0 + x1) / 2 + 60 : (x0 + x1) / 2;
     const cy = vertical ? (y0 + y1) / 2 : Math.min(y0, y1) - 70;

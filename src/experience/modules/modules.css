@@ -252,3 +252,9 @@
   .wm-smoke, .wm-spin, .wm-blink, .wm-glint, .wm-bolt, .wm-wave, .wm-heat, .wm-sparkle, .wm-flicker, .wm-river, .wm-bob, .wm-flag, .wm-march { animation: none !important; }
   .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .th-rain, .th-flip, .pl-shimmer, .pl-starve { animation: none !important; }
 }
+
+/* fit-to-screen (kit/fit.js): drag ghosts are position:fixed at screen
+   coordinates; inside a zoomed stage they undo the zoom so they stay under the finger */
+.sel-float, .ma-float, .mb-float, .cd-float, .vot-float { zoom: calc(1 / var(--fit, 1)); }
+/* …and their contents take the stage's zoom again, so the lifted card looks like the one on the table */
+.sel-float > *, .ma-float > *, .mb-float > *, .cd-float > * { zoom: var(--fit, 1); }

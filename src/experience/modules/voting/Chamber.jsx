@@ -13,7 +13,7 @@ export const glyphOf = (o) => glyph(o?.glyph ?? SUITS[(o?.index ?? 0) % SUITS.le
 
 /** Seat + urn positions. x in % of width, y in px of the stage height. */
 export function geometry(nA, nO, compact) {
-  const H = compact ? 362 : 444;
+  const H = compact ? 376 : 462; // room for two-line policy labels under the urns
   const rx = compact ? 38 : 42;
   const a0 = compact ? 1.12 : 1.05;
   const cy = compact ? 0.5 : 0.7;
@@ -25,7 +25,7 @@ export function geometry(nA, nO, compact) {
   });
   const span = compact ? Math.min(74, (nO - 1) * 26) : Math.min(62, (nO - 1) * 19);
   const urnW = compact ? (nO > 3 ? 66 : 76) : 100;
-  const urnTop = H - (compact ? 104 : 108);
+  const urnTop = H - (compact ? 118 : 126);
   const urns = Array.from({ length: nO }, (_, j) => ({ x: nO === 1 ? 50 : 50 - span / 2 + (span * j) / (nO - 1), y: urnTop }));
   return { H, seats, urns, urnW, urnTop, colMax: compact ? 108 : 150, rx, cy, ry, a0 };
 }

@@ -389,3 +389,9 @@
 @media (min-width: 1100px) {
   .xp-body-live { grid-template-columns: minmax(0, 1fr) 240px; gap: 22px; }
 }
+
+/* VitalsStrip: one row on tablets and up; rows of three on phones (nothing cut at the edge) */
+.xp-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 640px) {
+  .xp-vitals { grid-template-columns: repeat(var(--vn), minmax(122px, 1fr)); min-width: calc(var(--vn) * 122px); }
+}

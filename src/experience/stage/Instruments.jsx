@@ -97,7 +97,7 @@ export function Vital({ v, ghost, compact = false }) {
         transition={{ duration: 0.6 }}
       />
       <div className="relative flex items-center justify-between gap-2">
-        <span className="xp-kicker truncate" style={{ color: danger ? 'var(--xp-signal)' : undefined }}>
+        <span className="xp-kicker truncate max-sm:tracking-[0.06em]" style={{ color: danger ? 'var(--xp-signal)' : undefined }}>
           {v.label}
         </span>
         {danger && (
@@ -207,13 +207,13 @@ function Spark({ history = [], danger }) {
 export function VitalsStrip({ vitals, forecast, compact = false }) {
   return (
     <div className="xp-noscroll overflow-x-auto px-4 lg:px-6">
+      {/* phones: the vitals wrap into rows of three instead of running off the edge */}
       <div
-        className="grid gap-1 rounded-[14px] border"
+        className="xp-vitals grid gap-1 rounded-[14px] border"
         style={{
           borderColor: 'var(--xp-line)',
           background: 'rgba(20,20,19,0.6)',
-          gridTemplateColumns: `repeat(${vitals.length}, minmax(122px, 1fr))`,
-          minWidth: vitals.length * 122,
+          '--vn': vitals.length,
         }}
       >
         {vitals.map((v, i) => (

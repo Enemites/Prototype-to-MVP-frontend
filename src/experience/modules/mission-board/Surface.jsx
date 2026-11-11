@@ -33,6 +33,7 @@ import { Table, Lot, Link, BoardDefs, TONE } from './Diorama';
 import { ActorSkin, Bubble, Beacon, Chip, ShieldDome, VerbBadge, Plate, KIND, signalTone } from './Figures';
 import { AskNote, BoardGauge, Meter, TurnTrack, Tray, Inspector } from './Panels';
 import './mission-board.css';
+import { layoutWidth } from '../kit/fit';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
@@ -135,7 +136,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   useEffect(() => {
     const el = boardRef.current;
     if (!el) return undefined;
-    setBw(el.getBoundingClientRect().width);
+    setBw(layoutWidth(el));
     const ro = new ResizeObserver(([e]) => setBw(e.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();

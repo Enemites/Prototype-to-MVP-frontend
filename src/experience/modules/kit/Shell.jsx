@@ -13,6 +13,7 @@ import { motion } from 'framer-motion';
 import { Pause, Play, Sun, Moon, ArrowRight } from 'lucide-react';
 import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { clockLabel } from './Hud';
+import { useFitZoom, fitStyle } from './fit';
 import { sfx, haptic } from '../../sound';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -289,12 +290,13 @@ export function Horizon({ t, duration, past = [], future = [], ghost, ticks = []
 /* ------------------------------------------------------------------ */
 export function Toolbox({ items, onDragStart, onTap, onHover }) {
   return (
-    <div className="flex items-stretch gap-2 overflow-x-auto xp-noscroll pb-1 -mb-1">
+    // every card stays on screen: when the row is full the cards wrap to a second row (phones: two per row)
+    <div className="flex flex-wrap items-stretch gap-2 pb-1 -mb-1">
       {items.map((item) => {
         const I = item.icon;
         if (item.kind === 'hint')
           return (
-            <div key={item.id} className="hidden lg:flex items-center gap-2 pl-2.5 pr-3 rounded-[12px] border shrink-0" style={{ borderColor: 'var(--xp-line-2)' }}>
+            <div key={item.id} className="hidden 2xl:flex items-center gap-2 pl-2.5 pr-3 rounded-[12px] border shrink-0" style={{ borderColor: 'var(--xp-line-2)' }}>
               {I && <I className="h-4 w-4" style={{ color: 'var(--xp-ink-2)' }} />}
               <span className="text-[11px] leading-tight" style={{ color: 'var(--xp-ink-2)' }}>
                 {item.title}
@@ -318,17 +320,17 @@ export function Toolbox({ items, onDragStart, onTap, onHover }) {
             onPointerLeave={() => onHover?.(null)}
             whileHover={item.disabled ? undefined : { y: -3 }}
             whileTap={item.disabled ? undefined : { scale: 0.97 }}
-            className="xp-paper relative text-left pl-2 pr-3 py-1.5 flex items-center gap-2 touch-none disabled:opacity-60 shrink-0"
+            className="xp-paper relative text-left pl-2 pr-3 py-1.5 flex items-center gap-2 touch-none disabled:opacity-60 min-w-0 grow basis-[calc(50%-4px)] sm:grow-0 sm:basis-auto sm:shrink-0"
             style={{ cursor: item.disabled ? 'default' : item.kind === 'drag' ? 'grab' : 'pointer', outline: item.hot ? '2px solid var(--xp-caution)' : 'none', outlineOffset: 2 }}
             aria-label={`${item.title}. ${item.sub ?? ''}`}
           >
             <span className="relative z-[1] grid place-items-center h-8 w-8 rounded-md shrink-0" style={{ background: item.accent ?? 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
               {I && <I className="h-4 w-4" />}
             </span>
-            <span className="relative z-[1] leading-tight">
-              <span className="block text-[11.5px] font-bold whitespace-nowrap">{item.title}</span>
+            <span className="relative z-[1] leading-tight min-w-0">
+              <span className="block text-[11.5px] font-bold sm:whitespace-nowrap">{item.title}</span>
               {item.sub && (
-                <span className="block xp-mono text-[9.5px] whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <span className="block xp-mono text-[9.5px] sm:whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   {item.sub}
                 </span>
               )}
@@ -443,13 +445,18 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
 /* Coach: the world waits until you are ready                           */
 /* ------------------------------------------------------------------ */
 export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, onStart, startLabel = 'Jalankan waktu' }) {
+  // the card fits the field it sits on (zoomed down when the field is short), never cut
+  const box = useRef(null);
+  const card = useRef(null);
+  const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 24 });
   return (
     <motion.div className="absolute inset-0 z-40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0" style={{ background: 'rgba(8,8,7,0.55)' }} />
-      <div className="absolute inset-0 flex justify-center p-3 overflow-y-auto xp-noscroll">
+      <div ref={box} className="absolute inset-0 flex justify-center p-3 overflow-y-auto xp-noscroll">
         <motion.div
+          ref={card}
           className="w-[min(460px,100%)] rounded-[16px] border p-5 text-center my-auto"
-          style={{ background: 'rgba(14,14,13,0.98)', borderColor: 'var(--xp-line-2)' }}
+          style={{ background: 'rgba(14,14,13,0.98)', borderColor: 'var(--xp-line-2)', ...fitStyle(zoom) }}
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.15 }}
@@ -487,9 +494,13 @@ export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, onSt
 /* End card in the shell's voice                                        */
 /* ------------------------------------------------------------------ */
 export function Verdict({ kicker, title, tone, rows = [], objectives = [], onCommit, commitLabel = 'Lihat akibatnya', onReplay }) {
+  // the card fits the field (zoomed down when the field is short), never cut at the top
+  const box = useRef(null);
+  const card = useRef(null);
+  const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 32 });
   return (
-    <motion.div className="absolute inset-0 z-40 grid place-items-center p-4" style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(8,8,7,0.55), rgba(8,8,7,0.85))' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <motion.div className="w-full max-w-[480px] rounded-[18px] border p-6 text-center" style={{ background: 'rgba(14,14,13,0.97)', borderColor: tone === 'bad' ? 'var(--xp-signal)' : 'var(--xp-line-2)' }} initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}>
+    <motion.div ref={box} className="absolute inset-0 z-40 grid place-items-center p-4 overflow-y-auto xp-noscroll" style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(8,8,7,0.55), rgba(8,8,7,0.85))' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <motion.div ref={card} className="w-full max-w-[480px] rounded-[18px] border p-6 text-center" style={{ background: 'rgba(14,14,13,0.97)', borderColor: tone === 'bad' ? 'var(--xp-signal)' : 'var(--xp-line-2)', ...fitStyle(zoom) }} initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}>
         <div className="xp-kicker">{kicker}</div>
         <h3 className="xp-serif text-[30px] sm:text-[34px] leading-tight mt-2">{title}</h3>
         <dl className="mt-5 grid grid-cols-3 gap-3 text-left">

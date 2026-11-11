@@ -41,7 +41,7 @@ export default function Lab() {
   return (
     <div className="xp-root" style={{ height: '100dvh', overflow: 'hidden' }}>
       <div className="mod-root h-full flex flex-col">
-        <header className="flex-none flex items-center gap-x-4 gap-y-2 px-3 sm:px-4 py-2 flex-wrap" style={{ borderBottom: '1px solid var(--th-edge-2)', background: '#080a0d' }}>
+        <header className="flex-none flex items-center gap-x-4 gap-y-2 px-3 sm:px-4 py-2 flex-wrap lg:flex-nowrap" style={{ borderBottom: '1px solid var(--th-edge-2)', background: '#080a0d' }}>
           <Link to="/arena" className="mod-icon" aria-label="Kembali ke arena">
             <ArrowLeft className="h-3.5 w-3.5" />
           </Link>
@@ -58,7 +58,7 @@ export default function Lab() {
               </span>
             </span>
           </button>
-          <div className="flex items-center gap-1.5 overflow-x-auto mod-scroll" role="radiogroup" aria-label="Paket konten">
+          <div className="flex items-center gap-1.5 overflow-x-auto mod-scroll min-w-0 flex-1 basis-[180px]" role="radiogroup" aria-label="Paket konten">
             <span className="mod-cap mr-1 hidden md:inline">Konten</span>
             {packs.map((p) => (
               <button
@@ -66,7 +66,7 @@ export default function Lab() {
                 role="radio"
                 aria-checked={p.id === pack.id}
                 aria-pressed={p.id === pack.id}
-                className="mod-chip"
+                className="mod-chip flex-none whitespace-nowrap"
                 onClick={() => go(mod.id, p.id)}
                 style={p.id.endsWith('platform') && p.id !== pack.id ? { borderStyle: 'dashed' } : undefined}
               >
@@ -74,8 +74,8 @@ export default function Lab() {
               </button>
             ))}
           </div>
-          <button className="mod-btn ml-auto" onClick={() => setDrawer(true)}>
-            <Braces className="h-3.5 w-3.5" /> Platform vs konten
+          <button className="mod-btn ml-auto flex-none" onClick={() => setDrawer(true)} aria-label="Platform vs konten">
+            <Braces className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Platform vs konten</span>
           </button>
         </header>
         {isPlatform && (

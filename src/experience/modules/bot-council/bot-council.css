@@ -30,6 +30,9 @@
   z-index: 6;
 }
 .bc-chamber { touch-action: pan-y; }
+/* desktop: the chamber keeps its proportions but never takes more than ~46% of the
+   screen height, so the panels below and the decision fit on one screen */
+@media (min-width: 1024px) { .bc-chamber { max-width: calc(46dvh * var(--bc-ar, 2.6)); margin-inline: auto; } }
 .bc-chamber svg { display: block; }
 
 /* figures: lean back when rejected, rise when heard / followed */
@@ -253,6 +256,11 @@
   box-shadow: 0 0 0 1px rgba(215, 180, 106, 0.35);
 }
 .bc-seal-hint::before { content: '↖ '; }
+/* phones: no room beside the seal, so the hint sits above it, inside the frame */
+@media (max-width: 639px) {
+  .bc-seal-hint { left: 50%; top: auto; bottom: calc(100% + 4px); translate: -50% 0; }
+  .bc-seal-hint::before { content: '↓ '; }
+}
 .bc-defer {
   position: absolute;
   z-index: 4;
@@ -375,6 +383,7 @@
 
 /* roster */
 .bc-roster {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
