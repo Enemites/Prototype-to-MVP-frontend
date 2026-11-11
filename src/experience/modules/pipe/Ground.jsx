@@ -1,11 +1,13 @@
 // PLATFORM · the ground the plant stands on.
 //
 // Derived from the auto-layout (columns → yards), never drawn by content:
-// a pack only picks a `motif` (terrain | circuit | blueprint) and may name the
-// three zones. Columns become yards, a service road runs underneath with
-// traffic, water runs along the edge, and the light follows the clock.
-// `circuit` + `pack.die` becomes a silicon die on its package (DieGround):
-// columns become floorplan macros, the road becomes the power rails.
+// a pack only picks a `motif` (terrain | blueprint | circuit | board |
+// schematic) and may name the three zones. Columns become yards, a service
+// road runs underneath with traffic, water runs along the edge, and the light
+// follows the clock.
+// `board` (or the legacy `circuit` + `die`) becomes an integration board
+// (BoardGround): columns become blocks on the board, the road becomes the
+// shared rails. `schematic` is drawn by Schematic.jsx (an IC layout canvas).
 
 import { memo, useMemo } from 'react';
 import { mix, palette, LIGHT } from './Skins';
@@ -35,9 +37,21 @@ export function zoneName(pack, i, layers) {
   return z.middle ? (layers > 3 ? `${z.middle} ${i}` : z.middle) : `TAHAP ${i}`;
 }
 
+/**
+ * Which world a pack is drawn as: 'plant' (yards), 'board' (integration
+ * board: motif `board`, or `circuit` that names a `board` / legacy `die`)
+ * or 'schematic' (symbols on an IC layout canvas).
+ */
+export function lookOf(pack) {
+  const m = pack?.motif;
+  if (m === 'schematic') return 'schematic';
+  if (m === 'board' || (m === 'circuit' && (pack.board || pack.die))) return 'board';
+  return 'plant';
+}
+
 export const Ground = memo(function Ground(props) {
-  // a circuit pack that names its die gets the silicon diorama; every other pack keeps the yards
-  return props.motif === 'circuit' && props.pack?.die ? <DieGround {...props} /> : <YardGround {...props} />;
+  // a board pack gets the integration board; every other pack keeps the yards
+  return lookOf(props.pack) === 'board' ? <BoardGround {...props} /> : <YardGround {...props} />;
 });
 
 function YardGround({ W, H, layers, motif = 'blueprint', night, pack, seed = 7, padX = 0, padY = 0 }) {
@@ -154,13 +168,16 @@ function YardGround({ W, H, layers, motif = 'blueprint', night, pack, seed = 7, 
   );
 }
 
-/* ── circuit motif: a silicon die on its package ─────────────────────────
-   Columns 0…n−2 are floorplan macros on the die (cell rows, via fences,
-   dummy fill); the last column sits on the board past the die edge, because
-   workloads live off-chip. Bond pads ring the die, the service road becomes
-   the VDD/VSS rails with current packets, and the light follows the clock. */
-function DieGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }) {
-  const die = pack.die ?? {};
+/* ── integration board: blocks wired on a board ──────────────────────────
+   Columns 0…n−2 are block areas on the inner plate (cell rows, via fences,
+   dummy fill); the last column sits on the board past the plate edge, where
+   the endpoints live. Pads ring the plate, the service road becomes two
+   shared rails with packets, and the light follows the clock. The silkscreen
+   comes from `pack.board` (legacy alias `pack.die`): name, process (or tag),
+   rev, and optional rail labels. */
+function BoardGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }) {
+  const die = pack.board ?? pack.die ?? {};
+  const rails = die.rails ?? ['VDD_CORE 0,75 V', 'VSS'];
   const board = mix('#26211b', '#0d0e10', night);
   const silicon = mix('#3a3129', '#17181d', night);
   const copper = mix('#c4864a', '#7c5130', night);
@@ -196,7 +213,7 @@ function DieGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }) 
     return { pads, vias, fill, stitch };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [W, H, layers, seed, padX]);
-  const name = [die.name, die.process, die.rev && `REV ${die.rev}`].filter(Boolean).join(' · ');
+  const name = [die.name, die.process ?? die.tag, die.rev && `REV ${die.rev}`].filter(Boolean).join(' · ');
   return (
     <g pointerEvents="none">
       <defs>
@@ -290,10 +307,10 @@ function DieGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }) 
       <path d={`M${x0w},${roadY} L${x1w},${roadY}`} stroke={copper} strokeOpacity="0.75" strokeWidth="6" />
       <path d={`M${x0w},${roadY + 11} L${x1w},${roadY + 11}`} stroke={mix('#8a6a4e', '#463626', night)} strokeOpacity="0.8" strokeWidth="6" />
       <text x={Math.max(14, -padX + 14)} y={roadY - 6} className="mod-mono" fontSize="8.5" letterSpacing="1.5" fill={silk}>
-        VDD_CORE 0,75 V
+        {rails[0]}
       </text>
       <text x={Math.max(14, -padX + 14)} y={roadY + 23} className="mod-mono" fontSize="8.5" letterSpacing="1.5" fill={silk}>
-        VSS
+        {rails[1]}
       </text>
       {deco.stitch.map((x, i) => (
         <g key={`s${i}`}>

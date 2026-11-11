@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-10
-version: 4
+last_updated: 2026-11-11
+version: 5
 sources:
   - name: "Technical Pipe Operation"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/55967746/Technical+Pipe+Operation
@@ -220,8 +220,10 @@ Dengan jendela ini, ketegangan inti modul terbaca dalam satu lirikan. Perubahan 
 
 ```js
 {
-  id, title, kicker, brief, seed, motif: 'blueprint' | 'circuit' | 'terrain',
-  die?: { name, process?, rev? },                    // hanya motif circuit: silkscreen die (§12)
+  id, title, kicker, brief, seed, motif: 'blueprint' | 'circuit' | 'terrain' | 'board' | 'schematic',
+  board?: { name, process? | tag?, rev?, rails?: [atas, bawah] }, // papan integrasi (§12.1); alias lama: die
+  design?: { name, process?, rev?, corner?, sheet? }, // skematik: blok judul lembar (§12.2)
+  timing?: { unit?, scale?, step? },                 // skematik: label slack dan tunda (ps)
   mission?,                                          // satu kalimat di sebelah LIVE
   zones?: { source, middle: string | string[], sink }, // nama halaman kolom
   gauge?: { label, from: 'service', base, scale, unit, decimals, lo, hi, left, right,
@@ -229,13 +231,13 @@ Dengan jendela ini, ketegangan inti modul terbaca dalam satu lirikan. Perubahan 
   verdicts?: { good, mixed, bad }, coach?: [{ k, v }], light?,
   clock: { format: 'step' | 'time', start?, per? }, duration, budget, warmup?,
   vocab: { flow, volume, velocity, purity, unit, scale?, budget, budgetUnit, service, verbs: { bend, overclock }, roles? },
-  flows: [{ id, label, slot }],                     // maks. 4; slot palet, bukan warna
+  flows: [{ id, label, slot, kind? }],              // maks. 4; slot palet, bukan warna; kind: data | clock | power (skematik)
   nodes: [{ id, name, role: 'source' | 'relay' | 'buffer' | 'transformer' | 'sink',
-            origin: 'natural' | 'built' | 'infrastructure', glyph, skin?,
+            origin: 'natural' | 'built' | 'infrastructure', glyph, skin?, tag?,  // tag: label kecil di blok/pin
             flow?, rate?, purity?, reserve?, regen?,                 // sumber
             capacity?, storage?, fill?, gain?, hold?, converts?,      // perantara
             need?: { rate, purity, speed, flow }, vital? }],          // tujuan
-  pipes: [{ from, to, capacity, lag, weight? }],
+  pipes: [{ id?, from, to, capacity, lag, weight? }], // id: agar opsi krisis bisa menunjuk pipa (onPipe)
   build: [{ kind, name, glyph, skin?, cost, calibration, capacity, gain?, storage?, hold? }],
   requests: [{ id, name, role, flow, rate, purity, glyph, skin?, odds, wait, minService?, note }],
   costs: { connect, overclock },
@@ -260,7 +262,7 @@ Dengan jendela ini, ketegangan inti modul terbaca dalam satu lirikan. Perubahan 
 Yang **dihasilkan platform** dari data itu:
 
 - kolom, urutan, dan koordinat node; halaman kolom, jalan servis, air, pepohonan, lalu lintas
-- rute ortogonal ber-chamfer, penyangga pipa, rel balik untuk siklus, dan loop bypass
+- rute ortogonal ber-chamfer (atau Manhattan berpin di motif skematik), penyangga pipa, rel balik untuk siklus, dan loop bypass
 - semua gambar mesin dan distrik, animasi, butir, warna semantik, gelembung, dan jendela target
 - siang/malam dari jam, jarum, cakrawala dan ramalannya, kartu krem, dok krisis
 
@@ -307,28 +309,39 @@ Yang **dihasilkan platform** dari data itu:
 | --- | --- | --- |
 | `pipe-platform` | — | Sumber A/B, Penyangga, Relay, Proses P, Tujuan 1–3, aliran α. Skin generik (sumur, tangki, manifold, reaktor, kota). Krisis: Sumber B tercemar — kecilkan katup atau bayar pembersihan (efek anggaran + kemurnian). |
 | `pipe-grid` | Energi | Kemurnian dibaca sebagai kualitas daya, kecepatan sebagai respons. PLTS meredup saat senja, beban puncak, bank menaikkan standar, petir menyambar gardu. Varian mengikuti keputusan e1. Dipakai di arena Grid Senja (beat `e2`). Jarum = frekuensi (Hz), satuan ×25 MW. Krisis 19.45: genset RS gagal — lepas data center / dorong saluran ke penstabil / lewati penstabil. |
-| `pipe-credit` | Data/fintech | Data mentah dikonversi menjadi skor oleh Model Skor (konversi jenis aliran). Kampanye 11.11 menuntut kecepatan, regulator memperketat akurasi, API mitra padam. Skin data: menara sinyal, biro, data lake, gerbang KYC, inti model, layar pengguna, gedung regulator. Krisis: bot membanjiri aplikasi. Memakai motif `circuit` **tanpa** `die`, jadi tampilannya tetap seperti sebelumnya. |
-| `pipe-chip` | Desain chip | SoC NX-7 dalam emulasi terakhir sebelum tapeout 24.00 (16.00–24.00). Data → hasil komputasi (CPU & NPU mengonversi). MLPerf menaikkan beban, crosstalk menurunkan integritas SerDes, STA menuntut timing layar ≥ 1,10, DRAM retraining. Jarum = clock tercapai (GHz). Krisis 19.04: hotspot termal di klaster inti — utamakan layar / rutekan NPU ke layar / lewati governor + boost. Lihat §12. |
+| `pipe-credit` | Data/fintech | Data mentah dikonversi menjadi skor oleh Model Skor (konversi jenis aliran). Kampanye 11.11 menuntut kecepatan, regulator memperketat akurasi, API mitra padam. Skin data: menara sinyal, biro, data lake, gerbang KYC, inti model, layar pengguna, gedung regulator. Krisis: bot membanjiri aplikasi. Memakai motif `circuit` **tanpa** `board`/`die`, jadi tampilannya tetap seperti sebelumnya. |
+| `pipe-integrasi` | Integrasi sistem | Arsitektur platform pembayaran saat flash sale 11.11 (23.28–03.28), di **papan integrasi**. Aplikasi mobile, web checkout, QRIS → API gateway / ruang tunggu virtual → auth & anti-fraud (permintaan → transaksi sah) → ledger, message bus, cache Redis → bank mitra A/B, database ledger (vital), dashboard merchant. Lonjakan 00.00, card testing, QRIS maintenance. Jarum = pembayaran sukses (%). Krisis 01.00: pool koneksi database ledger habis. Lihat §12.1. |
+| `pipe-chip` | Desain sirkuit chip | Timing closure datapath inti RISC-V IoT NX-R1 (14.00–22.00), di **skematik**. Data, clock, dan daya sebagai tiga jenis net; pad → register → ALU → register/komparator → pin; PLL → pohon clock → ICG → inverter → flip-flop; LDO → VDD_CORE. Crosstalk, jitter PLL, CTS, PLL re-lock. Jarum = Fmax tercapai (GHz). Krisis 17.04: pelanggaran setup time di jalur kritis. Lihat §12.2. |
 
-## 12. Varian circuit: desain chip
+## 12. Varian sirkuit: papan integrasi dan skematik chip
 
-Pemilik produk menyatakan pabrik ini "100% benar". Varian ini **tidak mengubah mekanisme**; ia memberi motif `circuit` sebuah dunia sendiri untuk konten tentang mendesain chip atau sirkuit. Engine, gestur, cangkang live, dan keluaran tetap sama.
+Pemilik produk menyatakan pabrik ini "100% benar". Kedua varian di bawah **tidak mengubah mekanisme**: engine, gestur, cangkang live, dan keluaran tetap sama. Masing-masing hanya memberi dunia sendiri lewat `motif`.
 
-### 12.1 Konsep
+**Revisi 5 (2026-11-11).** Umpan balik pemilik atas varian "desain chip" revisi 4: tampilannya tidak terbaca sebagai desain chip atau sirkuit, melainkan **alur integrasi antarmesin — blok-blok yang dikabel di sebuah papan**. Tampilan itu disukai dan dipertahankan, tetapi diberi nama dan konten yang pas (§12.1). Desain chip yang sungguhan dibangun sebagai motif baru `schematic` (§12.2).
 
-Pabrik menjadi **die silikon di atas substrat paket**, tetap dalam register meja hangat-gelap:
+| | Papan integrasi | Skematik sirkuit chip |
+| --- | --- | --- |
+| Motif | `board` (alias lama: `circuit` + `die`) | `schematic` |
+| Terbaca sebagai | Blok-blok di papan yang saling dikabel | Lembar skematik di atas tata letak IC, seperti alat EDA |
+| Node | Blok 3/4 di papan (macro, titik akhir) | Simbol sirkuit dengan pin berlabel |
+| Pipa | Jalur tembaga/bus, tikungan 45°, via bulat | Net Manhattan, via persegi, titik sambung, garis miring bus |
+| Partikel | Pulsa sinyal (garis + kepala terang) | Pulsa gelombang kotak, pola bit, ringing |
+| Contoh | `pipe-integrasi` — arsitektur pembayaran 11.11 | `pipe-chip` — timing closure datapath RISC-V |
 
-- **Tanah = die + papan.** Kolom 0…n−2 menjadi *macro* floorplan di atas die (baris sel standar, grid die, dummy metal fill, pagar via di tepi macro). Kolom terakhir berada **di papan, di luar tepi die**, karena workload memang di luar chip. Di sekeliling die: seal ring, cincin bond pad emas dan kawat bond, solder mask bertekstur, tuangan tembaga berarsir.
-- **Silkscreen** dari kolom tata letak otomatis: `U1 · I/O RING`, `U2 · CLOCK & MEMORI`, `U3 · NOC`, `U4 · CORE`, `J5 · WORKLOAD` (nama dari `zones`), tanda sudut courtyard, nomor part dari `die`, dan fiducial.
-- **Jalan servis menjadi rel daya** VDD_CORE/VSS dengan paket arus yang bergerak dan via jahitan (menyala hangat di malam hari, seperti lampu jalan).
-- **Siang–malam tetap:** warna substrat, silikon, dan tembaga mengikuti jam; pendar jalur muncul saat gelap.
-- **Pipa menjadi jalur tembaga atau bus.** Konten tidak menggambar apa pun; pilihan ini aktif bila `motif: 'circuit'` dan paket menyertakan `die`.
+### 12.1 Papan integrasi (`motif: 'board'`)
 
-Alasan memakai `die` sebagai saklar: `pipe-credit` sudah memakai motif `circuit` dan harus tetap tampil persis sama. Paket circuit tanpa `die` tetap mendapat tanah lama (jejak samar + halaman).
+**Konsep.** Tampilan revisi 4 apa adanya, dengan nama yang jujur: *blok-blok yang dikabel di sebuah papan*. Ia cocok untuk konten yang menghubungkan hal berbeda lewat integrasi: arsitektur sistem (layanan, API, data store), jaringan investor, rantai pasok antarperusahaan, perjalanan pelanggan lintas kanal.
 
-### 12.2 Jalur tembaga (pengganti pipa)
+- **Tanah.** Kolom 0…n−2 menjadi area blok di pelat dalam (baris sel, grid, dummy fill, pagar via di tepi). Kolom terakhir berada di papan, di luar tepi pelat, tempat titik akhir. Di sekelilingnya: seal ring, cincin pad emas dan kawat, solder mask bertekstur, tuangan tembaga berarsir.
+- **Silkscreen** dari kolom tata letak otomatis (`U1 · KANAL` … `J5 · TUJUAN`, nama dari `zones`), tanda sudut, nama papan dari `board`, dan fiducial.
+- **Jalan servis menjadi dua rel bersama** dengan paket yang bergerak dan via jahitan (menyala hangat di malam hari). Labelnya dari `board.rails`; bawaannya `VDD_CORE 0,75 V` / `VSS`.
+- **Siang–malam tetap:** warna substrat, pelat, dan tembaga mengikuti jam.
 
-| Besaran | Pipa (motif lain) | Jalur tembaga (circuit + die) |
+**Identik piksel.** Revisi 5 hanya mengganti nama (`DieGround` → `BoardGround`, `ChipSkin` → `BoardSkin`, prop `chip` → `look`), menambah alias, dan menambah `tag`. Diverifikasi: paket `pipe-chip` revisi 4 yang dijalankan di kode baru menghasilkan tangkapan layar bidang yang identik piksel (0 piksel beda, mode gerak dikurangi).
+
+**Pengodean jalur.**
+
+| Besaran | Pipa (motif lain) | Jalur papan (board) |
 | --- | --- | --- |
 | Kapasitas | Tebal selubung (3 tingkat) | **Lebar jalur** kontinu (`2,6 + 0,36 × kapasitas`, 4,5–14) + jumlah lajur bus: 1 (< 14), 2 (14–23), 3 (≥ 24) |
 | Volume | Lebar inti fluida | Inti bus yang menyala, lebar ∝ utilisasi |
@@ -339,11 +352,11 @@ Alasan memakai `die` sebagai saklar: `pipe-credit` sudah memakai motif `circuit`
 | Katup | Roda katup | **Clock gate** dengan persentase |
 | Sedang dipasang | Selubung putus-putus | Tembaga putus-putus + garis hijau berjalan |
 | Bypass | Loop gelap | Jumper tembaga |
-| Kopling | Kuningan | Bond pad emas |
+| Kopling | Kuningan | Pad emas |
 
 Tekanan balik, overclock, percikan, sayat, dan hit area sama dengan pipa.
 
-### 12.3 Tambahan skin (milik platform)
+**Skin blok papan (milik platform).** Semua blok menerima `tag` opsional yang mengganti label kecil yang tercetak (mis. `DDR5` → `REDIS`, `MAC 5×4` → `RISK ML`, `L2 · 4 CORE` → `LEDGER · 4 POD`, `TX/RX` → `REQ/RES`, `120 Hz` → `GMV · LIVE`). Skin generik (gedung bank `regulator`, menara `office`, dan lain-lain) juga boleh dipakai di papan.
 
 | Peran | Kunci | Wujud dan sinyal |
 | --- | --- | --- |
@@ -357,60 +370,150 @@ Tekanan balik, overclock, percikan, sayat, dan hit area sama dengan pipa.
 | Penyangga | `sram` | Empat bank SRAM terisi dari bawah ∝ isi |
 | Relay | `noc` | Crossbar 4×4, titik silang menyala ∝ beban, bar beban (kuning/merah), mekar termal |
 | Relay | `decap` | Petak kapasitor MLCC dengan kilau muatan |
+| Sumber | `mobile` | Tiga ponsel; layar menyala ∝ produksi dengan tanda centang, garis glitch bila kotor (baru, rev 5) |
+| Relay | `bus` | Message bus: empat partisi sebagai lajur, pesan berbaris ∝ beban, bar beban (baru, rev 5) |
 | Tujuan | `display` | Monitor: piksel menyala ∝ pasokan, berkedip + garis glitch bila kotor, label 120 Hz |
 | Tujuan | `netport` | Panel QSFP 100G: LED link hijau/kuning per port, serat optik |
 | Tujuan | `storage` | Tiga NVMe M.2 dengan LED aktivitas + lampu baris |
 | Tujuan | `bench` | Papan skor MLPerf: batang naik ∝ pasokan, skor berwarna |
 
-Semua workload memakai pendar hangat, cincin merah bernapas saat kurang, dan **gelembung isu yang sama** (kurang pasokan, terlalu lambat, kurang bersih, bintang terkunci). Gelembung termometer/api di blok chip datang dari keadaan node seperti biasa. Kunci yang tidak dikenal tetap jatuh ke skin peran.
+Semua titik akhir memakai pendar hangat, cincin merah bernapas saat kurang, dan **gelembung isu yang sama**. Kunci yang tidak dikenal tetap jatuh ke skin peran.
 
-### 12.4 Pemetaan metrik (`pipe-chip`)
+**Contoh `pipe-integrasi` — pemetaan metrik.**
+
+| Engine | Bahasa integrasi | Contoh |
+| --- | --- | --- |
+| Aliran | Permintaan bayar → transaksi sah (dikonversi auth & anti-fraud) | slot 0 teal, slot 2 ungu |
+| Volume | Throughput | `vocab.unit: 'TPS'`, `scale: 150` |
+| Kecepatan | Kecepatan respons (kebalikan latensi) | Bank A ≥ 0,85; dashboard ≥ 0,95, lalu ≥ 1,05 |
+| Kemurnian | Keabsahan: bebas bot, card testing, duplikat | Bank A dan database ≥ 90% |
+| Kapasitas | Kapasitas koneksi/layanan | Auth 32, ledger 20 |
+| Penyangga | Ruang tunggu virtual, cache Redis | |
+| Anggaran | Anggaran cloud (jt) | 1.100 jt; koneksi baru 40 jt; autoscale 3 jt/langkah |
+| Overclock | Autoscale | Panas naik, kepanasan di 100 |
+| Bend | Jalur pintas | +kecepatan, −keabsahan |
+| Layanan | Pembayaran sukses | Jarum `%`, hijau ≥ 85% |
+| Jam | 23.28 → 03.28, flash sale dibuka 00.00 | `clock: { format: 'time', start: 1408, per: 2 }` |
+
+Cakrawala menandai pembukaan 00.00, card testing, insiden, GMV live, QRIS, dan reda. **Krisis 01.00: pool koneksi database ledger habis** (efek `heat` +60 dan `capacity` ledger → 10). Opsi: *Utamakan pencatatan* (`valve ledger → bnk1 0.3`), *Settlement lewat message bus* (`connect bus → bnk1`, −40 jt), *Autoscale ledger ×1* (efek `capacity` 20 + `overclock ledger 1`; harus dilepas sebelum kepanasan). Kalibrasi headless (120 langkah): tanpa tindakan, rata-rata sukses ≈ 0,77 ("dengan antrean dan refund"); rate limiter di kanal aplikasi + autoscale auth sesaat + prioritas ≈ 0,83; autoscale ledger tanpa dilepas ≈ 0,66.
+
+**Tambahan kontrak.**
+
+- `motif: 'board'`, atau `motif: 'circuit'` bersama `board`/`die` (alias lama, tetap diterima). `pipe-credit` memakai `circuit` tanpa keduanya, jadi tetap mendapat halaman lama.
+- `board?: { name, process? | tag?, rev?, rails?: [atas, bawah] }` — hanya data silkscreen.
+- `node.tag?` — label kecil yang tercetak di blok.
+- Kunci skin papan: `serdes`, `sensor`, `dramctl`, `pll`, `pmic`, `cpu`, `npu`, `sram`, `noc`, `decap`, `mobile`, `bus`, `display`, `netport`, `storage`, `bench`.
+
+### 12.2 Skematik sirkuit chip (`motif: 'schematic'`)
+
+**Konsep.** Dunia digambar seperti alat EDA: simbol skematik berpin di atas kanvas tata letak IC, net Manhattan, dan gelombang logika. Register meja hangat-gelap tetap dijaga: tinta krem di atas pelat gelap yang terangkat, pendar, gelembung isu, pelat nama, dan kartu yang sama.
+
+**Tanah: kanvas tata letak IC** (`SchematicGround`).
+
+- Substrat gelap hangat dan grid penempatan bertitik (16 unit).
+- Kolom inti berisi **baris sel standar** (baris berselang, rel M1 biru, gerbang poly merah, kontak) dengan batas region putus-putus. Kolom I/O (pertama dan terakhir) berisi pola bond pad.
+- Strap daya vertikal berselang VDD/VSS (emas/biru samar), ring VDD di atas dan VSS di bawah.
+- **Spine clock** ungu putus-putus yang selalu lewat di antara dua baris, dengan cabang ke tiap kolom inti.
+- Label blok bergaya silkscreen dari `zones` dan **blok judul lembar** di kanan bawah dari `design` (nama, proses, revisi, corner timing, nomor lembar).
+- Palet lapisan EDA yang diredam: poly merah, M1 biru, strap emas/biru, clock ungu, via persegi.
+
+**Pustaka simbol (milik platform; konten memilih kunci skin).** Simbol digambar 1,25× dengan stub pin yang selalu berakhir di port (±44), jadi gestur tarik kabel dan sayat tetap sama.
+
+| Kunci | Simbol | Pin |
+| --- | --- | --- |
+| `and`, `nand`, `or`, `nor`, `xor` | Gerbang bentuk khas: D, perisai, kurva ganda XOR, gelembung inversi | A, B → Y |
+| `not`, `buf` | Segitiga, gelembung pada NOT | A → Y |
+| `dff` | Flip-flop D: kotak, segitiga clock, QN bergelembung | D, CLK → Q |
+| `register` | Bank DFF bertumpuk, garis miring bus | D[31:0], CLK → Q |
+| `mux` | Trapesium dengan pin pilih di bawah | 0, 1, S → Y |
+| `alu`, `adder` | Chevron bertakik (`ALU` / `Σ`) | A, B → Y (bus) |
+| `comparator` | Segitiga + / − | +, − → Y |
+| `sram_macro` | Makro dengan larik bit-cell 8×6 yang terisi dari bawah ∝ isi | D → Q |
+| `clockgen` | PLL: kristal referensi, gelombang VCO, LED LOCK, keluaran kotak | REF → CLK |
+| `ldo` | Regulator: VIN/VOUT, simbol ground, riak ∝ kemurnian rendah | VIN → VOUT |
+| `pad_in`, `pin_in` | Bond pad + dioda ESD + buffer input, atau bendera pin | → Y |
+| `pad_out`, `pin_out` | (tujuan) Driver + bond pad, atau bendera pin, + **jendela probe gelombang** | A → probe |
+
+Keadaan dibaca dari simbol itu sendiri:
+
+- **Keluaran tinggi/rendah:** stub keluaran bergantian menyala (warna aliran, nilai `1`) dan redup (`0`), dengan ritme ∝ kerja. Sel mati menampilkan `0` tetap.
+- **Metastabil:** bila kemurnian di dalam sel < 0,66, stub berkedip kuning dan nilai pin menjadi **`X` merah**, seperti di simulator logika.
+- **Kepanasan:** mekar termal di bawah simbol, tinta memerah, pelat merah tua.
+- **Pin:** setiap net masuk mendarat di pinnya sendiri (net clock di pin CLK). Pin input yang tidak tersambung berakhir dengan cincin terbuka.
+- **Probe di pin keluaran:** gelombang yang sampai. Bagian yang valid menyala ∝ pasokan; ada glitch kuning bila kotor, tepi miring bila telat, dan status `OK` / `TELAT` / `GLITCH` / `LEMAH` / `KOSONG`.
+
+**Pengodean net** (`NetShape`, `routeNets`, `drawPulses`).
+
+| Besaran | Net skematik |
+| --- | --- |
+| Rute | Manhattan ketat (horizontal–vertikal). Trek vertikal di koridor antarkolom dirapatkan ke grid 8 dan diurutkan agar tidak bersilangan (net naik dulu: sumber lebih rendah berbelok belakangan; lalu net turun). Lompatan jauh dan net balik lewat kanal atas/bawah, tidak memotong baris |
+| Cabang | **Titik sambung** di tempat net bercabang (fan-out) atau bergabung di satu pin (fan-in). Persilangan tanpa titik berarti tidak tersambung |
+| Ganti lapisan | **Via persegi** di setiap tikungan (horizontal ↔ vertikal) |
+| Kapasitas | Lebar kawat (drive/fan-out) + **garis miring bus** dengan lebarnya di net data: 1 (< 8), 8, 16, 32, 64 bit |
+| Jenis aliran | Warna lapisan per `flows[].kind`: data (slot 0 teal), clock (slot 2 ungu, kawat 1-bit tipis), daya (slot 3 merah muda, strap tebal berstipel) |
+| Volume | Inti kawat yang menyala, lebar ∝ utilisasi; kepadatan bit `1` di pulsa |
+| Kecepatan | **Jarak antarpulsa** ∝ kecepatan (clock sama, propagasi lebih cepat → gelombang lebih panjang) + **label slack**. Di net ke pin keluaran: `(kecepatan tiba − kebutuhan) × timing.scale` ps, hijau `+12 ps` atau merah `−8 ps`. Di net dalam: tunda propagasi `lag ÷ kecepatan × timing.step` ps, redup |
+| Kemurnian | **Lonjakan glitch** di sisi kawat (kuning bila parah), pulsa runt dengan **ringing** di kanvas, overshoot di tepi naik saat marginal |
+| Panas | Pendar termal oranye, inti memijar; kilau merah saat kepanasan |
+| Katup | Gerbang enable (`EN 30%`) |
+| Bypass | Loop persegi di atas simbol yang dilompati, dengan titik sambung di kedua ujung |
+| Daya | Tanpa pulsa logika; paket arus pendek bergerak di strap |
+
+Tekanan balik, overclock, percikan, sayat, bangun, dan hit area sama dengan pipa.
+
+**Contoh `pipe-chip` — pemetaan metrik.**
 
 | Engine | Bahasa chip | Contoh |
 | --- | --- | --- |
-| Aliran | Data mentah → hasil komputasi (dua `flows`, dikonversi CPU & NPU) | slot 0 teal, slot 2 ungu |
-| Volume | Bandwidth | `vocab.unit: 'GB/s'`, `scale: 8` (16 → 128 GB/s) |
-| Kecepatan | **Timing** (slack): jarak ÷ waktu tempuh | Layar ≥ 0,95 lalu ≥ 1,10 setelah STA |
-| Kemurnian | **Integritas sinyal** | Port jaringan ≥ 92%, NVMe ≥ 93% |
-| Anggaran | Anggaran daya (mW) | 1.100 mW; bus baru 40 mW; boost 3 mW/langkah |
-| Overclock | Boost clock (DVFS) | Panas naik kuadrat, kepanasan di 100 °C |
-| Bend | Lewati tahap pipeline | +timing, −integritas |
-| Proses | Blok olah (CDR/PLL +60%, LDO +45%) | `gain`, `hold` |
-| Layanan | Workload terlayani | Jarum: **clock tercapai** `1,0 + 2,4 × layanan` GHz; hijau ≥ 2,92 GHz |
-| Jam | 16.00 → 24.00 (tapeout) | `clock: { format: 'time', start: 960, per: 4 }` |
+| Aliran | Data, clock, daya (`kind`) | Pad DIN, PLL, LDO always-on |
+| Volume | Drive/arus | `vocab.unit: 'mA'`, `scale: 4` |
+| Kecepatan | Timing: slack dan propagasi | DOUT ≥ 0,82, lalu ≥ 1,10 setelah STA |
+| Kemurnian | Integritas sinyal | DOUT ≥ 86%, IRQ ≥ 75%, clock ≥ 86% lalu ≥ 90% |
+| Kapasitas | Fan-out/drive dan lebar bus | Bus DIN 16 bit, ALU 32 bit |
+| Proses | Register (retiming membersihkan sinyal) | `gain` 0,5 dan 0,45, `hold` 1 |
+| Penyangga | Makro SRAM | `capacity` 8 = aliran masuk, jadi isinya stabil sekitar 17% (bit-cell sebagian menyala) |
+| Anggaran | Anggaran daya (mW) | 1.000 mW; net baru 40 mW; upsize 3 mW/langkah |
+| Overclock | Upsize driver | Panas naik, kepanasan di 100 |
+| Bend | Rute forwarding melompati register | +timing, −integritas |
+| Layanan | Pin lolos | |
+| Jarum | **Fmax tercapai** = `1,72 × kecepatan rata-rata` GHz | Hijau ≥ 1,50 GHz |
+| Jam | 14.00 → 22.00 (ECO freeze) | `clock: { format: 'time', start: 840, per: 4 }` |
 
-Cakrawala menandai MLPerf, crosstalk, STA, retraining, dan freeze. Kalibrasi (headless, 120 langkah): tanpa tindakan rata-rata layanan ≈ 0,77 ("dengan waiver"); "boost lalu lepas sebelum 100 °C" + katup NPU → NVMe + bypass NoC saat STA ≈ 0,81 (tutup timing); boost tanpa dilepas ≈ 0,66 (kepanasan).
+Cakrawala menandai crosstalk, jitter, timing (krisis), CTS, re-lock, dan freeze. Kalibrasi headless (120 langkah): tanpa tindakan ≈ 0,78 ("dengan waiver timing"); register pipeline ≈ 0,83; ditambah register di jalur komparator sejak awal ≈ 0,88; upsize tanpa diturunkan ≈ 0,76 (net kepanasan); forwarding ≈ 0,72 (glitch di DOUT).
 
-### 12.5 Krisis: hotspot termal di klaster inti
+**Krisis 17.04: pelanggaran setup time di jalur kritis.** Dibangun dari kata kerja modul dan kosakata skrip, tanpa kode baru:
 
-Dibangun hanya dari kata kerja modul dan kosakata skrip, tanpa kode baru:
+- **Efek saat krisis:** `need dout speed → 1,10` dan `pipeBetween alu → rout { lag: 4, heat: 55 }` (net kritis lebih panjang dan sudah hangat).
+- **Sisipkan register pipeline** (bangun): `build transformer onPipe: 'crit'` (−110 mW, kalibrasi 2 langkah) + efek `need dout speed → 0,80`. Tiap tahap kembali lolos setup; latensi bertambah satu siklus.
+- **Upsize driver ×1** (dorong): `overclock alu → rout 1`. Timing naik seketika, tetapi net yang sudah hangat terus memanas dan harus diturunkan sebelum 100.
+- **Belokkan lewat forwarding** (rute ulang): `bend alu → rout 0.5`. Separuh data melompati register keluaran: lebih cepat, tanpa retiming, glitch lolos ke DOUT.
+- Net kritis diberi `id: 'crit'` di paket agar opsi bisa menunjuk pipanya.
 
-- **Efek saat krisis:** `heat` +60 pada `cpu`, `capacity` `cpu` → 10 (governor memotong clock).
-- **Utamakan layar:** `valve cpu → net 0.3`. Layar aman, port jaringan menunggu sampai katup dibuka lagi.
-- **Rutekan NPU ke layar:** `connect npu → disp` (−40 mW). Layar dapat jalur kedua, benchmark berbagi NPU.
-- **Lewati governor, boost ×1:** efek `capacity cpu → 20` + `overclock cpu 1`. Semua terlayani selama panas < 100 °C; pemain harus melepas boost sendiri (pendar termal adalah jamnya).
-- Pukul 20.08 skrip mengembalikan kapasitas (`capacity cpu → 20`): governor melepas clock.
+**Tambahan kontrak.**
 
-### 12.6 Tambahan kontrak
-
-- `die?: { name, process?, rev? }` — hanya data silkscreen. Bersama `motif: 'circuit'` mengaktifkan die, jalur tembaga, pulsa sinyal, dan bond pad. Tanpa `die`, motif `circuit` tetap tampil seperti sebelumnya.
-- `zones` dipakai sebagai label silkscreen macro (`U1…`) dan papan (`J…`).
-- `coach?` disarankan untuk menjelaskan kosakata jalur (lebar, pulsa, derau, pendar).
-- `vocab.roles?` menamai peran di inspektur (mis. "Blok olah", "Workload").
-- Kunci skin baru: `serdes`, `sensor`, `dramctl`, `pll`, `pmic`, `cpu`, `npu`, `sram`, `noc`, `decap`, `display`, `netport`, `storage`, `bench`.
+- `motif: 'schematic'`.
+- `flows[].kind?: 'data' | 'clock' | 'power'` — cara net digambar (bus, kawat clock 1-bit, strap). Bawaan `data`.
+- `design?: { name, process?, rev?, corner?, sheet? }` — blok judul lembar.
+- `timing?: { unit = 'ps', scale = 100, step = 20 }` — skala label slack dan tunda.
+- `pipes[].id?` — nama pipa yang dirujuk opsi krisis (`onPipe`).
+- `node.tag?` — label pin atau probe (mis. `'DOUT[31:0]'`).
+- Kunci skin simbol: lihat tabel di atas. Urutan baris di kolom sumber mengikuti id bila tidak ada petunjuk lain; contoh memberi LDO id `aon` (always-on) agar strap daya berjalan di kanal atas tanpa memotong net lain.
 
 ## 13. Peta kode
 
 | File | Isi |
 | --- | --- |
 | `modules/pipe/engine.js` | `setupPipe`, `tick`, `applyPipe` (termasuk `crisis`), `runEffect` (kosakata skrip), `seriesOf` (butuh vs sampai), `nightOfPipe`, `canConnect`, `canBend`, `shockOf`, `emits`, `objectivesOf`, `summarizePipe`, `outputOf` |
-| `modules/pipe/layout.js` | `layoutPlant` (kolom berlapis stabil), `routePipes` (ortogonal, bundel, rel balik, bypass), uji tabrak dan sayat |
-| `modules/pipe/Skins.jsx` | Pustaka skin diorama (mesin, gudang, distrik), primitif `Box`/`Cyl`, palet siang–malam; blok chip (`ChipSkin`, `ChipWorkload`, `Thermal`, `Leds`) |
-| `modules/pipe/Ground.jsx` | `Ground` memilih: `YardGround` (halaman kolom, jalan servis + lampu + lalu lintas, air, pepohonan, motif) atau `DieGround` (circuit + `die`: die, seal ring, bond pad, macro, silkscreen, via, rel VDD/VSS) |
-| `modules/pipe/Parts.jsx` | `NodeShape` (skin + kopling/bond pad + pelat + gelembung), `PipeShape` (penyangga, selubung, inti, percikan, katup), `TraceShape` (jalur tembaga: lebar, lajur, via, derau, pendar termal, clock gate), `NeedWindow` |
-| `modules/pipe/Plant.jsx` | Komposisi dalam cangkang live (`kit/Shell.jsx`): jarum, misi, kanvas partikel (butir, atau pulsa sinyal `signal()` untuk die), gestur, juice, inspektur di atas pabrik, krisis, cakrawala via `project()` |
-| `modules/pipe/plant.css` | Gerak khusus pabrik (sinar pemindai, riak, getar derau `pl-jitter`, pendar termal `pl-thermal`) |
-| `content/pipe/chip.js` | Paket contoh `pipe-chip` (desain chip) |
+| `modules/pipe/layout.js` | `layoutPlant` (kolom berlapis stabil), `routePipes` (ortogonal ber-chamfer, bundel, rel balik, bypass), `routeNets` (Manhattan untuk skematik: pin per input, trek di grid, kanal atas/bawah, titik sambung, bypass persegi), uji tabrak dan sayat |
+| `modules/pipe/Skins.jsx` | Pustaka skin diorama (mesin, gudang, distrik), primitif `Box`/`Cyl`, palet siang–malam `palette()` (juga dipakai modul lain); blok papan (`BoardSkin`, `BoardWorkload`, `Thermal`, `Leds`, termasuk `mobile` dan `bus`); meneruskan kunci simbol ke `Symbols.jsx` |
+| `modules/pipe/Symbols.jsx` | Pustaka simbol skematik `SymbolSkin`, `PINS` (pin input per simbol untuk router), `SYMBOL_FOOT`; gerbang, DFF/register, MUX, ALU/adder, komparator, makro SRAM, PLL, LDO, pad/pin I/O, probe gelombang |
+| `modules/pipe/Schematic.jsx` | `SchematicGround` (kanvas tata letak IC), `NetShape` (net: lapisan, via, bus, slack, glitch, pendar), `NetDots`, `drawPulses` (pulsa gelombang kotak di kanvas), `timingOf`, `busBits` |
+| `modules/pipe/Ground.jsx` | `lookOf(pack)` → `plant` / `board` / `schematic`; `Ground` memilih `YardGround` (halaman kolom, jalan servis + lampu + lalu lintas, air, pepohonan, motif) atau `BoardGround` (papan integrasi: pelat, seal ring, pad, area blok, silkscreen, via, dua rel) |
+| `modules/pipe/Parts.jsx` | `NodeShape` (skin + kopling, pad emas, atau terminal pin menurut `look` + pelat + gelembung), `PipeShape` (penyangga, selubung, inti, percikan, katup), `TraceShape` (jalur papan: lebar, lajur, via, derau, pendar termal, clock gate), `NeedWindow` |
+| `modules/pipe/Plant.jsx` | Komposisi dalam cangkang live (`kit/Shell.jsx`): jarum, misi, dunia menurut `lookOf` (pipa/jalur/net, tanah, partikel butir / `signal()` / `drawPulses()`), gestur, juice, inspektur di atas pabrik, krisis, cakrawala via `project()` |
+| `modules/pipe/plant.css` | Gerak khusus pabrik (sinar pemindai, riak, getar derau `pl-jitter`, pendar termal `pl-thermal`, keluaran tinggi/rendah `pl-hi`/`pl-lo`, gulir probe `pl-wave`) |
+| `content/pipe/integrasi.js` | Paket contoh `pipe-integrasi` (papan integrasi: arsitektur pembayaran 11.11) |
+| `content/pipe/chip.js` | Paket contoh `pipe-chip` (skematik: timing closure datapath RISC-V) |
 
 ## 14. Batasan
 
@@ -419,5 +522,6 @@ Dibangun hanya dari kata kerja modul dan kosakata skrip, tanpa kode baru:
 - Tata letak dirancang untuk sekitar 5 kolom × 4 baris. Graf yang lebih besar butuh node "manifold" yang bisa dibuka (belum ada).
 - Di ponsel, pabrik digeser horizontal dan belum bisa di-zoom.
 - Skin digambar SVG tangan dalam satu gaya. Menambah domain baru berarti menambah skin di platform, bukan di konten.
-- Varian die: lebar jalur belum mengikuti aturan desain nyata, dan pin/bond pad tidak dipetakan ke jalur tertentu (dekoratif). Workload diletakkan di papan di luar die karena kolom terakhir selalu berisi tujuan.
+- Papan integrasi: lebar jalur dan pad bersifat dekoratif, bukan aturan desain. Titik akhir selalu di papan di luar pelat karena kolom terakhir selalu berisi tujuan.
+- Skematik: nilai `1`/`0` di pin adalah ritme aktivitas, bukan simulasi bit; slack adalah terjemahan kecepatan engine, bukan STA sungguhan. Menyisipkan sel di jalur menambah kolom, sehingga sebagian net menjadi lompatan jauh lewat kanal atas/bawah dan bisa panjang. Pada graf padat persilangan masih mungkin, dan label tunda di setiap net bisa ramai.
 - Ramalan cakrawala menjalankan ulang engine sampai akhir setiap langkah (±5–10 ms untuk 120 langkah). Untuk graf besar perlu sampling lebih jarang atau worker.

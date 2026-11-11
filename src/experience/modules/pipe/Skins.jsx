@@ -11,6 +11,7 @@
 // Unknown keys fall back to a skin for the node's role.
 
 import { memo, useMemo } from 'react';
+import { SymbolSkin, SYMBOLS, SYMBOL_FOOT } from './Symbols';
 
 /* ── colour helpers ──────────────────────────────────────────────────── */
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -162,7 +163,7 @@ export const FOOT = {
   regulator: [-40, -60, 116, 38],
   office: [-40, -70, 116, 36],
   town: [-40, -60, 128, 46],
-  // chip blocks (motif `circuit` with a die)
+  // board blocks (integration-board motif: `board`, or `circuit` with a die)
   serdes: [-66, -46, 34, 30],
   sensor: [-60, -50, 40, 30],
   dramctl: [-68, -48, 38, 30],
@@ -177,17 +178,22 @@ export const FOOT = {
   netport: [-40, -50, 124, 34],
   storage: [-40, -54, 120, 34],
   bench: [-40, -62, 120, 36],
+  mobile: [-62, -48, 40, 28],
+  bus: [-46, -40, 44, 30],
+  // schematic symbols (motif `schematic`)
+  ...SYMBOL_FOOT,
 };
 export const SKIN_FALLBACK = { source: 'intake', relay: 'junction', buffer: 'tank', transformer: 'processor', sink: 'town' };
 export const skinOf = (n) => (FOOT[n.skin] ? n.skin : SKIN_FALLBACK[n.role] ?? 'junction');
 
 /* ── the skins ─────────────────────────────────────────────────────────── */
 
-export const Skin = memo(function Skin({ skin, n, night, util = 0, level = null, frac = 1, color = '#8fb3ff', color2, dirty, short, hot, off, busy, bypassed, sun = 1, heat = 0 }) {
+export const Skin = memo(function Skin({ skin, n, night, util = 0, level = null, frac = 1, color = '#8fb3ff', color2, dirty, short, slow, hot, off, busy, bypassed, sun = 1, heat = 0, pins }) {
   const c = palette(night);
   const seed = seedOf(n.id);
   const lit = off ? 0 : frac;
-  if (CHIP_SKINS.has(skin)) return <ChipSkin skin={skin} n={n} c={c} night={night} util={off ? 0 : util} level={level} lit={lit} color={color} color2={color2 ?? color} dirty={dirty} short={short} hot={hot} off={off} bypassed={bypassed} heat={heat} />;
+  if (SYMBOLS.has(skin)) return <SymbolSkin skin={skin} n={n} night={night} util={off ? 0 : util} level={level} lit={lit} color={color} dirty={dirty} short={short} slow={slow} hot={hot} off={off} bypassed={bypassed} heat={heat} pins={pins} />;
+  if (BOARD_SKINS.has(skin)) return <BoardSkin skin={skin} n={n} c={c} night={night} util={off ? 0 : util} level={level} lit={lit} color={color} color2={color2 ?? color} dirty={dirty} short={short} hot={hot} off={off} bypassed={bypassed} heat={heat} />;
   switch (skin) {
     case 'coal':
       return (
@@ -518,13 +524,14 @@ export const Skin = memo(function Skin({ skin, n, night, util = 0, level = null,
   }
 });
 
-/* ── chip blocks: macros standing on the die, same 3/4 model-railway style ─
-   Same signals as the plant: util → activity LEDs/tiles, level → SRAM rows
-   filled, lit → workloads light up, heat → thermal bloom, dirty → glitch. */
+/* ── board blocks: macros standing on the integration board, 3/4 style ──
+   Same signals as the plant: util → activity LEDs/tiles, level → rows
+   filled, lit → endpoints light up, heat → thermal bloom, dirty → glitch.
+   A node may carry a short `tag` that replaces the block's printed label. */
 
-const CHIP_SKINS = new Set(['serdes', 'sensor', 'dramctl', 'pll', 'sram', 'noc', 'cpu', 'npu', 'pmic', 'decap', 'display', 'netport', 'storage', 'bench']);
+const BOARD_SKINS = new Set(['serdes', 'sensor', 'dramctl', 'pll', 'sram', 'noc', 'cpu', 'npu', 'pmic', 'decap', 'display', 'netport', 'storage', 'bench', 'mobile', 'bus']);
 
-function chipPal(night) {
+function boardPal(night) {
   return {
     body: mix('#5b4d40', '#2a2c33', night),
     top: mix('#7f6f5d', '#3d4048', night),
@@ -557,8 +564,8 @@ function Leds({ x, y, n, share, color, dark, dx = 6, r = 1.6, blink = true, seed
   );
 }
 
-function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, short, hot, off, bypassed, heat }) {
-  const k = chipPal(night);
+function BoardSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, short, hot, off, bypassed, heat }) {
+  const k = boardPal(night);
   const act = util > 0.03;
   switch (skin) {
     case 'serdes': {
@@ -579,8 +586,8 @@ function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, s
             <rect key={i} x={-26 + i * 12} y={6} width="9" height="9" rx="1.5" fill={k.cell} stroke={k.copper} strokeWidth="0.8" />
           ))}
           <Leds x={-22} y={10.5} n={4} dx={12} share={util} color={color} dark={k.cell} />
-          <text x="13" y="-6" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.55)">TX</text>
-          <text x="13" y="2" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.55)">RX</text>
+          <text x="13" y="-6" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.55)">{n.tag ? n.tag.split('/')[0] : 'TX'}</text>
+          <text x="13" y="2" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.55)">{n.tag ? n.tag.split('/')[1] ?? '' : 'RX'}</text>
         </g>
       );
     }
@@ -616,7 +623,7 @@ function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, s
           ))}
           <Box x={-24} y={-28} w={50} h={46} d={12} c={c} fill={k.body} roof={k.top} />
           <rect x="-20" y="-24" width="42" height="14" rx="2" fill={k.cell} />
-          <text x="-16" y="-14" className="mod-mono" fontSize="8" fill={off ? c.steel : color} opacity={0.5 + util * 0.5}>DDR5</text>
+          <text x="-16" y="-14" className="mod-mono" fontSize="8" fill={off ? c.steel : color} opacity={0.5 + util * 0.5}>{n.tag ?? 'DDR5'}</text>
           <Leds x={-17} y={0} n={8} dx={5.2} share={util} color={color} dark={k.cell} r={1.5} />
           <Leds x={-17} y={9} n={8} dx={5.2} share={util * 0.8} color={color} dark={k.cell} r={1.5} seed={3} />
         </g>
@@ -631,7 +638,7 @@ function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, s
           <path d="M0,-7 q3,-7 6,0 t6,0 t6,0" stroke={off ? c.steel : color} strokeWidth="1.6" fill="none" className={act ? 'wm-blink' : undefined} style={{ animationDuration: `${Math.max(0.5, 1.6 - util)}s` }} />
           <Cyl x={4} y={-36} w={14} h={8} c={c} fill={k.silver} top={mix('#e8e2d4', '#8c929c', night)} />
           <circle cx="16" cy="14" r="2.2" fill={off ? c.dark : '#62ffb6'} className={act ? 'wm-blink' : undefined} />
-          <text x="-32" y="17" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.55)">LOCK</text>
+          <text x="-32" y="17" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.55)">{n.tag ?? 'LOCK'}</text>
         </g>
       );
     }
@@ -693,7 +700,7 @@ function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, s
             <Box key={i} x={x} y={y} w={30} h={24} d={10} c={c} fill={k.body} roof={roofHot} win={{ rows: 3, cols: 5 }} lit={util} winColor={i % 2 ? color2 : LIGHT} flick={hot} />
           ))}
           <rect x="-36" y="18" width="64" height="6" rx="1.5" fill={k.copper} opacity="0.55" />
-          <text x="-32" y="23" className="mod-mono" fontSize="5.5" fill={k.cell}>L2 · 4 CORE</text>
+          <text x="-32" y="23" className="mod-mono" fontSize="5.5" fill={k.cell}>{n.tag ?? 'L2 · 4 CORE'}</text>
           <circle cx="-44" cy="0" r="2.4" fill={color} opacity={off ? 0.2 : 0.9} />
           <circle cx="40" cy="0" r="2.4" fill={color2} opacity={off ? 0.2 : 0.9} />
         </g>
@@ -716,7 +723,7 @@ function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, s
               <path d="M-40,-30 L36,24" stroke={color2} strokeOpacity="0.25" strokeWidth="5" />
             </g>
           )}
-          <text x="-38" y="21" className="mod-mono" fontSize="5.5" fill="rgba(237,232,221,0.5)">MAC 5×4</text>
+          <text x="-38" y="21" className="mod-mono" fontSize="5.5" fill="rgba(237,232,221,0.5)">{n.tag ?? 'MAC 5×4'}</text>
           <circle cx="-44" cy="0" r="2.4" fill={color} opacity={off ? 0.2 : 0.9} />
           <circle cx="40" cy="0" r="2.4" fill={color2} opacity={off ? 0.2 : 0.9} />
         </g>
@@ -742,7 +749,7 @@ function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, s
               <rect x={-7 + i * 12} y="16" width="2" height="5" fill={k.silver} />
             </g>
           ))}
-          <text x="0" y="-22" textAnchor="middle" className="mod-mono" fontSize="6" fill="rgba(237,232,221,0.55)">LDO</text>
+          <text x="0" y="-22" textAnchor="middle" className="mod-mono" fontSize="6" fill="rgba(237,232,221,0.55)">{n.tag ?? 'LDO'}</text>
         </g>
       );
     case 'decap':
@@ -763,13 +770,58 @@ function ChipSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, s
           <Leds x={-34} y={22} n={8} dx={8} share={util} color={color} dark={k.cell} r={1.3} blink={false} />
         </g>
       );
+    case 'mobile':
+      // handsets on the board: each screen lights as its share of requests goes out
+      return (
+        <g>
+          {[0, 1, 2].map((i) => {
+            const x = -58 + i * 22;
+            const y = -38 + (i % 2) * 8;
+            const on = !off && util > (i + 0.25) / 3.2;
+            return (
+              <g key={i}>
+                <Box x={x} y={y} w={17} h={34} d={6} c={c} fill={mix('#2c2a2e', '#141419', night)} roof={k.silver} />
+                <rect x={x + 2} y={y + 3} width="13" height="24" rx="1.5" fill={on ? color : k.cell} opacity={on ? 0.35 + util * 0.45 : 1} style={{ transition: 'opacity 0.5s' }} />
+                {on && <path d={`M${x + 4.5},${y + 15} l2.5,2.5 l4,-5`} stroke="#0d0d0c" strokeWidth="1.4" fill="none" className="wm-blink" style={{ animationDelay: `${i * 0.4}s` }} />}
+                {dirty && on && i === 1 && <rect x={x + 2} y={y + 9} width="13" height="2.5" fill="#ffc24b" opacity="0.7" className="wm-flicker" />}
+                <circle cx={x + 8.5} cy={y + 30.5} r="1.2" fill={k.silver} />
+              </g>
+            );
+          })}
+          <Leds x={-56} y={20} n={9} dx={6.5} share={util} color={color} dark={k.cell} r={1.4} />
+          <text x="-56" y="-46" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.55)">
+            {n.tag ?? 'APP'}
+          </text>
+        </g>
+      );
+    case 'bus': {
+      // message bus: partitions as lanes, messages marching along at the bus's pace
+      const u = Math.min(1, util);
+      return (
+        <g opacity={bypassed ? 0.55 : 1}>
+          <Thermal heat={heat} hot={hot} r={50} />
+          <Box x={-40} y={-24} w={70} h={42} d={12} c={c} fill={k.body} roof={k.top} />
+          {[0, 1, 2, 3].map((i) => (
+            <g key={i}>
+              <rect x="-36" y={-20 + i * 8.5} width="62" height="5.5" rx="1" fill={k.cell} />
+              <path d={`M-35,${-17.25 + i * 8.5} H24`} stroke={off ? c.steel : color} strokeWidth="3.4" strokeDasharray={`4 ${3 + i}`} opacity={0.2 + u * 0.65} className={act ? 'wm-march' : undefined} style={{ animationDuration: `${(1.7 - u + i * 0.15).toFixed(2)}s` }} />
+            </g>
+          ))}
+          <rect x="-40" y="22" width="70" height="3" rx="1.5" fill="rgba(237,232,221,0.1)" />
+          <rect x="-40" y="22" width={70 * u} height="3" rx="1.5" fill={util > 0.92 ? '#ff5b1f' : util > 0.84 ? '#ffc24b' : '#ede8dd'} style={{ transition: 'width 0.5s' }} />
+          <text x="-38" y="-30" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.6)">
+            {n.tag ?? 'BUS'}
+          </text>
+        </g>
+      );
+    }
     default:
-      return <ChipWorkload skin={skin} c={c} k={k} night={night} lit={lit} dirty={dirty} short={short} color={color} off={off} />;
+      return <BoardWorkload skin={skin} n={n} c={c} k={k} night={night} lit={lit} dirty={dirty} short={short} color={color} off={off} />;
   }
 }
 
-/** Workloads sit on the board past the die edge: they light up when served. */
-function ChipWorkload({ skin, c, k, night, lit, dirty, short, color, off }) {
+/** Endpoints sit on the board past the edge: they light up when served. */
+function BoardWorkload({ skin, n, c, k, night, lit, dirty, short, color, off }) {
   const glow = lit * (0.12 + 0.55 * night);
   return (
     <g>
@@ -782,7 +834,7 @@ function ChipWorkload({ skin, c, k, night, lit, dirty, short, color, off }) {
           <rect x="-22" y="-48" width="104" height="58" fill={mix('#141a22', '#06080b', night)} />
           <Windows x={-22} y={-48} w={104} h={58} c={c} lit={lit} flick={dirty} color={LIGHT} rows={7} cols={16} />
           {dirty && lit > 0.1 && <rect x="-22" y="-22" width="104" height="3" fill="#f9a8d4" opacity="0.55" className="wm-flicker" />}
-          <text x="78" y="7" textAnchor="end" className="mod-mono" fontSize="6.5" fill={lit > 0.5 ? color : 'rgba(237,232,221,0.35)'}>120 Hz</text>
+          <text x="78" y="7" textAnchor="end" className="mod-mono" fontSize="6.5" fill={lit > 0.5 ? color : 'rgba(237,232,221,0.35)'}>{n.tag ?? '120 Hz'}</text>
         </g>
       )}
       {skin === 'netport' && (
@@ -802,7 +854,7 @@ function ChipWorkload({ skin, c, k, night, lit, dirty, short, color, off }) {
               </g>
             );
           })}
-          <text x="78" y="7" textAnchor="end" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.5)">100G</text>
+          <text x="78" y="7" textAnchor="end" className="mod-mono" fontSize="6.5" fill="rgba(237,232,221,0.5)">{n.tag ?? '100G'}</text>
         </g>
       )}
       {skin === 'storage' && (
@@ -831,7 +883,7 @@ function ChipWorkload({ skin, c, k, night, lit, dirty, short, color, off }) {
             return <rect key={i} x={-20 + i * 16} y={2 - h} width="10" height={h} fill={dirty && i % 2 ? '#ffc24b' : LIGHT} opacity={0.35 + night * 0.5} className={dirty && i % 3 === 0 ? 'wm-flicker' : undefined} style={{ transition: 'height 0.6s, y 0.6s' }} />;
           })}
           <line x1="-24" y1="2" x2="78" y2="2" stroke={short ? '#ff5b1f' : c.steel} strokeWidth="1" />
-          <text x="-22" y="-44" className="mod-mono" fontSize="7" fill="rgba(237,232,221,0.6)">MLPerf</text>
+          <text x="-22" y="-44" className="mod-mono" fontSize="7" fill="rgba(237,232,221,0.6)">{n.tag ?? 'MLPerf'}</text>
           <text x="76" y="-44" textAnchor="end" className="mod-mono" fontSize="8" fill={lit > 0.85 ? '#62ffb6' : lit > 0.5 ? '#ffc24b' : '#ff5b1f'}>
             {Math.round(lit * 100)}
           </text>

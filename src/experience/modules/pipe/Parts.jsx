@@ -93,7 +93,7 @@ function statOf(n, sig, vocab, t) {
   return [`${fmtU(n.got.vol, vocab)} / ${fmtU(n.need?.rate, vocab)} ${u}`, sig.frac < 0.5 ? 'bad' : sig.frac < 0.85 || sig.dirty || sig.slow ? 'warn' : 'good'];
 }
 
-export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow2, vocab, t, selected, hovered, drop, dim, onDown, onEnter, onLeave, onPortDown, portGlow, ghost, chip }) {
+export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow2, vocab, t, selected, hovered, drop, dim, onDown, onEnter, onLeave, onPortDown, portGlow, ghost, look = 'plant', pins }) {
   const skin = skinOf(n);
   const [x0, y0, x1, y1] = FOOT[skin];
   const off = n.state === 'offline' || n.state === 'depleted';
@@ -104,16 +104,17 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
   const [stat, tone] = statOf(n, sig, vocab, t);
   const r = NODE_R;
   const fcol = flow ?? '#8a94a1';
-  // couplings: brass for the plant, gold bond pads on a die
-  const coupling = chip ? mix('#d8b15a', '#7a6538', night) : mix('#8a7a5a', '#4a4436', night);
+  // couplings: brass for the plant, gold pads on the integration board, pin terminals on a schematic
+  const schem = look === 'schematic';
+  const coupling = look === 'board' ? mix('#d8b15a', '#7a6538', night) : mix('#8a7a5a', '#4a4436', night);
   return (
     <g transform={`translate(${at.x},${at.y})`} opacity={dim ? 0.4 : pending ? 0.62 : 1} style={{ transition: 'transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.25s' }}>
-      <ellipse cx={(x0 + x1) / 2} cy={y1 - 2} rx={(x1 - x0) / 2 + 4} ry="9" fill="rgba(0,0,0,0.28)" />
+      {!schem && <ellipse cx={(x0 + x1) / 2} cy={y1 - 2} rx={(x1 - x0) / 2 + 4} ry="9" fill="rgba(0,0,0,0.28)" />}
       {(selected || hovered || drop) && (
         <rect x={x0 - 10} y={y0 - 10} width={x1 - x0 + 20} height={y1 - y0 + 20} rx="16" fill={selected ? 'rgba(255,255,255,0.05)' : 'none'} stroke={drop ? GOLD : selected ? '#ffffff' : 'rgba(237,232,221,0.4)'} strokeWidth={selected ? 1.6 : 1} strokeDasharray={selected ? undefined : '5 5'} />
       )}
       <g style={{ filter: pending ? 'grayscale(0.7)' : undefined }}>
-        <Skin skin={skin} n={n} night={night} util={sig.util} level={sig.level} frac={sig.frac} color={fcol} color2={flow2} dirty={sig.dirty} short={sig.frac < 0.85} hot={hot || n.heat > 70} off={off} busy={calib || pending} bypassed={sig.bypassed} sun={sig.sun} heat={n.heat} />
+        <Skin skin={skin} n={n} night={night} util={sig.util} level={sig.level} frac={sig.frac} color={fcol} color2={flow2} dirty={sig.dirty} short={sig.frac < 0.85} slow={sig.slow} hot={hot || n.heat > 70} off={off} busy={calib || pending} bypassed={sig.bypassed} sun={sig.sun} heat={n.heat} pins={pins} />
       </g>
       {pending && <rect x={x0 - 4} y={y0 - 4} width={x1 - x0 + 8} height={y1 - y0 + 8} rx="12" fill="none" stroke="#8fb3ff" strokeDasharray="4 4" />}
       {calib && (
@@ -140,20 +141,30 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
       <rect x={x0 - 6} y={y0 - 6} width={x1 - x0 + 12} height={y1 - y0 + 12} fill="transparent" className="pl-hit" onPointerDown={onDown} onPointerEnter={onEnter} onPointerLeave={onLeave} />
       {n.role !== 'sink' && !pending && (
         <g transform={`translate(${r + 6},0)`}>
-          <rect x="-6" y="-7" width="10" height="14" rx="2" fill={coupling} />
-          <circle r={hovered || selected ? 7.5 : 5.5} fill="#141413" stroke={fcol} strokeWidth="2" style={{ transition: 'r 0.15s' }} />
+          {schem ? (
+            <rect x={hovered || selected ? -6 : -4.5} y={hovered || selected ? -6 : -4.5} width={hovered || selected ? 12 : 9} height={hovered || selected ? 12 : 9} fill="#141413" stroke={fcol} strokeWidth="1.8" />
+          ) : (
+            <>
+              <rect x="-6" y="-7" width="10" height="14" rx="2" fill={coupling} />
+              <circle r={hovered || selected ? 7.5 : 5.5} fill="#141413" stroke={fcol} strokeWidth="2" style={{ transition: 'r 0.15s' }} />
+            </>
+          )}
           <circle r="2.2" fill={fcol} />
           <circle r="16" fill="transparent" className="pl-port" onPointerDown={onPortDown}>
             <title>Tarik untuk menyambung</title>
           </circle>
         </g>
       )}
-      {n.role !== 'source' && (
-        <g transform={`translate(${-r - 6},0)`}>
-          <rect x="-4" y="-7" width="10" height="14" rx="2" fill={coupling} />
-          <circle r={portGlow ? 9 : 4.5} fill={portGlow === 'ok' ? GOLD : portGlow === 'bad' ? '#ff5b1f' : '#141413'} stroke={portGlow ? 'none' : 'rgba(237,232,221,0.4)'} strokeWidth="1.4" style={{ transition: 'r 0.15s' }} />
-        </g>
-      )}
+      {n.role !== 'source' &&
+        (schem ? (
+          // a schematic input is the symbol's own pin column: glow it as a whole when it is a valid target
+          portGlow && <rect x={-r - 12} y={y0 + 2} width="12" height={y1 - y0 - 4} rx="3" fill={portGlow === 'ok' ? GOLD : '#ff5b1f'} fillOpacity="0.35" stroke={portGlow === 'ok' ? GOLD : '#ff5b1f'} strokeWidth="1.5" pointerEvents="none" />
+        ) : (
+          <g transform={`translate(${-r - 6},0)`}>
+            <rect x="-4" y="-7" width="10" height="14" rx="2" fill={coupling} />
+            <circle r={portGlow ? 9 : 4.5} fill={portGlow === 'ok' ? GOLD : portGlow === 'bad' ? '#ff5b1f' : '#141413'} stroke={portGlow ? 'none' : 'rgba(237,232,221,0.4)'} strokeWidth="1.4" style={{ transition: 'r 0.15s' }} />
+          </g>
+        ))}
     </g>
   );
 });
@@ -233,7 +244,7 @@ export const PipeShape = memo(function PipeShape({ r, p, color, night, motif, se
 });
 
 /**
- * Copper trace / bus for the `circuit` die motif. Same channels as a pipe:
+ * Copper trace / bus for the integration-board motif. Same channels as a pipe:
  * width = capacity (and lane count), lit core = volume, vias at the bends,
  * jagged noise when purity (signal integrity) drops, thermal glow for heat.
  * Signal pulses (velocity) are drawn on the particle canvas.

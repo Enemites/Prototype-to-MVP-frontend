@@ -2,6 +2,7 @@
 import platform from '../../content/pipe/platform';
 import grid from '../../content/pipe/grid';
 import credit from '../../content/pipe/credit';
+import integrasi from '../../content/pipe/integrasi';
 import chip from '../../content/pipe/chip';
 
 export default {
@@ -20,8 +21,10 @@ export default {
       'Pustaka skin mesin & distrik (pembangkit, gardu, tangki, server, kota…); konten hanya memilih kunci skin',
       'Distrik menyala sebanding pasokan; asap, rotor, level tangki mengikuti state; gelembung masalah',
       'Pipa tiga lapis: selubung = kapasitas, inti = volume, partikel = kecepatan; butir kotor = kemurnian',
-      'Motif circuit + die: die silikon (grid, tuangan tembaga, via, silkscreen zona, rel VDD/VSS); pipa jadi jalur tembaga/bus — lebar = kapasitas, via di tikungan, pulsa sinyal, derau saat integritas turun, pendar termal',
-      'Skin blok chip: SerDes/PHY, sensor, kontroler DRAM, PLL, SRAM, NoC, klaster CPU, NPU, PMIC, decap; workload layar, port jaringan, NVMe, benchmark',
+      'Motif papan integrasi (`board`, alias lama `circuit` + `die`): blok-blok di papan, jalur tembaga/bus — lebar = kapasitas, via di tikungan, pulsa, derau saat kemurnian turun, pendar termal; cocok untuk arsitektur sistem, rantai pasok, jaringan investor, perjalanan pelanggan',
+      'Skin blok papan: SerDes, sensor, memori, PLL, SRAM, NoC, CPU, NPU, PMIC, decap, ponsel, message bus; titik akhir layar, port, penyimpanan, benchmark — label blok bisa diganti lewat `tag`',
+      'Motif skematik (`schematic`): kanvas layout IC (substrat, grid penempatan, baris sel standar, strap daya, spine clock, blok judul); simbol sirkuit berpin (gerbang AND/OR/XOR/NOT, DFF, register, MUX, ALU, komparator, makro SRAM, PLL, LDO, pad & pin I/O dengan probe gelombang)',
+      'Net skematik: routing Manhattan, titik sambung, via persegi, garis miring bus /8 /32, warna per jenis aliran (data/clock/daya), pulsa gelombang kotak, label slack ps, lonjakan glitch saat integritas turun, pendar termal',
       'Jendela kecepatan × kemurnian di setiap Tujuan (kotak = kebutuhan AI, titik = kenyataan)',
       'Gestur: tarik kabel dari port, sayat untuk memutus, tahan untuk overclock, jatuhkan token ke pipa',
       'Bypass bertingkat, katup pembagi, kalibrasi, guncangan, permintaan node (persetujuan)',
@@ -37,8 +40,8 @@ export default {
       'Skrip kebutuhan (kapan kotak bergeser, dengan waktu peringatan)',
       'Kosakata: nama kecepatan/kemurnian/layanan dalam domain itu',
       'Kunci skin tiap node, pemetaan jarum (mis. Hz, GHz), kalimat misi, krisis (aksi + efek)',
-      'Opsional `die` (nama chip, proses, revisi) untuk motif circuit',
+      'Opsional `board` (nama, proses, revisi, label rel) untuk motif papan; `design` (blok judul) dan `timing` (skala slack) untuk motif skematik; `kind` tiap aliran (data/clock/power)',
     ],
-  packs: [platform, grid, credit, chip],
+  packs: [platform, grid, credit, integrasi, chip],
   load: () => import('./Plant').then((m) => ({ default: m.Plant })),
 };

@@ -24,10 +24,12 @@ import { LiveTitle, SunClock, Gauge, Missions, Horizon, Toolbox, Crisis, Coach, 
 import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
 import { setupPipe, tick, applyPipe, canConnect, canBend, shockOf, emits, outPipes, outputOf, summarizePipe, objectivesOf, throughputOf, pipeCapacity, storageOf, seriesOf, nightOfPipe } from './engine';
-import { layoutPlant, routePipes, pointAt, distToRoute, crosses, NODE_R } from './layout';
+import { layoutPlant, routePipes, routeNets, pointAt, distToRoute, crosses, NODE_R } from './layout';
 import { NodeShape, PipeShape, TraceShape, NeedWindow, ClipDefs, flowColor, fmtU, FLOW_SLOTS, FLOW_GLYPH } from './Parts';
 import { SkinDefs } from './Skins';
-import { Ground } from './Ground';
+import { Ground, lookOf } from './Ground';
+import { SchematicGround, NetShape, NetDots, drawPulses, timingOf } from './Schematic';
+import { PINS } from './Symbols';
 import { sfx, haptic } from '../../sound';
 import '../modules.css';
 import './plant.css';
@@ -113,9 +115,13 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   });
   const s = rt.state;
   const night = nightOfPipe(pack, s.t);
-  // circuit motif with a named die: copper traces, signal pulses, die ground
-  const chip = pack.motif === 'circuit' && !!pack.die;
-  const Run = chip ? TraceShape : PipeShape;
+  // the world it is drawn as: plant (yards), integration board (copper traces,
+  // signal pulses) or schematic (symbols, Manhattan nets, logic pulses)
+  const look = lookOf(pack);
+  const board = look === 'board';
+  const schem = look === 'schematic';
+  const Run = board ? TraceShape : schem ? NetShape : PipeShape;
+  const kindOf = useCallback((st, p) => pack.flows?.find((f) => f.id === emits(st, p.from))?.kind ?? 'data', [pack]);
 
   // ── layout (recomputed only when the topology changes) ─────────────────
   const orderRef = useRef({});
@@ -133,7 +139,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topoKey]);
-  const routes = useMemo(() => routePipes(s, L), [topoKey, L]); // eslint-disable-line react-hooks/exhaustive-deps
+  const net = useMemo(() => (schem ? routeNets(s, L, (id) => PINS[s.nodes[id]?.skin] ?? null, (p) => kindOf(s, p) === 'clock') : null), [topoKey, L, schem]); // eslint-disable-line react-hooks/exhaustive-deps
+  const routes = useMemo(() => net?.routes ?? routePipes(s, L), [topoKey, L, net]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pipeColor = useCallback((p) => flowColor(pack, emits(s, p.from)), [pack, s]);
 
@@ -183,7 +190,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
 
   // ── particles: one canvas, fixed spacing, speed = velocity, grit = impurity
   const live = useRef({ s, routes, L, box });
-  live.current = { s, routes, L, box, pipeColor, paused: rt.paused, chip };
+  live.current = { s, routes, L, box, pipeColor, paused: rt.paused, look, kindOf };
   useEffect(() => {
     const cv = canvas.current;
     if (!cv) return undefined;
@@ -192,7 +199,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     let last = performance.now();
     const phase = {};
     const draw = (now) => {
-      const { s: st, routes: R, L: lay, box: bx, pipeColor: pc, paused, chip: die } = live.current;
+      const { s: st, routes: R, L: lay, box: bx, pipeColor: pc, paused, look: lk, kindOf: kd } = live.current;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(bx.w * dpr) || cv.height !== Math.round(bx.h * dpr)) {
         cv.width = Math.round(bx.w * dpr);
@@ -214,10 +221,17 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         const color = pc(p);
         const slot = Math.max(0, FLOW_SLOTS.indexOf(color));
         const speed = 38 * (p.vel ?? 1) * (p.state === 'overheated' ? 0.5 : 1);
-        phase[p.id] = ((phase[p.id] ?? 0) + (paused || reduce ? 0 : speed * dt)) % 26;
         const share = p.bypass ? 1 - p.bypassShare : 1;
         const paths = [[r, share]];
         if (p.bypass && R[`${p.id}:bypass`]) paths.push([R[`${p.id}:bypass`], p.bypassShare]);
+        if (lk === 'schematic') {
+          // square-wave logic pulses; the phase runs on so each pulse keeps its bit
+          phase[p.id] = ((phase[p.id] ?? 0) + (paused || reduce ? 0 : speed * dt)) % 1e6;
+          const kind = kd(st, p);
+          for (const [route, frac] of paths) if (frac > 0) drawPulses(ctx, route, p, { color, kind, k, ox, oy, phase: phase[p.id], frac, reduce, now, salt: p.id.length * 97 + p.id.charCodeAt(p.id.length - 1) });
+          continue;
+        }
+        phase[p.id] = ((phase[p.id] ?? 0) + (paused || reduce ? 0 : speed * dt)) % 26;
         for (const [route, frac] of paths) {
           if (frac <= 0) continue;
           const n = Math.floor(route.len / 26);
@@ -229,7 +243,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
             const x = ox + q.x * k;
             const y = oy + q.y * k;
             const grit = ((i * 40503 + p.id.length * 97) % 1000) / 1000 < 1 - (p.pur ?? 0.8);
-            if (die) {
+            if (lk === 'board') {
               signal(ctx, route, d, x, y, ox, oy, k, color, grit, p, reduce, now, i);
               continue;
             }
@@ -721,7 +735,11 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               >
                 <ClipDefs />
                 <SkinDefs />
-                <Ground W={L.W} H={L.H} layers={L.layers} motif={pack.motif} night={night} pack={pack} seed={pack.seed ?? 7} padX={pad.x} padY={pad.y} />
+                {schem ? (
+                  <SchematicGround W={L.W} H={L.H} layers={L.layers} night={night} pack={pack} padX={pad.x} padY={pad.y} />
+                ) : (
+                  <Ground W={L.W} H={L.H} layers={L.layers} motif={pack.motif} night={night} pack={pack} seed={pack.seed ?? 7} padX={pad.x} padY={pad.y} />
+                )}
                 {/* pipes */}
                 {Object.values(s.pipes).map((p) => {
                   const r = routes[p.id];
@@ -744,11 +762,13 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                         onDown={(e) => startHold(e, { pipe: p.id })}
                         onEnter={() => setHover(p.id)}
                         onLeave={() => setHover(null)}
+                        {...(schem ? { kind: kindOf(s, p), timing: timingOf(s, p, pack) } : null)}
                       />
-                      {p.bypass && routes[`${p.id}:bypass`] && <BypassLoop r={routes[`${p.id}:bypass`]} share={p.bypassShare} color={color} chip={chip} />}
+                      {p.bypass && routes[`${p.id}:bypass`] && <BypassLoop r={routes[`${p.id}:bypass`]} share={p.bypassShare} color={color} look={look} />}
                     </g>
                   );
                 })}
+                {net && <NetDots dots={net.dots.map((d) => ({ ...d, color: s.pipes[d.pid] ? pipeColor(s.pipes[d.pid]) : undefined }))} />}
                 {/* elastic cable while connecting */}
                 {cable && fromPos && (
                   <path
@@ -790,7 +810,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                       onEnter={() => setHover(n.id)}
                       onLeave={() => setHover(null)}
                       onPortDown={onPortDown(n.id)}
-                      chip={chip}
+                      look={look}
+                      pins={net?.used[n.id]}
                     />
                   );
                 })}
@@ -1020,7 +1041,7 @@ function shape(ctx, kind, x, y, r) {
   ctx.fill();
 }
 
-/** Circuit motif: a signal pulse (streak + bright head); impure share = jittering noise. */
+/** Integration-board motif: a signal pulse (streak + bright head); impure share = jittering noise. */
 function signal(ctx, route, d, x, y, ox, oy, k, color, noisy, p, reduce, now, i) {
   const ahead = pointAt(route, d + 1);
   let nx = -(ahead.y - (y - oy) / k);
@@ -1064,10 +1085,10 @@ function signal(ctx, route, d, x, y, ox, oy, k, color, noisy, p, reduce, now, i)
   ctx.lineCap = 'butt';
 }
 
-function BypassLoop({ r, share, color, chip }) {
+function BypassLoop({ r, share, color, look }) {
   return (
     <g pointerEvents="none">
-      <path d={r.d} stroke={chip ? '#7c5130' : '#3a3530'} strokeWidth={6 + share * 6} fill="none" strokeLinejoin="round" />
+      <path d={r.d} stroke={look === 'board' ? '#7c5130' : look === 'schematic' ? '#1a1714' : '#3a3530'} strokeWidth={6 + share * 6} fill="none" strokeLinejoin={look === 'schematic' ? 'miter' : 'round'} />
       <path d={r.d} stroke={color} strokeOpacity="0.4" strokeWidth={2 + share * 3} fill="none" strokeDasharray="6 4" strokeLinejoin="round" />
       <g transform={`translate(${r.mid.x},${r.mid.y})`}>
         <rect x="-28" y="-11" width="56" height="20" rx="10" fill="#0d0d0c" stroke="#ffc24b" strokeOpacity="0.7" />

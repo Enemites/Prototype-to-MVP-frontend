@@ -8,7 +8,15 @@
 .pl-jitter { animation: pl-jitter 0.24s steps(1, end) infinite; }
 @keyframes pl-thermal { 0%, 100% { opacity: var(--h, 0.4); } 50% { opacity: calc(var(--h, 0.4) * 0.55); } }
 .pl-thermal { animation: pl-thermal 1.6s ease-in-out infinite; }
-.mod-paused .pl-scan, .mod-paused .pl-jitter, .mod-paused .pl-thermal { animation-play-state: paused; }
+/* schematic motif: output pins toggling high / low, probe waveforms scrolling */
+@keyframes pl-hi { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pl-lo { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.pl-hi { animation: pl-hi 1s linear infinite; }
+.pl-lo { opacity: 0; animation: pl-lo 1s linear infinite; }
+@keyframes pl-wave { to { transform: translateX(-16px); } }
+.pl-wave { animation: pl-wave 0.9s linear infinite; }
+.mod-paused .pl-scan, .mod-paused .pl-jitter, .mod-paused .pl-thermal, .mod-paused .pl-hi, .mod-paused .pl-lo, .mod-paused .pl-wave { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .pl-scan, .pl-jitter, .pl-thermal { animation: none !important; }
+  .pl-scan, .pl-jitter, .pl-thermal, .pl-wave, .pl-hi { animation: none !important; }
+  .pl-lo { animation: none !important; opacity: 0; }
 }
