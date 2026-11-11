@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-10
-version: 4
+last_updated: 2026-11-11
+version: 5
 sources:
   - name: "Spatial Interaction"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
@@ -138,6 +138,13 @@ Jawabannya adalah memakai register yang sama dengan Pabrik Hidup, sehingga kedua
 - Di sekitar permukiman ada **kebun berbaris** dan petak sawah dengan ukuran bervariasi.
 
 Semua ini dihasilkan dari geografi yang sama, tanpa tambahan data konten.
+
+**Relief: lembah dan ketinggian yang terbaca** (masukan berikutnya: "permukaan" bukan awan atau tekstur, melainkan garis minimalis yang menunjukkan lembah dan ketinggian; tanpanya hutan tampak seperti ikon pohon yang ditempel):
+- **Garis kontur** di atas seluruh daratan, seperti peta survei: garis tipis tiap langkah ketinggian dan garis indeks yang lebih tebal tiap langkah kelima. Keduanya krem dengan bayangan gelap tipis, sehingga terbaca di tanah gelap. Garis ini melintas di bawah dan di antara hutan, sawah, serta permukiman, jadi semuanya duduk di lereng yang sama. Bentuknya vektor (tajam di semua zoom) dan digabung menjadi dua path supaya geser peta tetap ringan.
+- **Relief tampilan**: tinggi model ditambah gelombang lembut (punggungan kecil dan cekungan) di dataran. Gelombang ini mendatar ke arah sungai (dasar lembah) dan di pegunungan (sudah punya relief sendiri). Ini murni presentasi. Model dunia tetap memakai `land.h`, jadi gerak unit, pandangan, dan aturan tidak berubah.
+- **Hillshade kontinu** dari relief itu (cahaya dari barat laut), ditambah tint ketinggian: lembah lebih gelap, punggungan lebih terang.
+- **Pohon mengikuti lereng**: tajuk di sisi yang membelakangi cahaya ikut gelap, tajuk yang menghadap cahaya sedikit lebih terang. Sawah dibuat semi-transparan agar bayangan lereng tembus. Hutan dan sawah jadi terbaca sebagai tutupan di atas tanah, bukan stiker.
+- Lempeng bertingkat kini hanya dipakai di dataran tinggi (≥ pita bukit). Dataran rendah dibawa oleh kontur, sehingga tidak ada dua bahasa relief yang bertabrakan. Tambalan sawah dan rumput dikurangi supaya garis terbaca.
 
 Papan heksagon (`hex.js`) dihapus. Kendali wilayah tetap papan skor. Perubahannya terlihat dari pendar halaman, cincin titik, dan teks naik "Direbut!" atau "Lepas!".
 

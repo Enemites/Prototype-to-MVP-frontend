@@ -106,24 +106,41 @@ export function paintedLand(land) {
   if (CACHE.has(land)) return CACHE.get(land);
   const { W, H, gw, gh, h, water, fbm } = land;
   const N = gw * gh;
-  // a wobbled height so bands and terrace lines read hand-drawn, not computed
+  const seaDist = distField(gw, gh, (k) => water[k] === 1); // land cells: how far from the sea
+  const landDist = distField(gw, gh, (k) => water[k] !== 1 && water[k] !== 2); // water cells: how far from land
+  const wetDist = distField(gw, gh, (k) => water[k] === 2 || water[k] === 3); // how far from rivers and lakes
+  // relief: the model's height plus gentle swells and hollows, so even the
+  // plains read as ground with valleys and rises. Presentation only — the
+  // world model keeps land.h. Flattens toward rivers (valley floors) and on
+  // the mountains (they have their own relief already).
+  const relief = new Float32Array(N);
+  for (let j = 0; j < gh; j++)
+    for (let i = 0; i < gw; i++) {
+      const k = j * gw + i;
+      if (water[k] === 1) relief[k] = -0.05;
+      else if (water[k] === 2) relief[k] = Math.min(h[k], 0.02);
+      else {
+        const roll = (fbm(i / 13 + 61, j / 13 + 23) - 0.5) * 0.2 + (fbm(i / 5 + 7, j / 5 + 91) - 0.5) * 0.035;
+        const valley = clamp(wetDist[k] / 5, 0, 1);
+        const plain = 1 - sstep(0.5, 0.85, h[k]);
+        relief[k] = h[k] + roll * valley * plain;
+      }
+    }
+  // a wobbled height so colour bands read hand-drawn, not computed
   const hw = new Float32Array(N);
   for (let j = 0; j < gh; j++)
     for (let i = 0; i < gw; i++) {
       const k = j * gw + i;
-      hw[k] = water[k] === 1 ? -0.05 : h[k] + (fbm(i / 7 + 11, j / 7 + 5) - 0.5) * 0.09;
+      hw[k] = water[k] === 1 ? -0.05 : relief[k] + (fbm(i / 7 + 11, j / 7 + 5) - 0.5) * 0.06;
     }
   const shade = new Float32Array(N);
   const at = (arr, i, j) => arr[clamp(j, 0, gh - 1) * gw + clamp(i, 0, gw - 1)];
   for (let j = 0; j < gh; j++)
-    for (let i = 0; i < gw; i++) shade[j * gw + i] = -(at(h, i + 1, j) - at(h, i - 1, j) + (at(h, i, j + 1) - at(h, i, j - 1))) * 0.5;
-  const seaDist = distField(gw, gh, (k) => water[k] === 1); // land cells: how far from the sea
-  const landDist = distField(gw, gh, (k) => water[k] !== 1 && water[k] !== 2); // water cells: how far from land
-  const wetDist = distField(gw, gh, (k) => water[k] === 2 || water[k] === 3); // how far from rivers and lakes
+    for (let i = 0; i < gw; i++) shade[j * gw + i] = -(at(relief, i + 1, j) - at(relief, i - 1, j) + (at(relief, i, j + 1) - at(relief, i, j - 1))) * 0.5;
   // coarse patches of ground cover (meadow, bare earth) so no plain stays plain
   const cover = new Float32Array(N);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) cover[j * gw + i] = fbm(i / 6 + 40, j / 6 + 17);
-  const out = { hw, shade, seaDist, landDist, wetDist, cover, canvas: null, K };
+  const out = { hw, relief, shade, seaDist, landDist, wetDist, cover, canvas: null, K };
   CACHE.set(land, out);
   return out;
 }
@@ -182,8 +199,8 @@ export function paintLand(land) {
         // ground cover: grassy patches and bare earth break up the plains
         if (fo < 0.3 && fi < 0.3 && v < 0.58) {
           const cv = bil(cover, gw, gh, x, y);
-          if (cv > 0.56) col = mixC(col, C.meadow2, sstep(0.56, 0.66, cv) * 0.75);
-          else if (cv < 0.4) col = mixC(col, C.dirt, sstep(0.4, 0.28, cv) * 0.6);
+          if (cv > 0.58) col = mixC(col, C.meadow2, sstep(0.58, 0.7, cv) * 0.45);
+          else if (cv < 0.38) col = mixC(col, C.dirt, sstep(0.38, 0.26, cv) * 0.35);
         }
         // wet ground along rivers and lakes
         const wd = bil(wetDist, gw, gh, x, y);
@@ -191,8 +208,9 @@ export function paintLand(land) {
         if (bil(seaDist, gw, gh, x, y) < 1.5 && v < 0.2) col = C.sand;
         const sh = bil(shade, gw, gh, x, y);
         // a fine grain so a surface reads as ground, not as a flat fill
-        const grain = 0.955 + ((((qx * 73856093) ^ (py * 19349663)) >>> 0) % 997) / 997 * 0.09;
-        const f = (sh > 0.012 ? 1.09 : sh < -0.03 ? 0.8 : sh < -0.012 ? 0.9 : 1) * grain;
+        const grain = 0.975 + ((((qx * 73856093) ^ (py * 19349663)) >>> 0) % 997) / 997 * 0.05;
+        // continuous hillshade (light from the north-west) + valleys sit darker
+        const f = (1 + Math.max(-0.42, Math.min(0.3, sh * 15))) * (0.84 + Math.min(1, v) * 0.3) * grain;
         col = [col[0] * f, col[1] * f, col[2] * f];
       }
       const o = (py * bw + qx) * 4;
@@ -222,25 +240,16 @@ export function paintLand(land) {
   };
   const lines = (field, level) => isolines(field, gw, gh, level).filter((l) => l.pts.length > 3).map((l) => ({ pts: chaikin(l.pts, l.closed, 2), closed: l.closed }));
 
-  // 2 · stepped terraces: every height band is a raised plate of the
-  //     diorama — a drop shadow below its edge, a lit lip above it
-  [0.1, 0.2, 0.32, 0.46, 0.6, 0.74, 0.88].forEach((lv, i) => {
+  // 2 · stepped terraces on the high ground: each band a raised plate of the
+  //     diorama (a drop shadow below its edge); the plains get contours
+  [0.46, 0.6, 0.74, 0.88].forEach((lv, i) => {
     const ls = lines(hw, lv);
     ctx.save();
-    ctx.translate(1.8, 2.6);
-    ctx.strokeStyle = `rgba(0,0,0,${0.2 + i * 0.04})`;
-    ctx.lineWidth = 3.6;
+    ctx.translate(1.6, 2.4);
+    ctx.strokeStyle = `rgba(0,0,0,${0.18 + i * 0.03})`;
+    ctx.lineWidth = 3.4;
     for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
     ctx.restore();
-    ctx.save();
-    ctx.translate(-0.7, -1);
-    ctx.strokeStyle = `rgba(237,232,221,${0.07 + i * 0.018})`;
-    ctx.lineWidth = 1.2;
-    for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
-    ctx.restore();
-    ctx.strokeStyle = `rgba(0,0,0,${0.22 + i * 0.04})`;
-    ctx.lineWidth = 1;
-    for (const l of ls) (poly(l.pts, l.closed), ctx.stroke());
   });
 
   // 3 · coast and lake shores: a soft band, then a crisp foam line
@@ -361,7 +370,7 @@ export function paintLand(land) {
       const jx = x + (rnd() - 0.5) * 8;
       const jy = y + (rnd() - 0.5) * 6;
       const keep = rnd();
-      if (land.fieldAt(jx, jy) < 0.7 || keep < 0.38 || !dry(jx, jy, 8)) continue;
+      if (land.fieldAt(jx, jy) < 0.86 || keep < 0.5 || !dry(jx, jy, 8)) continue;
       const ang = (land.fbm(jx / 260, jy / 260 + 3) - 0.5) * 1.6;
       const big = rnd() < 0.25;
       const w = big ? 24 + rnd() * 10 : 12 + rnd() * 10;
@@ -370,7 +379,7 @@ export function paintLand(land) {
       ctx.translate(jx, jy);
       ctx.rotate(ang);
       ctx.fillStyle = FIELDS[Math.floor(rnd() * FIELDS.length)];
-      ctx.globalAlpha = 0.8;
+      ctx.globalAlpha = 0.62; // the slope's light shows through: fields lie on the ground
       ctx.fillRect(-w / 2, -hh / 2, w, hh);
       ctx.globalAlpha = 1;
       ctx.strokeStyle = 'rgba(0,0,0,0.16)';
@@ -394,7 +403,7 @@ export function paintLand(land) {
       const jx = x + rnd() * 18;
       const jy = y + rnd() * 18;
       const v = bil(hw, gw, gh, jx, jy);
-      if (v > 0.06 && v < 0.5 && rnd() < 0.55 && dry(jx, jy, 4) && land.forestAt(jx, jy) < 0.3 && land.fieldAt(jx, jy) < 0.3) sprites.push({ k: 'tuft', x: jx, y: jy });
+      if (v > 0.06 && v < 0.5 && rnd() < 0.25 && dry(jx, jy, 4) && land.forestAt(jx, jy) < 0.3 && land.fieldAt(jx, jy) < 0.3) sprites.push({ k: 'tuft', x: jx, y: jy });
     }
   for (let y = 6; y < H; y += 30)
     for (let x = 6; x < W; x += 34) {
@@ -411,7 +420,7 @@ export function paintLand(land) {
       if (f < 0.42 || rnd() > (f - 0.3) * 1.4 || !dry(jx, jy, 5)) continue;
       const v = bil(hw, gw, gh, jx, jy);
       if (v > 0.86) continue;
-      sprites.push({ k: v > 0.6 ? 'pine' : 'tree', x: jx, y: jy, s: 3.8 + rnd() * 2.6, c: TREES[Math.floor(rnd() * TREES.length)] });
+      sprites.push({ k: v > 0.6 ? 'pine' : 'tree', x: jx, y: jy, s: 3.8 + rnd() * 2.6, c: TREES[Math.floor(rnd() * TREES.length)], sh: bil(shade, gw, gh, jx, jy) * 15 });
     }
   for (let y = 0; y < H; y += 24)
     for (let x = 0; x < W; x += 26) {
@@ -434,6 +443,21 @@ export function paintLand(land) {
       else if (v > 0.28 && v < 0.56 && rnd() < 0.18 && land.fieldAt(jx, jy) < 0.4) sprites.push({ k: 'scrub', x: jx, y: jy, s: 1.6 + rnd() * 1.2 });
     }
   sprites.sort((a, b) => a.y - b.y);
+  // a canopy facing away from the light sits in the slope's shadow, one
+  // facing it catches a little more sun — the wood follows the ground
+  const litTree = (x, y, r, sh = 0) => {
+    if (sh < -0.03) {
+      ctx.fillStyle = `rgba(6,8,6,${Math.min(0.5, -sh * 1.3)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.02, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sh > 0.05) {
+      ctx.fillStyle = `rgba(190,200,140,${Math.min(0.2, sh * 0.6)})`;
+      ctx.beginPath();
+      ctx.arc(x - r * 0.2, y - r * 0.25, r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
 
   for (const sp of sprites) {
     const { x, y } = sp;
@@ -520,6 +544,7 @@ export function paintLand(land) {
       ctx.beginPath();
       ctx.arc(x, y - s * 0.15, s, 0, Math.PI * 2);
       ctx.stroke();
+      litTree(x, y - s * 0.15, s, sp.sh);
     } else if (sp.k === 'pine') {
       const s = sp.s * 1.15;
       ctx.fillStyle = 'rgba(0,0,0,0.38)';
@@ -540,6 +565,7 @@ export function paintLand(land) {
       ctx.lineTo(x - s * 0.85, y + 0.8);
       ctx.closePath();
       ctx.fill();
+      litTree(x, y - s * 0.5, s * 0.9, sp.sh);
     } else if (sp.k === 'mtn') {
       const s = sp.s;
       const top = { x: x + s * 0.05, y: y - s };

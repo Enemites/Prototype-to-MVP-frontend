@@ -21,7 +21,7 @@ import { LiveTitle, SunClock, Gauge, SplitBar, Missions, Horizon, Toolbox, Crisi
 import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
 import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
-import { Defs, LandCanvas, WaterLife, LandLabels, Zones, RegionLabels, Roads, Weather, Fog } from './MapLayers';
+import { Defs, LandCanvas, WaterLife, Contours, LandLabels, Zones, RegionLabels, Roads, Weather, Fog } from './MapLayers';
 import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C } from './Entities';
 import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
 import { sfx, haptic } from '../../sound';
@@ -629,6 +629,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               </clipPath>
               <g clipPath={`url(#${uid}-clip)`}>
                 <WaterLife geo={geo} night={s.night ?? 0} />
+                <Contours geo={geo} night={s.night ?? 0} />
                 <Zones geo={geo} control={s.control} uid={uid} night={s.night ?? 0} hoverRegion={hover && s.sites[hover]?.region} />
               </g>
               <Roads geo={geo} highlight={highlight} night={s.night ?? 0} />

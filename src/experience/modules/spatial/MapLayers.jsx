@@ -8,7 +8,7 @@
 
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { paintLand, paintedLand, PAINT_K } from './paint';
-import { pathOf, along } from './terrain';
+import { pathOf, along, isolines, chaikin } from './terrain';
 
 const SIDE = { player: 'var(--side-player)', enemy: 'var(--side-enemy)', npc: 'var(--side-npc)' };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -92,6 +92,39 @@ export function LandCanvas({ land, tf, night = 0 }) {
     />
   );
 }
+
+/**
+ * Relief, the minimal way: contour lines over the painted relief. A thin
+ * line every step, a heavier index line every fifth, so valleys and rises
+ * read at a glance and the woods sit on a slope instead of floating on a
+ * flat colour. Vector (crisp at any zoom), computed once per land, two
+ * paths in total so panning stays cheap.
+ */
+export const Contours = memo(function Contours({ geo, night = 0 }) {
+  const { land } = geo;
+  const { thin, index } = useMemo(() => {
+    const { relief } = paintedLand(land);
+    const a = [];
+    const b = [];
+    let n = 0;
+    for (let lv = 0.035; lv < 0.99; lv += 0.032, n++) {
+      for (const l of isolines(relief, land.gw, land.gh, lv)) {
+        if (l.pts.length < 5) continue;
+        (n % 5 === 4 ? b : a).push(pathOf(chaikin(l.pts, l.closed, 1), l.closed));
+      }
+    }
+    return { thin: a.join(' '), index: b.join(' ') };
+  }, [land]);
+  const k = 1 - night * 0.3;
+  return (
+    <g pointerEvents="none" fill="none" strokeLinejoin="round">
+      <path d={thin} stroke="#0b0a08" strokeOpacity={0.3 * k} strokeWidth="1.5" transform="translate(0.5,0.8)" />
+      <path d={thin} stroke="#efe6d2" strokeOpacity={0.2 * k} strokeWidth="0.75" />
+      <path d={index} stroke="#0b0a08" strokeOpacity={0.42 * k} strokeWidth="2.6" transform="translate(0.7,1.1)" />
+      <path d={index} stroke="#efe6d2" strokeOpacity={0.38 * k} strokeWidth="1.25" />
+    </g>
+  );
+});
 
 /** Small moving things on the water: wave ticks on the sea, a slow current on rivers. */
 export const WaterLife = memo(function WaterLife({ geo, night = 0 }) {
