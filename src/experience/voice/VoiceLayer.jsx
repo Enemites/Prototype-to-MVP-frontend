@@ -1,0 +1,192 @@
+// PLATFORM · what the player sees of the voice layer.
+//   <VoiceCaption/>  one subtitle at the bottom while a line is heard (mounted
+//                    once in App); it never takes taps except its skip button.
+//   <VoiceButton/>   the voice control for a HUD: cycles Semua → Penting → Mati
+//                    on tap; long-press / right-click opens speed + history.
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Speech, Megaphone, Subtitles, Radio, RotateCcw, X } from 'lucide-react';
+import { voice } from './engine';
+import { useVoiceState } from './useVoice';
+import './voice.css';
+
+const LEVEL = {
+  all: { label: 'Suara: semua', short: 'Semua', Icon: Speech },
+  key: { label: 'Suara: penting saja', short: 'Penting', Icon: Megaphone },
+  off: { label: 'Suara mati (teks saja)', short: 'Mati', Icon: Subtitles },
+};
+
+const TONE = {
+  announcer: 'var(--xp-signal, #ff5b1f)',
+  radio: 'var(--xp-caution, #ffc24b)',
+  system: 'var(--xp-info, #8fb3ff)',
+  whisper: 'var(--xp-info, #8fb3ff)',
+  character: 'var(--xp-stable, #62ffb6)',
+  mentor: 'var(--xp-stable, #62ffb6)',
+  coach: 'var(--xp-stable, #62ffb6)',
+};
+
+function Badge({ by, name }) {
+  const c = TONE[by] ?? 'var(--xp-ink-2, #cfc9bd)';
+  if (by === 'radio') return <Radio className="vx-badge-ic" style={{ color: c }} aria-hidden />;
+  if (by === 'announcer') return <Megaphone className="vx-badge-ic" style={{ color: c }} aria-hidden />;
+  const initials = String(name || '')
+    .replace(/^(Pak|Bu|Ibu|Bapak)\s+/i, '')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0] || '')
+    .join('')
+    .toUpperCase();
+  return (
+    <span className="vx-badge" style={{ borderColor: c, color: c }} aria-hidden>
+      {by === 'narrator' ? <Speech className="h-3 w-3" /> : initials || '·'}
+    </span>
+  );
+}
+
+/** The subtitle of the line being heard. */
+export function VoiceCaption() {
+  const { current } = useVoiceState();
+  const [host, setHost] = useState(null);
+  useEffect(() => setHost(document.body), []);
+  if (!host) return null;
+  const show = current && current.caption;
+  return createPortal(
+    <div className="vx-cap-wrap" aria-live="polite">
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            key={current.id}
+            className={`vx-cap vx-cap-${current.by}`}
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, transition: { duration: 0.18 } }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <Badge by={current.by} name={current.name} />
+            <div className="vx-cap-body">
+              <span className="vx-cap-name">{current.name}</span>
+              <span className="vx-cap-text">{current.text}</span>
+            </div>
+            <span className="vx-bars" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+            <button type="button" className="vx-skip" onClick={() => voice.skip()} aria-label="Lewati suara ini">
+              <X className="h-3 w-3" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>,
+    host,
+  );
+}
+
+/**
+ * Voice control for a HUD. `className` lets it match the host's buttons
+ * (xp-btn xp-icon-btn, mod-icon…); `size` is the icon size class.
+ */
+export function VoiceButton({ className = 'mod-icon', size = 'h-3.5 w-3.5', align = 'right' }) {
+  const { level, rate, history } = useVoiceState();
+  const [open, setOpen] = useState(false);
+  const press = useRef(0);
+  const wrap = useRef(null);
+  const L = LEVEL[level] ?? LEVEL.all;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => {
+      if (!wrap.current?.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('pointerdown', close, true);
+    window.addEventListener('keydown', esc);
+    return () => {
+      window.removeEventListener('pointerdown', close, true);
+      window.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  return (
+    <span ref={wrap} className="vx-ctl">
+      <button
+        type="button"
+        className={`${className} vx-btn vx-btn-${level}`}
+        aria-label={`${L.label}. Ketuk untuk ganti, tahan untuk pengaturan.`}
+        title={`${L.label} · tahan: pengaturan`}
+        onPointerDown={() => {
+          clearTimeout(press.current);
+          press.current = setTimeout(() => {
+            press.current = -1;
+            setOpen(true);
+          }, 450);
+        }}
+        onPointerUp={() => clearTimeout(press.current)}
+        onPointerLeave={() => clearTimeout(press.current)}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setOpen(true);
+        }}
+        onClick={() => {
+          if (press.current === -1) {
+            press.current = 0;
+            return;
+          }
+          voice.cycleLevel();
+        }}
+      >
+        <L.Icon className={size} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className={`vx-menu vx-menu-${align}`}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+            role="dialog"
+            aria-label="Pengaturan suara"
+          >
+            <div className="vx-menu-k">Suara tokoh</div>
+            <div className="vx-seg" role="radiogroup" aria-label="Tingkat suara">
+              {Object.entries(LEVEL).map(([k, v]) => (
+                <button key={k} type="button" role="radio" aria-checked={level === k} className={level === k ? 'on' : ''} onClick={() => voice.setLevel(k)}>
+                  {v.short}
+                </button>
+              ))}
+            </div>
+            <div className="vx-menu-k">Kecepatan</div>
+            <div className="vx-seg" role="radiogroup" aria-label="Kecepatan bicara">
+              {[1, 1.2].map((r) => (
+                <button key={r} type="button" role="radio" aria-checked={rate === r} className={rate === r ? 'on' : ''} onClick={() => voice.setRate(r)}>
+                  {r === 1 ? '1×' : '1,2×'}
+                </button>
+              ))}
+            </div>
+            <div className="vx-menu-k">Barusan terdengar</div>
+            {history.length ? (
+              <ul className="vx-hist">
+                {history.slice(0, 5).map((h) => (
+                  <li key={h.id}>
+                    <button type="button" onClick={() => voice.replay(h)} aria-label={`Putar ulang: ${h.text}`}>
+                      <RotateCcw className="h-3 w-3 flex-none" />
+                      <span>
+                        <b>{h.who}</b> {h.text}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="vx-empty">Belum ada.</p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+}

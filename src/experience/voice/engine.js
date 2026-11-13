@@ -1,0 +1,610 @@
+// PLATFORM · the voice layer.
+//
+// Content lines are pre-baked into small clips (scripts/voice → public/voice);
+// this singleton decides what is heard, when, and how:
+//   · one voice at a time, a priority queue that pre-empts, drops stale lines
+//     and never plays a reaction late;
+//   · the channel each role is heard through (clean room, field radio, PA,
+//     whisper, device), built in Web Audio, so it costs no bytes;
+//   · SFX ducked under speech; a speaking store for captions and mouths.
+// Text is the floor: a missing clip, a muted tab or blocked audio is silent,
+// never an error, and nothing in the UI ever waits for a line to end.
+
+import { audioContext, sfxBus } from '../sound';
+import { canon, voiceKey } from './key';
+import { roleOf, whoKey } from './cast';
+
+const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
+const MANIFEST_URL = `${BASE}voice/manifest.json`;
+const clipUrl = (key) => `${BASE}voice/${key}.mp3`;
+
+/** Levels: everything · only what matters (crisis, responses, what you asked) · off. */
+export const LEVELS = ['all', 'key', 'off'];
+const KEY_ONLY = new Set([0, 1, 3]);
+const TTL = { 0: 1500, 1: 1500, 2: 4000, 3: 60000, 4: 0 };
+const QUEUE_MAX = 2;
+const GAP_MS = 280; // turn-taking gap between two lines
+const COOLDOWN_MS = 20000; // the same line is not repeated within this window
+const ENV_FPS = 15;
+const FADES = new Set(['narrator', 'coach', 'mentor', 'whisper']);
+
+const store = (k, v) => {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    localStorage.setItem(k, v);
+  } catch {
+    /* storage unavailable */
+  }
+  return null;
+};
+
+function initialLevel() {
+  const saved = store('xp-voice');
+  if (LEVELS.includes(saved)) return saved;
+  const c = typeof navigator !== 'undefined' ? navigator.connection : null;
+  if (c?.saveData || /(^|-)2g$/.test(c?.effectiveType ?? '')) return 'key';
+  return 'all';
+}
+
+// ── state ──────────────────────────────────────────────────────────────────
+const S = {
+  level: typeof window === 'undefined' ? 'off' : initialLevel(),
+  rate: Number(store('xp-voice-rate')) || 1,
+  unlocked: false,
+  manifest: null, // { clips } | 'missing'
+  loading: null,
+  current: null, // the line being heard
+  queue: [],
+  history: [], // last 20 heard lines
+  said: new Map(), // key → last time
+  mouth: -1, // -1 silent, 0 closed, 1 half, 2 open
+};
+let seq = 0;
+let snapshot = null;
+
+const listeners = new Set();
+const mouthListeners = new Set();
+function emit() {
+  snapshot = null;
+  listeners.forEach((fn) => fn());
+}
+function emitMouth() {
+  mouthListeners.forEach((fn) => fn());
+}
+
+// ── manifest ──────────────────────────────────────────────────────────────
+function loadManifest() {
+  if (S.manifest || S.loading || typeof fetch === 'undefined') return S.loading;
+  S.loading = fetch(MANIFEST_URL)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((m) => {
+      S.manifest = m?.clips ? m : 'missing';
+    })
+    .catch(() => {
+      S.manifest = 'missing';
+    })
+    .finally(() => {
+      S.loading = null;
+      pump();
+    });
+  return S.loading;
+}
+const clipOf = (key) => (S.manifest && S.manifest !== 'missing' ? S.manifest.clips[key] ?? null : null);
+
+// ── audio graph: one player element, one source, a channel per line ──────
+let player = null;
+let source = null;
+let voiceBus = null;
+let lineGain = null;
+let chain = null;
+
+function graph() {
+  const a = audioContext();
+  if (!a) return null;
+  if (!player) {
+    player = new Audio();
+    player.preload = 'auto';
+    player.crossOrigin = 'anonymous';
+    try {
+      source = a.createMediaElementSource(player);
+    } catch {
+      source = null; // the element still plays, just without channel effects
+    }
+    voiceBus = a.createGain();
+    voiceBus.connect(a.destination);
+    lineGain = a.createGain();
+    lineGain.connect(voiceBus);
+  }
+  return a;
+}
+
+function softClip(a, drive) {
+  const ws = a.createWaveShaper();
+  const n = 1024;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    curve[i] = Math.tanh(drive * x) / Math.tanh(drive);
+  }
+  ws.curve = curve;
+  return ws;
+}
+
+function filter(a, type, freq, q = 0.707) {
+  const f = a.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  return f;
+}
+
+/** Build the treatment for a channel: returns { input, nodes }. */
+function buildChannel(a, channel) {
+  const nodes = [];
+  const link = (...ns) => {
+    for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]);
+    nodes.push(...ns);
+    return ns;
+  };
+  const input = a.createGain();
+  nodes.push(input);
+  if (channel === 'radio') {
+    const comp = a.createDynamicsCompressor();
+    comp.threshold.value = -24;
+    comp.ratio.value = 4;
+    const make = a.createGain();
+    make.gain.value = 1.25;
+    link(input, filter(a, 'highpass', 350), filter(a, 'lowpass', 3200), softClip(a, 2.5), comp, make);
+    make.connect(lineGain);
+  } else if (channel === 'pa') {
+    const [, , lp] = link(input, filter(a, 'highpass', 250), filter(a, 'lowpass', 4800));
+    lp.connect(lineGain);
+    const d = a.createDelay(0.3);
+    d.delayTime.value = 0.06;
+    const fb = a.createGain();
+    fb.gain.value = 0.22;
+    const wet = a.createGain();
+    wet.gain.value = 0.16;
+    lp.connect(d);
+    d.connect(fb);
+    fb.connect(d);
+    d.connect(wet);
+    wet.connect(lineGain);
+    nodes.push(d, fb, wet);
+  } else if (channel === 'whisper') {
+    const g = a.createGain();
+    g.gain.value = 0.85;
+    link(input, filter(a, 'highpass', 220), filter(a, 'lowpass', 6500), g);
+    g.connect(lineGain);
+  } else if (channel === 'device') {
+    link(input, filter(a, 'highpass', 280), filter(a, 'lowpass', 7000));
+    nodes[nodes.length - 1].connect(lineGain);
+  } else {
+    input.connect(lineGain);
+  }
+  return { input, nodes };
+}
+
+/** A short band-passed noise burst: the radio squelch. */
+function squelch(a, when, gain = 0.05) {
+  const dur = 0.08;
+  const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const g = a.createGain();
+  g.gain.value = gain;
+  src.connect(filter(a, 'bandpass', 2600, 0.9)).connect(g).connect(voiceBus);
+  src.start(when);
+}
+
+function duck(on) {
+  const bus = sfxBus();
+  const a = audioContext();
+  if (!bus || !a) return;
+  const t = a.currentTime;
+  bus.gain.cancelScheduledValues(t);
+  bus.gain.setValueAtTime(bus.gain.value, t);
+  bus.gain.linearRampToValueAtTime(on ? 0.5 : 1, t + (on ? 0.06 : 0.4));
+}
+
+// ── mouth (lip-flap from the baked envelope) ─────────────────────────────
+let raf = 0;
+let flapTimer = 0;
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function setMouth(m) {
+  if (m === S.mouth) return;
+  S.mouth = m;
+  emitMouth();
+}
+
+function trackMouth(line) {
+  cancelAnimationFrame(raf);
+  if (reducedMotion()) return setMouth(0);
+  let state = 0;
+  let held = 0;
+  const env = line.env || '';
+  const tick = () => {
+    if (S.current !== line) return;
+    const t = player?.currentTime ?? 0;
+    const lv = (Number(env[Math.floor(t * ENV_FPS)]) || 0) / 9;
+    // three shapes with hysteresis, each held at least two frames
+    const want = lv > (state === 2 ? 0.4 : 0.5) ? 2 : lv > (state === 0 ? 0.17 : 0.07) ? 1 : 0;
+    if (want !== state && ++held >= 2) {
+      state = want;
+      held = 0;
+    } else if (want === state) held = 0;
+    setMouth(state);
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return undefined;
+}
+
+// ── playback ──────────────────────────────────────────────────────────────
+let endTimer = 0;
+let startTimer = 0;
+
+function finish(line, { fade = false } = {}) {
+  if (!line || S.current !== line) return;
+  clearTimeout(endTimer);
+  clearTimeout(startTimer);
+  clearInterval(flapTimer);
+  cancelAnimationFrame(raf);
+  const a = audioContext();
+  const stop = () => {
+    if (line.speech) {
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {
+        /* ignore */
+      }
+    } else if (player) {
+      player.pause();
+    }
+    if (chain) {
+      chain.nodes.forEach((n) => n.disconnect());
+      chain = null;
+    }
+    if (lineGain && a) lineGain.gain.setValueAtTime(1, a.currentTime);
+  };
+  if (fade && a && lineGain && !line.speech) {
+    lineGain.gain.setValueAtTime(lineGain.gain.value, a.currentTime);
+    lineGain.gain.linearRampToValueAtTime(0, a.currentTime + 0.12);
+    setTimeout(stop, 130);
+  } else stop();
+  if (line.channel === 'radio' && a && voiceBus && !fade && line.started) squelch(a, a.currentTime + 0.02);
+  S.current = null;
+  setMouth(-1);
+  if (line.started) {
+    S.history = [{ id: line.id, text: line.text, by: line.by, who: line.whoName, at: Date.now() }, ...S.history].slice(0, 20);
+  }
+  try {
+    line.onEnd?.();
+  } catch {
+    /* a visual hook must never break the queue */
+  }
+  if (!S.queue.length) duck(false);
+  emit();
+  setTimeout(pump, fade ? 140 : GAP_MS);
+}
+
+function speechVoice() {
+  const ss = typeof window !== 'undefined' ? window.speechSynthesis : null;
+  if (!ss) return null;
+  return ss.getVoices().find((v) => /^id(-|_|$)/i.test(v.lang)) ?? null;
+}
+
+/** Runtime text with no baked clip (live world text): the device's id-ID voice, if any. */
+function playSpeech(line) {
+  const v = speechVoice();
+  if (!v) return false;
+  const u = new SpeechSynthesisUtterance(line.text);
+  u.voice = v;
+  u.lang = v.lang;
+  u.rate = S.rate;
+  line.speech = true;
+  line.started = true;
+  u.onend = () => finish(line);
+  u.onerror = () => finish(line);
+  S.current = line;
+  duck(true);
+  window.speechSynthesis.speak(u);
+  // no envelope: a plain flap while the device speaks
+  if (!reducedMotion()) {
+    let open = false;
+    flapTimer = setInterval(() => setMouth((open = !open) ? 2 : 0), 160);
+  } else setMouth(0);
+  endTimer = setTimeout(() => finish(line), 4000 + line.text.length * 110);
+  emit();
+  return true;
+}
+
+function play(line) {
+  const clip = clipOf(line.key);
+  if (!clip) {
+    if (line.pri <= 1 && S.level !== 'off' && S.manifest) return playSpeech(line);
+    return false;
+  }
+  const a = graph();
+  if (!a || !player) return false;
+  if (a.state === 'suspended') a.resume();
+  line.dur = clip.d;
+  line.env = clip.e;
+  S.current = line;
+  chain = buildChannel(a, line.channel);
+  if (source) {
+    source.disconnect();
+    source.connect(chain.input);
+  }
+  lineGain.gain.setValueAtTime(1, a.currentTime);
+  player.src = clipUrl(line.key);
+  player.playbackRate = S.rate;
+  player.preservesPitch = true;
+  duck(true);
+  emit();
+  startTimer = setTimeout(() => {
+    if (S.current !== line) return;
+    if (line.channel === 'radio' && voiceBus) squelch(a, a.currentTime);
+    player.currentTime = 0;
+    const p = player.play();
+    line.started = true;
+    try {
+      line.onStart?.(line);
+    } catch {
+      /* visual hook */
+    }
+    trackMouth(line);
+    emit();
+    if (p?.catch) p.catch(() => finish(line));
+  }, line.delay);
+  // the UI never waits on 'ended': a timer closes the line whatever happens
+  endTimer = setTimeout(() => finish(line), line.delay + (clip.d / S.rate) * 1000 + 1200);
+  player.onended = () => finish(line);
+  player.onerror = () => finish(line);
+  return true;
+}
+
+function pump() {
+  if (S.current || !S.queue.length) return;
+  if (S.manifest == null) {
+    loadManifest();
+    return;
+  }
+  const now = Date.now();
+  while (S.queue.length) {
+    const line = S.queue.shift();
+    if (now - line.at > TTL[line.pri] + line.delay) continue; // stale: drop, never play late
+    if (play(line)) return;
+  }
+  duck(false);
+  emit();
+}
+
+function enqueue(line) {
+  const cur = S.current;
+  if (cur && (line.pri < cur.pri || (line.pri === 3 && cur.pri >= 2))) {
+    // more urgent (or the player asked): cut the current line
+    if (line.pri === 3) S.queue = S.queue.filter((q) => q.pri !== 3);
+    S.queue.unshift(line);
+    finish(cur, { fade: true });
+    return;
+  }
+  if (line.pri === 3) S.queue = S.queue.filter((q) => q.pri !== 3); // a newer tap replaces an older one
+  S.queue.push(line);
+  S.queue.sort((x, y) => x.pri - y.pri || x.at - y.at);
+  while (S.queue.length > QUEUE_MAX) {
+    // drop the least important, oldest first
+    let worst = 0;
+    S.queue.forEach((q, i) => {
+      const w = S.queue[worst];
+      if (q.pri > w.pri || (q.pri === w.pri && q.at < w.at)) worst = i;
+    });
+    S.queue.splice(worst, 1);
+  }
+  pump();
+}
+
+// ── unlock & lifecycle ───────────────────────────────────────────────────
+/** 50 ms of silence as a WAV data URI (to start the shared element in a gesture). */
+function silentWav() {
+  const n = 400;
+  const b = new Uint8Array(44 + n);
+  const v = new DataView(b.buffer);
+  const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF');
+  v.setUint32(4, 36 + n, true);
+  w(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true);
+  v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);
+  w(36, 'data');
+  v.setUint32(40, n, true);
+  b.fill(128, 44);
+  let bin = '';
+  b.forEach((x) => (bin += String.fromCharCode(x)));
+  return `data:audio/wav;base64,${btoa(bin)}`;
+}
+
+function unlock() {
+  if (S.unlocked) return;
+  S.unlocked = true;
+  const a = graph();
+  if (a?.state === 'suspended') a.resume();
+  // iOS: the shared element must start once inside a gesture
+  if (player) {
+    player.src = silentWav();
+    const p = player.play();
+    if (p?.catch) p.catch(() => {});
+  }
+  loadManifest();
+}
+
+if (typeof window !== 'undefined') {
+  const onGesture = () => {
+    if (!S.unlocked) return unlock();
+    const a = audioContext();
+    if (a && a.state !== 'running') a.resume(); // iOS interruptions, background tabs
+    return undefined;
+  };
+  window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+  window.addEventListener('keydown', onGesture, { capture: true });
+  // any player action fades framing / ambient talk (crisis, responses and the
+  // world's own radio go on)
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      const c = S.current;
+      if (c && c.started && c.pri >= 2 && c.pri !== 3 && FADES.has(c.by)) finish(c, { fade: true });
+    },
+    { capture: true, passive: true },
+  );
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) voice.stop();
+  });
+}
+
+// ── public API ────────────────────────────────────────────────────────────
+export const voice = {
+  /**
+   * Speak a line. Returns at once (never await a voice line).
+   * opts: by (platform role: narrator · announcer · radio · system · whisper ·
+   *       coach · mentor · character), who ({ id, name } of a character, for
+   *       mouths and captions), pri (0–4, default from the role), delay (ms
+   *       after the visual event, default 160), caption (default true),
+   *       onStart / onEnd (visual hooks only).
+   */
+  say(text, opts = {}) {
+    if (S.level === 'off' || typeof window === 'undefined') return null;
+    const t = canon(text);
+    const key = voiceKey(t);
+    if (!key) return null;
+    const role = roleOf(opts.by);
+    const pri = opts.pri ?? role.pri;
+    if (S.level === 'key' && !KEY_ONLY.has(pri)) return null;
+    if (!S.unlocked) return null; // never before a gesture
+    const now = Date.now();
+    if (pri !== 3 && now - (S.said.get(key) ?? 0) < COOLDOWN_MS) return null;
+    if (pri === 4 && (S.current || S.queue.length)) return null; // ambient only into silence
+    S.said.set(key, now);
+    const line = {
+      id: ++seq,
+      key,
+      text: t,
+      by: opts.by ?? 'narrator',
+      channel: opts.channel ?? role.channel,
+      who: whoKey(opts.who) || null,
+      whoName: opts.who?.name ?? role.label,
+      pri,
+      delay: opts.delay ?? 160,
+      caption: opts.caption !== false,
+      at: now,
+      onStart: opts.onStart,
+      onEnd: opts.onEnd,
+    };
+    loadManifest();
+    enqueue(line);
+    return line.id;
+  },
+
+  /** Is a clip baked for this text? (manifest loaded) */
+  has(text) {
+    return Boolean(clipOf(voiceKey(text)));
+  },
+
+  /** Seconds a baked line lasts (0 when unknown), e.g. to hold a card on screen. */
+  duration(text) {
+    return clipOf(voiceKey(text))?.d ?? 0;
+  },
+
+  /** Warm the cache for lines that must start instantly (crisis calls). */
+  prime(texts = []) {
+    loadManifest()?.then?.(() => voice.prime(texts));
+    if (!S.manifest || S.manifest === 'missing' || S.level === 'off') return;
+    texts.slice(0, 24).forEach((x) => {
+      const k = voiceKey(x);
+      if (clipOf(k)) fetch(clipUrl(k)).catch(() => {});
+    });
+  },
+
+  /** Skip the line being heard. */
+  skip() {
+    if (S.current) finish(S.current, { fade: true });
+  },
+
+  /** Stop everything (scene change, tab hidden). */
+  stop() {
+    S.queue = [];
+    if (S.current) finish(S.current, { fade: true });
+  },
+
+  /** Hear a line again (from the history or by tapping a speaker). */
+  replay(entry) {
+    if (!entry) return;
+    S.said.delete(voiceKey(entry.text));
+    voice.say(entry.text, { by: entry.by, who: entry.who ? { name: entry.who } : undefined, pri: 3, delay: 0 });
+  },
+
+  get level() {
+    return S.level;
+  },
+  setLevel(level) {
+    if (!LEVELS.includes(level)) return;
+    S.level = level;
+    store('xp-voice', level);
+    if (level === 'off') voice.stop();
+    else if (level === 'key') {
+      S.queue = S.queue.filter((q) => KEY_ONLY.has(q.pri));
+      if (S.current && !KEY_ONLY.has(S.current.pri)) finish(S.current, { fade: true });
+    }
+    emit();
+  },
+  cycleLevel() {
+    voice.setLevel(LEVELS[(LEVELS.indexOf(S.level) + 1) % LEVELS.length]);
+  },
+
+  get rate() {
+    return S.rate;
+  },
+  setRate(rate) {
+    S.rate = rate;
+    store('xp-voice-rate', String(rate));
+    if (player) player.playbackRate = rate;
+    emit();
+  },
+
+  // stores (React binds them in useVoice.js)
+  subscribe(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
+  snapshot() {
+    if (!snapshot) {
+      const c = S.current;
+      snapshot = {
+        level: S.level,
+        rate: S.rate,
+        current: c && c.started ? { id: c.id, text: c.text, by: c.by, who: c.who, name: c.whoName, caption: c.caption, pri: c.pri, dur: c.dur ?? 0 } : null,
+        history: S.history,
+      };
+    }
+    return snapshot;
+  },
+  subscribeMouth(fn) {
+    mouthListeners.add(fn);
+    return () => mouthListeners.delete(fn);
+  },
+  /** -1 when `who` is not speaking, else the mouth shape 0 (closed) · 1 · 2 (open). */
+  mouthOf(who) {
+    const c = S.current;
+    return c && c.started && who && c.who === who ? Math.max(0, S.mouth) : -1;
+  },
+};
+
+if (typeof window !== 'undefined' && import.meta.env?.DEV) window.__voice = voice;

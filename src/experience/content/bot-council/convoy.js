@@ -23,6 +23,7 @@ export default {
       {
         id: 'navigator',
         name: 'Bayu',
+        presents: 'm',
         role: 'Navigator',
         persona: 'scout',
         stance: 'Lewat jembatan utama, satu truk per satu.',
@@ -47,6 +48,7 @@ export default {
       {
         id: 'quartermaster',
         name: 'Wulan',
+        presents: 'f',
         role: 'Kepala gudang',
         persona: 'steward',
         stance: 'Jalur memutar lewat bukit. BBM cukup kalau muatan dipadatkan.',
@@ -66,6 +68,7 @@ export default {
       {
         id: 'scout',
         name: 'Gilang',
+        presents: 'm',
         role: 'Pengintai',
         persona: 'skeptic',
         stance: 'Tunggu laporan saya 30 menit. Jalur bukit mungkin longsor.',
@@ -85,6 +88,7 @@ export default {
       {
         id: 'risk-officer',
         name: 'Sinta',
+        presents: 'f',
         role: 'Perwira risiko',
         persona: 'guardian',
         stance: 'Bagi konvoi: 4 truk lewat jembatan, sisanya lewat bukit.',
@@ -104,6 +108,7 @@ export default {
       {
         id: 'commander',
         name: 'Pak Teguh',
+        presents: 'm',
         role: 'Komandan posko',
         persona: 'strategist',
         stance: 'Berangkat 06.00 apa pun jalurnya. Pagi ini yang terpenting.',

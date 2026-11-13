@@ -23,6 +23,7 @@ export default {
       {
         id: 'sre-lead',
         name: 'Laras',
+        presents: 'f',
         role: 'Kepala SRE',
         persona: 'guardian',
         stance: 'Tunda dua minggu. Rollback belum pernah diuji.',
@@ -48,6 +49,7 @@ export default {
       {
         id: 'growth-lead',
         name: 'Dimas',
+        presents: 'm',
         role: 'Kepala Growth',
         persona: 'builder',
         stance: 'Rilis Jumat. Promo 11.11 butuh biaya transaksi baru.',
@@ -73,6 +75,7 @@ export default {
       {
         id: 'security-lead',
         name: 'Rani',
+        presents: 'f',
         role: 'Keamanan',
         persona: 'analyst',
         stance: 'Boleh jalan, tapi canary 5% dulu dan audit token.',
@@ -92,6 +95,7 @@ export default {
       {
         id: 'finance-lead',
         name: 'Hendra',
+        presents: 'm',
         role: 'Keuangan',
         persona: 'steward',
         stance: 'Perpanjang kontrak lama satu bulan. Negosiasi dulu.',

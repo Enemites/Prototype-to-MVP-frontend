@@ -23,11 +23,11 @@ export default {
     { id: 'ch_sales', kicker: 'Channel', label: 'Sales langsung', status_quo: true },
   ],
   actors: [
-    { id: 'cto', name: 'Dimas', role: 'CTO', initials: 'DM', lean: ['ch_content', 'ch_partner', 'ch_sales'], certainty: 0.8 },
-    { id: 'cmo', name: 'Sinta', role: 'Kepala growth', initials: 'SN', lean: ['ch_ads', 'ch_content', 'ch_partner'], certainty: 0.9 },
-    { id: 'coo', name: 'Raka', role: 'COO', initials: 'RK', lean: ['ch_partner', 'ch_sales', 'ch_content'], certainty: 0.45, sway: { ch_content: 'ch_content', ch_ads: 'ch_ads', ch_sales: 'ch_sales' } },
-    { id: 'cfo', name: 'Maya', role: 'Keuangan', initials: 'MY', lean: ['ch_sales', 'ch_partner', 'ch_content'], certainty: 0.6, vote: ['ch_partner', 'ch_sales', 'ch_content'] },
-    { id: 'adv', name: 'Pak Hadi', role: 'Penasihat', initials: 'PH', lean: ['ch_partner', 'ch_content', 'ch_ads'], certainty: 0.7 },
+    { id: 'cto', name: 'Dimas', presents: 'm', role: 'CTO', initials: 'DM', lean: ['ch_content', 'ch_partner', 'ch_sales'], certainty: 0.8 },
+    { id: 'cmo', name: 'Sinta', presents: 'f', role: 'Kepala growth', initials: 'SN', lean: ['ch_ads', 'ch_content', 'ch_partner'], certainty: 0.9 },
+    { id: 'coo', name: 'Raka', presents: 'm', role: 'COO', initials: 'RK', lean: ['ch_partner', 'ch_sales', 'ch_content'], certainty: 0.45, sway: { ch_content: 'ch_content', ch_ads: 'ch_ads', ch_sales: 'ch_sales' } },
+    { id: 'cfo', name: 'Maya', presents: 'f', role: 'Keuangan', initials: 'MY', lean: ['ch_sales', 'ch_partner', 'ch_content'], certainty: 0.6, vote: ['ch_partner', 'ch_sales', 'ch_content'] },
+    { id: 'adv', name: 'Pak Hadi', presents: 'm', role: 'Penasihat', initials: 'PH', lean: ['ch_partner', 'ch_content', 'ch_ads'], certainty: 0.7 },
   ],
   discussion_state: {
     arguments: [

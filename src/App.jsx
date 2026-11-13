@@ -8,9 +8,11 @@ import Leaderboard from './pages/Leaderboard.jsx';
 import Calibration from './pages/Calibration.jsx';
 import Login from './pages/Login.jsx';
 import Lab from './pages/Lab.jsx';
+import { VoiceCaption } from './experience/voice/VoiceLayer.jsx';
 
 function App() {
   return (
+    <>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/arena" element={<Arena />} />
@@ -20,6 +22,8 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/calibration" element={<Layout currentPageName="Calibration"><Calibration /></Layout>} />
     </Routes>
+    <VoiceCaption />
+    </>
   );
 }
 
