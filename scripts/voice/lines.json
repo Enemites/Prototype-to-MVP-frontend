@@ -314,6 +314,16 @@
   "path": "resolve().headline"
  },
  {
+  "key": "2brh4d8vfgf",
+  "text": "Waktu habis. Dunia tidak menunggu.",
+  "voice": "narrator",
+  "by": "narrator",
+  "pri": 1,
+  "module": "arena",
+  "pack": "platform",
+  "path": "useSimWorld.headline"
+ },
+ {
   "key": "1qheih3wp3k",
   "text": "Tujuh bulan.",
   "voice": "announcer",

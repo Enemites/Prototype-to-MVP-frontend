@@ -16,6 +16,12 @@ export function useMouth(who) {
   return useSyncExternalStore(voice.subscribeMouth, get, get);
 }
 
+/** true while `who` is speaking — re-renders only when the line starts and ends. */
+export function useSpeaking(who) {
+  const get = () => voice.mouthOf(who) >= 0;
+  return useSyncExternalStore(voice.subscribeMouth, get, get);
+}
+
 /**
  * Say `text` once when it first appears (or changes) — for scene titles and
  * other lines tied to something being shown. `when` gates it (default true).

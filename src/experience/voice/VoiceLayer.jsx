@@ -1,6 +1,6 @@
 // PLATFORM · what the player sees of the voice layer.
-//   <VoiceCaption/>  one subtitle at the bottom while a line is heard (mounted
-//                    once in App); it never takes taps except its skip button.
+//   <VoiceCaption/>  a small "who is speaking" chip at the top while a line is
+//                    heard (mounted once in App); only its skip button takes taps.
 //   <VoiceButton/>   the voice control for a HUD: cycles Semua → Penting → Mati
 //                    on tap; long-press / right-click opens speed + history.
 import { useEffect, useRef, useState } from 'react';
@@ -45,7 +45,12 @@ function Badge({ by, name }) {
   );
 }
 
-/** The subtitle of the line being heard. */
+/**
+ * Who is speaking: a small chip at the top while a line is heard. Every voiced
+ * line is already on screen as text (voice sits on top of text), so the chip
+ * names the speaker instead of repeating the words; `caption: 'full'` on a
+ * say() adds the words for a line that is not shown anywhere else.
+ */
 export function VoiceCaption() {
   const { current } = useVoiceState();
   const [host, setHost] = useState(null);
@@ -59,16 +64,15 @@ export function VoiceCaption() {
           <motion.div
             key={current.id}
             className={`vx-cap vx-cap-${current.by}`}
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, transition: { duration: 0.18 } }}
-            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+            exit={{ opacity: 0, y: -4, transition: { duration: 0.16 } }}
+            transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
           >
             <Badge by={current.by} name={current.name} />
-            <div className="vx-cap-body">
-              <span className="vx-cap-name">{current.name}</span>
-              <span className="vx-cap-text">{current.text}</span>
-            </div>
+            <span className="vx-cap-name">{current.name}</span>
+            {current.caption === 'full' && <span className="vx-cap-text">{current.text}</span>}
+            <span className="sr-only">{current.text}</span>
             <span className="vx-bars" aria-hidden>
               <i />
               <i />

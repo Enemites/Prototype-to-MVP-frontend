@@ -247,7 +247,25 @@ function trackMouth(line) {
 let endTimer = 0;
 let startTimer = 0;
 
-function finish(line, { fade = false } = {}) {
+/**
+ * Every accepted line (say() returned an id) gets exactly one onEnd, heard or
+ * not, so a chain of lines continues past one that has no clip or went stale.
+ * info: { heard, reason: 'ended' | 'cut' | 'skip' | 'stale' | 'missing' | 'dropped' | 'stop' | 'level' }.
+ */
+function endLine(line, info) {
+  if (line.closed) return;
+  line.closed = true;
+  if (!line.onEnd) return;
+  setTimeout(() => {
+    try {
+      line.onEnd(info);
+    } catch {
+      /* a visual hook must never break the queue */
+    }
+  }, 0);
+}
+
+function finish(line, { fade = false, reason } = {}) {
   if (!line || S.current !== line) return;
   clearTimeout(endTimer);
   clearTimeout(startTimer);
@@ -281,11 +299,7 @@ function finish(line, { fade = false } = {}) {
   if (line.started) {
     S.history = [{ id: line.id, text: line.text, by: line.by, who: line.whoName, at: Date.now() }, ...S.history].slice(0, 20);
   }
-  try {
-    line.onEnd?.();
-  } catch {
-    /* a visual hook must never break the queue */
-  }
+  endLine(line, { heard: Boolean(line.started), reason: reason ?? (fade ? 'cut' : 'ended') });
   if (!S.queue.length) duck(false);
   emit();
   setTimeout(pump, fade ? 140 : GAP_MS);
@@ -307,6 +321,8 @@ function playSpeech(line) {
   u.rate = S.rate;
   line.speech = true;
   line.started = true;
+  line.t0 = Date.now();
+  line.dur = Math.max(1.5, line.text.length / 14);
   u.onend = () => finish(line);
   u.onerror = () => finish(line);
   S.current = line;
@@ -333,6 +349,7 @@ function play(line) {
   if (a.state === 'suspended') a.resume();
   line.dur = clip.d;
   line.env = clip.e;
+  line.t0 = Date.now();
   S.current = line;
   chain = buildChannel(a, line.channel);
   if (source) {
@@ -376,8 +393,12 @@ function pump() {
   const now = Date.now();
   while (S.queue.length) {
     const line = S.queue.shift();
-    if (now - line.at > TTL[line.pri] + line.delay) continue; // stale: drop, never play late
+    if (now - line.at > TTL[line.pri] + line.delay) {
+      endLine(line, { heard: false, reason: 'stale' }); // stale: drop, never play late
+      continue;
+    }
     if (play(line)) return;
+    endLine(line, { heard: false, reason: 'missing' });
   }
   duck(false);
   emit();
@@ -385,14 +406,23 @@ function pump() {
 
 function enqueue(line) {
   const cur = S.current;
+  const dropP3 = () => {
+    S.queue = S.queue.filter((q) => {
+      if (q.pri !== 3) return true;
+      endLine(q, { heard: false, reason: 'dropped' });
+      return false;
+    });
+  };
   if (cur && (line.pri < cur.pri || (line.pri === 3 && cur.pri >= 2))) {
     // more urgent (or the player asked): cut the current line
-    if (line.pri === 3) S.queue = S.queue.filter((q) => q.pri !== 3);
+    if (line.pri === 3) dropP3();
     S.queue.unshift(line);
-    finish(cur, { fade: true });
+    finish(cur, { fade: true, reason: 'cut' });
     return;
   }
-  if (line.pri === 3) S.queue = S.queue.filter((q) => q.pri !== 3); // a newer tap replaces an older one
+  if (line.pri === 3) dropP3(); // a newer tap replaces an older one
+  // a line waiting behind others goes stale from when it could have started
+  line.at += eta(line.pri);
   S.queue.push(line);
   S.queue.sort((x, y) => x.pri - y.pri || x.at - y.at);
   while (S.queue.length > QUEUE_MAX) {
@@ -402,9 +432,23 @@ function enqueue(line) {
       const w = S.queue[worst];
       if (q.pri > w.pri || (q.pri === w.pri && q.at < w.at)) worst = i;
     });
+    endLine(S.queue[worst], { heard: false, reason: 'dropped' });
     S.queue.splice(worst, 1);
   }
   pump();
+}
+
+/** ms until a new line of priority `pri` could start (the current line + those queued ahead). */
+function eta(pri) {
+  const now = Date.now();
+  const cur = S.current;
+  let ms = 0;
+  if (cur) {
+    const d = cur.dur ?? clipOf(cur.key)?.d ?? 2;
+    ms += Math.max(0, (cur.t0 ?? now) + cur.delay + (d / S.rate) * 1000 - now) + GAP_MS;
+  }
+  for (const q of S.queue) if (q.pri <= pri) ms += ((clipOf(q.key)?.d ?? 2) / S.rate) * 1000 + q.delay + GAP_MS;
+  return ms;
 }
 
 // ── unlock & lifecycle ───────────────────────────────────────────────────
@@ -478,7 +522,11 @@ export const voice = {
    *       coach · mentor · character), who ({ id, name } of a character, for
    *       mouths and captions), pri (0–4, default from the role), delay (ms
    *       after the visual event, default 160), caption (default true),
-   *       onStart / onEnd (visual hooks only).
+   *       onStart / onEnd (visual hooks only). When say() returns an id, onEnd
+   *       is called exactly once — { heard, reason } — even if the line never
+   *       plays (no clip, stale, dropped, stopped), so chains can continue.
+   *       A null return (voice off, before the first tap, said < 20 s ago)
+   *       means no callback will come.
    */
   say(text, opts = {}) {
     if (S.level === 'off' || typeof window === 'undefined') return null;
@@ -503,7 +551,7 @@ export const voice = {
       whoName: opts.who?.name ?? role.label,
       pri,
       delay: opts.delay ?? 160,
-      caption: opts.caption !== false,
+      caption: opts.caption === undefined ? true : opts.caption, // false · true (speaker chip) · 'full' (+ words)
       at: now,
       onStart: opts.onStart,
       onEnd: opts.onEnd,
@@ -535,13 +583,15 @@ export const voice = {
 
   /** Skip the line being heard. */
   skip() {
-    if (S.current) finish(S.current, { fade: true });
+    if (S.current) finish(S.current, { fade: true, reason: 'skip' });
   },
 
   /** Stop everything (scene change, tab hidden). */
   stop() {
+    const q = S.queue;
     S.queue = [];
-    if (S.current) finish(S.current, { fade: true });
+    q.forEach((l) => endLine(l, { heard: false, reason: 'stop' }));
+    if (S.current) finish(S.current, { fade: true, reason: 'stop' });
   },
 
   /** Hear a line again (from the history or by tapping a speaker). */
@@ -560,8 +610,12 @@ export const voice = {
     store('xp-voice', level);
     if (level === 'off') voice.stop();
     else if (level === 'key') {
-      S.queue = S.queue.filter((q) => KEY_ONLY.has(q.pri));
-      if (S.current && !KEY_ONLY.has(S.current.pri)) finish(S.current, { fade: true });
+      S.queue = S.queue.filter((q) => {
+        if (KEY_ONLY.has(q.pri)) return true;
+        endLine(q, { heard: false, reason: 'level' });
+        return false;
+      });
+      if (S.current && !KEY_ONLY.has(S.current.pri)) finish(S.current, { fade: true, reason: 'level' });
     }
     emit();
   },

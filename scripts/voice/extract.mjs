@@ -36,7 +36,7 @@ function add(line, meta, cast) {
   if ((line.by === 'character' || line.by === 'mentor') && line.who) voice = cast.get(whoKey(line.who)) ?? voice;
   const prev = out.get(key);
   if (prev) {
-    if (prev.voice !== voice) warnings.push(`same text, two voices (${prev.voice} kept, ${voice} dropped): ${text.slice(0, 60)}`);
+    if (prev.voice !== voice && !String(line.path).startsWith('resolve()')) warnings.push(`same text, two voices (${prev.voice} kept, ${voice} dropped): ${text.slice(0, 60)}`);
     prev.pri = Math.min(prev.pri, line.pri ?? 2);
     return;
   }
@@ -146,6 +146,14 @@ for (const [prop, rule] of [
       }
     }
   }
+}
+
+// Outcome headlines the platform itself sets (e.g. a timed-out decision).
+{
+  const sim = readFileSync(join(src, 'sim', 'useSimWorld.js'), 'utf8');
+  const re = /\bheadline\s*=\s*'((?:[^'\\]|\\.)*)'/g;
+  let mm;
+  while ((mm = re.exec(sim))) add({ text: mm[1], by: ARENA_VOICE.outcome.headline.by, pri: ARENA_VOICE.outcome.headline.pri, path: 'useSimWorld.headline' }, { module: 'arena', pack: 'platform' }, new Map());
 }
 
 // ── platform lines ────────────────────────────────────────────────────────
