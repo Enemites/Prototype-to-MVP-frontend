@@ -10,10 +10,12 @@ import Login from './pages/Login.jsx';
 import Lab from './pages/Lab.jsx';
 import { VoiceCaption } from './experience/voice/VoiceLayer.jsx';
 import { voice } from './experience/voice/engine';
+import { reader } from './experience/voice/reader';
 
 // A new URL is a new scene (Lab back arrow, browser back, lobby <-> table):
-// the old page's lines stop. A layout effect, so it runs before the new
-// page's effects speak; the ref skips the first run and StrictMode's re-run.
+// the old page's lines and its read-aloud stop. A layout effect, so it runs
+// before the new page's effects speak; the ref skips the first run and
+// StrictMode's re-run.
 function HushOnNavigate() {
   const { pathname, search } = useLocation();
   const at = pathname + search;
@@ -22,6 +24,7 @@ function HushOnNavigate() {
     if (last.current === at) return;
     last.current = at;
     voice.stop();
+    reader.stop();
   }, [at]);
   return null;
 }

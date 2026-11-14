@@ -1,12 +1,15 @@
-// Lists every line the app will speak, so the bake script can render it.
+// Lists every anchor the platform can fire, so the voice track can be checked
+// against the content (an edited text silences its line until the track
+// follows).
 //
 //   node --import ./scripts/voice/register.mjs scripts/voice/extract.mjs
 //
 // Reads every module manifest (and its content packs) plus the arena
-// scenarios, applies the platform voice plan (src/experience/voice/plan.js)
-// and casting (cast.js), and writes scripts/voice/lines.json:
-//   [{ key, text, voice, by, pri, module, pack, path }]
-// sorted so the most important lines (crisis, responses) are baked first.
+// scenarios, applies the platform trigger map (src/experience/voice/plan.js)
+// and writes scripts/voice/anchors.json:
+//   [{ key, text, by, pri, module, pack, path, who? }]
+// The track (track.json) decides which anchors speak; build.mjs warns about
+// a track line whose anchor is not in this list.
 
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -16,31 +19,24 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const src = join(root, 'src', 'experience');
 
-const { linesOfPack, linesOfScenario, ARENA_VOICE, PLATFORM_LINES, MODULE_VOICE, MAX_CHARS } = await import(pathToFileURL(join(src, 'voice', 'plan.js')).href);
-const { roleOf, castScene, whoKey } = await import(pathToFileURL(join(src, 'voice', 'cast.js')).href);
+const { linesOfPack, linesOfScenario, ARENA_VOICE, PLATFORM_LINES, MODULE_VOICE } = await import(pathToFileURL(join(src, 'voice', 'plan.js')).href);
+const { roleOf } = await import(pathToFileURL(join(src, 'voice', 'cast.js')).href);
 const { voiceKey, canon } = await import(pathToFileURL(join(src, 'voice', 'key.js')).href);
 
 const out = new Map();
 const warnings = [];
 
-function add(line, meta, cast) {
+function add(line, meta) {
   const text = canon(line.text);
   if (!text) return;
-  if (text.length > MAX_CHARS) {
-    warnings.push(`too long (${text.length}) ${meta.module}/${meta.pack} ${line.path}: ${text.slice(0, 60)}…`);
-    return;
-  }
-  if (/\{[a-z]+\}|\$\{/.test(text)) return; // a runtime template, not a line
+  if (/\{[a-z]+\}|\$\{/.test(text)) return; // a runtime template: a track line matches it with a pattern
   const key = voiceKey(text);
-  let voice = roleOf(line.by).voice;
-  if ((line.by === 'character' || line.by === 'mentor') && line.who) voice = cast.get(whoKey(line.who)) ?? voice;
   const prev = out.get(key);
   if (prev) {
-    if (prev.voice !== voice && !String(line.path).startsWith('resolve()')) warnings.push(`same text, two voices (${prev.voice} kept, ${voice} dropped): ${text.slice(0, 60)}`);
     prev.pri = Math.min(prev.pri, line.pri ?? 2);
     return;
   }
-  out.set(key, { key, text, voice, by: line.by, pri: line.pri ?? roleOf(line.by).pri, module: meta.module, pack: meta.pack, path: line.path, who: line.who?.name ?? undefined });
+  out.set(key, { key, text, by: line.by, pri: line.pri ?? roleOf(line.by).pri, module: meta.module, pack: meta.pack, path: line.path, who: line.who?.name ?? undefined });
 }
 
 // ── modules ────────────────────────────────────────────────────────────────
@@ -50,20 +46,15 @@ for (const dir of readdirSync(modDir).sort()) {
   if (!existsSync(mf)) continue;
   const m = (await import(pathToFileURL(mf).href)).default;
   if (!m) continue;
-  if (!MODULE_VOICE[m.id]) warnings.push(`module ${m.id} has no voice plan entry (title only)`);
-  for (const pack of m.packs ?? []) {
-    const plan = MODULE_VOICE[m.id] ?? {};
-    const cast = castScene(plan.cast ? plan.cast(pack) : []);
-    for (const line of linesOfPack(m.id, pack)) add(line, { module: m.id, pack: pack.id }, cast);
-  }
+  if (!MODULE_VOICE[m.id]) warnings.push(`module ${m.id} has no trigger map entry (title only)`);
+  for (const pack of m.packs ?? []) for (const line of linesOfPack(m.id, pack)) add(line, { module: m.id, pack: pack.id });
 }
 
 // ── arena scenarios ───────────────────────────────────────────────────────
 const scenFile = join(src, 'sim', 'scenarios.js');
 const { SCENARIOS } = await import(pathToFileURL(scenFile).href);
 for (const s of SCENARIOS) {
-  const cast = castScene([s.advisor].filter(Boolean));
-  for (const line of linesOfScenario(s)) add(line, { module: 'arena', pack: s.id }, cast);
+  for (const line of linesOfScenario(s)) add(line, { module: 'arena', pack: s.id });
 }
 
 // Outcome headline / why and ending title / reason are built inside closures
@@ -123,7 +114,7 @@ for (const [prop, rule] of [
   let mm;
   while ((mm = re.exec(code))) {
     const s = scenarioOfIndex(mm.index);
-    for (const text of literals(exprAt(mm.index + mm[0].length))) add({ text, by: rule.by, pri: rule.pri, path: `resolve().${prop}` }, { module: 'arena', pack: s.id }, new Map());
+    for (const text of literals(exprAt(mm.index + mm[0].length))) add({ text, by: rule.by, pri: rule.pri, path: `resolve().${prop}` }, { module: 'arena', pack: s.id });
   }
 }
 {
@@ -141,7 +132,7 @@ for (const [prop, rule] of [
       while ((m2 = r2.exec(body))) {
         const rest = body.slice(m2.index + m2[0].length);
         const lit = literals(rest.slice(0, rest.search(/,\s*\w+\s*:|\}/) + 1 || undefined))[0];
-        if (lit) add({ text: lit, by: rule.by, pri: rule.pri, path: `ending().${prop}` }, { module: 'arena', pack: s.id }, new Map());
+        if (lit) add({ text: lit, by: rule.by, pri: rule.pri, path: `ending().${prop}` }, { module: 'arena', pack: s.id });
       }
     }
   }
@@ -152,19 +143,14 @@ for (const [prop, rule] of [
   const sim = readFileSync(join(src, 'sim', 'useSimWorld.js'), 'utf8');
   const re = /\bheadline\s*=\s*'((?:[^'\\]|\\.)*)'/g;
   let mm;
-  while ((mm = re.exec(sim))) add({ text: mm[1], by: ARENA_VOICE.outcome.headline.by, pri: ARENA_VOICE.outcome.headline.pri, path: 'useSimWorld.headline' }, { module: 'arena', pack: 'platform' }, new Map());
+  while ((mm = re.exec(sim))) add({ text: mm[1], by: ARENA_VOICE.outcome.headline.by, pri: ARENA_VOICE.outcome.headline.pri, path: 'useSimWorld.headline' }, { module: 'arena', pack: 'platform' });
 }
 
 // ── platform lines ────────────────────────────────────────────────────────
-for (const [id, l] of Object.entries(PLATFORM_LINES)) add({ ...l, path: `platform.${id}` }, { module: 'platform', pack: 'platform' }, new Map());
+for (const [id, l] of Object.entries(PLATFORM_LINES)) add({ ...l, path: `platform.${id}` }, { module: 'platform', pack: 'platform' });
 
 // ── write ─────────────────────────────────────────────────────────────────
-const lines = [...out.values()].sort((a, b) => a.pri - b.pri || a.module.localeCompare(b.module) || a.pack.localeCompare(b.pack));
-writeFileSync(join(here, 'lines.json'), JSON.stringify(lines, null, 1) + '\n');
-
-const chars = lines.reduce((n, l) => n + l.text.length, 0);
-const byVoice = {};
-for (const l of lines) byVoice[l.voice] = (byVoice[l.voice] ?? 0) + 1;
-console.log(`${lines.length} lines · ${chars} chars · ≈ ${Math.round(chars / 14 / 60)} min of speech`);
-console.log('by voice:', byVoice);
+const lines = [...out.values()].sort((a, b) => a.module.localeCompare(b.module) || a.pack.localeCompare(b.pack) || a.pri - b.pri);
+writeFileSync(join(here, 'anchors.json'), JSON.stringify(lines, null, 1) + '\n');
+console.log(`${lines.length} anchors`);
 if (warnings.length) console.log(`\n${warnings.length} warnings:\n  ` + warnings.join('\n  '));

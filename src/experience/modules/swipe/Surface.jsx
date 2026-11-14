@@ -17,6 +17,7 @@ import { Undo2, Lock, RotateCcw, Info } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
+import { useReadAloud } from '../../voice/useVoice';
 import { normalize, VERB, signed, goodness } from './normalize';
 import { Bin } from './Bins';
 import { Ledger } from './Ledger';
@@ -71,6 +72,8 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const pos = (d) => (byDir[d] ? d : null);
   const queue = items.filter((i) => !processed.some((p) => p.item_id === i.id));
   const current = queue[0] ?? null;
+  // read-aloud: the card on top (who / what it asks), after the module's own title and prompt
+  useReadAloud([current?.label, current?.meta, current?.description]);
   const flyingIds = new Set(inflight.map((f) => f.item.id));
   const landed = processed.filter((p) => !flyingIds.has(p.item_id));
   const countOf = (id, list = landed) => list.filter((p) => p.action === id).length;

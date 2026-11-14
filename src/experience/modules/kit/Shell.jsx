@@ -16,7 +16,7 @@ import { clockLabel } from './Hud';
 import { useFitZoom, fitStyle } from './fit';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
-import { useSayOnShow } from '../../voice/useVoice';
+import { useSayOnShow, useReadAloud } from '../../voice/useVoice';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
@@ -365,14 +365,16 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
   useEffect(() => {
     sfx.alarm?.();
     haptic?.([20, 40, 20]);
-    // the interrupt is called out right after the alarm (announcer, critical); the body stays text
-    // (??=: StrictMode's second run would get null, said < 20 s ago; keep the first id)
+    // the interrupt is an anchor right after the alarm (critical, P0): the
+    // track's person calls it in (??=: StrictMode's second run would get null,
+    // said < 20 s ago; keep the first id). The read-aloud reads the body.
     titleId.current ??= voice.say(it.title, { by: 'announcer', pri: 0, delay: 300 });
     const iv = setInterval(() => setLeft((l) => Math.max(0, l - 0.1)), 100);
     return () => clearInterval(iv);
     // one dock per crisis (keyed by the host): read once at mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useReadAloud([it.title, it.body]);
   useEffect(() => {
     if (left <= 0) choose(pick);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -459,8 +461,11 @@ export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, line
   const box = useRef(null);
   const card = useRef(null);
   const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 24 });
-  // `line` (the pack's mission, verbatim) is heard as the card settles; a tap anywhere fades it
+  // `line` (the pack's mission) is an anchor as the card settles (narrator P2,
+  // silent unless the track speaks there); the read-aloud reads the card
   useSayOnShow(line, { by: 'narrator', pri: 2, delay: 400 });
+  const str = (x) => (typeof x === 'string' ? x : '');
+  useReadAloud([str(dispatch), ...tips.map((t) => (str(t.k) && str(t.v) ? `${t.k}. ${t.v}` : str(t.v))), str(note)]);
   return (
     <motion.div className="absolute inset-0 z-40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0" style={{ background: 'rgba(8,8,7,0.55)' }} />

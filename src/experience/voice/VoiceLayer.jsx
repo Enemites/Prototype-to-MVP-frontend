@@ -1,14 +1,17 @@
 // PLATFORM · what the player sees of the voice layer.
 //   <VoiceCaption/>  a small "who is speaking" chip at the top while a line is
 //                    heard (mounted once in App); only its skip button takes taps.
-//   <VoiceButton/>   the voice control for a HUD: cycles Semua → Penting → Mati
-//                    on tap; long-press / right-click opens speed + history.
+//   <VoiceButton/>   the voice-over control for a HUD: cycles Semua → Penting →
+//                    Mati on tap; long-press / right-click opens speed + history.
+//   <ReadButton/>    the read-aloud toggle ("Bacakan layar"): the device voice
+//                    reads what the screen needs read; separate from the voice-over.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Speech, Megaphone, Subtitles, Radio, RotateCcw, X } from 'lucide-react';
+import { Speech, Megaphone, Subtitles, Radio, RotateCcw, X, BookOpen, BookOpenText } from 'lucide-react';
 import { voice } from './engine';
-import { useVoiceState } from './useVoice';
+import { reader } from './reader';
+import { useVoiceState, useReaderState } from './useVoice';
 import './voice.css';
 
 const LEVEL = {
@@ -192,7 +195,7 @@ export function VoiceButton({ className = 'mod-icon', size = 'h-3.5 w-3.5', alig
             role="dialog"
             aria-label="Pengaturan suara"
           >
-            <div className="vx-menu-k">Suara tokoh</div>
+            <div className="vx-menu-k">Suara narator &amp; tokoh</div>
             <div className="vx-seg" role="radiogroup" aria-label="Tingkat suara">
               {Object.entries(LEVEL).map(([k, v]) => (
                 <button key={k} type="button" role="radio" aria-checked={level === k} className={level === k ? 'on' : ''} onClick={() => voice.setLevel(k)}>
@@ -228,6 +231,29 @@ export function VoiceButton({ className = 'mod-icon', size = 'h-3.5 w-3.5', alig
           </motion.div>
         )}
       </AnimatePresence>
+    </span>
+  );
+}
+
+/**
+ * Read-aloud toggle ("Bacakan layar"): on, the device voice reads what each
+ * screen needs read (situation, question, consequence), after the voice-over.
+ * Disabled when the device has no Indonesian voice.
+ */
+export function ReadButton({ className = 'mod-icon', size = 'h-3.5 w-3.5' }) {
+  const { on, available, ready, speaking } = useReaderState();
+  const none = ready && !available;
+  const label = none
+    ? 'Bacakan layar tidak tersedia: perangkat ini tidak punya suara Bahasa Indonesia'
+    : on
+      ? 'Bacakan layar: nyala. Ketuk untuk mematikan.'
+      : 'Bacakan layar: mati. Ketuk agar teks di layar dibacakan.';
+  const Icon = on ? BookOpenText : BookOpen;
+  return (
+    <span className="vx-ctl" data-vx-control>
+      <button type="button" className={`${className} vx-read${on ? ' on' : ''}${speaking ? ' reading' : ''}`} aria-pressed={on} aria-label={label} title={label} disabled={none} onClick={() => reader.toggle()}>
+        <Icon className={size} />
+      </button>
     </span>
   );
 }

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Braces, X, LayoutGrid, ExternalLink } from 'lucide-react';
 import { MODULES, moduleById, KIND_LABEL } from '../experience/modules/registry';
 import { voice } from '../experience/voice/engine';
-import { VoiceButton } from '../experience/voice/VoiceLayer';
+import { VoiceButton, ReadButton } from '../experience/voice/VoiceLayer';
 import '../experience/xp.css';
 import '../experience/modules/modules.css';
 
@@ -89,6 +89,7 @@ export default function Lab() {
             <button className="mod-btn" onClick={() => setDrawer(true)} aria-label="Platform vs konten">
               <Braces className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Platform vs konten</span>
             </button>
+            <ReadButton />
             <VoiceButton />
           </div>
         </header>

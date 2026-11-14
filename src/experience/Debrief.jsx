@@ -4,6 +4,7 @@ import { ArrowRight, RotateCcw, LogOut } from 'lucide-react';
 import { ENDING, DIRECTION, formatValue, formatDelta, deltaTone, toneColor } from './model';
 import { useCountUp } from './stage/Instruments';
 import { useVoiceChain } from './stage/Narrative';
+import { useReadAloud } from './voice/useVoice';
 import { sfx } from './sound';
 
 const MEDAL_NAME = { COMEBACK: 'Comeback', 'FIRST BLOOD': 'First Blood', RAMPAGE: 'Rampage', FLAWLESS: 'Flawless', SAVAGE: 'Savage', GODLIKE: 'Godlike' };
@@ -22,9 +23,11 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
   useEffect(() => {
     sfx.stamp();
   }, []);
-  // the ending is told: its title, then the reason (voice plan: ending
-  // title → reason, narrator P2, chained); the numbers below stay text
+  // the voice-over closes the realm at the ending (anchors: title → reason,
+  // narrator P2, chained; the track speaks at the title); the read-aloud reads
+  // the title and the reason; the numbers below stay text
   const present = useIsPresent();
+  useReadAloud([e.title, e.reason], present);
   useVoiceChain(
     [
       { text: e.title, by: 'narrator', pri: 2, delay: 450 },

@@ -9,7 +9,7 @@ import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { useFitZoom, fitStyle } from './fit';
-import { useSayOnShow } from '../../voice/useVoice';
+import { useSayOnShow, useReadAloud } from '../../voice/useVoice';
 
 /** Page frame for a module in the Lab (and full-screen arena moments). */
 export function ModuleStage({ chip = 'Keputusan', chipTone = 'signal', kicker, title, prompt, meta, aside, children, footer, wide }) {
@@ -18,8 +18,10 @@ export function ModuleStage({ chip = 'Keputusan', chipTone = 'signal', kicker, t
   const box = useRef(null);
   const inner = useRef(null);
   const zoom = useFitZoom(box, inner);
-  // the scene title is heard as the module opens (platform voice plan: title, narrator)
+  // the scene title is an anchor as the module opens (title, narrator P2:
+  // silent unless the track speaks there); the read-aloud reads title + prompt
   useSayOnShow(typeof title === 'string' ? title : '', { by: 'narrator', pri: 2, delay: 350 });
+  useReadAloud([typeof title === 'string' ? title : '', typeof prompt === 'string' ? prompt : '']);
   return (
     <div className="h-full w-full flex flex-col min-h-0">
       <div ref={box} className="flex-1 min-h-0 overflow-y-auto xp-scroll">

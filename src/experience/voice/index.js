@@ -1,5 +1,6 @@
-// PLATFORM · the voice layer (see engine.js, plan.js, docs/product/VOICE.md).
+// PLATFORM · the voice layer (see engine.js, reader.js, plan.js, docs/product/VOICE.md).
 export { voice, LEVELS } from './engine';
-export { useVoiceState, useMouth, useSpeaking, useSayOnShow } from './useVoice';
+export { reader } from './reader';
+export { useVoiceState, useMouth, useSpeaking, useSayOnShow, useReaderState, useReadAloud } from './useVoice';
 export { useVoiceRun } from './useVoiceRun';
-export { VoiceCaption, VoiceButton } from './VoiceLayer';
+export { VoiceCaption, VoiceButton, ReadButton } from './VoiceLayer';

@@ -4,6 +4,7 @@ import { ArrowRight, CornerDownLeft } from 'lucide-react';
 import { DIRECTION, formatDelta, deltaTone, toneColor, payloadOf } from '../model';
 import { voice } from '../voice/engine';
 import { roleOf } from '../voice/cast';
+import { useReadAloud } from '../voice/useVoice';
 
 // framing talk: the roles the engine fades on touch, at P2 / P4 (not a response, not on demand)
 const FADES = new Set(['narrator', 'coach', 'mentor', 'whisper']);
@@ -108,10 +109,21 @@ function Wire({ text = '', delay = 0, className = '', style }) {
 }
 
 export function Dispatch({ screen, beat, direction, clock, narrative = [], whispers = [], voiced = false }) {
-  // the beat's title is heard once its screen is in front of the player, after
-  // the transition card lifts (voice plan: beats.*.title, narrator P2);
-  // the dispatch prose stays text
+  // the beat's question is an anchor once its screen is in front of the player
+  // (beats.*.title, P2): silent unless the track gives it a line (a character
+  // asking it). The read-aloud reads the question and the situation.
   useVoiceChain([{ text: screen?.title, by: 'narrator', pri: 2, delay: 420 }], voiced);
+  useReadAloud(
+    [
+      screen?.title,
+      screen?.dispatch,
+      ...narrative.flatMap((m) => {
+        const p = payloadOf(m);
+        return (m.module_type ?? m.type) === 'implication' ? [p.title, p.explanation] : [p.content ?? p.text];
+      }),
+    ],
+    voiced
+  );
   if (!screen) return null;
   return (
     <header className="max-w-[720px]" aria-live="polite">
@@ -192,11 +204,13 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
     const t = setTimeout(() => btn.current?.focus({ preventScroll: true }), 900);
     return () => clearTimeout(t);
   }, []);
-  // the consequence lands: its headline answers the commit, then the why
-  // (voice plan: outcome headline narrator P1 → why narrator P2); the chain
-  // chips and the deltas stay text. On a timeout the why on screen starts
-  // with a runtime sentence (no clip), so the pack's own why is heard
+  // the consequence lands: the voice-over answers the commit at its headline
+  // (anchor, narrator P1; the track's line), the why is a second anchor (P2,
+  // silent unless the track speaks there). On a timeout the why on screen
+  // starts with a runtime sentence, so the pack's own why is the anchor.
+  // The read-aloud reads the headline and the why (minus what was said).
   const present = useIsPresent();
+  useReadAloud([outcome?.headline, outcome?.why], present);
   useVoiceChain(
     [
       { text: outcome?.headline, by: 'narrator', pri: 1, delay: 260 },

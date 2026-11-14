@@ -1,6 +1,7 @@
 // PLATFORM · React bindings of the voice layer.
 import { useEffect, useSyncExternalStore } from 'react';
 import { voice } from './engine';
+import { reader } from './reader';
 
 /** { level, rate, current, history } — re-renders when a line starts or ends. */
 export function useVoiceState() {
@@ -33,4 +34,25 @@ export function useSayOnShow(text, opts, when = true) {
     // opts are read at the moment the text appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, when]);
+}
+
+/** { on, available, ready, speaking } of the read-aloud. */
+export function useReaderState() {
+  return useSyncExternalStore(reader.subscribe, reader.snapshot, reader.snapshot);
+}
+
+/**
+ * The text this screen needs read aloud (read-aloud on): read once it shows
+ * (or changes), stopped when it leaves. Hosts pass the situation, question,
+ * consequence or brief in reading order; what the voice-over says is skipped.
+ */
+export function useReadAloud(texts, active = true) {
+  const list = (texts ?? []).filter((t) => typeof t === 'string' && t.trim());
+  const key = list.join('\n');
+  useEffect(() => {
+    if (!active || !key) return undefined;
+    const id = {};
+    reader.show(id, key.split('\n'));
+    return () => reader.hide(id);
+  }, [key, active]);
 }

@@ -136,3 +136,21 @@
 @media (prefers-reduced-motion: reduce) {
   .vx-bars i { animation: none; height: 8px; }
 }
+
+/* read-aloud toggle: dim when off, lit when on, a soft pulse while it reads */
+.vx-read { opacity: 0.6; position: relative; }
+.vx-read.on { opacity: 1; color: var(--xp-info, #8fb3ff); }
+.vx-read:disabled { opacity: 0.3; cursor: not-allowed; }
+.vx-read.on.reading::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: vx-read-pulse 1.1s ease-in-out infinite;
+}
+@keyframes vx-read-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .vx-read.on.reading::after { animation: none; } }

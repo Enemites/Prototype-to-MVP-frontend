@@ -6,8 +6,8 @@ import { sfx } from '../sound';
 import { voice } from '../voice/engine';
 import { PLATFORM_LINES } from '../voice/plan';
 import { whoKey } from '../voice/cast';
-import { useMouth } from '../voice/useVoice';
-import { VoiceButton } from '../voice/VoiceLayer';
+import { useMouth, useReadAloud } from '../voice/useVoice';
+import { VoiceButton, ReadButton } from '../voice/VoiceLayer';
 import { useVoiceChain } from './Narrative';
 
 /* ------------------------------------------------------------------ */
@@ -18,9 +18,9 @@ export function BeatTransition({ show, cycle, direction, headline, subline }) {
   useEffect(() => {
     setSkip(false);
     if (show) sfx.whoosh();
-    // the beat's headline is called over the cut, once the word lands
-    // (voice plan: beats.*.headline, announcer P2)
-    if (show && headline) voice.say(headline, { by: 'announcer', pri: 2, delay: 380 });
+    // the cut is the seam between two beats: the voice-over bridges it here
+    // (anchor: beats.*.headline; the track says the line, narrator P2)
+    if (show && headline) voice.say(headline, { by: 'narrator', pri: 2, delay: 380 });
     // a new cycle is the event; the headline is read as it appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, cycle]);
@@ -356,13 +356,15 @@ export function Briefing({ scenario, onBegin, vitalsCount }) {
     const t = setTimeout(() => btn.current?.focus(), 1200);
     return () => clearTimeout(t);
   }, []);
-  // the dossier is read aloud line by line as it appears (voice plan:
-  // brief[], narrator P2, chained); a tap or entering the situation ends it
+  // the voice-over opens the realm at the dossier (anchors: brief[], narrator
+  // P2, chained; the track speaks a hook at the first); a tap or entering the
+  // situation ends it. The read-aloud reads the dossier itself.
   const present = useIsPresent();
   useVoiceChain(
     (scenario.brief ?? []).map((text, i) => ({ text, by: 'narrator', pri: 2, delay: i ? 300 : 650 })),
     present
   );
+  useReadAloud([`${scenario.title}.`, scenario.role && `Peranmu: ${scenario.role}.`, ...(scenario.brief ?? [])], present);
   return (
     <motion.div
       className="fixed inset-0 z-[160] overflow-y-auto"
@@ -383,8 +385,9 @@ export function Briefing({ scenario, onBegin, vitalsCount }) {
               Dossier · {scenario.codename}
             </span>
             <span className="xp-kicker">{scenario.domainLabel}</span>
-            {/* the dossier is read aloud over the top bar: its voice control comes along */}
+            {/* the dossier sits over the top bar: its voice controls come along */}
             <span className="ml-auto -my-1.5 inline-flex">
+              <ReadButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
               <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
             </span>
           </div>

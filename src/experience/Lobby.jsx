@@ -5,7 +5,7 @@ import { ArrowRight, Lock, Shuffle, SlidersHorizontal, X, Volume2, VolumeX } fro
 import './xp.css';
 import { DOSSIERS, scenarioById } from './sim/scenarios';
 import { sfx } from './sound';
-import { VoiceButton } from './voice/VoiceLayer';
+import { VoiceButton, ReadButton } from './voice/VoiceLayer';
 
 const DOMAINS = [
   { id: 'operations', label: 'Operasi' },
@@ -92,6 +92,7 @@ export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
             </button>
             {/* voice level; on phones this header is already full, the arena's top bar carries it there */}
             <span className="hidden sm:inline-flex">
+              <ReadButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
               <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
             </span>
           </nav>

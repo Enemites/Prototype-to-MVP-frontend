@@ -14,7 +14,7 @@ import { FlowSketch } from './decisions/FlowSketch';
 import { Debrief } from './Debrief';
 import { LiveModule } from './modules/LiveModule';
 import { voice } from './voice/engine';
-import { VoiceButton } from './voice/VoiceLayer';
+import { VoiceButton, ReadButton } from './voice/VoiceLayer';
 
 const MEDAL_SHORT = { COMEBACK: 'CB', 'FIRST BLOOD': 'FB', RAMPAGE: 'RP', SAVAGE: 'SV', FLAWLESS: 'FL', GODLIKE: 'GL' };
 
@@ -274,8 +274,9 @@ function TopBar({ world, onExit, sound, onSound, onSheet, openCount, hot }) {
         <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={onSound} aria-label={sound ? 'Matikan suara' : 'Nyalakan suara'} aria-pressed={sound}>
           {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         </button>
-        {/* voice level; under 384 px the fuse's timer pill needs this room, the situation sheet carries it there */}
+        {/* read-aloud + voice level; under 384 px the fuse's timer pill needs this room, the situation sheet carries them there */}
         <span className="inline-flex max-[383px]:hidden">
+          <ReadButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
           <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
         </span>
         <button className="xp-btn xp-only-narrow h-9 px-3 text-[12px] relative" onClick={onSheet} aria-label="Buka situasi">
@@ -322,9 +323,10 @@ function MobileSheet({ open, onClose, world, forecast }) {
           >
             <div className="flex items-center justify-between">
               <span className="mx-auto block h-1 w-10 rounded-full" style={{ background: 'var(--xp-line-3)' }} />
-              {/* the voice level on the narrowest phones (the top bar has no room beside the fuse) */}
-              <span className="absolute left-4 top-3 min-[384px]:hidden">
+              {/* read-aloud + voice level on the narrowest phones (the top bar has no room beside the fuse) */}
+              <span className="absolute left-4 top-3 min-[384px]:hidden inline-flex gap-1">
                 <VoiceButton className="p-1" size="h-4 w-4" align="left" />
+                <ReadButton className="p-1" size="h-4 w-4" />
               </span>
               <button className="absolute right-4 top-3 p-1" onClick={onClose} aria-label="Tutup">
                 <X className="h-4 w-4" />

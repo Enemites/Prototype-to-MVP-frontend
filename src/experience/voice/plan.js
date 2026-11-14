@@ -1,18 +1,17 @@
-// PLATFORM · what gets a voice, who says it, and when.
+// PLATFORM · the trigger map: the moments where the voice-over may speak.
 //
 // One table for every module, read by two sides:
-//   · scripts/voice/extract.mjs walks every content pack with it and lists the
-//     lines to bake (text + voice), so clips exist before anyone plays;
-//   · the module code calls voice.say(text, { by, who, pri }) at the trigger
-//     written here (`when`).
+//   · the module code calls voice.say(anchor, { by, pri }) at the moment
+//     written here (`when`), with the text on screen at that moment as the
+//     anchor;
+//   · scripts/voice/extract.mjs walks every content pack with it and lists
+//     the anchors (anchors.json), so the voice track can be checked against
+//     the content.
+// An anchor is only a moment. Whether anything is heard there, the words and
+// the voice are the voice track's (scripts/voice/track.json): written for the
+// ear and in context, never a reading of the screen; most anchors stay silent.
 // Content stays pure text: no audio, no voice ids, no timing in packs.
-//
-// The rules follow the voice UX research (docs/product/VOICE.md): voice only
-// short, actionable lines in the pauses the game makes; long prose, option
-// cards, numbers and ambient chatter stay text.
-
-/** Lines longer than this are never voiced (≈ 12 s): long prose stays text. */
-export const MAX_CHARS = 170;
+// The rules are in docs/product/VOICE.md.
 
 const N = 'narrator';
 const A = 'announcer';
@@ -27,10 +26,11 @@ const theItem = (ctx) => ctx.item; // the array element the line sits in (an adv
 const votingActor = (ctx) => (ctx.pack.actors ?? []).find((a) => a.id === ctx.item?.actor_id) ?? null;
 
 /**
- * Per module: { path, by, pri?, who?, when }.
+ * Per module: { path, by, pri?, who?, when } — the anchors it fires.
  * `path`: dot path; `[]` = every array element, `*` = every object value.
- * Every module also voices its `title` when it opens (narrator, P2), unless
- * `title: false`; live modules voice `mission` instead.
+ * `by` / `pri` are the moment's defaults (the track may give the line to a
+ * person). Every module also fires its `title` when it opens (narrator, P2),
+ * unless `title: false`; live modules fire `mission` instead.
  */
 export const MODULE_VOICE = {
   'adjustable-bar': {},
@@ -50,7 +50,6 @@ export const MODULE_VOICE = {
       { path: 'content.advisors[].reaction.followed', by: CH, who: theItem, pri: 1, when: 'after the decision, if followed (one advisor at a time)' },
       { path: 'content.advisors[].reaction.rejected', by: CH, who: theItem, pri: 1, when: 'after the decision, if not followed (at most two)' },
     ],
-    cast: (pack) => pack.content?.advisors ?? [],
   },
   'consequence-domino': {
     lines: [
@@ -148,16 +147,15 @@ export const MODULE_VOICE = {
   },
   voting: {
     lines: [{ path: 'discussion_state.arguments[].text', by: CH, who: votingActor, pri: 3, when: 'the player taps a seat to listen' }],
-    cast: (pack) => pack.actors ?? [],
   },
 };
 
-/** The arena (scenario) side: briefing, beats, mentor, debrief. */
+/** The arena (scenario) side: briefing, beat seams, mentor, outcomes, debrief. */
 export const ARENA_VOICE = {
   lines: [
     { path: 'brief[]', by: N, pri: 2, when: 'briefing (one after another)' },
-    { path: 'beats.*.headline', by: A, pri: 2, when: 'beat transition card' },
-    { path: 'beats.*.title', by: N, pri: 2, when: 'the beat screen opens' },
+    { path: 'beats.*.headline', by: N, pri: 2, when: 'beat transition card (the seam: the voice-over bridges here)' },
+    { path: 'beats.*.title', by: N, pri: 2, when: 'the beat screen opens (a character may ask the question)' },
     { path: 'advisor.good[]', by: 'mentor', pri: 1, when: 'after a good decision (sometimes)' },
     { path: 'advisor.bad[]', by: 'mentor', pri: 1, when: 'after a bad decision (sometimes)' },
     { path: 'advisor.idle[]', by: 'mentor', pri: 4, when: 'the player has been idle a while' },
@@ -167,9 +165,9 @@ export const ARENA_VOICE = {
   outcome: { headline: { by: N, pri: 1 }, why: { by: N, pri: 2 }, endingTitle: { by: N, pri: 2 }, endingReason: { by: N, pri: 2 } },
 };
 
-/** Platform lines (content-agnostic). */
+/** Platform anchors (content-agnostic). */
 export const PLATFORM_LINES = {
-  tenSeconds: { text: 'Sepuluh detik.', by: A, pri: 0 },
+  tenSeconds: { text: 'Sepuluh detik.', by: N, pri: 0 },
 };
 
 // ── path walking ───────────────────────────────────────────────────────────

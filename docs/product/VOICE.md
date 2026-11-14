@@ -1,136 +1,117 @@
 ---
 created: 2026-11-13
 last_updated: 2026-11-14
-version: 3
+version: 4
 ---
 
-# Voice layer: the world speaks
+# Voice: a voice-over and a reader
 
-Text costs most people effort. Visuals and cartoon humans already make the arena lighter; voice is the next layer.
-Short, important lines are **heard as well as read**: the narrator frames a scene, the field radio reports, the
-announcer cuts in on a crisis, advisors answer when you tap them, and the mentor reacts to your call.
+Text costs most people effort. The arena has two separate voices, each with one job:
 
-The layer is part of the **platform**. Content packs stay pure text: no audio, no voice ids, no timing.
+| | **Voice-over** (`voice/engine.js`) | **Read-aloud, "Bacakan layar"** (`voice/reader.js`) |
+|---|---|---|
+| What it is | The flow of a realm, heard: one narrator carries it, people in the world speak in their own voices | The device's text-to-speech reading what a screen needs read |
+| When | At the seams of the flow only (see §2) | When a screen appears, if the player switched it on |
+| Words | Written for the ear, in context; never a reading of the screen | The screen's own text, in reading order |
+| Voices | ElevenLabs, pre-generated (§4) | The device's Indonesian voice (Edge/Chrome natural voices, Apple Damayanti, Android) |
+| Control | HUD button: **Semua → Penting → Mati** (long-press: speed, replay) | Book button: on / off (off by default), remembered |
+| Together | Has the floor | Waits for the voice-over, gives way mid-sentence and picks the sentence up again; skips what the voice-over says word for word, so nothing is heard twice |
 
-## 1. Experience rules (why it feels light, not chatty)
+Both are part of the **platform**. Content packs stay pure text: no audio, no voice ids, no timing.
 
-Based on the multimedia-learning and game voice-over research (scratch notes: `research-ux.md`):
+## 1. Experience rules
 
 | Rule | What it means here |
 |---|---|
 | Text is the floor | Everything works on mute. A missing clip, blocked audio or the iOS silent switch is silent, never an error. Nothing waits for a line to end. |
-| Short lines only | Titles, crisis calls, consequences, reactions: about 1–8 s. Long prose (briefs, prompts, arguments, option cards) stays text. Hard cap 170 characters. |
-| Speak in the pauses | Scene open, crisis inject, right after a commit, when a consequence lands, the debrief. A touch on the world fades the framing line being heard (narrator, coach, mentor, whisper at P2+) and withdraws framing lines still waiting; crisis calls, responses and lines the player asked for keep playing. Touching a voice control (the chip's skip, the HUD button and its menu: `data-vx-control`) is not a touch on the world. |
-| One voice at a time | Priority queue: 0 crisis · 1 response to the player · 2 framing · 3 on demand (tap to listen) · 4 ambient. Urgent lines cut in; stale lines are dropped, never played late; at most 2 waiting. |
-| Silence beats repetition | The same line is not repeated within 20 s; ambient lines only play into silence; the mentor speaks sometimes, not always. |
-| The world talks back | Consequences of *your* choices are voiced: a card thrown, a token placed, a breaker flipped, an advisor reacting. |
-| Diegetic channels | Field reports go through a radio filter (band-pass, soft clip, squelch), announcements through a PA, system notes through a device filter, hints as a whisper. Applied live in Web Audio; zero extra bytes. |
-| Faces that talk | Cartoon advisors move their mouth from the clip's envelope (closed · half · open, held two frames, off under reduced motion). |
-| The player holds the tempo | A small speaker chip at the top names who is talking (badge, name, level bars) with a skip button; it adds the words only when the line is not printed anywhere else on screen (`caption: 'full'`). HUD control: tap cycles **Semua → Penting → Mati**; long-press opens speed (1× / 1,2×) and the last five lines to replay. Save-Data starts at *Penting*. |
-| Never before a gesture | Audio unlocks on the first tap. A hidden tab stops speech and accepts no new lines; leaving a page (any route change) stops what the old page was saying. |
-| A line belongs to its moment | A line goes when what it describes goes: the mentor's line with its card, the crisis title once the crisis is answered, a whisper when another card is lifted (`voice.cancel(id)`). |
+| Speak at the seams, never over a decision | The voice-over speaks when the player is not reading or deciding: a realm opening, the cut between two beats, a consequence landing, a person cutting in, the ending. On the decision screen itself it is silent (except a character asking the question, the mentor after a long idle, and "Sepuluh detik."). |
+| Context, not a reading | A line says what the moment means ("Dewan menuntut pertumbuhan. Tim minta waktu… Kamu hanya bisa memberi satu."), not the headline on screen ("Tujuh bulan."). The chip at the top shows its words. |
+| One narrator, many people | Everything that is not a person is the same narrator voice. A person (a mentor, the board chair, a field crew on the radio, a reporter) always has a voice of their own, kept for the whole realm. |
+| One voice at a time | Priority queue: 0 crisis · 1 response to the player · 2 framing · 3 on demand · 4 ambient. Urgent lines cut in; stale lines are dropped, never played late; at most 2 waiting. |
+| A line belongs to its moment | A line goes when its moment goes: leaving the outcome, answering the crisis, a new page. A touch on the world fades framing narration; crisis calls and responses keep playing. Voice controls (`data-vx-control`) are not a touch on the world. |
+| Silence beats repetition | The same line is not repeated within 20 s; ambient lines only play into silence; most anchors have no line at all. |
+| Diegetic channels | Radio voices go through a radio filter (band-pass, soft clip, squelch), announcements through a PA; applied live in Web Audio, zero extra bytes. Mentors' avatars move their mouth with the clip's envelope. |
+| Never before a gesture | Audio unlocks on the first tap. A hidden tab stops both voices; any route change stops both. |
 
-## 2. Architecture
+## 2. Where the voice-over speaks
 
-```
-content packs (text)                  platform
-───────────────────                   ─────────────────────────────────────────────
-pack.title, script[].after, …  ──►  voice/plan.js   which fields are voiced, by whom, when
-characters: name, persona,     ──►  voice/cast.js   roles → voice + channel + priority;
-  presents ('f'|'m', optional)                       characters → a distinct voice per scene
-                                     scripts/voice/extract.mjs → scripts/voice/lines.json
-                                     scripts/voice/bake.py  (offline, open-source TTS)
-                                       → public/voice/<key>.mp3 + manifest.json
-                                     voice/engine.js  queue · channels · ducking · mouths
-module code ── voice.say(text, { by, who, pri }) ─┘   voice/VoiceLayer.jsx speaker chip + control
-```
+The platform fires an **anchor** at each moment: the text on screen at that moment (`voice/plan.js` lists them per
+module; `scripts/voice/anchors.json` is the generated list). The **voice track** (`scripts/voice/track.json`) decides
+which anchors speak, the words, and the voice. Today the track covers the two realms; Lab modules fire their anchors but
+have no lines, so the Lab is quiet and the read-aloud carries it.
 
-- **Key = hash of the exact text** (`voice/key.js`). Editing a line makes it silent until it is re-baked, so audio and
-  caption never drift apart.
-- **Runtime text** (the live world model, numbers in templates) has no clip. Crisis and response lines (P0/P1) up to
-  170 characters fall back to the device's Indonesian voice when one exists; the rest stays text.
-- **Content-agnostic:** every content pack is baked, including the neutral `*-platform` packs the Lab opens first.
+| Moment in a realm | Anchor | Who | Example |
+|---|---|---|---|
+| Realm opens (dossier) | first brief line | narrator | "Sebelas juta pelanggan, satu ruang kendali. Malam ini, denyut jaringan Jawa Bali ada di tanganmu." |
+| Cut between beats | beat headline | narrator | "Matahari turun, beban naik. Cadangan cuma cukup untuk satu gangguan, tidak untuk dua." |
+| A person asks the question | beat title | that person | Ketua dewan: "…kenapa kami harus percaya rencana sembilan puluh harimu?" |
+| Consequence lands | outcome headline (patterns for runtime numbers) | narrator, or the person who reacts | "Pelanggan tetap tinggal, tapi setiap order kini menggerus runway." · Ketua dewan: "Itu terdengar seperti harapan, bukan rencana." |
+| The live world reports | live script lead / event / crisis title | field crew, reporter (radio) | "Pusat, darurat! Genset Rumah Sakit Harapan mati…" |
+| Mentor | advisor good / bad / idle | the realm's mentor | Bu Ratna, Pak Hendro |
+| Clock | "Sepuluh detik.", time out | narrator | "Waktu habis. Keadaan memilih untukmu." |
+| Ending | ending title | narrator | "Uangnya habis lebih dulu. Coba lihat lagi, di titik mana runway mulai bocor." |
 
-### Engine contract (for module code)
+Never voiced: option cards, prompts, the dispatch prose, swipe cards, numbers, the chatter feed (the read-aloud
+covers what of these a screen needs).
+
+## 3. Read-aloud: what a screen reads
+
+Hosts register the text a screen needs, in reading order, with `useReadAloud(texts, active)`:
+
+| Screen | Read |
+|---|---|
+| Dossier | realm title, role, brief |
+| Beat | question, dispatch, narrative notes |
+| Outcome | headline, why |
+| Ending | title, reason |
+| Lab module (`ModuleStage`) | title, prompt |
+| Live module | the coach card (situation + tips), a crisis card (title + body) |
+| Swipe | the card on top (who, what), card by card |
+
+Several parts of one screen are read one after another; a part that changes (the next card) replaces its own sentences;
+a part that leaves stops. Text the voice-over says word for word (a mentor's line on its card) is left out. Switching the reader on reads the screen in front.
+
+## 4. Engine contract (module code)
 
 | Call | What it does |
 |---|---|
-| `voice.say(text, { by, who, pri, delay, caption, onStart, onEnd })` | Asks for a line; returns an id or `null` (voice off, before the first tap, *Penting* level and not P0/P1/P3, said < 20 s ago, ambient while busy). Never awaited. |
-| `onEnd({ heard, reason })` | Called **exactly once** for every id: `ended` · `cut` · `skip` · `stale` · `missing` (no clip) · `dropped` · `stop` · `level`. A `null` gets no callback. Chains ask for the next line here; `stop` ends a chain. |
-| `voice.cancel(id)` · `voice.pending(id)` | Withdraw one line (dropped silently if still waiting, faded if heard; its onEnd comes with `skip`) · is it still waiting or heard. Prefer this to `skip()` whenever you hold the id. |
-| `voice.duration(text)` · `voice.has(text)` · `voice.prime(texts)` | Clip length in s (0 if unbaked, e.g. to hold a card or a clock) · baked? · warm crisis clips. |
-| `voice.skip()` · `voice.stop()` | Skip the line heard · stop everything (scene change; the tab hiding does it too). |
-| `useSayOnShow(text, opts, when)` · `useMouth(who)` · `useSpeaking(who)` | Say a line when it appears · mouth shape −1/0/1/2 for lip-flap · speaking or not. |
-| `useVoiceRun()` (`voice/useVoiceRun.js`) | A run of lines where the world answers (a reaction, then what it set off): `say(lines, { replace, next })`, `stop()`, `whenIdle(fn, cap)`. Framing lines wait for a finger to lift; nothing is said after unmount. The arena's briefing/outcome chains use `useVoiceChain(lines, on)` in `stage/Narrative.jsx`. |
+| `voice.say(anchor, { by, who, pri, delay, caption, onStart, onEnd })` | Fires a moment; returns an id or `null` (voice off, before the first tap, *Penting* and not P0/P1/P3, said < 20 s ago). The track decides if anything is heard and by whom; `by` / `pri` are the moment's defaults. Never awaited. |
+| `onEnd({ heard, reason })` | Exactly once per id: `ended` · `cut` · `skip` · `stale` · `missing` (no line at this anchor) · `dropped` · `stop` · `level`. |
+| `voice.cancel(id)` · `voice.pending(id)` · `voice.busy()` | Withdraw one line · still waiting or heard? · anything heard or waiting (the reader waits on it). |
+| `voice.has(anchor)` · `voice.duration(anchor)` · `voice.prime(anchors)` | A line here? · its length in s · warm crisis clips. |
+| `useVoiceChain(lines, on)` · `useVoiceRun()` · `useSayOnShow(text, opts)` | Anchors one after another (dossier, outcome, ending) · a run where the world answers · fire when shown. |
+| `useReadAloud(texts, active)` · `reader.toggle()` | Register what a screen needs read · the reader on/off. |
 
-`caption`: `true` (default) shows the speaker chip; `'full'` adds the words, for a line whose text is not on screen at
-that moment (a note that only showed while dragging, a field report on a phone without the log); `false` shows nothing.
-The chip sits at the top centre and moves below anything a host marks `data-vx-avoid` (the arena's fuse timer).
+`caption`: `true` shows the speaker chip; a track line whose words are not the anchor's shows them in the chip
+(`'full'`); `false` shows nothing. The chip moves below anything marked `data-vx-avoid` (the fuse timer).
 
-## 3. What is voiced
+## 5. Voices and model
 
-Per module, from `src/experience/voice/plan.js`. Every module also speaks its title when it opens; live modules speak the mission instead.
+**Voice-over:** ElevenLabs `eleven_v4`, native Indonesian voices from the ElevenLabs voice library, generated once and
+shipped as small MP3 clips (`public/voice/<line id>.mp3`, mono 44.1 kHz 64 kb/s, levelled to −16 LUFS, silence
+trimmed) plus `manifest.json`. Numbers are written out in words in the track so they are read the Indonesian way.
 
-| Module | Voiced | Speaker |
+| Track voice | ElevenLabs voice | Speaks for |
 |---|---|---|
-| Arena | briefing lines, beat headline, beat title, outcome headline + why, mentor reactions, "Sepuluh detik.", ending | narrator, announcer, mentor |
-| Pipe / Spatial | mission, script forecasts and events, crisis title, chosen option result, verdict | narrator, radio, announcer |
-| Bot Council | stance (tap to listen), challenge answer, reaction after the decision | each advisor (lip-flap) |
-| Voting | a faction's argument when its seat is tapped | each faction |
-| Crisis Interrupt | interrupt title (clock waits for it), escalation cues, outcome, deferred effect | announcer, radio |
-| Mission Board | the order, played action result, signal landing | announcer, radio |
-| Constraint Switchboard | breaker on/off result, conflicts, no option left | system, announcer |
-| Consequence Domino | why of the first two dominoes, impact title | narrator |
-| Alternate Timeline | divergence, lesson markers, segments when pace allows | narrator, coach |
-| Swipe, Drag & Drop, Pulse Lock, Flow, Implication, Text Input | the consequence of the player's move | narrator, system |
-| Fast Implication, Prompt Suggestion | the predicted effect / the suggestion (the player's own prompt stays text) | whisper |
+| `narrator` | Dhawa (calm, cinematic, young adult female) | the one voice-over |
+| `ratna` | Serena (warm, middle-aged female) | Bu Ratna, mentor, Runway |
+| `hendro` | Baron (calm, mature male) | Pak Hendro, mentor, Grid Senja |
+| `chair` | Akbar (deep, authoritative male) | Ketua dewan, Runway |
+| `reporter` | Tyo Utama (energetic news male, radio) | Tim lapangan Kirimin |
+| `crew` | Airelion (street-talker male, Sundanese accent, radio) | Regu lapangan, Grid Senja |
 
-Never voiced: option cards, prompts, long arguments, evidence, numbers-only labels, the chatter feed, stamps.
+**Licence.** Clips generated on an ElevenLabs free plan may not be used commercially and need "ElevenLabs" credited;
+this mock is fine as is. Before a public launch, regenerate the track on a paid plan (same script, same voice ids:
+`scripts/voice/README.md`).
 
-## 4. Voices and model
+**Read-aloud:** the browser's `speechSynthesis`, Indonesian voice picked in this order: natural/online voices (Edge),
+Google (Chrome), Damayanti / Gadis / Ardi, then any `id-ID` voice. No voice on the device: the button is disabled with
+a reason.
 
-**Model:** [Chatterbox](https://github.com/resemble-ai/chatterbox) (Resemble AI, MIT) with the Indonesian fine-tune
-[`grandhigh/Chatterbox-TTS-Indonesian`](https://huggingface.co/grandhigh/Chatterbox-TTS-Indonesian) (Apache-2.0),
-chosen in a bake-off against other open models on word error rate (Whisper), naturalness (UTMOS) and Indonesian
-accent. It runs offline on CPU (`scripts/voice/bake.py`); the browser only downloads small MP3 clips
-(mono, 24 kHz, 40 kbps, about 5 KB per second) and a manifest. Text is normalised first (numbers, money, units,
-clock times, acronyms: `scripts/voice/normalize_id.py`). Acronyms Indonesians say with Indonesian letters stay that way
-(PLN, BBM, IGD, API, KPI, PLL…); English startup and engineering terms use English letter names (CEO, QA, PR, PO, CI,
-CSV, ECO, GMV); `→` is read "ke". Very short lines get calmer settings and the best of several takes, checked by
-speech recognition.
+## 6. Adding a line
 
-**Quality check** (`scripts/voice/README.md` §2): every clip is read back by Whisper and scored for naturalness (UTMOS).
-The first full bake measured 4.3 % character error and UTMOS 3.78 over 508 clips; lines that read back badly were
-re-rendered and a new take replaced the old one only when it scored better.
-
-| Voice | Heard as | Speaks for |
-|---|---|---|
-| `narrator` | warm male storyteller | titles, briefings, consequences |
-| `announcer` | urgent female PA | crisis calls, beat headlines, "Sepuluh detik." |
-| `radio` | male field reporter, band-passed live | world events and answers in live modules |
-| `mentor_f` · `mentor_m` | calm senior woman · man | arena mentors, senior advisors (Bu …, Pak …) |
-| `f1` · `f2` · `m1` · `m2` | adult and younger women and men | characters: one distinct voice per person in a scene |
-| `whisper` | soft, close female | hints, predicted effects |
-
-The `system` role (switchboard, device notes) uses `f1` through the device filter; `coach` uses `mentor_f`.
-Casting per character is automatic (`voice/cast.js`): seniors with an honorific get a mentor voice, the others a
-distinct adult voice in the order they appear, with `presents: 'f' | 'm'` on a content character when the name alone
-does not tell.
-
-**Credits and consent.** The timbres come from voices donated for speech synthesis (Kyutai Unmute voice donations,
-CC0), Alba MacKenna (CC-BY-4.0) and Resemble AI's default voice (MIT). The Indonesian accent prompt for the male
-voices is a Google FLEURS speaker (CC-BY-4.0); that speaker agreed to a dataset recording, not explicitly to voice
-cloning, so **before a public launch, replace the references with consented Indonesian voice actors** (8–12 s each,
-`scripts/voice/README.md` §3) and re-bake. No code changes. Every clip keeps Chatterbox's inaudible watermark.
-Per-voice credit and licence strings ship in `public/voice/manifest.json`.
-
-See `scripts/voice/README.md` for setup, the full palette with settings and scores, throughput, and how to re-bake.
-
-## 5. Adding voice to a new module
-
-1. Add an entry to `MODULE_VOICE` in `voice/plan.js` (paths, `by`, `pri`, `when`).
-2. Call `voice.say(exactPackString, { by, who, pri })` at that trigger, from an event handler or an effect keyed on
-   the event (never in render). Pass the pack string itself: the clip is found by the hash of the exact text. Chain a
-   sequence with `useVoiceRun` (or `onEnd`), never by queueing it at once.
-3. Run `node --import ./scripts/voice/register.mjs scripts/voice/extract.mjs`, then the bake
-   (`scripts/voice/bake.py`, incremental: only new or changed lines are rendered). Lines without a clip stay text.
+1. Make sure the moment fires an anchor (`voice/plan.js`, and `voice.say(screenText, …)` at that moment in the code).
+2. Add a line to `scripts/voice/track.json`: `id`, `on` (anchor texts) or `match` (regex for runtime text), `say`,
+   `voice`, `by`, and `who` for a person. Check it: `node scripts/voice/build.mjs --check`.
+3. Generate the take (ElevenLabs, `scripts/voice/README.md`), then `node scripts/voice/build.mjs --raw <dir>`.
+   An anchor whose text is edited in the content goes silent until the track follows (`--check` names it).

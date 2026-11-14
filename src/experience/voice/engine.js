@@ -1,7 +1,10 @@
-// PLATFORM · the voice layer.
+// PLATFORM · the voice layer (voice-over).
 //
-// Content lines are pre-baked into small clips (scripts/voice → public/voice);
-// this singleton decides what is heard, when, and how:
+// The platform fires an anchor at each moment of the flow (the text on screen
+// at that moment: a beat headline, an outcome headline, a crisis title…); the
+// voice track (scripts/voice/track.json, baked into public/voice) says what is
+// heard there, and who says it. Most anchors have no line: they stay silent.
+// This singleton decides what is heard, when, and how:
 //   · one voice at a time, a priority queue that pre-empts, drops stale lines
 //     and never plays a reaction late;
 //   · the channel each role is heard through (clean room, field radio, PA,
@@ -9,15 +12,15 @@
 //   · SFX ducked under speech; a speaking store for captions and mouths.
 // Text is the floor: a missing clip, a muted tab or blocked audio is silent,
 // never an error, and nothing in the UI ever waits for a line to end.
+// The device's own speech belongs to the read-aloud (reader.js), not here.
 
 import { audioContext, sfxBus } from '../sound';
 import { canon, voiceKey } from './key';
 import { roleOf, whoKey } from './cast';
-import { MAX_CHARS } from './plan';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const MANIFEST_URL = `${BASE}voice/manifest.json`;
-const clipUrl = (key) => `${BASE}voice/${key}.mp3`;
+const clipUrl = (file) => `${BASE}voice/${file}.mp3`;
 
 /** Levels: everything · only what matters (crisis, responses, what you asked) · off. */
 export const LEVELS = ['all', 'key', 'off'];
@@ -96,7 +99,29 @@ function loadManifest() {
     });
   return S.loading;
 }
-const clipOf = (key) => (S.manifest && S.manifest !== 'missing' ? S.manifest.clips[key] ?? null : null);
+/**
+ * The track entry for a line: by its anchor's key, else the first pattern
+ * that matches the anchor text (runtime numbers: "Kirimin memegang 61% pasar.").
+ * { f: file, d: seconds, e: envelope, t?: words heard (when they differ from
+ * the anchor), by?: role, who?: speaker name }
+ */
+function entryOf(key, text) {
+  const m = S.manifest;
+  if (!m || m === 'missing') return null;
+  const hit = m.clips[key];
+  if (hit) return hit;
+  if (!text || !m.patterns) return null;
+  for (const p of m.patterns) {
+    try {
+      p.rx ??= new RegExp(p.re);
+      if (p.rx.test(text)) return p;
+    } catch {
+      /* a bad pattern never breaks the queue */
+    }
+  }
+  return null;
+}
+const clipOf = (line) => entryOf(line.key, line.anchor);
 
 // ── audio graph: one player element, one source, a channel per line ──────
 let player = null;
@@ -219,7 +244,6 @@ function duck(on) {
 
 // ── mouth (lip-flap from the baked envelope) ─────────────────────────────
 let raf = 0;
-let flapTimer = 0;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function setMouth(m) {
@@ -288,21 +312,12 @@ function finish(line, { fade = false, reason } = {}) {
   if (!line || S.current !== line) return;
   clearTimeout(endTimer);
   clearTimeout(startTimer);
-  clearInterval(flapTimer);
   cancelAnimationFrame(raf);
   const a = audioContext();
-  const own = chain; // this line's channel (null for the device voice)
+  const own = chain; // this line's channel
   chain = null;
   const stop = () => {
-    if (line.speech) {
-      try {
-        window.speechSynthesis?.cancel();
-      } catch {
-        /* ignore */
-      }
-    } else if (player) {
-      player.pause();
-    }
+    if (player) player.pause();
     if (own) {
       own.nodes.forEach((n) => n.disconnect());
       if (lineGain && a) {
@@ -311,7 +326,7 @@ function finish(line, { fade = false, reason } = {}) {
       }
     }
   };
-  if (fade && a && lineGain && !line.speech) {
+  if (fade && a && lineGain) {
     flushFade();
     lineGain.gain.setValueAtTime(lineGain.gain.value, a.currentTime);
     lineGain.gain.linearRampToValueAtTime(0, a.currentTime + 0.12);
@@ -322,7 +337,7 @@ function finish(line, { fade = false, reason } = {}) {
   S.current = null;
   setMouth(-1);
   if (line.started) {
-    S.history = [{ id: line.id, text: line.text, by: line.by, who: line.whoName, speech: Boolean(line.speech), at: Date.now() }, ...S.history].slice(0, 20);
+    S.history = [{ id: line.id, text: line.text, anchor: line.anchor, by: line.by, who: line.whoName, at: Date.now() }, ...S.history].slice(0, 20);
   }
   endLine(line, { heard: Boolean(line.started), reason: reason ?? (fade ? 'cut' : 'ended') });
   if (!S.queue.length) duck(false);
@@ -330,50 +345,25 @@ function finish(line, { fade = false, reason } = {}) {
   setTimeout(pump, fade ? 140 : GAP_MS);
 }
 
-function speechVoice() {
-  const ss = typeof window !== 'undefined' ? window.speechSynthesis : null;
-  if (!ss) return null;
-  return ss.getVoices().find((v) => /^id(-|_|$)/i.test(v.lang)) ?? null;
-}
-
-/** Runtime text with no baked clip (live world text): the device's id-ID voice, if any. Long prose stays text. */
-function playSpeech(line) {
-  const v = line.text.length <= MAX_CHARS ? speechVoice() : null;
-  if (!v) return false;
-  const u = new SpeechSynthesisUtterance(line.text);
-  u.voice = v;
-  u.lang = v.lang;
-  u.rate = S.rate;
-  line.speech = true;
-  line.started = true;
-  line.t0 = Date.now();
-  line.dur = Math.max(1.5, line.text.length / 14);
-  u.onend = () => finish(line);
-  u.onerror = () => finish(line);
-  S.current = line;
-  duck(true);
-  window.speechSynthesis.speak(u);
-  // no envelope: a plain flap while the device speaks
-  if (!reducedMotion()) {
-    let open = false;
-    flapTimer = setInterval(() => setMouth((open = !open) ? 2 : 0), 160);
-  } else setMouth(0);
-  endTimer = setTimeout(() => finish(line), 4000 + line.text.length * 110);
-  emit();
-  return true;
-}
-
 function play(line) {
-  const clip = clipOf(line.key);
-  if (!clip) {
-    // a replay of a line the device voice spoke follows the same rule
-    if ((line.pri <= 1 || line.fallback) && S.level !== 'off' && S.manifest) return playSpeech(line);
-    return false;
-  }
+  const clip = clipOf(line);
+  if (!clip) return false; // no line in the track for this moment: silent
   const a = graph();
   if (!a || !player) return false;
   if (a.state === 'suspended') a.resume();
   flushFade(); // a faded line gives up the player and its channel first
+  // the track says who speaks and what is heard; the anchor only said when
+  if (clip.by && clip.by !== line.by) {
+    line.by = clip.by;
+    line.channel = roleOf(clip.by).channel;
+    if (!clip.who) line.whoName = roleOf(clip.by).label;
+  }
+  if (clip.who) line.whoName = clip.who;
+  if (clip.t) {
+    line.text = clip.t;
+    // words that are not on screen ride in the chip (unless the host hid it)
+    if (line.caption) line.caption = 'full';
+  }
   line.dur = clip.d;
   line.env = clip.e;
   line.t0 = Date.now();
@@ -385,7 +375,7 @@ function play(line) {
   }
   lineGain.gain.cancelScheduledValues(a.currentTime); // drop a faded line's ramp to 0
   lineGain.gain.setValueAtTime(1, a.currentTime);
-  player.src = clipUrl(line.key);
+  player.src = clipUrl(clip.f ?? line.key);
   player.playbackRate = S.rate;
   player.preservesPitch = true;
   duck(true);
@@ -472,10 +462,10 @@ function eta(pri) {
   const cur = S.current;
   let ms = 0;
   if (cur) {
-    const d = cur.dur ?? clipOf(cur.key)?.d ?? 2;
+    const d = cur.dur ?? clipOf(cur)?.d ?? 2;
     ms += Math.max(0, (cur.t0 ?? now) + cur.delay + (d / S.rate) * 1000 - now) + GAP_MS;
   }
-  for (const q of S.queue) if (q.pri <= pri) ms += ((clipOf(q.key)?.d ?? 2) / S.rate) * 1000 + q.delay + GAP_MS;
+  for (const q of S.queue) if (q.pri <= pri) ms += ((clipOf(q)?.d ?? 2) / S.rate) * 1000 + q.delay + GAP_MS;
   return ms;
 }
 
@@ -561,7 +551,9 @@ export const voice = {
    *       coach · mentor · character), who ({ id, name } of a character, for
    *       mouths and captions), pri (0–4, default from the role), delay (ms
    *       after the visual event, default 160), caption (default true),
-   *       onStart / onEnd (visual hooks only). When say() returns an id, onEnd
+   *       onStart / onEnd (visual hooks only). `text` is the anchor: the
+   *       track decides whether anything is heard and in whose voice.
+   *       When say() returns an id, onEnd
    *       is called exactly once — { heard, reason } — even if the line never
    *       plays (no clip, stale, dropped, stopped), so chains can continue.
    *       A null return (voice off, before the first tap, tab hidden, said
@@ -584,7 +576,8 @@ export const voice = {
     const line = {
       id: ++seq,
       key,
-      text: t,
+      anchor: t, // what fired the moment (the track keys on it)
+      text: t, // what is heard: the track's words once the line plays
       by: opts.by ?? 'narrator',
       channel: opts.channel ?? role.channel,
       who: whoKey(opts.who) || null,
@@ -593,7 +586,6 @@ export const voice = {
       delay: opts.delay ?? 160,
       caption: opts.caption === undefined ? true : opts.caption, // false · true (speaker chip) · 'full' (+ words)
       at: now,
-      fallback: Boolean(opts.fallback), // replay of a device-spoken line: the device voice may speak it again
       onStart: opts.onStart,
       onEnd: opts.onEnd,
     };
@@ -602,14 +594,28 @@ export const voice = {
     return line.id;
   },
 
-  /** Is a clip baked for this text? (manifest loaded) */
+  /** Does the track speak at this anchor? (manifest loaded) */
   has(text) {
-    return Boolean(clipOf(voiceKey(text)));
+    return Boolean(entryOf(voiceKey(text), canon(text)));
   },
 
-  /** Seconds a baked line lasts (0 when unknown), e.g. to hold a card on screen. */
+  /** Seconds the line at this anchor lasts (0 when none), e.g. to hold a card on screen. */
   duration(text) {
-    return clipOf(voiceKey(text))?.d ?? 0;
+    return entryOf(voiceKey(text), canon(text))?.d ?? 0;
+  },
+
+  /**
+   * The words the voice-over says at this anchor (its line's words, or the
+   * anchor itself when the line says it verbatim), or null when it is silent.
+   */
+  speaks(text) {
+    const hit = entryOf(voiceKey(text), canon(text));
+    return hit ? hit.t ?? canon(text) : null;
+  },
+
+  /** Is anything being heard or waiting? (the read-aloud waits for silence) */
+  busy() {
+    return Boolean(S.current || S.queue.length);
   },
 
   /** Warm the cache for lines that must start instantly (crisis calls). */
@@ -617,8 +623,8 @@ export const voice = {
     loadManifest()?.then?.(() => voice.prime(texts));
     if (!S.manifest || S.manifest === 'missing' || S.level === 'off') return;
     texts.slice(0, 24).forEach((x) => {
-      const k = voiceKey(x);
-      if (clipOf(k)) fetch(clipUrl(k)).catch(() => {});
+      const hit = entryOf(voiceKey(x), canon(x));
+      if (hit) fetch(clipUrl(hit.f ?? voiceKey(x))).catch(() => {});
     });
   },
 
@@ -666,8 +672,9 @@ export const voice = {
   /** Hear a line again (from the history or by tapping a speaker). */
   replay(entry) {
     if (!entry) return;
-    S.said.delete(voiceKey(entry.text));
-    voice.say(entry.text, { by: entry.by, who: entry.who ? { name: entry.who } : undefined, pri: 3, delay: 0, fallback: entry.speech });
+    const anchor = entry.anchor ?? entry.text;
+    S.said.delete(voiceKey(anchor));
+    voice.say(anchor, { by: entry.by, who: entry.who ? { name: entry.who } : undefined, pri: 3, delay: 0 });
   },
 
   get level() {
@@ -701,7 +708,7 @@ export const voice = {
     store('xp-voice-rate', String(rate));
     if (player) player.playbackRate = rate;
     const c = S.current;
-    if (c && !c.speech && c.dur) {
+    if (c && c.dur) {
       // the safety end timer from play() was sized for the old rate
       clearTimeout(endTimer);
       const wait = c.started ? 0 : Math.max(0, c.t0 + c.delay - Date.now());
