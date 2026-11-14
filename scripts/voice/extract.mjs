@@ -52,7 +52,6 @@ for (const dir of readdirSync(modDir).sort()) {
   if (!m) continue;
   if (!MODULE_VOICE[m.id]) warnings.push(`module ${m.id} has no voice plan entry (title only)`);
   for (const pack of m.packs ?? []) {
-    if (/-platform$/.test(pack.id ?? '')) continue; // the empty platform demo packs
     const plan = MODULE_VOICE[m.id] ?? {};
     const cast = castScene(plan.cast ? plan.cast(pack) : []);
     for (const line of linesOfPack(m.id, pack)) add(line, { module: m.id, pack: pack.id }, cast);

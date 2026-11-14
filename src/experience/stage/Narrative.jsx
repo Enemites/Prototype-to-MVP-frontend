@@ -3,27 +3,44 @@ import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, CornerDownLeft } from 'lucide-react';
 import { DIRECTION, formatDelta, deltaTone, toneColor, payloadOf } from '../model';
 import { voice } from '../voice/engine';
+import { roleOf } from '../voice/cast';
+
+// framing talk: the roles the engine fades on touch, at P2 / P4 (not a response, not on demand)
+const FADES = new Set(['narrator', 'coach', 'mentor', 'whisper']);
+const framing = (o) => {
+  const pri = o.pri ?? roleOf(o.by).pri;
+  return FADES.has(o.by ?? 'narrator') && pri >= 2 && pri !== 3;
+};
 
 /**
  * Lines heard one after another ([{ text, by, pri, delay, who }]): each is
  * asked for in the previous one's onEnd, never queued all at once. Waits
- * until `on`; once begun, a tap ends the chain (the engine already fades
- * framing talk on touch), and `on` turning false (the card leaving) or the
- * component unmounting ends it and fades our line if it is still heard.
+ * until `on`; once begun, a tap ends the chain and drops our framing line if
+ * it is not heard yet (the engine fades the one heard; a P0/P1 response goes
+ * on), and `on` turning false (the card leaving) or the component unmounting
+ * ends it and fades our line if it is still heard.
  * Runs once per distinct set of lines; a line that is not heard (no clip,
  * stale) passes to the next, voice.stop() (scene change, hidden tab) ends it.
  */
 export function useVoiceChain(lines, on = true) {
   const list = lines.filter((l) => l?.text);
   const key = list.map((l) => l.text).join('\n');
-  const st = useRef({ key: null, begun: false, done: false, on: false, id: 0, t: 0, gone: 0 });
+  const st = useRef({ key: null, begun: false, done: false, on: false, id: 0, framing: false, t: 0, gone: 0 });
   useEffect(() => {
     const c = st.current;
     clearTimeout(c.gone); // still mounted (StrictMode re-run, or `on` changed)
-    if (c.key !== key) Object.assign(c, { key, begun: false, done: false, id: 0 });
+    if (c.key !== key) Object.assign(c, { key, begun: false, done: false, id: 0, framing: false });
     const halt = () => {
       c.done = true;
       clearTimeout(c.t);
+    };
+    // a tap: still waiting, our framing line is dropped unheard (heard, the
+    // engine has faded it already, so this is a no-op); a response is kept.
+    // A tap on a voice control (the chip's skip) is not a touch on the world
+    const tap = (e) => {
+      if (e?.target?.closest?.('[data-vx-control]')) return;
+      halt();
+      if (c.framing) voice.cancel(c.id);
     };
     if (!on) {
       if (c.begun) {
@@ -38,9 +55,6 @@ export function useVoiceChain(lines, on = true) {
       const { text, ...opts } = list[i];
       const id = voice.say(text, {
         ...opts,
-        onStart: () => {
-          if (!c.on || c.done) voice.cancel(id); // its moment passed while it waited
-        },
         onEnd: (info) => {
           // everything was stopped (scene change, hidden tab): so is the chain
           if (info?.reason === 'stop') return halt();
@@ -52,16 +66,16 @@ export function useVoiceChain(lines, on = true) {
       });
       // not taken (said < 20 s ago, level, voice off): no onEnd will come, so
       // the next line is asked for now (voice off declines them all the same)
-      if (id) c.id = id;
+      if (id) Object.assign(c, { id, framing: framing(opts) });
       else sayAt(i + 1);
     };
     if (!c.begun && !c.done) {
       c.begun = true;
       sayAt(0);
     }
-    window.addEventListener('pointerdown', halt, true);
+    window.addEventListener('pointerdown', tap, true);
     return () => {
-      window.removeEventListener('pointerdown', halt, true);
+      window.removeEventListener('pointerdown', tap, true);
       c.on = false;
       clearTimeout(c.t);
       // unmounted for real (no re-run within the tick): our line goes with it
@@ -180,12 +194,13 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
   }, []);
   // the consequence lands: its headline answers the commit, then the why
   // (voice plan: outcome headline narrator P1 → why narrator P2); the chain
-  // chips and the deltas stay text
+  // chips and the deltas stay text. On a timeout the why on screen starts
+  // with a runtime sentence (no clip), so the pack's own why is heard
   const present = useIsPresent();
   useVoiceChain(
     [
       { text: outcome?.headline, by: 'narrator', pri: 1, delay: 260 },
-      { text: outcome?.why, by: 'narrator', pri: 2, delay: 300 },
+      { text: outcome?.timedOut ? outcome.whyBase : outcome?.why, by: 'narrator', pri: 2, delay: 300 },
     ],
     present
   );

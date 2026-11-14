@@ -66,6 +66,8 @@ shared queue; T torch threads each), `--attempts 3`, `--save-every 10`, `--asr-p
 
 * **Incremental / resume-safe.** A key is skipped when `<key>.mp3` exists **and**
   `manifest.clips[key].v == line.voice` (a voice change re-renders; the key hashes the text only).
+  A change to `normalize_id.py` re-renders nothing: list the keys whose normalised text changed
+  and pass them with `--only … --force`.
   The manifest is rewritten atomically every `--save-every` clips and on exit / Ctrl-C.
 * **Order.** Lines are rendered in `lines.json` file order (sorted by `pri`, crisis first);
   re-rolls jump the queue.

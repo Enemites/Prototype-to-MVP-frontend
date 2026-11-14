@@ -22,7 +22,6 @@ import '../text-input/text-input.css';
 import './prompt-suggestion.css';
 import { kOf } from '../kit/fit';
 import { voice } from '../../voice/engine';
-import { useSayOnShow } from '../../voice/useVoice';
 
 function useNarrow(ref, at = 640) {
   const [n, setN] = useState(false);
@@ -221,10 +220,6 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
     onChange?.({ ...outputOf(model, { status, active: acceptedId ?? sug?.id, inspected, trail, shownAt, startedAt: t0.current, choice, text, confirmed: false }), partial: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trail]);
-
-  // the host slip opens with its ask, in the recipient's voice, after the scene title
-  // (voice plan: host.prompt, character, P2)
-  useSayOnShow(model.kind === 'text' ? textModel?.prompt : '', { by: 'character', who: model.textHost?.recipient, pri: 2, delay: 450 });
 
   // the note whispers its suggestion as it pins to the target, once per trigger
   // (voice plan: suggestions[].suggestion, whisper, P2); rationale and cost stay text

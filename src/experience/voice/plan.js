@@ -25,7 +25,6 @@ const CH = 'character';
 // who-resolvers: the character speaking a line, from the pack itself.
 const theItem = (ctx) => ctx.item; // the array element the line sits in (an advisor…)
 const votingActor = (ctx) => (ctx.pack.actors ?? []).find((a) => a.id === ctx.item?.actor_id) ?? null;
-const recipient = (ctx) => ctx.pack.recipient ?? ctx.pack.host?.recipient ?? null;
 
 /**
  * Per module: { path, by, pri?, who?, when }.
@@ -118,11 +117,8 @@ export const MODULE_VOICE = {
     ],
   },
   'prompt-suggestion': {
-    lines: [
-      { path: 'host.prompt', by: CH, who: recipient, pri: 2, when: 'the host slip opens' },
-      { path: 'suggestions[].suggestion', by: W, pri: 2, when: 'a suggestion note is pinned' },
-    ],
-    cast: (pack) => [recipient({ pack })].filter(Boolean),
+    // host.prompt is the player's own task: prompts stay text
+    lines: [{ path: 'suggestions[].suggestion', by: W, pri: 2, when: 'a suggestion note is pinned' }],
   },
   'pulse-lock': {
     lines: [{ path: 'outcomes.*.text', by: N, pri: 1, when: 'the locks are judged' }],

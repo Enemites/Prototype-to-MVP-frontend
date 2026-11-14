@@ -354,16 +354,20 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
   const total = it.seconds ?? 25;
   const [left, setLeft] = useState(total);
   const chose = useRef(false);
+  const titleId = useRef(null);
   const choose = (id) => {
     if (chose.current) return;
     chose.current = true;
     onChoose(id);
+    // answered: the rest of the call gives way to the world's answer, which onChoose just queued behind it
+    voice.cancel(titleId.current);
   };
   useEffect(() => {
     sfx.alarm?.();
     haptic?.([20, 40, 20]);
     // the interrupt is called out right after the alarm (announcer, critical); the body stays text
-    voice.say(it.title, { by: 'announcer', pri: 0, delay: 300 });
+    // (??=: StrictMode's second run would get null, said < 20 s ago; keep the first id)
+    titleId.current ??= voice.say(it.title, { by: 'announcer', pri: 0, delay: 300 });
     const iv = setInterval(() => setLeft((l) => Math.max(0, l - 0.1)), 100);
     return () => clearInterval(iv);
     // one dock per crisis (keyed by the host): read once at mount

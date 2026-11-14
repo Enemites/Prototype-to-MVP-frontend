@@ -1,5 +1,5 @@
-import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import React, { useLayoutEffect, useRef } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from '../Layout.jsx';
 import Home from './pages/Home.jsx';
 import Arena from './pages/Arena.jsx';
@@ -9,6 +9,22 @@ import Calibration from './pages/Calibration.jsx';
 import Login from './pages/Login.jsx';
 import Lab from './pages/Lab.jsx';
 import { VoiceCaption } from './experience/voice/VoiceLayer.jsx';
+import { voice } from './experience/voice/engine';
+
+// A new URL is a new scene (Lab back arrow, browser back, lobby <-> table):
+// the old page's lines stop. A layout effect, so it runs before the new
+// page's effects speak; the ref skips the first run and StrictMode's re-run.
+function HushOnNavigate() {
+  const { pathname, search } = useLocation();
+  const at = pathname + search;
+  const last = useRef(at);
+  useLayoutEffect(() => {
+    if (last.current === at) return;
+    last.current = at;
+    voice.stop();
+  }, [at]);
+  return null;
+}
 
 function App() {
   return (
@@ -22,6 +38,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/calibration" element={<Layout currentPageName="Calibration"><Calibration /></Layout>} />
     </Routes>
+    <HushOnNavigate />
     <VoiceCaption />
     </>
   );

@@ -13,6 +13,7 @@
 import { audioContext, sfxBus } from '../sound';
 import { canon, voiceKey } from './key';
 import { roleOf, whoKey } from './cast';
+import { MAX_CHARS } from './plan';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const MANIFEST_URL = `${BASE}voice/manifest.json`;
@@ -73,8 +74,13 @@ function emitMouth() {
 }
 
 // ── manifest ──────────────────────────────────────────────────────────────
+// A failed fetch is tried again on a later say() (backoff 5 s … 2 min); lines
+// asked for meanwhile end as 'missing', so nothing waits on it.
+let manifestFails = 0;
+let manifestRetryAt = 0;
 function loadManifest() {
-  if (S.manifest || S.loading || typeof fetch === 'undefined') return S.loading;
+  if (S.loading || typeof fetch === 'undefined') return S.loading;
+  if (S.manifest && (S.manifest !== 'missing' || Date.now() < manifestRetryAt)) return null;
   S.loading = fetch(MANIFEST_URL)
     .then((r) => (r.ok ? r.json() : null))
     .then((m) => {
@@ -84,6 +90,7 @@ function loadManifest() {
       S.manifest = 'missing';
     })
     .finally(() => {
+      if (S.manifest === 'missing') manifestRetryAt = Date.now() + Math.min(120000, 5000 * 2 ** manifestFails++);
       S.loading = null;
       pump();
     });
@@ -200,6 +207,7 @@ function squelch(a, when, gain = 0.05) {
 }
 
 function duck(on) {
+  if (!S.unlocked) return; // nothing is ducked before the first gesture (and no context is made)
   const bus = sfxBus();
   const a = audioContext();
   if (!bus || !a) return;
@@ -246,6 +254,17 @@ function trackMouth(line) {
 // ── playback ──────────────────────────────────────────────────────────────
 let endTimer = 0;
 let startTimer = 0;
+// a faded line keeps the player and its channel until its ramp ends; the next
+// play() runs this teardown first, so it never touches the new line
+let fadeTimer = 0;
+let fadeStop = null;
+function flushFade() {
+  if (!fadeStop) return;
+  clearTimeout(fadeTimer);
+  const f = fadeStop;
+  fadeStop = null;
+  f();
+}
 
 /**
  * Every accepted line (say() returned an id) gets exactly one onEnd, heard or
@@ -272,6 +291,8 @@ function finish(line, { fade = false, reason } = {}) {
   clearInterval(flapTimer);
   cancelAnimationFrame(raf);
   const a = audioContext();
+  const own = chain; // this line's channel (null for the device voice)
+  chain = null;
   const stop = () => {
     if (line.speech) {
       try {
@@ -282,22 +303,26 @@ function finish(line, { fade = false, reason } = {}) {
     } else if (player) {
       player.pause();
     }
-    if (chain) {
-      chain.nodes.forEach((n) => n.disconnect());
-      chain = null;
+    if (own) {
+      own.nodes.forEach((n) => n.disconnect());
+      if (lineGain && a) {
+        lineGain.gain.cancelScheduledValues(a.currentTime);
+        lineGain.gain.setValueAtTime(1, a.currentTime);
+      }
     }
-    if (lineGain && a) lineGain.gain.setValueAtTime(1, a.currentTime);
   };
   if (fade && a && lineGain && !line.speech) {
+    flushFade();
     lineGain.gain.setValueAtTime(lineGain.gain.value, a.currentTime);
     lineGain.gain.linearRampToValueAtTime(0, a.currentTime + 0.12);
-    setTimeout(stop, 130);
+    fadeStop = stop;
+    fadeTimer = setTimeout(flushFade, 130);
   } else stop();
   if (line.channel === 'radio' && a && voiceBus && !fade && line.started) squelch(a, a.currentTime + 0.02);
   S.current = null;
   setMouth(-1);
   if (line.started) {
-    S.history = [{ id: line.id, text: line.text, by: line.by, who: line.whoName, at: Date.now() }, ...S.history].slice(0, 20);
+    S.history = [{ id: line.id, text: line.text, by: line.by, who: line.whoName, speech: Boolean(line.speech), at: Date.now() }, ...S.history].slice(0, 20);
   }
   endLine(line, { heard: Boolean(line.started), reason: reason ?? (fade ? 'cut' : 'ended') });
   if (!S.queue.length) duck(false);
@@ -311,9 +336,9 @@ function speechVoice() {
   return ss.getVoices().find((v) => /^id(-|_|$)/i.test(v.lang)) ?? null;
 }
 
-/** Runtime text with no baked clip (live world text): the device's id-ID voice, if any. */
+/** Runtime text with no baked clip (live world text): the device's id-ID voice, if any. Long prose stays text. */
 function playSpeech(line) {
-  const v = speechVoice();
+  const v = line.text.length <= MAX_CHARS ? speechVoice() : null;
   if (!v) return false;
   const u = new SpeechSynthesisUtterance(line.text);
   u.voice = v;
@@ -341,12 +366,14 @@ function playSpeech(line) {
 function play(line) {
   const clip = clipOf(line.key);
   if (!clip) {
-    if (line.pri <= 1 && S.level !== 'off' && S.manifest) return playSpeech(line);
+    // a replay of a line the device voice spoke follows the same rule
+    if ((line.pri <= 1 || line.fallback) && S.level !== 'off' && S.manifest) return playSpeech(line);
     return false;
   }
   const a = graph();
   if (!a || !player) return false;
   if (a.state === 'suspended') a.resume();
+  flushFade(); // a faded line gives up the player and its channel first
   line.dur = clip.d;
   line.env = clip.e;
   line.t0 = Date.now();
@@ -356,6 +383,7 @@ function play(line) {
     source.disconnect();
     source.connect(chain.input);
   }
+  lineGain.gain.cancelScheduledValues(a.currentTime); // drop a faded line's ramp to 0
   lineGain.gain.setValueAtTime(1, a.currentTime);
   player.src = clipUrl(line.key);
   player.playbackRate = S.rate;
@@ -500,12 +528,23 @@ if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
   window.addEventListener('keydown', onGesture, { capture: true });
   // any player action fades framing / ambient talk (crisis, responses and the
-  // world's own radio go on)
+  // world's own radio go on); framing lines not heard yet (waiting, or in
+  // their start delay) are dropped. A tap on a voice control ([data-vx-control],
+  // the chip's skip, the HUD button and its menu) is not a touch on the world.
+  const framing = (l) => l.pri >= 2 && l.pri !== 3 && FADES.has(l.by);
   window.addEventListener(
     'pointerdown',
-    () => {
+    (e) => {
+      if (e?.target?.closest?.('[data-vx-control]')) return;
+      const n = S.queue.length;
+      S.queue = S.queue.filter((q) => {
+        if (!framing(q)) return true;
+        endLine(q, { heard: false, reason: 'cut' });
+        return false;
+      });
       const c = S.current;
-      if (c && c.started && c.pri >= 2 && c.pri !== 3 && FADES.has(c.by)) finish(c, { fade: true });
+      if (c && framing(c)) finish(c, { fade: Boolean(c.started), reason: 'cut' });
+      else if (!c && n && !S.queue.length) duck(false);
     },
     { capture: true, passive: true },
   );
@@ -525,11 +564,12 @@ export const voice = {
    *       onStart / onEnd (visual hooks only). When say() returns an id, onEnd
    *       is called exactly once — { heard, reason } — even if the line never
    *       plays (no clip, stale, dropped, stopped), so chains can continue.
-   *       A null return (voice off, before the first tap, said < 20 s ago)
-   *       means no callback will come.
+   *       A null return (voice off, before the first tap, tab hidden, said
+   *       < 20 s ago) means no callback will come.
    */
   say(text, opts = {}) {
     if (S.level === 'off' || typeof window === 'undefined') return null;
+    if (typeof document !== 'undefined' && document.hidden) return null; // background tab: speech stays stopped
     const t = canon(text);
     const key = voiceKey(t);
     if (!key) return null;
@@ -553,6 +593,7 @@ export const voice = {
       delay: opts.delay ?? 160,
       caption: opts.caption === undefined ? true : opts.caption, // false · true (speaker chip) · 'full' (+ words)
       at: now,
+      fallback: Boolean(opts.fallback), // replay of a device-spoken line: the device voice may speak it again
       onStart: opts.onStart,
       onEnd: opts.onEnd,
     };
@@ -619,13 +660,14 @@ export const voice = {
     S.queue = [];
     q.forEach((l) => endLine(l, { heard: false, reason: 'stop' }));
     if (S.current) finish(S.current, { fade: true, reason: 'stop' });
+    else duck(false);
   },
 
   /** Hear a line again (from the history or by tapping a speaker). */
   replay(entry) {
     if (!entry) return;
     S.said.delete(voiceKey(entry.text));
-    voice.say(entry.text, { by: entry.by, who: entry.who ? { name: entry.who } : undefined, pri: 3, delay: 0 });
+    voice.say(entry.text, { by: entry.by, who: entry.who ? { name: entry.who } : undefined, pri: 3, delay: 0, fallback: entry.speech });
   },
 
   get level() {
@@ -643,6 +685,7 @@ export const voice = {
         return false;
       });
       if (S.current && !KEY_ONLY.has(S.current.pri)) finish(S.current, { fade: true, reason: 'level' });
+      else if (!S.current && !S.queue.length) duck(false);
     }
     emit();
   },
@@ -657,6 +700,14 @@ export const voice = {
     S.rate = rate;
     store('xp-voice-rate', String(rate));
     if (player) player.playbackRate = rate;
+    const c = S.current;
+    if (c && !c.speech && c.dur) {
+      // the safety end timer from play() was sized for the old rate
+      clearTimeout(endTimer);
+      const wait = c.started ? 0 : Math.max(0, c.t0 + c.delay - Date.now());
+      const left = c.started ? Math.max(0, c.dur - (player?.currentTime || 0)) : c.dur;
+      endTimer = setTimeout(() => finish(c), wait + (left / rate) * 1000 + 1200);
+    }
     emit();
   },
 

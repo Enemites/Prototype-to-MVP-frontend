@@ -286,6 +286,7 @@ export function useSimWorld(scenarioId) {
       const outcome = {
         headline,
         why,
+        whyBase: res.why, // the pack's own why (baked); `why` adds a runtime sentence on a timeout
         chain: res.chain ?? [],
         choice: res.choice,
         deltas,

@@ -7,6 +7,7 @@ import { voice } from '../voice/engine';
 import { PLATFORM_LINES } from '../voice/plan';
 import { whoKey } from '../voice/cast';
 import { useMouth } from '../voice/useVoice';
+import { VoiceButton } from '../voice/VoiceLayer';
 import { useVoiceChain } from './Narrative';
 
 /* ------------------------------------------------------------------ */
@@ -200,12 +201,19 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
         said.current = { ev: evId, id: voice.say(event.message, { by: 'mentor', who: mentorOf(event, advisor), pri, delay: 200 }) ?? 0 };
       }, pri === 1 ? 1000 : 0);
     }
-    // a card stays at least as long as its line is heard
+    // a card stays at least as long as its line is heard (the line can start
+    // late, behind the outcome headline: then the card waits for it)
     const ms = event.kind === 'stamp' ? 2300 : event.kind === 'support' ? Math.max(7500, voice.duration(event.message) * 1000 + 1900) : 5200;
-    const t = setTimeout(() => onDone?.(evId), ms);
+    let t = setTimeout(function hold() {
+      if (said.current.ev === evId && voice.pending(said.current.id)) t = setTimeout(hold, 400);
+      else onDone?.(evId);
+    }, ms);
     return () => {
       clearTimeout(t);
       clearTimeout(sayT);
+      // the card leaves (closed, the next beat's cut, the debrief, the table
+      // closing): its line goes with it, dropped if waiting, faded if heard
+      if (said.current.ev === evId) voice.cancel(said.current.id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event?.id ?? event?.event_id]);
@@ -373,6 +381,10 @@ export function Briefing({ scenario, onBegin, vitalsCount }) {
               Dossier · {scenario.codename}
             </span>
             <span className="xp-kicker">{scenario.domainLabel}</span>
+            {/* the dossier is read aloud over the top bar: its voice control comes along */}
+            <span className="ml-auto -my-1.5 inline-flex">
+              <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
+            </span>
           </div>
           <h1 className="xp-display mt-5" style={{ fontSize: 'clamp(64px, 15vw, 132px)' }}>
             {scenario.title}

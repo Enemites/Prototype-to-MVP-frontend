@@ -3,7 +3,7 @@
 //                    heard (mounted once in App); only its skip button takes taps.
 //   <VoiceButton/>   the voice control for a HUD: cycles Semua → Penting → Mati
 //                    on tap; long-press / right-click opens speed + history.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Speech, Megaphone, Subtitles, Radio, RotateCcw, X } from 'lucide-react';
@@ -46,6 +46,38 @@ function Badge({ by, name }) {
 }
 
 /**
+ * px the chip moves down to clear what a host marks `data-vx-avoid` (a timer
+ * pill at the top centre…) while both are on screen. Measured before paint,
+ * then every 250 ms while a chip shows.
+ */
+function useClearance(on, wrap) {
+  const [dy, setDy] = useState(0);
+  const cur = useRef(0);
+  useLayoutEffect(() => {
+    if (!on) return undefined;
+    const measure = () => {
+      const w = wrap.current;
+      const chip = w?.lastElementChild;
+      if (!chip) return;
+      const box = w.getBoundingClientRect();
+      const c = chip.getBoundingClientRect();
+      const top = box.top - cur.current; // the chip's own spot, unmoved
+      const bottom = top + c.height;
+      let need = 0;
+      document.querySelectorAll('[data-vx-avoid]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.height && r.top < bottom && r.bottom > top && r.left < c.right && r.right > c.left) need = Math.max(need, Math.ceil(r.bottom + 6 - top));
+      });
+      if (Math.abs(need - cur.current) > 3 || (!need && cur.current)) setDy((cur.current = need));
+    };
+    measure();
+    const iv = setInterval(measure, 250);
+    return () => clearInterval(iv);
+  }, [on, wrap]);
+  return dy;
+}
+
+/**
  * Who is speaking: a small chip at the top while a line is heard. Every voiced
  * line is already on screen as text (voice sits on top of text), so the chip
  * names the speaker instead of repeating the words; `caption: 'full'` on a
@@ -54,11 +86,13 @@ function Badge({ by, name }) {
 export function VoiceCaption() {
   const { current } = useVoiceState();
   const [host, setHost] = useState(null);
+  const wrap = useRef(null);
   useEffect(() => setHost(document.body), []);
+  const show = Boolean(host && current && current.caption);
+  const dy = useClearance(show, wrap);
   if (!host) return null;
-  const show = current && current.caption;
   return createPortal(
-    <div className="vx-cap-wrap" aria-live="polite">
+    <div ref={wrap} className="vx-cap-wrap" style={dy ? { transform: `translateY(${dy}px)` } : undefined} aria-live="polite">
       <AnimatePresence>
         {show && (
           <motion.div
@@ -78,7 +112,9 @@ export function VoiceCaption() {
               <i />
               <i />
             </span>
-            <button type="button" className="vx-skip" onClick={() => voice.skip()} aria-label="Lewati suara ini">
+            {/* skips the line this chip shows (never the next one); its touch is
+                not a touch on the world, so the engine does not fade first */}
+            <button type="button" className="vx-skip" data-vx-control onClick={() => voice.cancel(current.id)} aria-label="Lewati suara ini">
               <X className="h-3 w-3" />
             </button>
           </motion.div>
@@ -114,8 +150,9 @@ export function VoiceButton({ className = 'mod-icon', size = 'h-3.5 w-3.5', alig
     };
   }, [open]);
 
+  // button and menu are voice controls: pressing them is not a touch on the world
   return (
-    <span ref={wrap} className="vx-ctl">
+    <span ref={wrap} className="vx-ctl" data-vx-control>
       <button
         type="button"
         className={`${className} vx-btn vx-btn-${level}`}

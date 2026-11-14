@@ -47,14 +47,18 @@ LEX_WORDS = {
     "Ok": "oke",
     "WhatsApp": "wotsap",
     "DevOps": "dev ops",
+    # English acronyms Indonesians say with English letter names
+    "CEO": "si i o", "CTO": "si ti o", "CFO": "si ef o", "COO": "si o o",
+    "QA": "kiu e", "PR": "pi ar", "PO": "pi o", "CI": "si ai",
+    "CSV": "si es vi", "ECO": "i si o", "GMV": "ji em vi",
 }
 
 # Acronyms always spelled with Indonesian letter names (unknown ALL-CAPS 2-5
 # letter tokens are spelled too; list mixed-case ones and >5-letter ones here).
 LEX_SPELL = {
-    "PLTS", "PLTU", "PLTA", "PLTD", "PLN", "IGD", "ICU", "SRE", "QA", "CEO", "CTO", "COO", "CFO", "ECO",
+    "PLTS", "PLTU", "PLTA", "PLTD", "PLN", "IGD", "ICU", "SRE",
     "STA", "ALU", "SSO", "PDF", "API", "UMKM", "KM", "BBM", "DBD", "HR", "MoM", "IP", "CPU", "ID",
-    "RS", "BPBD", "PO", "CI", "CSV", "SLA", "GMV", "TPS", "PLL", "PR", "KPI", "OTP", "UI", "UX",
+    "RS", "BPBD", "SLA", "TPS", "PLL", "KPI", "OTP", "UI", "UX",
     "BPJS", "SOP", "GPU", "RAM", "SMS", "GPS", "DPR", "TNI", "POLRI", "BMKG", "OJK", "BI", "KTP",
     "NIK", "SIM", "ATM", "PIN", "URL", "VIP", "MVP", "QC", "CS", "IT", "PT", "CV", "TV", "SS",
 }
@@ -88,7 +92,8 @@ UNITS = {
     "ms": "milidetik", "ns": "nanodetik", "ps": "pikodetik",
     "GB": "gigabait", "MB": "megabait", "TB": "terabait",
     "Mbps": "megabit per detik", "kbps": "kilobit per detik",
-    "jt": "juta", "rb": "ribu", "rbu": "ribu",
+    "jt": "juta", "rb": "ribu", "rbu": "ribu", "rb rec": "ribu data",
+    "TPS": "transaksi per detik",  # bare "TPS" stays spelled (polling station)
 }
 # single-letter units: only when glued to the number ("5m", "220V")
 UNITS_TIGHT = {"m": "meter", "g": "gram", "l": "liter", "L": "liter", "W": "watt", "V": "volt", "A": "ampere",
@@ -104,7 +109,7 @@ angin badai panas air bersih bersama kita kami kamu semua satu dua tiga hari ini
 sore siang bisa tidak ada untuk dari dan di ke yang gudang ku mu nya trending viral berita info
 update rilis app aplikasi layanan pelanggan tolong bantu protes demo mogok buruh kirimin gudangku
 """.split())
-SEG_SPOKEN = {"umkm": "u em ka em", "ceo": "se e o"}
+SEG_SPOKEN = {"umkm": "u em ka em", "ceo": "si i o"}
 
 # --------------------------------------------------------------------------
 # Numbers
@@ -395,7 +400,10 @@ def normalize(text: str) -> str:
     s = re.sub(r"\b(" + "|".join(re.escape(k) for k in ABBREV) + r")\.(?=\s+[a-z0-9])", r"\1", s)
     s = _TOKEN.sub(_sub_token, s)
     # symbols
-    s = s.replace("→", " lalu ").replace("⇒", " lalu ").replace("->", " lalu ")
+    s = s.replace("→", " ke ").replace("->", " ke ").replace("⇒", " lalu ")  # A → B: from A to B
+    # placeholder symbols (platform packs): "metrik α", "Butir 1′"
+    s = s.replace("α", " alfa ").replace("β", " beta ").replace("γ", " gama ").replace("δ", " delta ")
+    s = s.replace("′", " aksen ")
     s = s.replace("·", ", ").replace("•", ", ").replace("|", ", ")
     s = re.sub(r"(?<=[A-Za-z])[–—](?=[A-Za-z])", " ", s)     # Jawa–Bali, email–sandi
     s = re.sub(r"\s*[—–]\s*", ", ", s)
@@ -477,10 +485,10 @@ _TEST_TRICKY = [
     ("Ruas pesisir bisa ditutup sebelum hub — 50:50.",
      "Ruas pesisir bisa ditutup sebelum hub, lima puluh banding lima puluh."),
     ("+30% kapasitas saluran Gardu Utara → penstabil. Kabel memanas.",
-     "Naik tiga puluh persen kapasitas saluran Gardu Utara lalu penstabil. Kabel memanas."),
+     "Naik tiga puluh persen kapasitas saluran Gardu Utara ke penstabil. Kabel memanas."),
     ("Harga −30%.", "Harga turun tiga puluh persen."),
     ("Koneksi baru message bus → Bank mitra A (−40 jt).",
-     "Koneksi baru message bus lalu Bank mitra a, minus empat puluh juta."),
+     "Koneksi baru message bus ke Bank mitra a, minus empat puluh juta."),
     ("Kumpulkan Rp 2,5 M dari angel lama dengan valuasi datar.",
      "Kumpulkan dua koma lima miliar rupiah dari angel lama dengan valuasi datar."),
     ("Bagi Rp 1,2 M untuk 90 hari ke depan.", "Bagi satu koma dua miliar rupiah untuk sembilan puluh hari ke depan."),
@@ -497,7 +505,7 @@ _TEST_TRICKY = [
     ("Sintesis pohon clock ulang: skew harus ≤ 12 ps, clock dituntut lebih bersih.",
      "Sintesis pohon clock ulang, skew harus maksimal dua belas pikodetik, clock dituntut lebih bersih."),
     ("QA menemukan bug di alur pembayaran pada hari ke-7; diperbaiki dalam sehari.",
-     "Ki a menemukan bug di alur pembayaran pada hari ketujuh, diperbaiki dalam sehari."),
+     "Kiu e menemukan bug di alur pembayaran pada hari ketujuh, diperbaiki dalam sehari."),
     ("Gudangku raise 3x lipat", "Gudangku raise tiga kali lipat."),
     ("Tiket ×3.", "Tiket tiga kali."),
     ("Catat pemakaian BBM-nya, ya.", "Catat pemakaian be be emnya, ya."),
@@ -509,20 +517,26 @@ _TEST_TRICKY = [
     ("Pesan kedua masuk: \"Ada update?\" — kepercayaan reviewer turun.",
      "Pesan kedua masuk, Ada update? Kepercayaan reviewer turun."),
     ("Perintah biasa: P2 bergerak ke D1 dan merebutnya.", "Perintah biasa, pe dua bergerak ke de satu dan merebutnya."),
-    ("NX-R1: tutup timing datapath sebelum ECO freeze", "En eks er satu, tutup timing datapath sebelum e ce o freeze."),
+    ("NX-R1: tutup timing datapath sebelum ECO freeze", "En eks er satu, tutup timing datapath sebelum i si o freeze."),
     ("Suhu 38°C. Semua orang menyalakan AC.", "Suhu tiga puluh delapan derajat celsius. Semua orang menyalakan a se."),
     ("Jaga Jawa–Bali menyala sampai 21.00.", "Jaga Jawa Bali menyala sampai pukul dua puluh satu."),
     ("Pukul 00.00 flash sale dibuka: trafik aplikasi mobile akan berlipat.",
      "Pukul dua belas malam flash sale dibuka, trafik aplikasi mobile akan berlipat."),
     ("Flash sale dibuka. Aplikasi mobile kini mengirim 4.050 TPS.",
-     "Flash sale dibuka. Aplikasi mobile kini mengirim empat ribu lima puluh te pe es."),
+     "Flash sale dibuka. Aplikasi mobile kini mengirim empat ribu lima puluh transaksi per detik."),
     ("412 orang · dapur belum jalan", "Empat ratus dua belas orang, dapur belum jalan."),
     ("−80 jt sekarang · Gudangku tertahan ±8 hari",
      "Minus delapan puluh juta sekarang, Gudangku tertahan sekitar delapan hari."),
     ("Kampanye dimulai. Persetujuan instan kini menuntut kecepatan ≥ 0,95 dan 18 rb rec.",
      "Kampanye dimulai. Persetujuan instan kini menuntut kecepatan minimal nol koma sembilan lima dan delapan belas "
-     "ribu rec."),
+     "ribu data."),
     ("Kalender: 1:1 dengan Raka bergeser lagi", "Kalender, empat mata dengan Raka bergeser lagi."),
+    ("Kontraktor mulai mengirim PR; PO memutuskan. Runner CI ditambah.",
+     "Kontraktor mulai mengirim pi ar, pi o memutuskan. Runner si ai ditambah."),
+    ("ECO freeze. Ekspor CSV ikut, GMV dipantau.", "I si o freeze. Ekspor si es vi ikut, ji em vi dipantau."),
+    ("TPS 12 dibuka, 5 rb pemilih.", "Te pe es dua belas dibuka, lima ribu pemilih."),
+    ("Zona α cepat aman; γ dan δ turun, β naik.", "Zona alfa cepat aman, gama dan delta turun, beta naik."),
+    ("Diganti Butir 1′ yang belum teruji.", "Diganti Butir satu aksen yang belum teruji."),
     ("Stok BBM posko: 4,2 kl, cukup untuk jalur bukit.",
      "Stok be be em posko, empat koma dua kiloliter, cukup untuk jalur bukit."),
     ("Pemakaian 1.500 kWh, frekuensi 2,4 GHz, daya 300 mW.",
@@ -533,7 +547,7 @@ _TEST_TRICKY = [
      "Empat ratus sepuluh juta rupiah untuk dua puluh lima kilogram beras dan tiga ton solar dalam empat puluh lima "
      "menit."),
     ("SCADA, SRE, CEO, CTO dan COO rapat soal SSO, PDF dan API untuk IGD, ICU, DBD, HR, MoM, IP, CPU, ID.",
-     "Skada, es er e, ce e o, ce te o dan ce o o rapat soal es es o, pe de ef dan a pe i untuk i ge de, i ce u, "
+     "Skada, es er e, si i o, si ti o dan si o o rapat soal es es o, pe de ef dan a pe i untuk i ge de, i ce u, "
      "de be de, ha er, em o em, i pe, ce pe u, i de."),
 ]
 
@@ -556,7 +570,7 @@ def _selftest() -> int:
     # nothing un-speakable may survive
     for raw, _ in _TEST_BAKEOFF + _TEST_TRICKY:
         out = normalize(raw)
-        bad = re.findall(r"[0-9%#@→·—–≥≤×±\"“”]", out)
+        bad = re.findall(r"[0-9%#@→·—–≥≤×±\"“”αβγδ′]", out)
         if bad:
             fails += 1
             print(f"FAIL residue {bad!r} in: {out}")
