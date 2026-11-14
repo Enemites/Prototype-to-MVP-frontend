@@ -13,10 +13,25 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '../../sound';
+import { voice } from '../../voice/engine';
 
 export const BASE_MS = 700; // one world step at 1×
 
-export function useRuntime({ init, tick, apply, onEvent, onState, baseMs = BASE_MS }) {
+/**
+ * The world talking (platform voice plan, live modules). An engine marks an
+ * event whose text is a pack line, verbatim, with `voice`:
+ *   lead   — a script entry announced ahead (text / warnText)
+ *   after  — a script entry happens
+ *   answer — the world carries out a crisis order (option.after), after the commit thud
+ * Engine templates with runtime names or numbers carry no mark: they stay text.
+ */
+const WORLD_VOICE = {
+  lead: { by: 'radio', pri: 2 },
+  after: { by: 'radio', pri: 2 },
+  answer: { by: 'radio', pri: 1, delay: 300 },
+};
+
+export function useRuntime({ init, tick, apply, onEvent, onState, hush, baseMs = BASE_MS }) {
   const [state, setState] = useState(init);
   const [paused, setPaused] = useState(true);
   const [speed, setSpeed] = useState(1);
@@ -24,20 +39,26 @@ export function useRuntime({ init, tick, apply, onEvent, onState, baseMs = BASE_
   const [notice, setNotice] = useState(null);
   const ref = useRef(state);
   const lastCrisis = useRef(null);
-  const cb = useRef({ onEvent, onState, tick, apply });
-  cb.current = { onEvent, onState, tick, apply };
+  const cb = useRef({ onEvent, onState, tick, apply, hush });
+  cb.current = { onEvent, onState, tick, apply, hush };
 
   const publish = useCallback((s) => {
     ref.current = s;
     setState(s);
     cb.current.onState?.(s);
     let assist = null;
+    let line = null;
     for (const e of s.events ?? []) {
       cb.current.onEvent?.(e, s);
       if (e.critical) assist = { kind: 'pause', ...e };
       else if (e.warn && !assist) assist = { kind: 'slow', ...e };
       if (e.sound && sfx[e.sound]) sfx[e.sound]();
+      const v = e.text && WORLD_VOICE[e.voice];
+      if (v && (!line || v.pri < line.opts.pri)) line = { text: e.text, opts: v };
     }
+    // one line per world step (the most urgent); framing waits while the
+    // player's hands are busy (`hush`: mid-drag, holding) — the text still shows
+    if (line && !(line.opts.pri >= 2 && cb.current.hush?.())) voice.say(line.text, line.opts);
     // a crisis (world-model interrupt) stops the world until the player answers
     if (s.crisis && s.crisis.key !== lastCrisis.current) {
       lastCrisis.current = s.crisis.key;

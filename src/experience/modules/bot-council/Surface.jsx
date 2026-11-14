@@ -19,6 +19,8 @@ import { ClaimBoard, AdvisorCard, Reasons, Decree, Roster } from './Board';
 import { normalize, outputOf, readiness, synthesisFor, decisionOf } from './model';
 import './bot-council.css';
 import { layoutWidth } from '../kit/fit';
+import { voice } from '../../voice/engine';
+import { whoKey } from '../../voice/cast';
 
 const EMPTY = { selected: null, inspected: [], followed: [], rejected: [], challenged: [], conf: {}, pinned: [], custom: '', rejectAll: false, deferred: false };
 const add = (list, id) => (list.includes(id) ? list : [...list, id]);
@@ -47,6 +49,13 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
   const narrow = width < 680;
   const dock = mode === 'dock';
   const sent = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   const byId = (id) => model.advisors.find((a) => a.id === id);
   const patch = (fn) => setSt((s) => ({ ...s, ...fn(s) }));
@@ -59,8 +68,15 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
         return { ...s, selected: closing ? null : id, inspected: closing ? s.inspected : add(s.inspected, id) };
       });
       sfx.lift();
+      // tap to listen: the advisor says their stance (voice plan: advisors[].stance, character, P3);
+      // closing their card cuts them off
+      const a = model.advisors.find((x) => x.id === id);
+      if (!a) return;
+      if (st.selected === id) {
+        if (voice.mouthOf(whoKey(a)) >= 0) voice.skip();
+      } else if (a.stance) voice.say(a.stance, { by: 'character', who: a, pri: 3 });
     },
-    [done]
+    [done, model, st.selected]
   );
 
   const follow = (id) => {
@@ -105,6 +121,8 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     patch((s) => ({ challenged: add(s.challenged, id), inspected: add(s.inspected, id), conf: { ...s.conf, [id]: a.challenge.after } }));
     sfx.spark();
     setTimeout(() => (a.challenge.after < a.confidence ? sfx.down() : sfx.up()), 260);
+    // the advisor answers the challenge out loud (voice plan: challenge.response, character, P1)
+    voice.say(a.challenge.response, { by: 'character', who: a, pri: 1, delay: 280 });
   };
   const pin = (eid) => {
     patch((s) => ({ pinned: s.pinned.includes(eid) ? drop(s.pinned, eid) : [...s.pinned, eid] }));
@@ -138,6 +156,25 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     return () => window.removeEventListener('keydown', k);
   }, []);
 
+  // the room answers the decree (voice plan: reaction.followed / reaction.rejected, character, P1):
+  // the followed advisor first, then, chained, at most one advisor left out (rejected first,
+  // else the most confident one not followed); nothing fires after unmount
+  const react = (s) => {
+    const conf = (a) => s.conf[a.id] ?? a.confidence;
+    const first = model.advisors.find((a) => a.id === s.followed[0] && a.reaction?.followed) ?? null;
+    const left = model.advisors.filter((a) => !s.followed.includes(a.id) && a.reaction?.rejected);
+    const turnedDown = left.filter((a) => s.rejectAll || s.rejected.includes(a.id));
+    const pool = turnedDown.length ? turnedDown : first ? left : [];
+    const other = [...pool].sort((x, y) => conf(y) - conf(x))[0] ?? null;
+    const next = (delay) => {
+      if (alive.current && other) voice.say(other.reaction.rejected, { by: 'character', who: other, pri: 1, delay });
+    };
+    if (!first) return next(380);
+    const id = voice.say(first.reaction.followed, { by: 'character', who: first, pri: 1, delay: 380, onEnd: () => next(200) });
+    if (id == null) next(380); // the first line was not taken (heard a moment ago): the second still answers
+    return undefined;
+  };
+
   const commit = () => {
     if (sent.current || !ready) return;
     sent.current = true;
@@ -145,6 +182,7 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     setSt((s) => ({ ...s, selected: null }));
     sfx.stamp();
     haptic([20, 50, 30]);
+    react(st);
     const out = outputOf(model, st);
     setTimeout(() => onComplete?.(out), 1100);
   };

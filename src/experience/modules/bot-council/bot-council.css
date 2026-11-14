@@ -381,6 +381,19 @@
   box-shadow: 0 0 0 1px #8d6d52;
 }
 
+/* voice: a soft ring that swells with the speaker's mouth */
+.bc-portrait-voice {
+  position: absolute;
+  inset: -4px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(255, 210, 125, 0.6);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: transform 0.1s ease-out, opacity 0.1s;
+}
+.bc-portrait-voice[data-m='1'] { transform: scale(1.05); opacity: 0.75; }
+.bc-portrait-voice[data-m='2'] { transform: scale(1.1); opacity: 0.95; }
+
 /* roster */
 .bc-roster {
   min-width: 0;
@@ -513,4 +526,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bc-breathe, .bc-talk, .bc-cord, .bc-seal svg, .bc-chamber .wm-blink, .bc-chamber .wm-flicker { animation: none !important; }
   .bc-figure, .bc-plaque-face, .bc-plaque-back { transition: none; }
+  .bc-portrait-voice { transition: none; transform: none !important; opacity: 0.8 !important; }
 }

@@ -5,6 +5,8 @@
 
 import { motion } from 'framer-motion';
 import { glyph } from '../kit/glyphs';
+import { useMouth } from '../../voice/useVoice';
+import { whoKey } from '../../voice/cast';
 
 export const OPT_COLORS = ['#ff8a4c', '#8fb3ff', '#62ffb6', '#ffc24b', '#d59bff', '#ff7aa8'];
 const SUITS = ['diamond', 'circle', 'triangle', 'square', 'hexagon', 'octagon'];
@@ -57,6 +59,13 @@ export function Room({ g }) {
   );
 }
 
+/** A soft ring around a seat while that actor's voice line plays; it swells
+ *  with the mouth (only this span re-renders at the flap rate). */
+function SeatVoice({ a }) {
+  const m = useMouth(whoKey(a));
+  return m >= 0 ? <span className="vot-voice" data-m={m} aria-hidden /> : null;
+}
+
 /** One council seat. */
 export function Seat({ a, pos, opt, certainty, phase, badge, badgeTone, on, compact, onPick, voted }) {
   const size = compact ? 40 : 54;
@@ -96,6 +105,7 @@ export function Seat({ a, pos, opt, certainty, phase, badge, badgeTone, on, comp
             />
           )}
         </svg>
+        <SeatVoice a={a} />
         {a.initials}
         {a.present && (
           <motion.span

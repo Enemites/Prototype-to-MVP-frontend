@@ -27,6 +27,8 @@ import { ModuleStage, CommitBar } from '../kit/Frame';
 import { Missions } from '../kit/Shell';
 import { glyph } from '../kit/glyphs';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
+import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
 import { normalize, replay, apply, endTurn, tick, legal, actionsForToken, typeOf, defOf, zoneOf, actorState, zoneHeat, objectivesOf, readiness, outputOf, deltaChips, archOf } from './engine';
 import { layoutBoard } from './layout';
 import { Table, Lot, Link, BoardDefs, TONE } from './Diorama';
@@ -120,6 +122,18 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  const talk = useVoiceChain();
+  // the pack's own words for the signals that landed between two states
+  const landLines = (from, to, delay) =>
+    to.events
+      .slice(from.events.length)
+      .filter((e) => e.kind === 'land')
+      .map((e) => [c.signals.find((g) => g.id === e.id)?.on_land?.text, { by: 'radio', pri: 1, delay }]);
+
+  // voice: the order pinned to the table is read out as the board opens (announcer, P2)
+  useEffect(() => {
+    if (c.ask?.title) voice.say(c.ask.title, { by: 'announcer', pri: 2, delay: 650 });
+  }, [c.ask?.title]);
 
   const planning = phase === 'plan';
   const view = post ?? s;
@@ -204,6 +218,10 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
     float(a.on, chips.length ? chips : [{ text: a.label, good: true }], 'move');
     setSay(`${a.text ?? a.label}. ${chips.map((d) => d.text).join(', ')}`);
     echoEvents(s, next);
+    // voice: the radio confirms the card (P1), then what landed because of it;
+    // a new move cuts what is left of the last one (never a reaction late)
+    talk.stop();
+    talk.say([[a.text, { by: 'radio', pri: 1, delay: 200 }], ...landLines(s, next, 260).slice(0, 2)]);
   };
   const undo = () => {
     if (!planning || !moves.length) return;
@@ -410,6 +428,8 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
         setPost(st);
         sfx.tick();
         echoEvents(i ? steps[i - 1] : s, st);
+        // voice: pending signals land as the turn runs out (radio, P1), one after another
+        talk.say(landLines(i ? steps[i - 1] : s, st, 420).slice(0, 2));
       }, dt * i + (reduce ? 120 : 350));
     });
     const tEnd = dt * steps.length + (reduce ? 200 : 700);

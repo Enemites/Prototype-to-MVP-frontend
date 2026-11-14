@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, RotateCcw, LogOut } from 'lucide-react';
 import { ENDING, DIRECTION, formatValue, formatDelta, deltaTone, toneColor } from './model';
 import { useCountUp } from './stage/Instruments';
+import { useVoiceChain } from './stage/Narrative';
 import { sfx } from './sound';
 
 const MEDAL_NAME = { COMEBACK: 'Comeback', 'FIRST BLOOD': 'First Blood', RAMPAGE: 'Rampage', FLAWLESS: 'Flawless', SAVAGE: 'Savage', GODLIKE: 'Godlike' };
@@ -21,6 +22,16 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
   useEffect(() => {
     sfx.stamp();
   }, []);
+  // the ending is told: its title, then the reason (voice plan: ending
+  // title → reason, narrator P2, chained); the numbers below stay text
+  const present = useIsPresent();
+  useVoiceChain(
+    [
+      { text: e.title, by: 'narrator', pri: 2, delay: 450 },
+      { text: e.reason, by: 'narrator', pri: 2, delay: 300 },
+    ],
+    present
+  );
   const log = world.log ?? [];
   const decisiveCycles = new Set((e.decisive ?? []).map((d) => d.cycle));
 

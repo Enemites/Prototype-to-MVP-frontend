@@ -25,6 +25,8 @@ import { Defs, LandCanvas, WaterLife, Contours, LandLabels, Zones, RegionLabels,
 import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C } from './Entities';
 import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
+import { VoiceButton } from '../../voice/VoiceLayer';
 import '../modules.css';
 
 let UID = 0;
@@ -48,6 +50,14 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   const [stamp, setStamp] = useState(null);
   const logId = useRef(0);
   const sideLabel = useCallback((k) => pack.sides?.[k]?.label ?? k, [pack]);
+  // the player's hands are busy (a unit in hand, the op ring open): the world's framing lines wait
+  const hands = useRef(false);
+
+  // crisis calls must start the instant the world stops: warm their clips
+  useEffect(() => {
+    const crises = (pack.script ?? []).filter((e) => e.kind === 'crisis');
+    voice.prime([...crises.map((e) => e.title), ...crises.flatMap((e) => (e.options ?? []).map((o) => o.after))].filter(Boolean));
+  }, [pack]);
 
   const onEvent = useCallback(
     (e, s) => {
@@ -84,6 +94,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     tick: (s, o) => tickSpatial(pack, s, o?.quiet ? { ...o, cheap: true } : o),
     apply: (s, a) => applySpatial(pack, s, a),
     onEvent,
+    hush: () => hands.current,
     onState: (s) => onLive?.({ share: s.share, enemyShare: s.enemyShare, resource: s.res.player, clock: clockLabel(pack.clock, s.t) }),
   });
   const s = rt.state;
@@ -237,6 +248,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   // ── gestures ───────────────────────────────────────────────────────────
   const [drag, setDrag] = useState(null);
   const [radial, setRadial] = useState(null);
+  hands.current = !!(drag || radial);
   const pan = useRef(null);
   const pointers = useRef(new Map());
 
@@ -551,8 +563,9 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           <div className="flex items-center gap-2 mb-1.5">
             <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
             {mode === 'lab' && (
-              <span className="ml-auto sm:ml-2">
+              <span className="ml-auto sm:ml-2 flex-none inline-flex items-center gap-1.5">
                 <SoundToggle />
+                <VoiceButton className="mod-icon" />
               </span>
             )}
           </div>
@@ -798,6 +811,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                 key="coach"
                 kicker={pack.kicker ?? 'Dunia dijeda'}
                 dispatch={pack.brief}
+                line={pack.mission}
                 tips={[
                   { k: 'Wilayah', v: `Garis berpendar = siapa memegang ${pack.vocab?.region?.toLowerCase() ?? 'wilayah'} itu. Kota yang terang sedang kuat; gelembung di atasnya berarti ada masalah. Jarum di atas menunjukkan siapa unggul.` },
                   { k: 'Seret', v: `Seret ${pack.vocab?.unit?.toLowerCase() ?? 'unit'}mu ke sebuah titik. Rute menempel ke jalan; lepas untuk memilih operasi.` },

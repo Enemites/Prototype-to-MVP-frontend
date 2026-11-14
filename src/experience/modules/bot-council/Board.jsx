@@ -7,6 +7,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Pin, PinOff, Check, AlertTriangle, Stamp, Ban, Swords, Link2, Hourglass, PenLine, CornerDownRight, Ear } from 'lucide-react';
 import { decisionOf, decisionClaims, synthesisFor } from './model';
 import { PERSONA_ICON } from './Chamber';
+import { useMouth } from '../../voice/useVoice';
+import { whoKey } from '../../voice/cast';
 
 const sign = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0');
 const goodOf = (m, v) => (v === 0 ? 0 : Math.sign(v) === m.better ? 1 : -1);
@@ -21,8 +23,15 @@ export function Portrait({ a, size = 26, ring }) {
           <I className="h-2.5 w-2.5" />
         </span>
       )}
+      <PortraitVoice a={a} />
     </span>
   );
+}
+
+/** A soft ring on the portrait while this advisor's voice line plays (only this span re-renders). */
+function PortraitVoice({ a }) {
+  const m = useMouth(whoKey(a));
+  return m >= 0 ? <span className="bc-portrait-voice" data-m={m} /> : null;
 }
 
 /* ------------------------------------------------------------------ */

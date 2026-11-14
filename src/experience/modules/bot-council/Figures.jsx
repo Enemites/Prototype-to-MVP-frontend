@@ -3,14 +3,18 @@
 // pick the key. Local coordinates: origin = front-top edge of the desk,
 // the figure sits behind it, the banker's lamp on the desk shows confidence.
 
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { mix } from './paint';
+import { useMouth } from '../../voice/useVoice';
+import { whoKey } from '../../voice/cast';
 
 const INK = '#1a1512';
 
-/** Hair for personas without headgear (two cuts, seeded by index). */
+/** Hair for personas without headgear: long for presents 'f', short for 'm'
+ *  (so the figure matches the voice); without the hint, two cuts seeded by index. */
 function Hair({ a }) {
-  const long = a.index % 3 === 1;
+  const long = a.presents ? a.presents === 'f' : a.index % 3 === 1;
   return long ? (
     <path d="M-23,-98 C-27,-126 -6,-132 4,-129 C20,-126 27,-114 23,-96 L24,-80 C20,-88 19,-100 16,-108 C6,-114 -8,-114 -16,-108 C-19,-100 -20,-88 -24,-80 Z" fill={a.hair} />
   ) : (
@@ -92,7 +96,7 @@ function Accessory({ a }) {
       return (
         <g>
           <Hair a={a} />
-          <path d="M-12,-90 C-12,-74 12,-74 12,-90 C8,-84 -8,-84 -12,-90 Z" fill={a.hair} />
+          {a.presents !== 'f' && <path d="M-12,-90 C-12,-74 12,-74 12,-90 C8,-84 -8,-84 -12,-90 Z" fill={a.hair} />}
           <g fill="none" stroke={INK} strokeWidth="1.8">
             <rect x="-15" y="-106" width="12" height="10" rx="2" />
             <rect x="3" y="-106" width="12" height="10" rx="2" />
@@ -104,6 +108,39 @@ function Accessory({ a }) {
     default:
       return <Hair a={a} />;
   }
+}
+
+/** Mouth shapes: closed · half open · open. */
+const MOUTH = ['M-5,-89 Q0,-86.5 5,-89', 'M-5,-89 Q0,-86 5,-89 Q0,-88 -5,-89 Z', 'M-5,-89 Q0,-84 5,-89 Q0,-87 -5,-89 Z'];
+
+/**
+ * The face. While this advisor's voice line plays, the mouth follows the clip
+ * (lip-flap); only this small group re-renders at the flap rate. Without a
+ * voice (off, or no clip) the selected advisor keeps the old talk loop; once
+ * their line has been heard they listen with a closed mouth.
+ */
+function Face({ a, speaking }) {
+  const m = useMouth(whoKey(a));
+  const reduce = useReducedMotion();
+  const voiced = m >= 0;
+  const [heard, setHeard] = useState(false);
+  useEffect(() => {
+    if (voiced) setHeard(true);
+  }, [voiced]);
+  useEffect(() => {
+    if (!speaking) setHeard(false);
+  }, [speaking]);
+  const loop = speaking && !voiced && !heard;
+  // reduced motion: no flapping, a still open mouth while the line plays (as before)
+  const shape = voiced ? (reduce ? 2 : m) : loop ? 2 : 0;
+  return (
+    <g className={loop ? 'bc-talk' : undefined}>
+      <circle cx="-7" cy="-100" r="2.2" fill={INK} />
+      <circle cx="7" cy="-100" r="2.2" fill={INK} />
+      <path d="M-11,-107 L-4,-108 M4,-108 L11,-107" stroke={mix(a.hair, INK, 0.3)} strokeWidth="2" strokeLinecap="round" />
+      <path d={MOUTH[shape]} stroke="#6b3d2c" fill={shape ? '#6b3d2c' : 'none'} strokeWidth="1.6" strokeLinecap="round" />
+    </g>
+  );
 }
 
 /** One advisor behind a desk. `look` is -1..1 (where the eyes point). */
@@ -130,12 +167,7 @@ export const Advisor = memo(function Advisor({ a, x, y, s, hw, lamp, state, spea
           <circle cx="-21" cy="-99" r="4" fill={a.skin} />
           <circle cx="21" cy="-99" r="4" fill={skinShade} />
           {/* face */}
-          <g className={speaking ? 'bc-talk' : undefined}>
-            <circle cx="-7" cy="-100" r="2.2" fill={INK} />
-            <circle cx="7" cy="-100" r="2.2" fill={INK} />
-            <path d="M-11,-107 L-4,-108 M4,-108 L11,-107" stroke={mix(a.hair, INK, 0.3)} strokeWidth="2" strokeLinecap="round" />
-            <path d={speaking ? 'M-5,-89 Q0,-84 5,-89 Q0,-87 -5,-89 Z' : 'M-5,-89 Q0,-86.5 5,-89'} stroke="#6b3d2c" fill={speaking ? '#6b3d2c' : 'none'} strokeWidth="1.6" strokeLinecap="round" />
-          </g>
+          <Face a={a} speaking={speaking} />
           <Accessory a={a} />
         </g>
         {/* arms resting on the desk */}

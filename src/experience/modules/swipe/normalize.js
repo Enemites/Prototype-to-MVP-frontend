@@ -78,6 +78,12 @@ export function normalize(raw, vitals) {
     }
     return { effects: {}, note: null };
   };
+  // the line the bin says when a card lands: the pack's own note, exactly as
+  // written (voice plan: consequence_map.*.*.note); forecasts and labels stay text
+  const noteOf = (itemId, actionId) => {
+    const n = cmap[itemId]?.[actionId]?.note;
+    return typeof n === 'string' && n.trim() ? n : null;
+  };
 
   // meters: declared by the pack, or inferred from the keys the consequences touch
   let meters = (p.meters ?? []).map((m) => ({ ...m, start: vitals?.[m.id] ?? m.start ?? 0 }));
@@ -95,6 +101,7 @@ export function normalize(raw, vitals) {
     actions,
     meters,
     consequence,
+    noteOf,
     reversible: p.reversibility !== false,
     requireAll: p.rules?.require_all !== false,
     visible: Math.max(1, Math.min(4, qs.visible ?? 3)),

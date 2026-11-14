@@ -400,7 +400,7 @@ export function applyPipe(prev, act) {
         n.events = [...(st.events ?? []), ...n.events];
         return n;
       };
-      return resolveCrisis(s, a.option, keep, (st, e) => runEffect(st, e), (st, text, tone) => say(st, text, tone, { sound: 'commit' }));
+      return resolveCrisis(s, a.option, keep, (st, e) => runEffect(st, e), (st, text, tone, extra) => say(st, text, tone, { sound: 'commit', ...extra }));
     }
     default:
       return s;
@@ -474,7 +474,7 @@ export function tick(prev, opts = {}) {
     if (!e.announced && e.lead && s.t >= e.t - e.lead && s.t < e.t) {
       e.announced = true;
       if (e.need && e.node) s.future[e.node] = { ...s.nodes[e.node]?.need, ...e.need, at: e.t };
-      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, node: e.node, forecast: true });
+      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, node: e.node, forecast: true, voice: 'lead' });
     }
     if (!e.done && s.t >= e.t) {
       e.done = true;
@@ -488,7 +488,7 @@ export function tick(prev, opts = {}) {
         continue;
       }
       runEffect(s, e);
-      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, node: e.node, sound: e.sound });
+      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, node: e.node, sound: e.sound, voice: 'after' });
     }
   }
 

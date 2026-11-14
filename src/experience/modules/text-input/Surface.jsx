@@ -23,6 +23,7 @@ import { normalize, readText, outputOf, wordsOf, TYPE_LABEL, DEPTH } from './rea
 import { Scene, LAMP, iconOf } from './Scene';
 import { Slip, Stamp } from './Slip';
 import './text-input.css';
+import { useSayOnShow } from '../../voice/useVoice';
 
 function useNarrow(ref, at = 640) {
   const [narrow, setNarrow] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < at : false));
@@ -224,6 +225,8 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
   const extraOpeners = model.scaffolds.filter((s) => !lampTargets.some((t) => t.scaffold.trim() === s.trim()));
   const typeLabel = TYPE_LABEL[r.type];
   const tierLine = sent ? model.reception[r.tier] : null;
+  // after send, the reception line the slip earned is heard as it appears (voice plan: reception.*, narrator, P1)
+  useSayOnShow(tierLine, { by: 'narrator', pri: 1, delay: 420 }, sent);
 
   const forecast = !text.trim()
     ? `${model.recipient.name} menunggu ${TYPE_LABEL[model.expected].toLowerCase()} · ${DEPTH[model.depth].label.toLowerCase()}.`

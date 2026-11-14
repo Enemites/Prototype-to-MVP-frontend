@@ -22,6 +22,8 @@ import { sfx, haptic } from '../../sound';
 import { normalize, allBallots, decide, poolOf, actionData, userReady, RULE_LABEL, TIE_LABEL, fmtN } from './model';
 import { geometry, Room, Seat, Urn, colorOf } from './Chamber';
 import './voting.css';
+import { voice } from '../../voice/engine';
+import { whoKey } from '../../voice/cast';
 
 function useCompact() {
   const q = '(max-width: 640px)';
@@ -80,6 +82,15 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
   const unit = g.colMax / Math.max(1, m.ballot === 'approval' ? projected.filter((b) => b.present).length : pool);
   const order = useMemo(() => actual.map((b, i) => ({ b, i })).filter(({ b }) => b.present), [actual]);
   const total = order.length;
+
+  /* ── listening ────────────────────────────────────────────────── */
+  // tap a seat to listen: the actor says its argument (voice plan: discussion_state.arguments[].text,
+  // character, P3); a seat already speaking is left to finish, an absent seat stays silent
+  const listen = (a) => {
+    const line = a.args[0]?.text;
+    if (!line || !a.present || voice.mouthOf(whoKey(a)) >= 0) return;
+    voice.say(line, { by: 'character', who: a, pri: 3 });
+  };
 
   /* ── casting ──────────────────────────────────────────────────── */
   const reject = (text) => {
@@ -328,6 +339,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
               onPick={() => {
                 setLook(a.id);
                 sfx.tick();
+                listen(a);
               }}
             />
           );

@@ -13,6 +13,8 @@ import { animate, motion, useReducedMotion } from 'framer-motion';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
+import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
 import { normalize, actionData, deltasAt, isGood, fmtDelta } from './model';
 import { Rails } from './Rails';
 import { Bench, Readout, Board, Lessons } from './Parts';
@@ -44,6 +46,10 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
   const anim = useRef(null);
   const timer = useRef(0);
   const run = useRef(0);
+  const talk = useVoiceChain();
+  const scrubbing = useRef(false);
+  const opened = useRef([]); // lessons unlocked since the playhead last settled
+  const heardAt = useRef(-1); // the tick whose lines were last said
 
   const alt = m.alternates.find((a) => a.id === altId) ?? null;
   const reached = alt ? reachedMap[alt.id] ?? 0 : 0;
@@ -68,9 +74,46 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
         haptic(14);
         setSay(`Titik pisah ${sp.n}: ${sp.text}`);
       }
-      if (a.lessons.some((l) => l.at > r0 + 1e-6 && l.at <= v + 1e-6)) setTimeout(() => sfx.up(), 140);
+      const unlocked = a.lessons.filter((l) => l.at > r0 + 1e-6 && l.at <= v + 1e-6);
+      if (unlocked.length) {
+        setTimeout(() => sfx.up(), 140);
+        opened.current.push(...unlocked);
+      }
     }
   }, []);
+
+  /**
+   * voice: what is told when the playhead settles on tick i — the split
+   * (narrator), the lesson it unlocked (coach), otherwise the other world's
+   * segment (narrator), all P2 and only if the replay leaves it time (a line
+   * never trails behind the playhead). Nothing while the rail is dragged.
+   * Returns true when autoplay should wait for a split / lesson being told.
+   */
+  const settle = useCallback(
+    (i, auto) => {
+      const a = altRef.current;
+      const fresh = opened.current.filter((l) => l.at === i);
+      opened.current = [];
+      if (!a || scrubbing.current || talk.down) return false;
+      if (i === heardAt.current && !fresh.length) return false;
+      heardAt.current = i;
+      talk.stop();
+      const split = a.splits.find((x) => x.at === i);
+      const lines = [];
+      if (split) lines.push([split.text, { by: 'narrator', pri: 2, delay: 220 }]);
+      fresh.slice(0, split ? 1 : 2).forEach((l) => lines.push([l.text, { by: 'coach', pri: 2, delay: 240 }]));
+      if (lines.length) {
+        talk.say(lines, { replace: true });
+        return auto && talk.busy;
+      }
+      // a segment only when it ends before the next tick (the last one may run on)
+      const seg = i > 0 ? a.segments[i - 1]?.text : '';
+      const room = !auto || i >= m.N ? Infinity : reduce ? 650 : 140 + 800;
+      if (seg && 160 + (voice.duration(seg) / (voice.rate || 1)) * 1000 <= room) talk.say([[seg, { by: 'narrator', pri: 2 }]], { replace: true });
+      return false;
+    },
+    [m.N, reduce, talk]
+  );
 
   const stopAll = useCallback(() => {
     run.current += 1;
@@ -85,10 +128,14 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
   const tween = useCallback(
     (to, fast) => {
       anim.current?.stop();
-      if (reduce) return setTime(to);
-      anim.current = animate(tRef.current, to, fast ? { type: 'spring', stiffness: 260, damping: 30, onUpdate: setTime } : { duration: 0.35, ease: 'easeOut', onUpdate: setTime });
+      const land = () => settle(Math.round(to), false);
+      if (reduce) {
+        setTime(to);
+        return land();
+      }
+      anim.current = animate(tRef.current, to, fast ? { type: 'spring', stiffness: 260, damping: 30, onUpdate: setTime, onComplete: land } : { duration: 0.35, ease: 'easeOut', onUpdate: setTime, onComplete: land });
     },
-    [reduce, setTime]
+    [reduce, setTime, settle]
   );
 
   /** Autoplay: glide tick to tick, dwell at every moment the worlds split. */
@@ -104,7 +151,17 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
         const isSplit = a.splits.some((s) => s.at === i);
         const next = () => {
           if (me !== run.current) return;
-          timer.current = setTimeout(() => stepTo(i + 1), isSplit ? 950 : reduce ? 650 : 140);
+          const dwell = isSplit ? 950 : reduce ? 650 : 140;
+          const go = () => stepTo(i + 1);
+          if (!settle(i, true)) {
+            timer.current = setTimeout(go, dwell);
+            return;
+          }
+          // voice: the replay stops while the split / lesson is told (never on mute)
+          const at = performance.now();
+          talk.whenIdle(() => {
+            if (me === run.current) timer.current = setTimeout(go, Math.max(260, dwell - (performance.now() - at)));
+          });
         };
         if (reduce) {
           setTime(i);
@@ -115,7 +172,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
       };
       stepTo(Math.floor(start + 1e-6) + 1);
     },
-    [m.N, reduce, setTime]
+    [m.N, reduce, setTime, settle, talk]
   );
 
   const togglePlay = () => {
@@ -134,6 +191,10 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
     stopAll();
     const same = altRef.current?.id === id;
     altRef.current = a;
+    // voice: a new replay — what was said of the last one is dropped
+    talk.stop();
+    heardAt.current = -1;
+    opened.current = [];
     if (!same) {
       setAltId(id);
       setViewed((v) => (v.includes(id) ? v : [...v, id]));
@@ -268,12 +329,16 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
               onScrubStart={() => {
                 stopAll();
                 sfx.lift();
+                scrubbing.current = true;
               }}
               onScrub={(v) => {
                 anim.current?.stop();
                 setTime(v);
               }}
-              onScrubEnd={() => tween(Math.round(tRef.current), true)}
+              onScrubEnd={() => {
+                scrubbing.current = false;
+                tween(Math.round(tRef.current), true);
+              }}
               onStep={step}
             />
           </div>

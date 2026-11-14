@@ -56,6 +56,7 @@ export function normalize(pack, vitals) {
       index: i,
       name: a.name ?? a.label ?? `Penasihat ${i + 1}`,
       role: a.role ?? '',
+      presents: a.presents === 'f' || a.presents === 'm' ? a.presents : null, // optional content hint: the figure matches the voice
       persona,
       stance: a.stance ?? a.recommendation ?? '',
       argument: a.argument ?? '',

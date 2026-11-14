@@ -50,6 +50,7 @@ export function resolveCrisis(s, optionId, applyAction, runEffect, say) {
       /* an order that is no longer valid is skipped */
     }
   }
-  if (opt.after) say?.(out, opt.after, opt.tone ?? 'info');
+  // the pack's own line: heard on the radio as the order lands (useRuntime)
+  if (opt.after) say?.(out, opt.after, opt.tone ?? 'info', { voice: 'answer' });
   return out;
 }

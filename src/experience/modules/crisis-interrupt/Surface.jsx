@@ -20,9 +20,11 @@ import { RotateCcw } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { sfx, haptic } from '../../sound';
-import { normalize, pressureAt, valuesWith, actionData, levelLabel, fmtDelta, isGood } from './model';
+import { voice } from '../../voice/engine';
+import { normalize, payloadOf, pressureAt, valuesWith, actionData, levelLabel, fmtDelta, isGood } from './model';
 import { Scene } from './Scene';
 import { Dock, Ticket, Severity } from './Dock';
+import { useVoiceChain } from './useVoiceChain';
 import '../modules.css';
 import './crisis-interrupt.css';
 
@@ -70,10 +72,19 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
   live.current = { pick, changes, considered, phase };
   const done = useRef(onComplete);
   done.current = onComplete;
+  const talk = useVoiceChain();
+  const heading = payloadOf(pack)?.interrupt_event?.title; // the voiced line: the pack's own text
+  const landAt = useRef(0);
+  const hold = useRef(null); // ms the clock waits for the spoken title (decided once)
 
   const opt = useCallback((id) => m.options.find((o) => o.id === id) ?? null, [m]);
   const pressure = useMemo(() => pressureAt(m, phase === 'done' ? result?.elapsed ?? elapsed : elapsed), [m, elapsed, phase, result]);
   const preview = phase === 'interrupt' ? opt(look) && !opt(look).disabled ? opt(look) : opt(pick) : null;
+
+  // voice: crisis lines must start at once — warm the title and the cues
+  useEffect(() => {
+    voice.prime([heading, ...m.escalations.map((e) => e.cue)].filter(Boolean));
+  }, [m, heading]);
 
   /* ── 1 · mission in progress, then 2 · the interrupt lands ─────────── */
   const inject = useCallback(() => {
@@ -100,7 +111,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
     (id, timedOut = false) => {
       if (live.current.phase !== 'interrupt') return;
       live.current.phase = 'done';
-      const el = Math.min(m.seconds, (performance.now() - t0.current) / 1000);
+      const el = Math.min(m.seconds, Math.max(0, (performance.now() - t0.current) / 1000));
       const o = id ? opt(id) : null;
       const chosen = o && !o.disabled ? o : null;
       const pr = pressureAt(m, el);
@@ -113,6 +124,14 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
       setTimeout(() => sfx.stamp?.(), 140);
       buzz([14, 50, 24]);
       setSay(`${timedOut ? 'Waktu habis. ' : ''}Reaksi terkunci: ${chosen?.label ?? 'tidak ada respons'}. ${chosen?.outcome?.text ?? ''}`);
+      // voice: the radio answers the commit (P1), then the deferred effect lands (P2)
+      talk.say(
+        [
+          [chosen?.outcome?.text, { by: 'radio', pri: 1, delay: 280 }],
+          [chosen?.deferred?.text, { by: 'radio', pri: 2, delay: 320 }],
+        ],
+        { replace: true },
+      );
       const out = {
         module_type: 'crisis_interrupt',
         feature_type: 'experimental_candidate',
@@ -121,15 +140,35 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
       };
       setTimeout(() => done.current?.(out), reduce ? 300 : 1800);
     },
-    [m, opt, reduce],
+    [m, opt, reduce, talk],
   );
 
   /* ── 3 · the clock: drains, escalates, closes ─────────────────────── */
+  // voice: the interrupt is heard as it lands (announcer, P0); the clock only
+  // starts once the title has been said (+300 ms) — on mute nothing waits
+  useEffect(() => {
+    if (phase !== 'interrupt' || hold.current != null) return;
+    landAt.current = performance.now();
+    hold.current = 0;
+    if (!heading) return;
+    const delay = 180;
+    const id = voice.say(heading, {
+      by: 'announcer',
+      pri: 0,
+      delay,
+      // skipped from the caption (✕): the clock starts 300 ms later
+      onEnd: () => {
+        if (live.current.phase === 'interrupt') t0.current = Math.min(t0.current, performance.now() + 300);
+      },
+    });
+    const d = voice.duration(heading);
+    if (id != null && voice.level !== 'off' && d > 0) hold.current = delay + (d / (voice.rate || 1)) * 1000 + 300;
+  }, [phase, heading]);
   useEffect(() => {
     if (phase !== 'interrupt') return undefined;
-    t0.current = performance.now();
+    t0.current = Math.max(performance.now(), landAt.current + (hold.current ?? 0));
     const iv = setInterval(() => {
-      const e = (performance.now() - t0.current) / 1000;
+      const e = Math.max(0, (performance.now() - t0.current) / 1000);
       setElapsed(Math.min(e, m.seconds));
       if (e >= m.seconds) {
         clearInterval(iv);
@@ -144,6 +183,8 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
     sfx.alarm?.();
     buzz([30, 60, 30]);
     setSay(`Urgensi naik: ${levelLabel(pressure.level)}. ${pressure.cue}`);
+    // voice: the escalation cue (announcer, P0) — not when 3 s or less are left
+    if (pressure.cue && m.seconds - elapsed > 3) voice.say(pressure.cue, { by: 'announcer', pri: 0, delay: 180 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [passedN]);
   const left = Math.max(0, m.seconds - elapsed);

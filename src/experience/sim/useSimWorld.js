@@ -269,9 +269,10 @@ export function useSimWorld(scenarioId) {
         experience.push({ id: uid('ex'), kind: 'comparison', message: `Keputusanmu lebih berimbang daripada ${Math.round(rand(58, 86))}% operator di arena ini.`, demo: true });
       else if (!timedOut && latency < 14 && Math.random() < 0.45)
         experience.push({ id: uid('ex'), kind: 'comparison', message: `Kamu memutuskan lebih cepat dari ${Math.round(rand(62, 91))}% operator pada situasi ini.`, demo: true });
+      // `cue` tells the voice layer how urgent the mentor's line is (good/bad answer the player; idle is ambient)
       const adv = scenario.advisor;
-      if (adv && net < -0.6 && Math.random() < 0.6) experience.push({ id: uid('ex'), kind: 'support', who: adv.name, role: adv.role, message: pick(adv.bad) });
-      else if (adv && net > 1.4 && Math.random() < 0.4) experience.push({ id: uid('ex'), kind: 'support', who: adv.name, role: adv.role, message: pick(adv.good) });
+      if (adv && net < -0.6 && Math.random() < 0.6) experience.push({ id: uid('ex'), kind: 'support', cue: 'bad', who: adv.name, role: adv.role, message: pick(adv.bad) });
+      else if (adv && net > 1.4 && Math.random() < 0.4) experience.push({ id: uid('ex'), kind: 'support', cue: 'good', who: adv.name, role: adv.role, message: pick(adv.good) });
 
       const t = clockLabel(scenario, s.cycle, s.beatId);
       const feed = [
@@ -381,7 +382,7 @@ export function useSimWorld(scenarioId) {
       if (s.phase !== 'deciding' || advisorShown.current.has(s.beatId)) return;
       if (Date.now() - lastTouch.current > 16000) {
         advisorShown.current.add(s.beatId);
-        dispatch({ type: 'EXPERIENCE', event: { id: uid('ex'), kind: 'support', who: scenario.advisor.name, role: scenario.advisor.role, message: pick(scenario.advisor.idle) } });
+        dispatch({ type: 'EXPERIENCE', event: { id: uid('ex'), kind: 'support', cue: 'idle', who: scenario.advisor.name, role: scenario.advisor.role, message: pick(scenario.advisor.idle) } });
       }
     }, 2000);
     return () => clearInterval(iv);
@@ -423,6 +424,7 @@ export function useSimWorld(scenarioId) {
       skills: scenario.skills,
       heat: scenario.heat,
       minutes: scenario.minutes,
+      advisor: scenario.advisor ?? null, // the mentor's voice and mouth key
     },
     phase: state.phase,
     cycle: state.cycle,

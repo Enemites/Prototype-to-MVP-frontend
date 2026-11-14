@@ -13,6 +13,8 @@ import { Dock } from './decisions/Dock';
 import { FlowSketch } from './decisions/FlowSketch';
 import { Debrief } from './Debrief';
 import { LiveModule } from './modules/LiveModule';
+import { voice } from './voice/engine';
+import { VoiceButton } from './voice/VoiceLayer';
 
 const MEDAL_SHORT = { COMEBACK: 'CB', 'FIRST BLOOD': 'FB', RAMPAGE: 'RP', SAVAGE: 'SV', FLAWLESS: 'FL', GODLIKE: 'GL' };
 
@@ -141,7 +143,7 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
                   {showScreen && world.screen && (
                     <motion.div key={`s-${screenId}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.35 }}>
                       <div className={roles.instruments.length ? 'grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start' : ''}>
-                      <Dispatch screen={world.screen} beat={world.beat} direction={world.direction} clock={world.clock} narrative={roles.narrative} whispers={roles.whispers} />
+                      <Dispatch screen={world.screen} beat={world.beat} direction={world.direction} clock={world.clock} narrative={roles.narrative} whispers={roles.whispers} voiced={deciding && !isOps} />
                       {roles.instruments.length > 0 && (
                         <div className="mt-5 xl:mt-0 grid gap-3 sm:grid-cols-2 xl:grid-cols-1 xl:pt-10">
                           {roles.instruments.map((m) =>
@@ -194,7 +196,7 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
       <AnimatePresence>{phase === 'briefing' && <Briefing key="brief" scenario={world.scenario} vitalsCount={world.vitals.length} onBegin={actions.begin} />}</AnimatePresence>
       <BeatTransition show={phase === 'transition'} cycle={world.cycle} direction={world.direction} headline={world.beat?.headline} subline={world.beat?.subline} />
       <Fuse countdown={world.countdown} active={deciding} />
-      <ExperienceLayer events={world.experience} paused={phase === 'transition' || phase === 'briefing' || phase === 'ended'} onDone={actions.dismissExperience} onRendered={actions.ackExperience} onShake={shake} />
+      <ExperienceLayer events={world.experience} paused={phase === 'transition' || phase === 'briefing' || phase === 'ended'} advisor={world.scenario?.advisor} onDone={actions.dismissExperience} onRendered={actions.ackExperience} onShake={shake} />
       <MobileSheet open={sheet} onClose={() => setSheet(false)} world={world} forecast={deciding ? forecast : null} />
       <AnimatePresence>{phase === 'ended' && <Debrief key="debrief" world={world} onReplay={onReplay} onNext={onNext} onExit={onExit} resultsSlot={resultsSlot} />}</AnimatePresence>
       {world.error && (
@@ -219,15 +221,20 @@ function TopBar({ world, onExit, sound, onSound, onSheet, openCount, hot }) {
     return () => clearTimeout(t);
   }, [confirm]);
   const midGame = !['briefing', 'ended'].includes(world.phase);
+  // leaving the table silences it: no line trails into the lobby
+  const leave = () => {
+    voice.stop();
+    onExit?.();
+  };
   return (
     <header className="flex items-center gap-3 px-4 lg:px-6 h-[60px]">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         {confirm ? (
-          <button className="xp-btn h-9 px-3 text-[12px]" style={{ borderColor: 'var(--xp-signal)', color: 'var(--xp-signal)' }} onClick={onExit}>
+          <button className="xp-btn h-9 px-3 text-[12px]" style={{ borderColor: 'var(--xp-signal)', color: 'var(--xp-signal)' }} onClick={leave}>
             Tinggalkan arena?
           </button>
         ) : (
-          <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={() => (midGame ? setConfirm(true) : onExit?.())} aria-label="Keluar dari arena">
+          <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={() => (midGame ? setConfirm(true) : leave())} aria-label="Keluar dari arena">
             <ArrowLeft className="h-4 w-4" />
           </button>
         )}
@@ -267,6 +274,7 @@ function TopBar({ world, onExit, sound, onSound, onSheet, openCount, hot }) {
         <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={onSound} aria-label={sound ? 'Matikan suara' : 'Nyalakan suara'} aria-pressed={sound}>
           {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         </button>
+        <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
         <button className="xp-btn xp-only-narrow h-9 px-3 text-[12px] relative" onClick={onSheet} aria-label="Buka situasi">
           <Layers className="h-3.5 w-3.5" /> {openCount}
           {hot && <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full" style={{ background: 'var(--xp-signal)' }} />}

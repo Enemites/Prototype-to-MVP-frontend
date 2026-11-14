@@ -15,6 +15,8 @@ import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { clockLabel } from './Hud';
 import { useFitZoom, fitStyle } from './fit';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
+import { useSayOnShow } from '../../voice/useVoice';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
@@ -360,8 +362,12 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
   useEffect(() => {
     sfx.alarm?.();
     haptic?.([20, 40, 20]);
+    // the interrupt is called out right after the alarm (announcer, critical); the body stays text
+    voice.say(it.title, { by: 'announcer', pri: 0, delay: 300 });
     const iv = setInterval(() => setLeft((l) => Math.max(0, l - 0.1)), 100);
     return () => clearInterval(iv);
+    // one dock per crisis (keyed by the host): read once at mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (left <= 0) choose(pick);
@@ -444,11 +450,13 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
 /* ------------------------------------------------------------------ */
 /* Coach: the world waits until you are ready                           */
 /* ------------------------------------------------------------------ */
-export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, onStart, startLabel = 'Jalankan waktu' }) {
+export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, line, onStart, startLabel = 'Jalankan waktu' }) {
   // the card fits the field it sits on (zoomed down when the field is short), never cut
   const box = useRef(null);
   const card = useRef(null);
   const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 24 });
+  // `line` (the pack's mission, verbatim) is heard as the card settles; a tap anywhere fades it
+  useSayOnShow(line, { by: 'narrator', pri: 2, delay: 400 });
   return (
     <motion.div className="absolute inset-0 z-40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0" style={{ background: 'rgba(8,8,7,0.55)' }} />
@@ -493,11 +501,13 @@ export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, onSt
 /* ------------------------------------------------------------------ */
 /* End card in the shell's voice                                        */
 /* ------------------------------------------------------------------ */
-export function Verdict({ kicker, title, tone, rows = [], objectives = [], onCommit, commitLabel = 'Lihat akibatnya', onReplay }) {
+export function Verdict({ kicker, title, tone, line, rows = [], objectives = [], onCommit, commitLabel = 'Lihat akibatnya', onReplay }) {
   // the card fits the field (zoomed down when the field is short), never cut at the top
   const box = useRef(null);
   const card = useRef(null);
   const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 32 });
+  // `line` (a pack verdict, verbatim; omitted = silent) is heard as the card lands
+  useSayOnShow(line, { by: 'narrator', pri: 1, delay: 450 });
   return (
     <motion.div ref={box} className="absolute inset-0 z-40 grid place-items-center p-4 overflow-y-auto xp-noscroll" style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(8,8,7,0.55), rgba(8,8,7,0.85))' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <motion.div ref={card} className="w-full max-w-[480px] rounded-[18px] border p-6 text-center" style={{ background: 'rgba(14,14,13,0.97)', borderColor: tone === 'bad' ? 'var(--xp-signal)' : 'var(--xp-line-2)', ...fitStyle(zoom) }} initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}>

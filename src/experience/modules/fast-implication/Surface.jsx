@@ -3,11 +3,12 @@
 // short, non-spoiler hint of what it might set off. The capture records
 // whether the hint made the user change their mind.
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Whisper } from '../../stage/Narrative';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx } from '../../sound';
+import { voice } from '../../voice/engine';
 
 const SEV = { safe: ['aman', 'var(--xp-stable)'], warning: ['waspada', 'var(--xp-caution)'], risky: ['berisiko', 'var(--xp-signal)'], critical: ['kritis', 'var(--xp-signal)'] };
 
@@ -17,11 +18,25 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
   const firstHinted = useRef(null);
   const revised = useRef(false);
   const sent = useRef(false);
+  const whisper = useRef(0); // id of the whisper this table last asked for (0: none)
+  // a whisper still waiting when the table goes away is never begun
+  useEffect(() => () => {
+    whisper.current = 0;
+  }, []);
   const cur = actions.find((a) => a.id === pick);
   const choose = (id) => {
     sfx.lift?.();
     if (firstHinted.current && firstHinted.current !== id) revised.current = true;
     if (!firstHinted.current) firstHinted.current = id;
+    // lifting a card lets the world whisper what it might set off, before any
+    // commit (voice plan: pending_actions[].predicted_effect, whisper, P2); lifting
+    // another one cuts the old whisper (a tap already fades it, keys do not), and a
+    // whisper whose card was put down before it began is skipped as it starts
+    const hint = actions.find((a) => a.id === id)?.predicted_effect;
+    if (id !== pick && typeof hint === 'string') {
+      if (whisper.current && voice.snapshot().current?.id === whisper.current) voice.skip();
+      whisper.current = voice.say(hint, { by: 'whisper', pri: 2, delay: 240, onStart: (l) => l.id !== whisper.current && voice.skip() }) ?? 0;
+    }
     setPick(id);
     onChange?.({ pending_action_id: id, partial: true });
   };

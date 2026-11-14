@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { DIRECTION, toneColor } from '../model';
 import { sfx } from '../sound';
+import { voice } from '../voice/engine';
+import { PLATFORM_LINES } from '../voice/plan';
+import { whoKey } from '../voice/cast';
+import { useMouth } from '../voice/useVoice';
+import { useVoiceChain } from './Narrative';
 
 /* ------------------------------------------------------------------ */
 /* Beat transition — Arena Structure's direction, felt as a scene cut  */
@@ -12,6 +17,11 @@ export function BeatTransition({ show, cycle, direction, headline, subline }) {
   useEffect(() => {
     setSkip(false);
     if (show) sfx.whoosh();
+    // the beat's headline is called over the cut, once the word lands
+    // (voice plan: beats.*.headline, announcer P2)
+    if (show && headline) voice.say(headline, { by: 'announcer', pri: 2, delay: 380 });
+    // a new cycle is the event; the headline is read as it appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, cycle]);
   const word = DIRECTION[direction]?.label ?? direction ?? '';
   const hot = direction === 'ESCALATE' || direction === 'COMPLICATE';
@@ -89,6 +99,8 @@ export function Fuse({ countdown, active }) {
   useEffect(() => {
     if (!countdown || !active) return;
     warned.current = new Set();
+    // warm the ten-second call so it lands on the beat
+    voice.prime([PLATFORM_LINES.tenSeconds.text]);
     const iv = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(iv);
   }, [countdown, active]);
@@ -104,6 +116,12 @@ export function Fuse({ countdown, active }) {
       if (secs === mark && !warned.current.has(mark)) {
         warned.current.add(mark);
         sfx.alarm();
+        // ten seconds left is called out once, only if the fuse gets there
+        // (platform line: tenSeconds, announcer P0)
+        if (mark === 10) {
+          const { text, by, pri } = PLATFORM_LINES.tenSeconds;
+          voice.say(text, { by, pri, delay: 180 });
+        }
       }
     }
   }, [secs, active]);
@@ -150,9 +168,13 @@ const STAMP_SUB = {
   GODLIKE: 'Di luar kurva',
 };
 
-export function ExperienceLayer({ events = [], paused, onDone, onRendered, onShake }) {
+/** The speaker of a support card: the scenario's advisor when it is them. */
+const mentorOf = (event, advisor) => (advisor && advisor.name === event.who ? advisor : { name: event.who ?? 'Mentor' });
+
+export function ExperienceLayer({ events = [], paused, advisor, onDone, onRendered, onShake }) {
   const event = paused ? null : events[0] ?? null;
   const rendered = useRef(new Set());
+  const said = useRef({ ev: null, id: 0 });
   useEffect(() => {
     if (!event) return;
     if (!rendered.current.has(event.id ?? event.event_id)) {
@@ -163,8 +185,16 @@ export function ExperienceLayer({ events = [], paused, onDone, onRendered, onSha
         onShake?.(event.tone === 'bad' ? 'hard' : 'soft');
       }
       if (event.kind === 'support' || event.kind === 'comparison') sfx.up();
+      // the mentor says the card as it lands (voice plan: advisor good/bad
+      // mentor P1 · idle P4, ambient only into silence); stamps and the
+      // comparison stay text
+      if (event.kind === 'support' && event.message) {
+        const pri = event.cue === 'idle' ? 4 : 1;
+        said.current = { ev: event.id, id: voice.say(event.message, { by: 'mentor', who: mentorOf(event, advisor), pri, delay: 260 }) ?? 0 };
+      }
     }
-    const ms = event.kind === 'stamp' ? 2300 : event.kind === 'support' ? 7500 : 5200;
+    // a card stays at least as long as its line is heard
+    const ms = event.kind === 'stamp' ? 2300 : event.kind === 'support' ? Math.max(7500, voice.duration(event.message) * 1000 + 1200) : 5200;
     const t = setTimeout(() => onDone?.(event.id ?? event.event_id), ms);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -216,16 +246,23 @@ export function ExperienceLayer({ events = [], paused, onDone, onRendered, onSha
           >
             <div className="xp-paper relative px-4 py-3.5">
               <div className="relative z-[1] flex gap-3">
-                <span className="grid place-items-center h-9 w-9 rounded-full shrink-0 xp-mono text-[11px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
-                  {(event.who ?? 'M').split(' ').map((w) => w[0]).join('').slice(0, 2)}
-                </span>
+                <MentorMark who={mentorOf(event, advisor)} />
                 <div className="min-w-0">
                   <p className="xp-serif italic text-[16px] leading-snug">“{event.message}”</p>
                   <p className="mt-1.5 xp-mono text-[10px] tracking-[0.08em]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                     {event.who} · {event.role}
                   </p>
                 </div>
-                <button type="button" className="self-start -mr-1 -mt-1 p-1 rounded hover:bg-black/5" onClick={() => onDone?.(event.id)} aria-label="Tutup">
+                <button
+                  type="button"
+                  className="self-start -mr-1 -mt-1 p-1 rounded hover:bg-black/5"
+                  onClick={() => {
+                    // closing the card also hushes its line
+                    if (said.current.ev === event.id && said.current.id && voice.snapshot().current?.id === said.current.id) voice.skip();
+                    onDone?.(event.id);
+                  }}
+                  aria-label="Tutup"
+                >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -266,6 +303,30 @@ export function ExperienceLayer({ events = [], paused, onDone, onRendered, onSha
   );
 }
 
+/** The mentor's initials; a ring breathes with their voice while a line is heard. */
+function MentorMark({ who }) {
+  const mouth = useMouth(whoKey(who));
+  const initials = String(who?.name ?? 'M')
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2);
+  return (
+    <span
+      className="grid place-items-center h-9 w-9 rounded-full shrink-0 xp-mono text-[11px] font-semibold"
+      style={{
+        background: 'var(--xp-paper-ink)',
+        color: 'var(--xp-paper)',
+        boxShadow: mouth >= 0 ? `0 0 0 2px var(--xp-paper), 0 0 0 ${3 + mouth}px var(--xp-paper-ink-2)` : 'none',
+        transition: 'box-shadow 90ms linear',
+      }}
+      data-speaking={mouth >= 0 || undefined}
+    >
+      {initials}
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Briefing — the dossier before the cold open                         */
 /* ------------------------------------------------------------------ */
@@ -275,6 +336,13 @@ export function Briefing({ scenario, onBegin, vitalsCount }) {
     const t = setTimeout(() => btn.current?.focus(), 1200);
     return () => clearTimeout(t);
   }, []);
+  // the dossier is read aloud line by line as it appears (voice plan:
+  // brief[], narrator P2, chained); a tap or entering the situation ends it
+  const present = useIsPresent();
+  useVoiceChain(
+    (scenario.brief ?? []).map((text, i) => ({ text, by: 'narrator', pri: 2, delay: i ? 300 : 650 })),
+    present
+  );
   return (
     <motion.div
       className="fixed inset-0 z-[160] overflow-y-auto"

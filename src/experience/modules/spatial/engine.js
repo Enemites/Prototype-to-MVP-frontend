@@ -492,7 +492,7 @@ export function tickSpatial(pack, prev, opts = {}) {
   for (const e of s.script) {
     if (!e.announced && e.lead && s.t >= e.t - e.lead && s.t < e.t) {
       e.announced = true;
-      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, at: e.site, forecast: true });
+      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, at: e.site, forecast: true, voice: 'lead' });
     }
     if (!e.done && s.t >= e.t) {
       e.done = true;
@@ -501,7 +501,7 @@ export function tickSpatial(pack, prev, opts = {}) {
         continue;
       }
       runEntry(pack, s, e);
-      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, at: e.site ?? e.at, sound: e.sound });
+      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, at: e.site ?? e.at, sound: e.sound, voice: 'after' });
     }
   }
 

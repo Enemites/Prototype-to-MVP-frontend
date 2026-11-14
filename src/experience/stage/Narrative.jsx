@@ -1,7 +1,66 @@
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, CornerDownLeft } from 'lucide-react';
 import { DIRECTION, formatDelta, deltaTone, toneColor, payloadOf } from '../model';
+import { voice } from '../voice/engine';
+
+/**
+ * Lines heard one after another ([{ text, by, pri, delay, who }]): each is
+ * asked for in the previous one's onEnd, never queued all at once. Waits
+ * until `on`; once begun, a tap ends the chain (the engine already fades
+ * framing talk on touch) and `on` turning false (the card leaving) ends it
+ * and fades our line if it is still heard. Runs once per distinct set of
+ * lines; a line with no clip simply ends the chain (text is the floor).
+ */
+export function useVoiceChain(lines, on = true) {
+  const list = lines.filter((l) => l?.text);
+  const key = list.map((l) => l.text).join('\n');
+  const st = useRef({ key: null, begun: false, done: false, on: false, id: 0, t: 0 });
+  useEffect(() => {
+    const c = st.current;
+    if (c.key !== key) Object.assign(c, { key, begun: false, done: false, id: 0 });
+    const halt = () => {
+      c.done = true;
+      clearTimeout(c.t);
+    };
+    if (!on) {
+      if (c.begun) {
+        halt();
+        if (c.id && voice.snapshot().current?.id === c.id) voice.skip();
+      }
+      return undefined;
+    }
+    c.on = true;
+    const sayAt = (i) => {
+      if (!c.on || c.done || c.key !== key || i >= list.length) return;
+      const { text, ...opts } = list[i];
+      c.id =
+        voice.say(text, {
+          ...opts,
+          onStart: () => {
+            if (!c.on || c.done) voice.skip(); // its moment passed while it waited
+          },
+          onEnd: () => {
+            // next tick: a tap that faded this line has ended the chain by then
+            clearTimeout(c.t);
+            c.t = setTimeout(() => sayAt(i + 1), 0);
+          },
+        }) ?? 0;
+    };
+    if (!c.begun && !c.done) {
+      c.begun = true;
+      sayAt(0);
+    }
+    window.addEventListener('pointerdown', halt, true);
+    return () => {
+      window.removeEventListener('pointerdown', halt, true);
+      c.on = false;
+      clearTimeout(c.t);
+    };
+    // the lines are read when they are said; `key` names them
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, on]);
+}
 
 /** Words arrive like a dispatch on a wire: fast, never blocking. */
 function Wire({ text = '', delay = 0, className = '', style }) {
@@ -22,7 +81,11 @@ function Wire({ text = '', delay = 0, className = '', style }) {
   );
 }
 
-export function Dispatch({ screen, beat, direction, clock, narrative = [], whispers = [] }) {
+export function Dispatch({ screen, beat, direction, clock, narrative = [], whispers = [], voiced = false }) {
+  // the beat's title is heard once its screen is in front of the player, after
+  // the transition card lifts (voice plan: beats.*.title, narrator P2);
+  // the dispatch prose stays text
+  useVoiceChain([{ text: screen?.title, by: 'narrator', pri: 2, delay: 420 }], voiced);
   if (!screen) return null;
   return (
     <header className="max-w-[720px]" aria-live="polite">
@@ -103,6 +166,17 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
     const t = setTimeout(() => btn.current?.focus({ preventScroll: true }), 900);
     return () => clearTimeout(t);
   }, []);
+  // the consequence lands: its headline answers the commit, then the why
+  // (voice plan: outcome headline narrator P1 → why narrator P2); the chain
+  // chips and the deltas stay text
+  const present = useIsPresent();
+  useVoiceChain(
+    [
+      { text: outcome?.headline, by: 'narrator', pri: 1, delay: 260 },
+      { text: outcome?.why, by: 'narrator', pri: 2, delay: 300 },
+    ],
+    present
+  );
   if (!outcome) return null;
   const chain = outcome.chain ?? [];
   const changes = vitals.filter((v) => outcome.deltas?.[v.id] != null);

@@ -102,6 +102,19 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
+/* voice: a cream ring that swells with the speaker's mouth */
+.vot-voice {
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+  border: 2px solid rgba(243, 236, 223, 0.55);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: transform 0.1s ease-out, opacity 0.1s;
+}
+.vot-voice[data-m='1'] { transform: scale(1.04); opacity: 0.75; }
+.vot-voice[data-m='2'] { transform: scale(1.08); opacity: 0.95; }
+
 /* ballot boxes */
 .vot-urn {
   position: absolute;
@@ -192,4 +205,5 @@
 @media (prefers-reduced-motion: reduce) {
   .vot-shake { animation: none; }
   .vot-urn, .vot-seat { transition: none !important; }
+  .vot-voice { transition: none; transform: none !important; opacity: 0.8 !important; }
 }

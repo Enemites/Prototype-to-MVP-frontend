@@ -16,6 +16,7 @@ import { motion, AnimatePresence, useMotionValue, useTransform, animate, useRedu
 import { Undo2, Lock, RotateCcw, Info } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
 import { normalize, VERB, signed, goodness } from './normalize';
 import { Bin } from './Bins';
 import { Ledger } from './Ledger';
@@ -38,7 +39,7 @@ const along = (d, v) => (AXIS[d] === 'x' ? Math.abs(v.x) : Math.abs(v.y));
 
 export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay, vitals, onChange, onPreview }) {
   const model = useMemo(() => normalize(pack, vitals), [pack, vitals]);
-  const { items, actions, meters, consequence, reversible, requireAll, visible } = model;
+  const { items, actions, meters, consequence, noteOf, reversible, requireAll, visible } = model;
   const reduce = useReducedMotion();
   const dock = mode === 'dock';
 
@@ -171,7 +172,11 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   );
 
   const onLanded = useCallback(
-    (key) => {
+    (key, flown) => {
+      // the bin answers a beat after the card lands with its note (voice plan:
+      // consequence_map.*.*.note, narrator, P1); the effect chips stay text
+      const note = flown ? noteOf(flown.item.id, flown.action.id) : null;
+      if (note) voice.say(note, { by: 'narrator', pri: 1, delay: 250 });
       setInflight((list) => {
         const f = list.find((x) => x.key === key);
         if (f) {
@@ -188,7 +193,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
         return list.filter((x) => x.key !== key);
       });
     },
-    [consequence, meters]
+    [consequence, noteOf, meters]
   );
 
   const undo = useCallback(() => {
@@ -425,7 +430,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
                 />
               )}
             {inflight.map((f) => (
-              <FlyingCard key={f.key} f={f} reduce={reduce} onDone={() => onLanded(f.key)} sealed={!reversible} />
+              <FlyingCard key={f.key} f={f} reduce={reduce} onDone={() => onLanded(f.key, f)} sealed={!reversible} />
             ))}
             {!current && !inflight.length && (
               <motion.div className="sw-empty" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>

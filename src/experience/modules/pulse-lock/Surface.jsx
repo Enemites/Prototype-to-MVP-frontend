@@ -20,6 +20,7 @@ import { AlertTriangle, ChevronsRight, Link2, Lock, RotateCcw } from 'lucide-rea
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { glyph } from '../kit/glyphs';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
 import {
   ASSIST,
   STEP_BEATS,
@@ -173,6 +174,9 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
     setSummary(sum);
     setTimeout(() => (sum.tone === 'good' ? sfx.spark() : sum.tone === 'warn' ? sfx.drop() : sfx.down()), 200);
     setSay(`${sum.label}. Skor sinkron ${sum.score}.${sum.failure ? ` ${FAILURE_TEXT[sum.failure]}` : ''}`);
+    // the verdict card lands with the one consequence line it shows (voice plan:
+    // outcomes.*.text, narrator, P1); score, label and failure reason stay text
+    if (typeof sum.outcome?.text === 'string') voice.say(sum.outcome.text, { by: 'narrator', pri: 1, delay: 320 });
     onChange?.(actionData(m, s, sum, { attempts: attempt, assist: assistRef.current, lockAllUsed: lockAllUsed || s.lockAll }));
   };
 

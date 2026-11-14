@@ -18,6 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeftRight, Check, ChevronDown, ChevronRight, Link2, MoreHorizontal, RotateCcw, Unlink, X } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
+import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
 import { normalize, linkKey, validLinks, confidence, actionData, evaluate, JOINT_WORD, POS_WORD, CAL_WORD } from './model';
 import './consequence-domino.css';
 
@@ -352,6 +353,25 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     );
     return () => clearTimeout(t);
   }, [phase, k, ev, m.n]);
+
+  // voice: the true chain is told as it falls — the reasons of the first two
+  // dominoes (narrator, P2), then the impact title (P1), each after the last
+  const told = useRef(new Set());
+  const talk = useVoiceChain();
+  useEffect(() => {
+    if (phase === 'build' || !ev) return;
+    const lines = [];
+    for (const i of [0, 1]) {
+      if (i >= m.n || k < i + 2 || told.current.has(i)) continue;
+      told.current.add(i);
+      lines.push([m.why[m.expected[i]], { by: 'narrator', pri: 2, delay: 240 }]);
+    }
+    if (k >= m.n + 2 && !told.current.has('impact')) {
+      told.current.add('impact');
+      lines.push([m.impact?.title, { by: 'narrator', pri: 1, delay: 300 }]);
+    }
+    if (lines.length) talk.say(lines);
+  }, [phase, k, ev, m, talk]);
 
   useEffect(() => {
     if (phase !== 'done' || !out.current) return;

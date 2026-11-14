@@ -37,6 +37,8 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
   };
   const body = (
     <div>
+      {/* <Outcome> already voices headline (P1) then why (P2), chained, as it opens
+          (voice plan: implication); the chain chips stay text, so nothing is said here */}
       <Outcome outcome={outcome} vitals={vitals} onContinue={mode === 'lab' ? done : undefined} />
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 + (pack.causal_chain?.length ?? 0) * 0.28 }} className="mt-6 flex flex-wrap gap-2 items-center">
         <span className="xp-chip" style={{ color: sev[1], borderColor: sev[1] }}>

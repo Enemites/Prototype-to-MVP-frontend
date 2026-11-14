@@ -1,7 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Braces, X, LayoutGrid, ExternalLink } from 'lucide-react';
 import { MODULES, moduleById, KIND_LABEL } from '../experience/modules/registry';
+import { voice } from '../experience/voice/engine';
+import { VoiceButton } from '../experience/voice/VoiceLayer';
 import '../experience/xp.css';
 import '../experience/modules/modules.css';
 
@@ -37,6 +39,15 @@ export default function Lab() {
     setResult(null);
   };
   const groups = Object.keys(KIND_LABEL).map((k) => [k, MODULES.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
+  // another module or pack is another scene: the old one's lines stop. A layout
+  // effect, so it runs before the new scene's own effects speak its title.
+  const scene = `${mod.id}/${pack?.id}`;
+  const lastScene = useRef(scene);
+  useLayoutEffect(() => {
+    if (lastScene.current === scene) return;
+    lastScene.current = scene;
+    voice.stop();
+  }, [scene]);
 
   return (
     <div className="xp-root" style={{ height: '100dvh', overflow: 'hidden' }}>
@@ -74,9 +85,12 @@ export default function Lab() {
               </button>
             ))}
           </div>
-          <button className="mod-btn ml-auto flex-none" onClick={() => setDrawer(true)} aria-label="Platform vs konten">
-            <Braces className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Platform vs konten</span>
-          </button>
+          <div className="ml-auto flex-none flex items-center gap-2">
+            <button className="mod-btn" onClick={() => setDrawer(true)} aria-label="Platform vs konten">
+              <Braces className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Platform vs konten</span>
+            </button>
+            <VoiceButton />
+          </div>
         </header>
         {isPlatform && (
           <div className="flex-none px-4 py-1.5 text-[12px]" style={{ background: 'rgba(104,193,238,0.08)', color: 'var(--sel)', borderBottom: '1px solid var(--th-edge)' }}>

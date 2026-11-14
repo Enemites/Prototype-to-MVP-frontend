@@ -19,6 +19,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useVelocity, useTra
 import { Undo2, RotateCcw, Zap, Lock, Check } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
 import { normalize, FIT, signed } from './model';
 import { Prop, TONE } from './Props';
 import './drag-drop.css';
@@ -251,6 +252,11 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
         haptic(12);
         if (a.k === 'strong') setTimeout(() => sfx.tick(), 90);
       }
+      // one line per landing, a beat after the coin seats: a clash is called by the
+      // system (voice plan: conflicts[].note, P1), else the effect this unit sets off
+      // (placement_effects[].note, narrator, P1); deltas and fit labels stay text
+      const line = a.k === 'clash' ? model.clashWith(b.where, u.item.id, tid, key)?.line : model.landingNote(b.where, u.item.id, tid);
+      if (line) voice.say(line, a.k === 'clash' ? { by: 'system', pri: 1, delay: 220 } : { by: 'narrator', pri: 1, delay: 260 });
       return true;
     },
     [unitByKey, targetById, locked, assess, snap, model, meters, commitBoard]

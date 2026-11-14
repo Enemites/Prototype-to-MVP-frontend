@@ -32,6 +32,8 @@ import { SchematicGround, NetShape, NetDots, drawPulses, timingOf } from './Sche
 import { PINS } from './Symbols';
 import { SKY, LOCK, Sky, Crews, jobsOf, updateCrews, Bursts, suggestOf, NudgeGhost, NudgeCard, nudgeAnchors, SinkStrip, sinkState, hourOf } from './Life';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
+import { VoiceButton } from '../../voice/VoiceLayer';
 import '../modules.css';
 import './plant.css';
 
@@ -88,6 +90,14 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const [stamp, setStamp] = useState(null);
   const logId = useRef(0);
   const vocab = pack.vocab ?? {};
+  // the player's hands are busy (cable, slice, hold, card in hand): the world's framing lines wait
+  const hands = useRef(false);
+
+  // crisis calls must start the instant the world stops: warm their clips
+  useEffect(() => {
+    const crises = (pack.script ?? []).filter((e) => e.kind === 'crisis');
+    voice.prime([...crises.map((e) => e.title), ...crises.flatMap((e) => (e.options ?? []).map((o) => o.after))].filter(Boolean));
+  }, [pack]);
 
   const onEvent = useCallback(
     (e, s) => {
@@ -113,6 +123,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     tick: (s, o) => tick(s, o),
     apply: applyPipe,
     onEvent,
+    hush: () => hands.current,
     onState: (s) => onLive?.({ service: s.metrics.service, purity: s.metrics.purity, velocity: s.metrics.velocity, budget: s.budget, spent: s.spent, clock: clockLabel(pack.clock, s.t) }),
   });
   const s = rt.state;
@@ -313,6 +324,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const [ghostAction, setGhostAction] = useState(null);
   const [crisisHover, setCrisisHover] = useState(null);
   const [floats, setFloats] = useState([]); // juice: +/- numbers and ripples where an order lands
+  hands.current = !!(cable || slash || rev || token);
   const holdTimer = useRef(0);
   const down = useRef(null);
   const fid = useRef(0);
@@ -909,7 +921,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   ];
   const coachWide = fieldBox.h > 0 && fieldBox.h < 420;
   const coachEl = (
-    <Coach key="coach" dispatch={pack.brief} tips={coachTips} note="Ketuk apa pun di pabrik untuk mengatur. Jaga tiap tujuan di targetnya sampai terkunci ★. Dunia berhenti sendiri saat ada keputusan besar, dan saran muncul di peta bila kamu diam saat celah datang." onStart={rt.start} startLabel="Mulai operasi" />
+    <Coach key="coach" dispatch={pack.brief} line={pack.mission} tips={coachTips} note="Ketuk apa pun di pabrik untuk mengatur. Jaga tiap tujuan di targetnya sampai terkunci ★. Dunia berhenti sendiri saat ada keputusan besar, dan saran muncul di peta bila kamu diam saat celah datang." onStart={rt.start} startLabel="Mulai operasi" />
   );
   const good = summary && summary.serviceAvg >= target && !s.flags.vitalStarved;
   const bad = summary && (summary.serviceAvg < 0.5 || (s.flags.vitalStarved && summary.serviceAvg < target));
@@ -952,6 +964,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
           <div className="hidden lg:flex items-start justify-end gap-2">
             <Missions items={missions} />
             {mode === 'lab' && <SoundToggle />}
+            {mode === 'lab' && <VoiceButton className="mod-icon" />}
           </div>
         </div>
 
@@ -1196,6 +1209,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               kicker={pack.clock?.format === 'time' ? `Pukul ${clockLabel(pack.clock, s.t)}` : clockLabel(pack.clock, s.t)}
               title={good ? verdicts.good ?? 'Pabrik memenuhi kebutuhan.' : bad ? verdicts.bad ?? 'Kebutuhan tidak terpenuhi.' : verdicts.mixed ?? 'Pabrik bertahan, dengan celah.'}
               tone={good ? 'good' : bad ? 'bad' : null}
+              line={good ? verdicts.good : bad ? verdicts.bad : verdicts.mixed}
               rows={[
                 { label: `${vocab.service ?? 'Layanan'} rata²`, value: `${Math.round(summary.serviceAvg * 100)}%`, tone: summary.serviceAvg >= target ? 'good' : 'bad' },
                 { label: 'Tujuan terkunci', value: `★ ${tally.current.ever.size}/${Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending').length}`, tone: tally.current.ever.size ? 'good' : null },

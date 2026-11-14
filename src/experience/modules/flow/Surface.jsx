@@ -23,6 +23,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Play, RotateCcw, Undo2, Hand, PencilRuler, Scissors, MousePointerClick, Cable, Lock } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
+import { voice } from '../../voice/engine';
 import * as E from './engine';
 import { layoutFlow, routeEdges, distToRoute, crosses, ports, pointAt } from './layout';
 import { Station, Link, QueuePile, C, FOOT } from './Stations';
@@ -180,6 +181,11 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
       haptic([30, 50, 30]);
     }
     setSay(ev.pass ? `Uji jalan: ${m.messages.pass ?? 'mesin bekerja'}. Skor ${Math.round(ev.score * 100)}%.` : `Uji jalan: ${bad.length} masalah. ${bad.map((c) => c.label).join('; ')}.`);
+    // the lamps settle and the workshop says how the run went, once per tested
+    // structure (voice plan: content.messages.pass / fail, narrator, P1); the
+    // problem bubbles and the score stay text
+    const line = ev.pass ? m.messages.pass : m.messages.fail;
+    if (typeof line === 'string') voice.say(line, { by: 'narrator', pri: 1, delay: 280 });
   }, [ran, ver, ev, a, m]);
 
   const arrive = useCallback((id) => (L.pos[id]?.layer ?? 0) * (reduce ? 0 : STEP), [L, reduce]);

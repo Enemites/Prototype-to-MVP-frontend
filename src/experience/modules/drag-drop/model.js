@@ -90,7 +90,8 @@ export function normalize(pack = {}) {
   }));
 
   const compat = normCompat(p.compatibility);
-  const conflicts = (p.conflicts ?? []).map((c) => ({ items: (c.items ?? c.item_ids ?? []).map(String), target_id: c.target_id ?? null, note: c.note ?? c.reason ?? '' })).filter((c) => c.items.length >= 2);
+  // `line`: the pack's own note, exactly as written, for the voice (voice plan: conflicts[].note)
+  const conflicts = (p.conflicts ?? []).map((c) => ({ items: (c.items ?? c.item_ids ?? []).map(String), target_id: c.target_id ?? null, note: c.note ?? c.reason ?? '', line: typeof c.note === 'string' ? c.note : '' })).filter((c) => c.items.length >= 2);
   const effects = (p.placement_effects ?? []).map((e) => ({ ...e, effects: e.effects ?? {} }));
   const snap = (params.snap_rule ?? p.snap_rule) === 'free' ? 'free' : 'slot';
 
@@ -133,6 +134,28 @@ export function normalize(pack = {}) {
 
   /** threshold bonuses per target ("once 2 units stand here…"). */
   const bonuses = (targetId) => effects.filter((e) => e.min_units && e.target_id === targetId);
+
+  /**
+   * The placement_effects note heard when one unit lands (voice plan:
+   * placement_effects[].note): a threshold bonus this unit switches on first,
+   * else the most specific per-unit rule that applies (item/tag + target >
+   * item/tag anywhere > the target itself). '' when the landing has no note.
+   */
+  const landingNote = (where, itemId, targetId) => {
+    const said = (e) => (typeof e?.note === 'string' && e.note.trim() ? e.note : '');
+    const n0 = occupants(where, targetId).length;
+    const bonus = bonuses(targetId).find((e) => said(e) && n0 < e.min_units && n0 + 1 >= e.min_units);
+    if (bonus) return bonus.note;
+    const item = itemById[itemId];
+    const rank = (e) => (e.item_id != null || e.tag != null ? 2 : 0) + (e.target_id != null ? 1 : 0);
+    const hit = effects
+      .filter((e) => !e.min_units && said(e))
+      .filter((e) => e.target_id != null || e.item_id != null || e.tag != null)
+      .filter((e) => (e.target_id == null || e.target_id === targetId) && (e.item_id == null || e.item_id === itemId))
+      .filter((e) => e.tag == null || item?.tags.includes(String(e.tag).toLowerCase()))
+      .sort((x, y) => rank(y) - rank(x))[0];
+    return hit ? hit.note : '';
+  };
 
   const occupants = (where, targetId) => units.filter((u) => where[u.key] === targetId);
 
@@ -216,6 +239,7 @@ export function normalize(pack = {}) {
     unitFx,
     unitNote,
     bonuses,
+    landingNote,
     occupants,
     conflictsIn,
     clashWith,
