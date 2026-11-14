@@ -274,7 +274,10 @@ function TopBar({ world, onExit, sound, onSound, onSheet, openCount, hot }) {
         <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={onSound} aria-label={sound ? 'Matikan suara' : 'Nyalakan suara'} aria-pressed={sound}>
           {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         </button>
-        <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
+        {/* voice level; under 384 px the fuse's timer pill needs this room, the situation sheet carries it there */}
+        <span className="inline-flex max-[383px]:hidden">
+          <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
+        </span>
         <button className="xp-btn xp-only-narrow h-9 px-3 text-[12px] relative" onClick={onSheet} aria-label="Buka situasi">
           <Layers className="h-3.5 w-3.5" /> {openCount}
           {hot && <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full" style={{ background: 'var(--xp-signal)' }} />}
@@ -319,6 +322,10 @@ function MobileSheet({ open, onClose, world, forecast }) {
           >
             <div className="flex items-center justify-between">
               <span className="mx-auto block h-1 w-10 rounded-full" style={{ background: 'var(--xp-line-3)' }} />
+              {/* the voice level on the narrowest phones (the top bar has no room beside the fuse) */}
+              <span className="absolute left-4 top-3 min-[384px]:hidden">
+                <VoiceButton className="p-1" size="h-4 w-4" align="left" />
+              </span>
               <button className="absolute right-4 top-3 p-1" onClick={onClose} aria-label="Tutup">
                 <X className="h-4 w-4" />
               </button>

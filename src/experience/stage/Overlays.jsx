@@ -117,10 +117,11 @@ export function Fuse({ countdown, active }) {
         warned.current.add(mark);
         sfx.alarm();
         // ten seconds left is called out once, only if the fuse gets there
-        // (platform line: tenSeconds, announcer P0)
+        // (platform line: tenSeconds, announcer P0); the fuse shows digits,
+        // not these words, so the chip carries them
         if (mark === 10) {
           const { text, by, pri } = PLATFORM_LINES.tenSeconds;
-          voice.say(text, { by, pri, delay: 180 });
+          voice.say(text, { by, pri, delay: 180, caption: 'full' });
         }
       }
     }
@@ -185,18 +186,27 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
         onShake?.(event.tone === 'bad' ? 'hard' : 'soft');
       }
       if (event.kind === 'support' || event.kind === 'comparison') sfx.up();
-      // the mentor says the card as it lands (voice plan: advisor good/bad
-      // mentor P1 · idle P4, ambient only into silence); stamps and the
-      // comparison stay text
-      if (event.kind === 'support' && event.message) {
-        const pri = event.cue === 'idle' ? 4 : 1;
-        said.current = { ev: event.id, id: voice.say(event.message, { by: 'mentor', who: mentorOf(event, advisor), pri, delay: 260 }) ?? 0 };
-      }
+    }
+    // the mentor says the card once it has landed (voice plan: advisor good/bad
+    // mentor P1 · idle P4, ambient only into silence). A reaction is asked for
+    // a beat later, so the consequence it reacts to (the outcome headline,
+    // whose card mounts after the screen's exit) is heard first; stamps and
+    // the comparison stay text
+    const evId = event.id ?? event.event_id;
+    let sayT = 0;
+    if (event.kind === 'support' && event.message && said.current.ev !== evId) {
+      const pri = event.cue === 'idle' ? 4 : 1;
+      sayT = setTimeout(() => {
+        said.current = { ev: evId, id: voice.say(event.message, { by: 'mentor', who: mentorOf(event, advisor), pri, delay: 200 }) ?? 0 };
+      }, pri === 1 ? 1000 : 0);
     }
     // a card stays at least as long as its line is heard
-    const ms = event.kind === 'stamp' ? 2300 : event.kind === 'support' ? Math.max(7500, voice.duration(event.message) * 1000 + 1200) : 5200;
-    const t = setTimeout(() => onDone?.(event.id ?? event.event_id), ms);
-    return () => clearTimeout(t);
+    const ms = event.kind === 'stamp' ? 2300 : event.kind === 'support' ? Math.max(7500, voice.duration(event.message) * 1000 + 1900) : 5200;
+    const t = setTimeout(() => onDone?.(evId), ms);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(sayT);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event?.id ?? event?.event_id]);
 
@@ -258,7 +268,7 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
                   className="self-start -mr-1 -mt-1 p-1 rounded hover:bg-black/5"
                   onClick={() => {
                     // closing the card also hushes its line
-                    if (said.current.ev === event.id && said.current.id && voice.snapshot().current?.id === said.current.id) voice.skip();
+                    if (said.current.ev === (event.id ?? event.event_id)) voice.cancel(said.current.id);
                     onDone?.(event.id);
                   }}
                   aria-label="Tutup"

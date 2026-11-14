@@ -39,9 +39,9 @@ export default function Lab() {
     setResult(null);
   };
   const groups = Object.keys(KIND_LABEL).map((k) => [k, MODULES.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
-  // another module or pack is another scene: the old one's lines stop. A layout
-  // effect, so it runs before the new scene's own effects speak its title.
-  const scene = `${mod.id}/${pack?.id}`;
+  // another module, pack or run (replay) is another scene: the old one's lines
+  // stop. A layout effect, so it runs before the new scene's effects speak.
+  const scene = `${mod.id}/${pack?.id}/${run}`;
   const lastScene = useRef(scene);
   useLayoutEffect(() => {
     if (lastScene.current === scene) return;

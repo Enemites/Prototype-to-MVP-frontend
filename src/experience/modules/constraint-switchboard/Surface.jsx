@@ -18,7 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Lock, RotateCcw, X, Zap } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
-import { voice } from '../../voice/engine';
+import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
 import { normalize, evaluate, initialOn, ordered, toggled, byId, names, canCommit, actionData, fmt, fmtDelta, isGood, inDanger, pct, targetText, STATE_WORD } from './model';
 import './constraint-switchboard.css';
 
@@ -56,6 +56,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
   const onRef = useRef(on);
   onRef.current = on;
   const lockedRef = useRef(false);
+  const talk = useVoiceChain();
 
   const ev = useMemo(() => evaluate(m, on), [m, on]);
   const hoverC = hover ? byId(m, hover) : null;
@@ -130,12 +131,13 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
       const obj = ev.objectiveMet == null ? '' : ev.objectiveMet ? ' Target tercapai.' : ' Target belum tercapai.';
       setSay(`${c?.label} ${last.on ? 'dinyalakan' : 'dimatikan'}. ${vals}. ${ev.lit.length} dari ${m.options.length} opsi layak.${conf}${obj}`);
       // voice: one line per flip — a trip (no feasible option left, or a fresh
-      // conflict: announcer) outranks what the breaker itself did (system), all P1
+      // conflict: announcer) outranks what the breaker itself did (system), all
+      // P1; a new flip cuts what is left of the last one (the panel moved on)
       const tripped = ev.declared.find((k) => k.reason && !p.declared.some((q) => q.id === k.id));
       const own = last.on ? c?.on_text : c?.off_text;
-      if (ev.empty && !p.empty && pack?.empty_space_reason) voice.say(pack.empty_space_reason, { by: 'announcer', pri: 1, delay: 260 });
-      else if (tripped) voice.say(tripped.reason, { by: 'announcer', pri: 1, delay: 200 });
-      else if (own) voice.say(own, { by: 'system', pri: 1, delay: 160 });
+      const line = ev.empty && !p.empty && pack?.empty_space_reason ? [pack.empty_space_reason, { by: 'announcer', pri: 1, delay: 260 }] : tripped ? [tripped.reason, { by: 'announcer', pri: 1, delay: 200 }] : own ? [own, { by: 'system', pri: 1, delay: 160 }] : null;
+      talk.stop();
+      if (line) talk.say([line]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ev]);

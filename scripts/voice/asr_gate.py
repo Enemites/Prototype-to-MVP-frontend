@@ -9,6 +9,7 @@ speak_key(whisper hypothesis), so "30 menit" in the hypothesis matches "tiga pul
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -44,7 +45,13 @@ def main():
     a = ap.parse_args()
     if Path(a.model).is_dir():
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    from faster_whisper import WhisperModel, decode_audio
+    import numpy as np
+    from faster_whisper import WhisperModel
+
+    def decode_audio(path, sampling_rate=16000):
+        p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sampling_rate),
+                            "-f", "f32le", "-"], capture_output=True, check=True)
+        return np.frombuffer(p.stdout, np.float32).copy()
     m = WhisperModel(a.model, device="cpu", compute_type="int8", cpu_threads=a.threads)
     print(json.dumps({"ready": True}), flush=True)
     for line in sys.stdin:

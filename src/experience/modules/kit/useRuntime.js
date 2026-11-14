@@ -56,11 +56,17 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, baseMs =
       const v = e.text && WORLD_VOICE[e.voice];
       if (v && (!line || v.pri < line.opts.pri)) line = { text: e.text, opts: v };
     }
+    const opening = s.crisis && s.crisis.key !== lastCrisis.current;
     // one line per world step (the most urgent); framing waits while the
-    // player's hands are busy (`hush`: mid-drag, holding) — the text still shows
-    if (line && !(line.opts.pri >= 2 && cb.current.hush?.())) voice.say(line.text, line.opts);
+    // player's hands are busy (`hush`: mid-drag, holding) — the text still shows.
+    // Only the notice puts a line on screen at every width (the news log is a
+    // wide-screen rail), so any other line carries its words in the speaker chip.
+    if (line && !(line.opts.pri >= 2 && cb.current.hush?.())) {
+      const shown = assist && !s.ended && !opening && assist.text === line.text;
+      voice.say(line.text, { ...line.opts, caption: shown ? true : 'full' });
+    }
     // a crisis (world-model interrupt) stops the world until the player answers
-    if (s.crisis && s.crisis.key !== lastCrisis.current) {
+    if (opening) {
       lastCrisis.current = s.crisis.key;
       setPaused(true);
       setSpeed(1);

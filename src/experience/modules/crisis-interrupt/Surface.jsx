@@ -76,6 +76,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
   const heading = payloadOf(pack)?.interrupt_event?.title; // the voiced line: the pack's own text
   const landAt = useRef(0);
   const hold = useRef(null); // ms the clock waits for the spoken title (decided once)
+  const talking = useRef(false); // the title is still being heard
 
   const opt = useCallback((id) => m.options.find((o) => o.id === id) ?? null, [m]);
   const pressure = useMemo(() => pressureAt(m, phase === 'done' ? result?.elapsed ?? elapsed : elapsed), [m, elapsed, phase, result]);
@@ -156,19 +157,27 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
       by: 'announcer',
       pri: 0,
       delay,
-      // skipped from the caption (✕): the clock starts 300 ms later
+      // heard, or cut short (skipped, stopped, never played): the clock starts 300 ms later
       onEnd: () => {
-        if (live.current.phase === 'interrupt') t0.current = Math.min(t0.current, performance.now() + 300);
+        talking.current = false;
+        if (hold.current > 0 && live.current.phase === 'interrupt') t0.current = Math.min(t0.current, performance.now() + 300);
       },
     });
     const d = voice.duration(heading);
-    if (id != null && voice.level !== 'off' && d > 0) hold.current = delay + (d / (voice.rate || 1)) * 1000 + 300;
+    if (id != null && voice.level !== 'off' && d > 0) {
+      hold.current = delay + (d / (voice.rate || 1)) * 1000 + 300;
+      talking.current = true;
+    }
   }, [phase, heading]);
   useEffect(() => {
     if (phase !== 'interrupt') return undefined;
     t0.current = Math.max(performance.now(), landAt.current + (hold.current ?? 0));
     const iv = setInterval(() => {
-      const e = Math.max(0, (performance.now() - t0.current) / 1000);
+      const now = performance.now();
+      // voice: the title started late (a line faded first, the clip loaded slowly):
+      // the clock keeps waiting for its end, 2 s past the plan at most
+      if (talking.current && now + 300 > t0.current) t0.current = Math.max(t0.current, Math.min(now + 300, landAt.current + hold.current + 2000));
+      const e = Math.max(0, (now - t0.current) / 1000);
       setElapsed(Math.min(e, m.seconds));
       if (e >= m.seconds) {
         clearInterval(iv);

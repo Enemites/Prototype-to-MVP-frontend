@@ -26,7 +26,6 @@ import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, B
 import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
-import { VoiceButton } from '../../voice/VoiceLayer';
 import '../modules.css';
 
 let UID = 0;
@@ -563,9 +562,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           <div className="flex items-center gap-2 mb-1.5">
             <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
             {mode === 'lab' && (
-              <span className="ml-auto sm:ml-2 flex-none inline-flex items-center gap-1.5">
+              <span className="ml-auto sm:ml-2">
                 <SoundToggle />
-                <VoiceButton className="mod-icon" />
               </span>
             )}
           </div>

@@ -124,11 +124,12 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   const talk = useVoiceChain();
   // the pack's own words for the signals that landed between two states
-  const landLines = (from, to, delay) =>
+  // (`caption`: 'full' while those words are nowhere on screen)
+  const landLines = (from, to, delay, caption) =>
     to.events
       .slice(from.events.length)
       .filter((e) => e.kind === 'land')
-      .map((e) => [c.signals.find((g) => g.id === e.id)?.on_land?.text, { by: 'radio', pri: 1, delay }]);
+      .map((e) => [c.signals.find((g) => g.id === e.id)?.on_land?.text, { by: 'radio', pri: 1, delay, caption }]);
 
   // voice: the order pinned to the table is read out as the board opens (announcer, P2)
   useEffect(() => {
@@ -219,9 +220,10 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
     setSay(`${a.text ?? a.label}. ${chips.map((d) => d.text).join(', ')}`);
     echoEvents(s, next);
     // voice: the radio confirms the card (P1), then what landed because of it;
-    // a new move cuts what is left of the last one (never a reaction late)
+    // a new move cuts what is left of the last one (never a reaction late).
+    // Neither text is on the board, so the caption carries the words.
     talk.stop();
-    talk.say([[a.text, { by: 'radio', pri: 1, delay: 200 }], ...landLines(s, next, 260).slice(0, 2)]);
+    talk.say([[a.text, { by: 'radio', pri: 1, delay: 200, caption: 'full' }], ...landLines(s, next, 260, 'full').slice(0, 2)]);
   };
   const undo = () => {
     if (!planning || !moves.length) return;
@@ -428,8 +430,11 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
         setPost(st);
         sfx.tick();
         echoEvents(i ? steps[i - 1] : s, st);
-        // voice: pending signals land as the turn runs out (radio, P1), one after another
-        talk.say(landLines(i ? steps[i - 1] : s, st, 420).slice(0, 2));
+        // voice: pending signals land as the turn runs out (radio, P1), one after
+        // another; a later beat replaces what an earlier one has not said yet
+        // (the chronicle shows the words beside the board; on phones it sits below)
+        const landed = landLines(i ? steps[i - 1] : s, st, 420, wide ? true : 'full').slice(0, 2);
+        if (landed.length) talk.say(landed, { replace: true });
       }, dt * i + (reduce ? 120 : 350));
     });
     const tEnd = dt * steps.length + (reduce ? 200 : 700);

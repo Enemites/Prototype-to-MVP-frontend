@@ -355,7 +355,9 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
   }, [phase, k, ev, m.n]);
 
   // voice: the true chain is told as it falls — the reasons of the first two
-  // dominoes (narrator, P2), then the impact title (P1), each after the last
+  // dominoes (narrator, P2; words in the caption, the report is not up yet),
+  // then the impact title (P1) right after the reason being heard: a reason
+  // not begun by then is dropped (it would trail its domino)
   const told = useRef(new Set());
   const talk = useVoiceChain();
   useEffect(() => {
@@ -364,13 +366,13 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     for (const i of [0, 1]) {
       if (i >= m.n || k < i + 2 || told.current.has(i)) continue;
       told.current.add(i);
-      lines.push([m.why[m.expected[i]], { by: 'narrator', pri: 2, delay: 240 }]);
-    }
-    if (k >= m.n + 2 && !told.current.has('impact')) {
-      told.current.add('impact');
-      lines.push([m.impact?.title, { by: 'narrator', pri: 1, delay: 300 }]);
+      lines.push([m.why[m.expected[i]], { by: 'narrator', pri: 2, delay: 240, caption: phase === 'run' ? 'full' : true }]);
     }
     if (lines.length) talk.say(lines);
+    if (k >= m.n + 2 && !told.current.has('impact')) {
+      told.current.add('impact');
+      talk.say([[m.impact?.title, { by: 'narrator', pri: 1, delay: 300 }]], { next: true });
+    }
   }, [phase, k, ev, m, talk]);
 
   useEffect(() => {

@@ -84,33 +84,37 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
 
   /**
    * voice: what is told when the playhead settles on tick i — the split
-   * (narrator), the lesson it unlocked (coach), otherwise the other world's
-   * segment (narrator), all P2 and only if the replay leaves it time (a line
-   * never trails behind the playhead). Nothing while the rail is dragged.
-   * Returns true when autoplay should wait for a split / lesson being told.
+   * (narrator), the lesson markers just unlocked (coach), otherwise the other
+   * world's segment (narrator), all P2. During autoplay a segment is told only
+   * when its clip ends before the next tick (a line never trails behind the
+   * playhead); nothing while the rail is dragged. Returns how long autoplay
+   * may hold while a split / lesson is told (0: go on).
    */
   const settle = useCallback(
     (i, auto) => {
       const a = altRef.current;
-      const fresh = opened.current.filter((l) => l.at === i);
+      const fresh = opened.current;
       opened.current = [];
-      if (!a || scrubbing.current || talk.down) return false;
-      if (i === heardAt.current && !fresh.length) return false;
+      if (!a || scrubbing.current || talk.down) return 0;
+      if (i === heardAt.current && !fresh.length) return 0;
       heardAt.current = i;
-      talk.stop();
+      const ms = (text) => (voice.duration(text) / (voice.rate || 1)) * 1000;
       const split = a.splits.find((x) => x.at === i);
-      const lines = [];
-      if (split) lines.push([split.text, { by: 'narrator', pri: 2, delay: 220 }]);
-      fresh.slice(0, split ? 1 : 2).forEach((l) => lines.push([l.text, { by: 'coach', pri: 2, delay: 240 }]));
-      if (lines.length) {
-        talk.say(lines, { replace: true });
-        return auto && talk.busy;
-      }
-      // a segment only when it ends before the next tick (the last one may run on)
-      const seg = i > 0 ? a.segments[i - 1]?.text : '';
+      // the markers nearest the playhead (a scrub may have opened several)
+      const lessons = fresh.slice(split ? -1 : -2).map((l) => [l.text, { by: 'coach', pri: 2, delay: 240 }]);
+      // the last segment may run on; manual steps always leave it time
+      const seg = !split && !lessons.length && i > 0 ? a.segments[i - 1]?.text : '';
       const room = !auto || i >= m.N ? Infinity : reduce ? 650 : 140 + 800;
-      if (seg && 160 + (voice.duration(seg) / (voice.rate || 1)) * 1000 <= room) talk.say([[seg, { by: 'narrator', pri: 2 }]], { replace: true });
-      return false;
+      const fits = !!seg && (room === Infinity || (ms(seg) > 0 && 160 + ms(seg) <= room));
+      // nothing new: autoplay lets the last line finish, a manual step moves on
+      if (!split && !lessons.length && !fits) {
+        if (!auto) talk.stop();
+        return 0;
+      }
+      talk.stop();
+      const lines = split ? [[split.text, { by: 'narrator', pri: 2, delay: 220 }], ...lessons] : lessons.length ? lessons : [[seg, { by: 'narrator', pri: 2 }]];
+      talk.say(lines, { replace: true });
+      return auto && !seg && i < m.N && talk.busy ? lines.reduce((sum, [x, o]) => sum + o.delay + ms(x) + 400, 800) : 0;
     },
     [m.N, reduce, talk]
   );
@@ -153,15 +157,17 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
           if (me !== run.current) return;
           const dwell = isSplit ? 950 : reduce ? 650 : 140;
           const go = () => stepTo(i + 1);
-          if (!settle(i, true)) {
+          const wait = settle(i, true);
+          if (!wait) {
             timer.current = setTimeout(go, dwell);
             return;
           }
-          // voice: the replay stops while the split / lesson is told (never on mute)
+          // voice: the replay holds while the split / lesson is told (never on
+          // mute, never past the lines' own length)
           const at = performance.now();
           talk.whenIdle(() => {
             if (me === run.current) timer.current = setTimeout(go, Math.max(260, dwell - (performance.now() - at)));
-          });
+          }, wait);
         };
         if (reduce) {
           setTime(i);

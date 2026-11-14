@@ -56,6 +56,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
   const drag = useRef(null);
   const padRefs = useRef({});
   const trayRef = useRef(null);
+  const noteOn = useRef(0); // id of the landing line still waiting or heard (0: none)
 
   useEffect(() => {
     setBoard(empty(model.initial));
@@ -254,9 +255,24 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
       }
       // one line per landing, a beat after the coin seats: a clash is called by the
       // system (voice plan: conflicts[].note, P1), else the effect this unit sets off
-      // (placement_effects[].note, narrator, P1); deltas and fit labels stay text
-      const line = a.k === 'clash' ? model.clashWith(b.where, u.item.id, tid, key)?.line : model.landingNote(b.where, u.item.id, tid);
-      if (line) voice.say(line, a.k === 'clash' ? { by: 'system', pri: 1, delay: 220 } : { by: 'narrator', pri: 1, delay: 260 });
+      // (placement_effects[].note, narrator, P1); deltas and fit labels stay text.
+      // One line at a time: an effect landing while the last line is still waiting
+      // or heard stays silent (a clash is always called). Clash and bonus
+      // notes stay printed on the post; any other note is gone with the ghost, so
+      // the caption carries its words
+      const clash = a.k === 'clash';
+      const line = clash ? model.clashWith(b.where, u.item.id, tid, key)?.line : model.landingNote(b.where, u.item.id, tid);
+      if (line && (clash || !noteOn.current)) {
+        const shown = clash || model.bonuses(tid).some((e) => e.note === line);
+        const id = voice.say(line, {
+          ...(clash ? { by: 'system', pri: 1, delay: 220 } : { by: 'narrator', pri: 1, delay: 260 }),
+          caption: shown ? true : 'full',
+          onEnd: () => {
+            if (noteOn.current === id) noteOn.current = 0;
+          },
+        });
+        if (id) noteOn.current = id;
+      }
       return true;
     },
     [unitByKey, targetById, locked, assess, snap, model, meters, commitBoard]

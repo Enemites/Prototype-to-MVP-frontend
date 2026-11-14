@@ -8,16 +8,18 @@ import { voice } from '../voice/engine';
  * Lines heard one after another ([{ text, by, pri, delay, who }]): each is
  * asked for in the previous one's onEnd, never queued all at once. Waits
  * until `on`; once begun, a tap ends the chain (the engine already fades
- * framing talk on touch) and `on` turning false (the card leaving) ends it
- * and fades our line if it is still heard. Runs once per distinct set of
- * lines; a line with no clip simply ends the chain (text is the floor).
+ * framing talk on touch), and `on` turning false (the card leaving) or the
+ * component unmounting ends it and fades our line if it is still heard.
+ * Runs once per distinct set of lines; a line that is not heard (no clip,
+ * stale) passes to the next, voice.stop() (scene change, hidden tab) ends it.
  */
 export function useVoiceChain(lines, on = true) {
   const list = lines.filter((l) => l?.text);
   const key = list.map((l) => l.text).join('\n');
-  const st = useRef({ key: null, begun: false, done: false, on: false, id: 0, t: 0 });
+  const st = useRef({ key: null, begun: false, done: false, on: false, id: 0, t: 0, gone: 0 });
   useEffect(() => {
     const c = st.current;
+    clearTimeout(c.gone); // still mounted (StrictMode re-run, or `on` changed)
     if (c.key !== key) Object.assign(c, { key, begun: false, done: false, id: 0 });
     const halt = () => {
       c.done = true;
@@ -26,7 +28,7 @@ export function useVoiceChain(lines, on = true) {
     if (!on) {
       if (c.begun) {
         halt();
-        if (c.id && voice.snapshot().current?.id === c.id) voice.skip();
+        voice.cancel(c.id); // still waiting: dropped; heard: faded
       }
       return undefined;
     }
@@ -34,18 +36,24 @@ export function useVoiceChain(lines, on = true) {
     const sayAt = (i) => {
       if (!c.on || c.done || c.key !== key || i >= list.length) return;
       const { text, ...opts } = list[i];
-      c.id =
-        voice.say(text, {
-          ...opts,
-          onStart: () => {
-            if (!c.on || c.done) voice.skip(); // its moment passed while it waited
-          },
-          onEnd: () => {
-            // next tick: a tap that faded this line has ended the chain by then
-            clearTimeout(c.t);
-            c.t = setTimeout(() => sayAt(i + 1), 0);
-          },
-        }) ?? 0;
+      const id = voice.say(text, {
+        ...opts,
+        onStart: () => {
+          if (!c.on || c.done) voice.cancel(id); // its moment passed while it waited
+        },
+        onEnd: (info) => {
+          // everything was stopped (scene change, hidden tab): so is the chain
+          if (info?.reason === 'stop') return halt();
+          // next tick: a tap that faded this line has ended the chain by then
+          clearTimeout(c.t);
+          c.t = setTimeout(() => sayAt(i + 1), 0);
+          return undefined;
+        },
+      });
+      // not taken (said < 20 s ago, level, voice off): no onEnd will come, so
+      // the next line is asked for now (voice off declines them all the same)
+      if (id) c.id = id;
+      else sayAt(i + 1);
     };
     if (!c.begun && !c.done) {
       c.begun = true;
@@ -56,6 +64,10 @@ export function useVoiceChain(lines, on = true) {
       window.removeEventListener('pointerdown', halt, true);
       c.on = false;
       clearTimeout(c.t);
+      // unmounted for real (no re-run within the tick): our line goes with it
+      c.gone = setTimeout(() => {
+        if (!c.on) voice.cancel(c.id);
+      }, 0);
     };
     // the lines are read when they are said; `key` names them
     // eslint-disable-next-line react-hooks/exhaustive-deps

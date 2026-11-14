@@ -19,10 +19,14 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
   const revised = useRef(false);
   const sent = useRef(false);
   const whisper = useRef(0); // id of the whisper this table last asked for (0: none)
-  // a whisper still waiting when the table goes away is never begun
-  useEffect(() => () => {
-    whisper.current = 0;
-  }, []);
+  // the table goes away: its whisper stops if heard, and one still waiting is never begun
+  useEffect(
+    () => () => {
+      voice.cancel(whisper.current);
+      whisper.current = 0;
+    },
+    []
+  );
   const cur = actions.find((a) => a.id === pick);
   const choose = (id) => {
     sfx.lift?.();
@@ -30,12 +34,12 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
     if (!firstHinted.current) firstHinted.current = id;
     // lifting a card lets the world whisper what it might set off, before any
     // commit (voice plan: pending_actions[].predicted_effect, whisper, P2); lifting
-    // another one cuts the old whisper (a tap already fades it, keys do not), and a
-    // whisper whose card was put down before it began is skipped as it starts
-    const hint = actions.find((a) => a.id === id)?.predicted_effect;
-    if (id !== pick && typeof hint === 'string') {
-      if (whisper.current && voice.snapshot().current?.id === whisper.current) voice.skip();
-      whisper.current = voice.say(hint, { by: 'whisper', pri: 2, delay: 240, onStart: (l) => l.id !== whisper.current && voice.skip() }) ?? 0;
+    // another one withdraws the old whisper (a tap already fades it, keys do not),
+    // heard or still waiting
+    if (id !== pick) {
+      const hint = actions.find((a) => a.id === id)?.predicted_effect;
+      voice.cancel(whisper.current);
+      whisper.current = typeof hint === 'string' ? voice.say(hint, { by: 'whisper', pri: 2, delay: 240 }) ?? 0 : 0;
     }
     setPick(id);
     onChange?.({ pending_action_id: id, partial: true });

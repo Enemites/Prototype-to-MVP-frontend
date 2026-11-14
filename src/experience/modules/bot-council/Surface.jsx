@@ -20,7 +20,6 @@ import { normalize, outputOf, readiness, synthesisFor, decisionOf } from './mode
 import './bot-council.css';
 import { layoutWidth } from '../kit/fit';
 import { voice } from '../../voice/engine';
-import { whoKey } from '../../voice/cast';
 
 const EMPTY = { selected: null, inspected: [], followed: [], rejected: [], challenged: [], conf: {}, pinned: [], custom: '', rejectAll: false, deferred: false };
 const add = (list, id) => (list.includes(id) ? list : [...list, id]);
@@ -60,6 +59,13 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
   const byId = (id) => model.advisors.find((a) => a.id === id);
   const patch = (fn) => setSt((s) => ({ ...s, ...fn(s) }));
 
+  // the stance the player asked to hear; closing the card (tap again, ×, Esc) cuts it off
+  const listening = useRef(0);
+  const hush = useCallback(() => {
+    voice.cancel(listening.current); // dropped if still waiting, faded if heard
+    listening.current = 0;
+  }, []);
+
   const select = useCallback(
     (id) => {
       if (done) return;
@@ -68,15 +74,13 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
         return { ...s, selected: closing ? null : id, inspected: closing ? s.inspected : add(s.inspected, id) };
       });
       sfx.lift();
-      // tap to listen: the advisor says their stance (voice plan: advisors[].stance, character, P3);
-      // closing their card cuts them off
+      // tap to listen: the advisor says their stance (voice plan: advisors[].stance, character, P3)
       const a = model.advisors.find((x) => x.id === id);
       if (!a) return;
-      if (st.selected === id) {
-        if (voice.mouthOf(whoKey(a)) >= 0) voice.skip();
-      } else if (a.stance) voice.say(a.stance, { by: 'character', who: a, pri: 3 });
+      if (st.selected === id) hush();
+      else if (a.stance) listening.current = voice.say(a.stance, { by: 'character', who: a, pri: 3 }) ?? 0;
     },
-    [done, model, st.selected]
+    [done, model, st.selected, hush]
   );
 
   const follow = (id) => {
@@ -150,15 +154,17 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
   // Esc closes the card
   useEffect(() => {
     const k = (e) => {
-      if (e.key === 'Escape') setSt((s) => ({ ...s, selected: null }));
+      if (e.key !== 'Escape') return;
+      hush();
+      setSt((s) => ({ ...s, selected: null }));
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, []);
+  }, [hush]);
 
   // the room answers the decree (voice plan: reaction.followed / reaction.rejected, character, P1):
   // the followed advisor first, then, chained, at most one advisor left out (rejected first,
-  // else the most confident one not followed); nothing fires after unmount
+  // else the most confident one not followed); nothing fires after unmount or a scene stop
   const react = (s) => {
     const conf = (a) => s.conf[a.id] ?? a.confidence;
     const first = model.advisors.find((a) => a.id === s.followed[0] && a.reaction?.followed) ?? null;
@@ -166,12 +172,17 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     const turnedDown = left.filter((a) => s.rejectAll || s.rejected.includes(a.id));
     const pool = turnedDown.length ? turnedDown : first ? left : [];
     const other = [...pool].sort((x, y) => conf(y) - conf(x))[0] ?? null;
-    const next = (delay) => {
-      if (alive.current && other) voice.say(other.reaction.rejected, { by: 'character', who: other, pri: 1, delay });
+    // the words show in a desk bubble only on wide screens, only for the followed and the
+    // rejected, and only until the result sheet slides in; anywhere else the caption carries them
+    const cap = (inBubble, late) => (inBubble && !narrow && !late ? true : 'full');
+    const next = (delay, late) => {
+      if (!alive.current || !other) return;
+      voice.say(other.reaction.rejected, { by: 'character', who: other, pri: 1, delay, caption: cap(s.rejectAll || s.rejected.includes(other.id), late) });
     };
-    if (!first) return next(380);
-    const id = voice.say(first.reaction.followed, { by: 'character', who: first, pri: 1, delay: 380, onEnd: () => next(200) });
-    if (id == null) next(380); // the first line was not taken (heard a moment ago): the second still answers
+    if (!first) return next(380, false);
+    // onEnd comes once per accepted line, heard or not: the chain goes on, unless the scene stopped
+    const id = voice.say(first.reaction.followed, { by: 'character', who: first, pri: 1, delay: 380, caption: cap(true, false), onEnd: ({ reason }) => reason !== 'stop' && next(200, true) });
+    if (id == null) next(380, false); // the first line was not taken (heard a moment ago): the second still answers
     return undefined;
   };
 
@@ -218,7 +229,10 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
                 st={st}
                 a={sel}
                 done={done}
-                onClose={() => patch(() => ({ selected: null }))}
+                onClose={() => {
+                  hush();
+                  patch(() => ({ selected: null }));
+                }}
                 onFollow={follow}
                 onUnfollow={unfollow}
                 onReject={reject}

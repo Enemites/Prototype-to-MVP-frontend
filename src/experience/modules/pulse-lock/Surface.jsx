@@ -72,6 +72,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
   const lampRef = useRef(null);
   const stepTimer = useRef(null);
   const frame = useRef(0);
+  const told = useRef(0); // id of the verdict line this run asked for (0: none)
 
   const consoleRef = useRef(null);
   const verdictRef = useRef(null);
@@ -175,8 +176,11 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
     setTimeout(() => (sum.tone === 'good' ? sfx.spark() : sum.tone === 'warn' ? sfx.drop() : sfx.down()), 200);
     setSay(`${sum.label}. Skor sinkron ${sum.score}.${sum.failure ? ` ${FAILURE_TEXT[sum.failure]}` : ''}`);
     // the verdict card lands with the one consequence line it shows (voice plan:
-    // outcomes.*.text, narrator, P1); score, label and failure reason stay text
-    if (typeof sum.outcome?.text === 'string') voice.say(sum.outcome.text, { by: 'narrator', pri: 1, delay: 320 });
+    // outcomes.*.text, narrator, P1); score, label and failure reason stay text.
+    // A new attempt takes the card away, and its line with it (reset below)
+    if (typeof sum.outcome?.text === 'string') {
+      told.current = voice.say(sum.outcome.text, { by: 'narrator', pri: 1, delay: 320 }) ?? 0;
+    }
     onChange?.(actionData(m, s, sum, { attempts: attempt, assist: assistRef.current, lockAllUsed: lockAllUsed || s.lockAll }));
   };
 
@@ -295,6 +299,9 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
   };
 
   const reset = () => {
+    // the verdict card goes: its line stops if heard, and one still waiting is never begun
+    voice.cancel(told.current);
+    told.current = 0;
     sim.current = freshSim(m);
     frame.current = 0;
     setResults({});

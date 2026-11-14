@@ -33,7 +33,6 @@ import { PINS } from './Symbols';
 import { SKY, LOCK, Sky, Crews, jobsOf, updateCrews, Bursts, suggestOf, NudgeGhost, NudgeCard, nudgeAnchors, SinkStrip, sinkState, hourOf } from './Life';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
-import { VoiceButton } from '../../voice/VoiceLayer';
 import '../modules.css';
 import './plant.css';
 
@@ -964,7 +963,6 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
           <div className="hidden lg:flex items-start justify-end gap-2">
             <Missions items={missions} />
             {mode === 'lab' && <SoundToggle />}
-            {mode === 'lab' && <VoiceButton className="mod-icon" />}
           </div>
         </div>
 

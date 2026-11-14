@@ -139,20 +139,25 @@ export function normalize(pack = {}) {
    * The placement_effects note heard when one unit lands (voice plan:
    * placement_effects[].note): a threshold bonus this unit switches on first,
    * else the most specific per-unit rule that applies (item/tag + target >
-   * item/tag anywhere > the target itself). '' when the landing has no note.
+   * item/tag anywhere > the target itself). A rule already at work on that
+   * target (a unit it covers stands there) is not told again: silence beats
+   * repetition. '' when the landing has nothing new to say.
    */
   const landingNote = (where, itemId, targetId) => {
     const said = (e) => (typeof e?.note === 'string' && e.note.trim() ? e.note : '');
-    const n0 = occupants(where, targetId).length;
+    const here = occupants(where, targetId);
+    const n0 = here.length;
     const bonus = bonuses(targetId).find((e) => said(e) && n0 < e.min_units && n0 + 1 >= e.min_units);
     if (bonus) return bonus.note;
-    const item = itemById[itemId];
+    const covers = (e, it) =>
+      (e.target_id == null || e.target_id === targetId) &&
+      (e.item_id == null || String(e.item_id) === it?.id) &&
+      (e.tag == null || Boolean(it?.tags.includes(String(e.tag).toLowerCase())));
     const rank = (e) => (e.item_id != null || e.tag != null ? 2 : 0) + (e.target_id != null ? 1 : 0);
     const hit = effects
       .filter((e) => !e.min_units && said(e))
       .filter((e) => e.target_id != null || e.item_id != null || e.tag != null)
-      .filter((e) => (e.target_id == null || e.target_id === targetId) && (e.item_id == null || e.item_id === itemId))
-      .filter((e) => e.tag == null || item?.tags.includes(String(e.tag).toLowerCase()))
+      .filter((e) => covers(e, itemById[itemId]) && !here.some((u) => covers(e, u.item)))
       .sort((x, y) => rank(y) - rank(x))[0];
     return hit ? hit.note : '';
   };

@@ -65,6 +65,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const cardRef = useRef(null);
   const mouths = useRef({});
   const done = useRef(false);
+  const noteOn = useRef(0); // id of the bin note still waiting or heard (0: none)
 
   const byDir = useMemo(() => Object.fromEntries(actions.map((a) => [a.dir, a])), [actions]);
   const pos = (d) => (byDir[d] ? d : null);
@@ -174,9 +175,23 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const onLanded = useCallback(
     (key, flown) => {
       // the bin answers a beat after the card lands with its note (voice plan:
-      // consequence_map.*.*.note, narrator, P1); the effect chips stay text
+      // consequence_map.*.*.note, narrator, P1); the effect chips stay text. The
+      // note is off screen by then, so the caption carries its words. One note at
+      // a time: a card landing while the last one is still waiting or heard stays
+      // silent, so the voice never trails a fast run of throws
       const note = flown ? noteOf(flown.item.id, flown.action.id) : null;
-      if (note) voice.say(note, { by: 'narrator', pri: 1, delay: 250 });
+      if (note && !noteOn.current) {
+        const id = voice.say(note, {
+          by: 'narrator',
+          pri: 1,
+          delay: 250,
+          caption: 'full',
+          onEnd: () => {
+            if (noteOn.current === id) noteOn.current = 0;
+          },
+        });
+        noteOn.current = id ?? 0;
+      }
       setInflight((list) => {
         const f = list.find((x) => x.key === key);
         if (f) {

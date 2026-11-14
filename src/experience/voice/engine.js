@@ -586,6 +586,33 @@ export const voice = {
     if (S.current) finish(S.current, { fade: true, reason: 'skip' });
   },
 
+  /**
+   * Withdraw one line by the id say() returned: dropped if still waiting
+   * (queued or in its start delay, nothing is heard), faded if playing.
+   * Its onEnd still comes once, with reason 'skip'. False when it is over.
+   */
+  cancel(id) {
+    if (id == null) return false;
+    const c = S.current;
+    if (c && c.id === id) {
+      finish(c, { fade: Boolean(c.started), reason: 'skip' });
+      return true;
+    }
+    const i = S.queue.findIndex((q) => q.id === id);
+    if (i < 0) return false;
+    const [line] = S.queue.splice(i, 1);
+    endLine(line, { heard: false, reason: 'skip' });
+    if (!S.current && !S.queue.length) duck(false);
+    emit();
+    return true;
+  },
+
+  /** Is this line (an id from say()) still waiting or being heard? */
+  pending(id) {
+    if (id == null) return false;
+    return S.current?.id === id || S.queue.some((q) => q.id === id);
+  },
+
   /** Stop everything (scene change, tab hidden). */
   stop() {
     const q = S.queue;

@@ -59,9 +59,12 @@ LUFS, TP, LRA = -18.0, -1.0, 11.0
 # ----------------------------------------------------------------------------
 # helpers
 # ----------------------------------------------------------------------------
+SEED_OFFSET = 0
+
+
 def seed_for(key: str, voice: str, attempt: int) -> int:
     h = int(hashlib.sha1(f"{key}|{voice}".encode()).hexdigest()[:8], 16)
-    return (h + 7919 * attempt) % (2**31 - 1)
+    return (h + 7919 * (attempt + 3 * SEED_OFFSET)) % (2**31 - 1)
 
 
 def frame_rms(x: np.ndarray, hop: int) -> np.ndarray:
@@ -185,8 +188,14 @@ def worker_main(wid: int, ckpt: str, threads: int, voices: dict, work: str, task
                                cfg_weight=v["cfg_weight"], temperature=v["temperature"],
                                cfm_steps=v.get("cfm_steps", 6))
     results.put({"type": "ready", "wid": wid, "load_s": round(eng.load_s, 1)})
+    parent = os.getppid()
     while True:
-        job = tasks.get()
+        try:
+            job = tasks.get(timeout=5)
+        except queue.Empty:
+            if os.getppid() != parent:  # orphaned (parent killed): exit instead of holding 6 GB
+                break
+            continue
         if job is None:
             break
         t0 = time.time()
@@ -294,6 +303,8 @@ def main() -> int:
     ap.add_argument("--prune", action="store_true", help="delete clips/manifest entries whose key left lines.json")
     ap.add_argument("--dry-run", action="store_true", help="normalise and print only")
     ap.add_argument("--attempts", type=int, default=3)
+    ap.add_argument("--seed-offset", type=int, default=0,
+                    help="shift all seeds (use with --only/--force to get a different take of flagged lines)")
     ap.add_argument("--save-every", type=int, default=10)
     ap.add_argument("--log", default=str(HERE / "bake-log.jsonl"))
     ap.add_argument("--work", default=str(HERE / ".work"), help="scratch dir for attempt WAVs")
@@ -305,6 +316,8 @@ def main() -> int:
     ap.add_argument("--t3-weights", choices=["fp32", "bf16"], default="fp32")
     ap.add_argument("--s3-fp32", action="store_true", help="keep the S3Gen flow estimator in fp32 (default bf16)")
     a = ap.parse_args()
+    global SEED_OFFSET
+    SEED_OFFSET = a.seed_offset
 
     lines = json.loads(Path(a.lines).read_text(encoding="utf-8"))
     voices = load_voices(Path(a.voices))
@@ -512,7 +525,7 @@ def main() -> int:
                 r.pop("cer_pending", None)
                 r["cer"], r["hyp"] = msg.get("cer"), msg.get("hyp")
                 log({"key": key, "voice": r["voice"], "event": "asr", "attempt": r["attempt"], "cer": r["cer"],
-                     "hyp": r["hyp"], "asr_s": msg.get("asr_s")})
+                     "hyp": r["hyp"], "asr_s": msg.get("asr_s"), **({"error": msg["error"]} if msg.get("error") else {})})
                 decide(key)
             # synthesis results
             try:
