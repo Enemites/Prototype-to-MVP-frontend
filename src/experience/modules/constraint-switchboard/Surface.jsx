@@ -18,7 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Lock, RotateCcw, X, Zap } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
-import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
+import { useVoiceRun } from '../../voice/useVoiceRun';
 import { normalize, evaluate, initialOn, ordered, toggled, byId, names, canCommit, actionData, fmt, fmtDelta, isGood, inDanger, pct, targetText, STATE_WORD } from './model';
 import './constraint-switchboard.css';
 
@@ -56,7 +56,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
   const onRef = useRef(on);
   onRef.current = on;
   const lockedRef = useRef(false);
-  const talk = useVoiceChain();
+  const talk = useVoiceRun();
 
   const ev = useMemo(() => evaluate(m, on), [m, on]);
   const hoverC = hover ? byId(m, hover) : null;

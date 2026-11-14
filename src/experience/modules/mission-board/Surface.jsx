@@ -28,7 +28,7 @@ import { Missions } from '../kit/Shell';
 import { glyph } from '../kit/glyphs';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
-import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
+import { useVoiceRun } from '../../voice/useVoiceRun';
 import { normalize, replay, apply, endTurn, tick, legal, actionsForToken, typeOf, defOf, zoneOf, actorState, zoneHeat, objectivesOf, readiness, outputOf, deltaChips, archOf } from './engine';
 import { layoutBoard } from './layout';
 import { Table, Lot, Link, BoardDefs, TONE } from './Diorama';
@@ -122,7 +122,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
-  const talk = useVoiceChain();
+  const talk = useVoiceRun();
   // the pack's own words for the signals that landed between two states
   // (`caption`: 'full' while those words are nowhere on screen)
   const landLines = (from, to, delay, caption) =>

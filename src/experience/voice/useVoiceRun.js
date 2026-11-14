@@ -4,9 +4,10 @@
 // sequence (a reaction and what it set off, two reasons in a row) is never
 // handed over at once: the next line goes to the engine in the onEnd of the
 // one before. The engine calls onEnd once for every line it accepts, heard or
-// not, so a line without a baked clip never holds the run. Shared by the
-// modules where the world answers (crisis, mission board, switchboard,
-// domino, timeline) until it can live in voice/useVoice.js.
+// not, so a line without a baked clip never holds the run. Used where the
+// world answers a move (crisis, mission board, switchboard, domino, timeline).
+// (The arena's briefing / outcome / debrief chains use useVoiceChain in
+// stage/Narrative.jsx: one fixed list, said once per mount.)
 //   say(lines, { replace, next })  lines = [[text, opts], …]; `replace` = a
 //                            new event: what has not been heard yet is dropped
 //                            and the new run goes to the engine at once;
@@ -23,7 +24,7 @@
 // so does a stop (tab hidden, voice off); nothing is said after unmount.
 
 import { useEffect, useState } from 'react';
-import { voice } from '../../voice/engine';
+import { voice } from './engine';
 
 const FADES = new Set(['narrator', 'coach', 'mentor', 'whisper']);
 const framing = (o) => FADES.has(o.by ?? 'narrator') && o.pri !== 3 && (o.pri ?? 2) >= 2;
@@ -139,7 +140,7 @@ function chain() {
   };
 }
 
-export function useVoiceChain() {
+export function useVoiceRun() {
   const [c] = useState(chain);
   useEffect(() => {
     const s = c.s;

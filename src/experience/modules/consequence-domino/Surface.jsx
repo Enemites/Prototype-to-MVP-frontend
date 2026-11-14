@@ -18,7 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeftRight, Check, ChevronDown, ChevronRight, Link2, MoreHorizontal, RotateCcw, Unlink, X } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
-import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
+import { useVoiceRun } from '../../voice/useVoiceRun';
 import { normalize, linkKey, validLinks, confidence, actionData, evaluate, JOINT_WORD, POS_WORD, CAL_WORD } from './model';
 import './consequence-domino.css';
 
@@ -359,7 +359,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
   // then the impact title (P1) right after the reason being heard: a reason
   // not begun by then is dropped (it would trail its domino)
   const told = useRef(new Set());
-  const talk = useVoiceChain();
+  const talk = useVoiceRun();
   useEffect(() => {
     if (phase === 'build' || !ev) return;
     const lines = [];

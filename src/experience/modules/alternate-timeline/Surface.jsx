@@ -14,7 +14,7 @@ import { Pause, Play, RotateCcw } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
-import { useVoiceChain } from '../crisis-interrupt/useVoiceChain';
+import { useVoiceRun } from '../../voice/useVoiceRun';
 import { normalize, actionData, deltasAt, isGood, fmtDelta } from './model';
 import { Rails } from './Rails';
 import { Bench, Readout, Board, Lessons } from './Parts';
@@ -46,7 +46,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
   const anim = useRef(null);
   const timer = useRef(0);
   const run = useRef(0);
-  const talk = useVoiceChain();
+  const talk = useVoiceRun();
   const scrubbing = useRef(false);
   const opened = useRef([]); // lessons unlocked since the playhead last settled
   const heardAt = useRef(-1); // the tick whose lines were last said

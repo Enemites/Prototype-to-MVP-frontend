@@ -24,7 +24,7 @@ import { voice } from '../../voice/engine';
 import { normalize, payloadOf, pressureAt, valuesWith, actionData, levelLabel, fmtDelta, isGood } from './model';
 import { Scene } from './Scene';
 import { Dock, Ticket, Severity } from './Dock';
-import { useVoiceChain } from './useVoiceChain';
+import { useVoiceRun } from '../../voice/useVoiceRun';
 import '../modules.css';
 import './crisis-interrupt.css';
 
@@ -72,7 +72,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
   live.current = { pick, changes, considered, phase };
   const done = useRef(onComplete);
   done.current = onComplete;
-  const talk = useVoiceChain();
+  const talk = useVoiceRun();
   const heading = payloadOf(pack)?.interrupt_event?.title; // the voiced line: the pack's own text
   const landAt = useRef(0);
   const hold = useRef(null); // ms the clock waits for the spoken title (decided once)
