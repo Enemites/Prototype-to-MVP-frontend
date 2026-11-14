@@ -77,6 +77,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
   const landAt = useRef(0);
   const hold = useRef(null); // ms the clock waits for the spoken title (decided once)
   const talking = useRef(false); // the title is still being heard
+  const titleId = useRef(null); // the interrupt title's line, withdrawn once answered
 
   const opt = useCallback((id) => m.options.find((o) => o.id === id) ?? null, [m]);
   const pressure = useMemo(() => pressureAt(m, phase === 'done' ? result?.elapsed ?? elapsed : elapsed), [m, elapsed, phase, result]);
@@ -133,6 +134,8 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
         ],
         { replace: true },
       );
+      // the interrupt's title has done its job once the player answers: it gives way
+      voice.cancel(titleId.current);
       const out = {
         module_type: 'crisis_interrupt',
         feature_type: 'experimental_candidate',
@@ -163,6 +166,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
         if (hold.current > 0 && live.current.phase === 'interrupt') t0.current = Math.min(t0.current, performance.now() + 300);
       },
     });
+    titleId.current = id;
     const d = voice.duration(heading);
     if (id != null && voice.level !== 'off' && d > 0) {
       hold.current = delay + (d / (voice.rate || 1)) * 1000 + 300;

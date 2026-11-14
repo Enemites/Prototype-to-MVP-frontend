@@ -137,6 +137,7 @@ export function Fuse({ countdown, active }) {
             <rect x="0" y="0" width="100%" height="100%" fill="none" stroke={color} strokeWidth="6" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - frac} style={{ transition: 'stroke-dashoffset 0.1s linear, stroke 0.6s' }} />
           </svg>
           <motion.div
+            data-vx-avoid // the speaker chip moves below the timer instead of covering it
             className="absolute left-1/2 top-[14px] flex items-center gap-2 rounded-full px-3 h-8 border"
             style={{ x: '-50%', background: 'rgba(13,13,12,0.92)', borderColor: color, color }}
             animate={frac <= 0.25 ? { scale: [1, 1.06, 1] } : { scale: 1 }}
@@ -201,11 +202,12 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
         said.current = { ev: evId, id: voice.say(event.message, { by: 'mentor', who: mentorOf(event, advisor), pri, delay: 200 }) ?? 0 };
       }, pri === 1 ? 1000 : 0);
     }
-    // a card stays at least as long as its line is heard (the line can start
-    // late, behind the outcome headline: then the card waits for it)
+    // a card whose line is being heard when it times out waits for the line to
+    // end (it can start late, behind the outcome headline); a line still
+    // waiting then is dropped with the card, never held for
     const ms = event.kind === 'stamp' ? 2300 : event.kind === 'support' ? Math.max(7500, voice.duration(event.message) * 1000 + 1900) : 5200;
     let t = setTimeout(function hold() {
-      if (said.current.ev === evId && voice.pending(said.current.id)) t = setTimeout(hold, 400);
+      if (said.current.ev === evId && voice.snapshot().current?.id === said.current.id) t = setTimeout(hold, 400);
       else onDone?.(evId);
     }, ms);
     return () => {
