@@ -79,6 +79,11 @@ shared queue; T torch threads each), `--attempts 3`, `--save-every 10`, `--asr-p
 3. Trim: leading silence ≤ 40 ms, trailing ≤ 120 ms (5/15 ms fades).
 4. Gate: duration vs. ~14 normalised chars/s (fail < 0.45× or > 2.2×), internal silence > 1.2 s,
    no end-of-speech token; optionally Whisper CER > 0.25. Up to 3 attempts, best one kept.
+   **Short lines** (≤ 24 normalised characters, e.g. "Sepuluh detik.", "Ruang dewan.") are where
+   T3 slips most (lost first consonant, drift into English: measured CER 0.30 at the announcer's
+   exag 0.8 / cfg 0.3). They render with calmer settings (exag ≤ 0.5, cfg ≥ 0.5, temp ≤ 0.7:
+   CER 0.15) and, with the ASR gate on, up to 6 takes; a take read back perfectly is accepted at
+   once, otherwise the best is kept. Bake them with the gate on.
 5. ffmpeg two-pass `loudnorm` → −18 LUFS integrated, −1 dBTP.
 6. MP3 mono 24 kHz 40 kbps CBR (`libmp3lame`).
 7. Envelope: RMS at 15 fps, divided by the clip's 95th-percentile frame RMS, ×9, clamped to one

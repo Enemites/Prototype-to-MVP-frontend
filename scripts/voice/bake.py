@@ -52,6 +52,15 @@ DUR_MIN, DUR_MAX = 0.45, 2.2
 MAX_INTERNAL_SIL = 1.2  # s
 CER_MAX = 0.25
 LEAD_KEEP, TAIL_KEEP = 0.040, 0.120
+# Very short lines ("Sepuluh detik.", "Ruang dewan.") are where T3 slips most: the first
+# consonant gets lost or the words drift into English. They are rendered with calmer
+# settings and, when the ASR gate is on, up to SHORT_ATTEMPTS takes; one read back
+# perfectly is accepted at once, otherwise the best take is kept.
+SHORT_CHARS = 24          # normalised characters
+SHORT_ATTEMPTS = 6
+SHORT_CER_MAX = 0.0
+SHORT_TUNE = {"exaggeration": min, "cfg_weight": max, "temperature": min}
+SHORT_VALUES = {"exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.7}
 ENV_FPS = 15
 LUFS, TP, LRA = -18.0, -1.0, 11.0
 
@@ -60,6 +69,11 @@ LUFS, TP, LRA = -18.0, -1.0, 11.0
 # helpers
 # ----------------------------------------------------------------------------
 SEED_OFFSET = 0
+
+
+def spec_name(voice: str, norm: str) -> str:
+    """The settings a line is rendered with: the voice's own, or its calmer short-line variant."""
+    return f"{voice}#short" if len(norm) <= SHORT_CHARS else voice
 
 
 def seed_for(key: str, voice: str, attempt: int) -> int:
@@ -183,10 +197,18 @@ def worker_main(wid: int, ckpt: str, threads: int, voices: dict, work: str, task
     if s3_bf16:
         eng.tts.s3gen.flow.decoder.estimator.to(torch.bfloat16)
     specs, conds = {}, {}
-    for vid, v in voices.items():
-        specs[vid] = VoiceSpec(ref=v["ref"], t3_ref=v.get("t3_ref"), exaggeration=v["exaggeration"],
-                               cfg_weight=v["cfg_weight"], temperature=v["temperature"],
-                               cfm_steps=v.get("cfm_steps", 6))
+
+    def spec_of(name: str):
+        if name not in specs:
+            vid, _, variant = name.partition("#")
+            v = dict(voices[vid])
+            if variant == "short":
+                for k, pick in SHORT_TUNE.items():
+                    v[k] = pick(v[k], SHORT_VALUES[k])
+            specs[name] = VoiceSpec(ref=v["ref"], t3_ref=v.get("t3_ref"), exaggeration=v["exaggeration"],
+                                    cfg_weight=v["cfg_weight"], temperature=v["temperature"],
+                                    cfm_steps=v.get("cfm_steps", 6))
+        return specs[name]
     results.put({"type": "ready", "wid": wid, "load_s": round(eng.load_s, 1)})
     parent = os.getppid()
     while True:
@@ -200,10 +222,10 @@ def worker_main(wid: int, ckpt: str, threads: int, voices: dict, work: str, task
             break
         t0 = time.time()
         try:
-            vid = job["voice"]
-            if vid not in conds:
-                conds[vid] = eng.conds(specs[vid])
-            x, info = eng.generate(job["norm"], specs[vid], seed=job["seed"], conds=conds[vid])
+            name = job.get("spec") or job["voice"]
+            if name not in conds:
+                conds[name] = eng.conds(spec_of(name))
+            x, info = eng.generate(job["norm"], spec_of(name), seed=job["seed"], conds=conds[name])
             y, m = trim_and_measure(x)
             dur = len(y) / SR
             exp = max(len(job["norm"]) / CPS, 0.3)
@@ -420,6 +442,7 @@ def main() -> int:
     logf = open(a.log, "a", encoding="utf-8")
     by_key = {ln["key"]: ln for ln in jobs}
     pending = collections.deque({"key": ln["key"], "voice": ln["voice"], "norm": norm[ln["key"]], "attempt": 0,
+                                 "spec": spec_name(ln["voice"], norm[ln["key"]]),
                                  "seed": seed_for(ln["key"], ln["voice"], 0)} for ln in jobs)
     attempts: dict[str, list] = collections.defaultdict(list)
     in_flight = 0
@@ -455,11 +478,13 @@ def main() -> int:
         nonlocal in_flight
         hist = attempts[key]
         last = hist[-1]
-        ok = last["gate"] == "ok" and (last.get("cer") is None or last["cer"] <= CER_MAX)
-        if not ok and len(hist) < a.attempts:
+        short = str(last.get("spec", "")).endswith("#short") and asr is not None
+        cer_max = SHORT_CER_MAX if short else CER_MAX
+        ok = last["gate"] == "ok" and (last.get("cer") is None or last["cer"] <= cer_max)
+        if not ok and len(hist) < (max(a.attempts, SHORT_ATTEMPTS) if short else a.attempts):
             n = len(hist)
             pending.appendleft({"key": key, "voice": last["voice"], "norm": last["norm"], "attempt": n,
-                                "seed": seed_for(key, last["voice"], n)})
+                                "spec": last.get("spec"), "seed": seed_for(key, last["voice"], n)})
             return
         best = min(hist, key=score)
         if best["gate"] == "error":
@@ -546,7 +571,7 @@ def main() -> int:
                     in_flight -= 1
                     synth_wall += r["wall"]
                     attempts[r["key"]].append(r)
-                    log({"key": r["key"], "voice": r["voice"], "event": "synth", "attempt": r["attempt"],
+                    log({"key": r["key"], "voice": r["voice"], "spec": r.get("spec"), "event": "synth", "attempt": r["attempt"],
                          "seed": r["seed"], "text": by_key[r["key"]]["text"], "norm": r["norm"], "dur": r["dur"],
                          "expected": r["expected"], "ratio": r["ratio"], "max_sil": r["max_sil"], "gate": r["gate"],
                          "t3_s": r["t3_s"], "s3_s": r["s3_s"], "wall": r["wall"], "n_tok": r["n_tok"],
