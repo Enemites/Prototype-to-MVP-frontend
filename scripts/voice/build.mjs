@@ -7,7 +7,8 @@
 // For every line of track.json with a raw take in <dir> (or, without one, the
 // clip already in public/voice): trims the silence at both ends, levels it to
 // -16 LUFS, writes mono 44.1 kHz 64 kb/s, and measures its length and a 15 fps
-// loudness envelope (lip-flap). The manifest maps each anchor's key to the
+// loudness envelope (lip-flap), plus where its sentences end (`b`: the engine
+// ends a line early only there, never mid-sentence). The manifest maps each anchor's key to the
 // clip; `match` lines become patterns. Lines without audio are left out (silent).
 // Needs ffmpeg + ffprobe on PATH.
 
@@ -68,10 +69,54 @@ function process1(src, out) {
   ff(['-i', src, '-af', `${trim},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100`, '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', out]);
 }
 
-function measure(file) {
+/** Sentence ends inside a line's words (not the last): a [.!?…] followed by a capital. */
+const sentenceEnds = (words) => (words.match(/[.!?…]["”]?(?=\s+["“]?[A-ZÀ-Ý])/g) ?? []).length;
+
+/**
+ * Where the sentences of a clip end, in seconds: the `k` longest pauses inside
+ * it (a sentence's pause is longer than a comma's or a breath), each marked a
+ * little after the voice has died away, so a fade there falls in silence.
+ */
+function sentenceMarks(pcm, n, k) {
+  if (!k) return [];
+  const hop = 160; // 10 ms
+  const db = [];
+  for (let i = 0; i + hop <= n; i += hop) {
+    let a = 0;
+    for (let j = i; j < i + hop; j++) {
+      const v = pcm.readInt16LE(j * 2) / 32768;
+      a += v * v;
+    }
+    db.push(10 * Math.log10(a / hop + 1e-12));
+  }
+  const loud = [...db].sort((a, b) => a - b)[Math.floor(db.length * 0.9)];
+  const quiet = db.map((x) => x < loud - 30);
+  const runs = [];
+  let s0 = -1;
+  for (let i = 0; i <= quiet.length; i++) {
+    if (i < quiet.length && quiet[i]) {
+      if (s0 < 0) s0 = i;
+    } else if (s0 >= 0) {
+      const prev = runs.at(-1);
+      if (prev && s0 - prev[1] <= 4) prev[1] = i; // a 40 ms blip does not split a pause
+      else runs.push([s0, i]);
+      s0 = -1;
+    }
+  }
+  const inner = runs.filter(([a, b]) => a > 15 && b < quiet.length - 15 && b - a >= 20); // ≥ 0.2 s, not the edges
+  return inner
+    .sort((x, y) => y[1] - y[0] - (x[1] - x[0]))
+    .slice(0, k)
+    .map(([a, b]) => Math.min(a + 6, b - 8) / 100)
+    .sort((x, y) => x - y)
+    .map((t) => Math.round(t * 100) / 100);
+}
+
+function measure(file, words) {
   const pcm = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file, '-f', 's16le', '-ac', '1', '-ar', '16000', '-'], { maxBuffer: 1 << 28 });
   const n = pcm.length >> 1;
   const d = Math.round((n / 16000) * 100) / 100;
+  const b = sentenceMarks(pcm, n, sentenceEnds(words));
   const hop = Math.round(16000 / 15);
   const rms = [];
   for (let i = 0; i < n; i += hop) {
@@ -86,7 +131,7 @@ function measure(file) {
   const sorted = [...rms].sort((a, b) => a - b);
   const ref = sorted[Math.floor(sorted.length * 0.95)] || 1e-6;
   const e = rms.map((r) => Math.max(0, Math.min(9, Math.round((9 * r) / ref)))).join('');
-  return { d, e };
+  return { d, e, b };
 }
 
 const clips = {};
@@ -103,9 +148,10 @@ for (const l of track.lines) {
     made++;
   }
   if (!existsSync(out)) continue; // not generated yet: the moment stays silent
-  const { d, e } = measure(out);
   const words = spoken(l.say);
+  const { d, e, b } = measure(out, words);
   const entry = { f: l.id, d, e, by: l.by, v: l.voice };
+  if (b.length) entry.b = b;
   if (l.who) entry.who = l.who;
   for (const a of l.on ?? []) {
     const k = voiceKey(a);

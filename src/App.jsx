@@ -23,8 +23,8 @@ function HushOnNavigate() {
   useLayoutEffect(() => {
     if (last.current === at) return;
     last.current = at;
-    voice.stop();
-    reader.stop();
+    voice.stop(); // what waits goes; a sentence being said finishes
+    reader.release();
   }, [at]);
   return null;
 }

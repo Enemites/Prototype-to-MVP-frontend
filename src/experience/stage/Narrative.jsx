@@ -6,20 +6,20 @@ import { voice } from '../voice/engine';
 import { roleOf } from '../voice/cast';
 import { useReadAloud } from '../voice/useVoice';
 
-// framing talk: the roles the engine fades on touch, at P2 / P4 (not a response, not on demand)
-const FADES = new Set(['narrator', 'coach', 'mentor', 'whisper']);
+// framing talk (P2 / P4: not a response, not on demand): a tap stops it from going on
 const framing = (o) => {
   const pri = o.pri ?? roleOf(o.by).pri;
-  return FADES.has(o.by ?? 'narrator') && pri >= 2 && pri !== 3;
+  return pri >= 2 && pri !== 3;
 };
 
 /**
  * Lines heard one after another ([{ text, by, pri, delay, who }]): each is
  * asked for in the previous one's onEnd, never queued all at once. Waits
- * until `on`; once begun, a tap ends the chain and drops our framing line if
- * it is not heard yet (the engine fades the one heard; a P0/P1 response goes
- * on), and `on` turning false (the card leaving) or the component unmounting
- * ends it and fades our line if it is still heard.
+ * until `on`; once begun, a tap means "I'm moving on": the chain asks for no
+ * further line, and a framing line of ours still waiting is dropped (one being
+ * heard finishes its sentence). `on` turning false (the card leaving) or the
+ * component unmounting ends the chain; a line of ours still heard then ends
+ * with its sentence (voice.cancel never cuts mid-sentence).
  * Runs once per distinct set of lines; a line that is not heard (no clip,
  * stale) passes to the next, voice.stop() (scene change, hidden tab) ends it.
  */
@@ -41,12 +41,12 @@ export function useVoiceChain(lines, on = true) {
     const tap = (e) => {
       if (e?.target?.closest?.('[data-vx-control]')) return;
       halt();
-      if (c.framing) voice.cancel(c.id);
+      if (c.framing && !voice.heard(c.id)) voice.cancel(c.id);
     };
     if (!on) {
       if (c.begun) {
         halt();
-        voice.cancel(c.id); // still waiting: dropped; heard: faded
+        voice.cancel(c.id); // still waiting: dropped; heard: ends with its sentence
       }
       return undefined;
     }

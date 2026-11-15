@@ -6,9 +6,10 @@
 //
 // It is not the voice-over (engine.js). The voice-over speaks at the seams of
 // the flow in the cast's voices; the reader reads what is on screen, in the
-// device voice, and gives way: it waits while the voice-over is heard and picks
-// the sentence up again afterwards. Hosts register what a screen needs read
-// (useReadAloud), never the words the voice-over or a character already says.
+// device voice, and gives way: it never starts a sentence while the voice-over
+// has something to say, and the voice-over waits for the sentence being read
+// to end, so neither is ever cut mid-sentence. Hosts register what a screen
+// needs read (useReadAloud); text the voice-over says word for word is skipped.
 
 import { voice } from './engine';
 import { canon } from './key';
@@ -69,7 +70,7 @@ if (typeof window !== 'undefined' && ss()) {
 }
 
 // ── reading ───────────────────────────────────────────────────────────────
-/** Sentences of at most ~220 chars (long utterances stall in some browsers). */
+/** Sentences (a very long one split at its commas: long utterances stall in some browsers). */
 function sentences(texts) {
   const out = [];
   for (const raw of texts) {
@@ -78,7 +79,7 @@ function sentences(texts) {
       .trim();
     if (!t) continue;
     for (const s of t.split(/(?<=[.!?…])\s+(?=[A-Z0-9“"(])/)) {
-      if (s.length <= 220) out.push(s);
+      if (s.length <= 170) out.push(s);
       else out.push(...s.split(/(?<=[,;:—])\s+/));
     }
   }
@@ -87,12 +88,14 @@ function sentences(texts) {
 
 function stopUtterance() {
   token++;
+  const was = S.speaking;
   S.speaking = null;
   try {
     ss()?.cancel();
   } catch {
     /* ignore */
   }
+  if (was) voice.poke(); // a voice-over line held for it goes now
 }
 
 /** Read the next sentence when the voice-over is silent. */
@@ -120,6 +123,7 @@ function pump() {
   const next = () => {
     if (mine !== token) return;
     S.speaking = null;
+    voice.poke(); // a voice-over line waiting for this sentence to end goes now
     S.wait = setTimeout(pump, 120);
   };
   u.onend = next;
@@ -144,27 +148,22 @@ function lines(sec, texts) {
   return sentences(texts.filter((t) => t && !spoken(t))).map((text) => ({ text, sec }));
 }
 
-/** Forget a section's queued sentences; stop it if it is being read. True when it was. */
+/** Forget a section's sentences still to read (one being read finishes: never cut mid-sentence). */
 function drop(sec) {
   S.queue = S.queue.filter((q) => q.sec !== sec);
-  if (S.speaking?.sec !== sec) return false;
-  stopUtterance();
-  return true;
 }
 
-// the voice-over starts: the sentence being read gives way and is read again
-// from its start once the voice-over is done; silence again: carry on
+// the voice-over has the floor while it speaks or has a line waiting: no new
+// sentence starts then (the one being read finishes; the voice-over waits for
+// it, see voice.holdWhile). Silence again: carry on.
 if (typeof window !== 'undefined') {
+  voice.holdWhile(() => S.speaking != null);
   let was = false;
   voice.subscribe(() => {
     const busy = voice.busy();
     if (busy === was) return;
     was = busy;
-    if (busy && S.speaking) {
-      S.queue.unshift({ text: S.speaking.text, sec: S.speaking.sec });
-      stopUtterance();
-      emit();
-    } else if (!busy) {
+    if (!busy) {
       clearTimeout(S.wait);
       S.wait = setTimeout(pump, 450);
     }
@@ -206,7 +205,7 @@ export const reader = {
   show(sec, texts) {
     S.sections.set(sec, texts);
     if (!S.on) return;
-    drop(sec);
+    drop(sec); // the same part with new texts (the next card): its old sentences go
     S.queue.push(...lines(sec, texts));
     if (!S.speaking) {
       clearTimeout(S.wait);
@@ -214,16 +213,21 @@ export const reader = {
     }
     emit();
   },
-  /** That part left the screen: its sentences go, a sentence of it being read stops. */
+  /** That part left the screen: its sentences still to read go (one being read finishes). */
   hide(sec) {
     S.sections.delete(sec);
-    if (drop(sec)) {
-      clearTimeout(S.wait);
-      S.wait = setTimeout(pump, 120);
-    }
+    drop(sec);
     emit();
   },
 
+  /** A new page: nothing more is read, the sentence being read finishes. */
+  release() {
+    clearTimeout(S.wait);
+    S.queue = [];
+    emit();
+  },
+
+  /** Off now (the player switched it off, the tab hid): the device voice stops at once. */
   stop() {
     clearTimeout(S.wait);
     S.queue = [];

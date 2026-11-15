@@ -115,9 +115,9 @@ export function VoiceCaption() {
               <i />
               <i />
             </span>
-            {/* skips the line this chip shows (never the next one); its touch is
-                not a touch on the world, so the engine does not fade first */}
-            <button type="button" className="vx-skip" data-vx-control onClick={() => voice.cancel(current.id)} aria-label="Lewati suara ini">
+            {/* the player's own skip: the one way to stop a line mid-sentence
+                (it fades at once); only the line this chip shows */}
+            <button type="button" className="vx-skip" data-vx-control onClick={() => voice.cut(current.id)} aria-label="Lewati suara ini">
               <X className="h-3 w-3" />
             </button>
           </motion.div>

@@ -7,6 +7,10 @@
 // This singleton decides what is heard, when, and how:
 //   · one voice at a time, a priority queue that pre-empts, drops stale lines
 //     and never plays a reaction late;
+//   · a line that has started is never cut mid-sentence: whatever ends it early
+//     (a new moment, a more urgent line, leaving the page) waits for the end of
+//     the sentence being said and fades in the pause after it. Only the
+//     player's own skip and a hidden tab stop a line at once;
 //   · the channel each role is heard through (clean room, field radio, PA,
 //     whisper, device), built in Web Audio, so it costs no bytes;
 //   · SFX ducked under speech; a speaking store for captions and mouths.
@@ -30,7 +34,8 @@ const QUEUE_MAX = 2;
 const GAP_MS = 280; // turn-taking gap between two lines
 const COOLDOWN_MS = 20000; // the same line is not repeated within this window
 const ENV_FPS = 15;
-const FADES = new Set(['narrator', 'coach', 'mentor', 'whisper']);
+const SENTENCE_FADE = 0.06; // s: the fade after a sentence, inside its pause (inaudible)
+const HARD_FADE = 0.25; // s: the player's own skip, a hidden tab, voice off
 
 const store = (k, v) => {
   try {
@@ -88,6 +93,7 @@ function loadManifest() {
     .then((r) => (r.ok ? r.json() : null))
     .then((m) => {
       S.manifest = m?.clips ? m : 'missing';
+      prefetch();
     })
     .catch(() => {
       S.manifest = 'missing';
@@ -122,6 +128,25 @@ function entryOf(key, text) {
   return null;
 }
 const clipOf = (line) => entryOf(line.key, line.anchor);
+
+// Every clip is fetched once, quietly, after the first tap: a line then starts
+// the instant its moment comes, never late and never cut by a slow network.
+let prefetched = false;
+function prefetch() {
+  const m = S.manifest;
+  if (prefetched || !S.unlocked || !m || m === 'missing' || S.level === 'off') return;
+  if (typeof navigator !== 'undefined' && navigator.connection?.saveData) return;
+  prefetched = true;
+  const files = [...new Set([...Object.values(m.clips), ...(m.patterns ?? [])].map((c) => c.f).filter(Boolean))];
+  let i = 0;
+  const next = () => {
+    if (i >= files.length || S.level === 'off') return;
+    fetch(clipUrl(files[i++]), { priority: 'low' })
+      .catch(() => {})
+      .finally(() => setTimeout(next, 40));
+  };
+  setTimeout(next, 600);
+}
 
 // ── audio graph: one player element, one source, a channel per line ──────
 let player = null;
@@ -278,6 +303,7 @@ function trackMouth(line) {
 // ── playback ──────────────────────────────────────────────────────────────
 let endTimer = 0;
 let startTimer = 0;
+let releaseTimer = 0;
 // a faded line keeps the player and its channel until its ramp ends; the next
 // play() runs this teardown first, so it never touches the new line
 let fadeTimer = 0;
@@ -308,10 +334,12 @@ function endLine(line, info) {
   }, 0);
 }
 
-function finish(line, { fade = false, reason } = {}) {
+/** End the line being heard now. `fade`: seconds of fade-out (0: it ended by itself). */
+function finish(line, { fade = 0, reason } = {}) {
   if (!line || S.current !== line) return;
   clearTimeout(endTimer);
   clearTimeout(startTimer);
+  clearTimeout(releaseTimer);
   cancelAnimationFrame(raf);
   const a = audioContext();
   const own = chain; // this line's channel
@@ -329,20 +357,51 @@ function finish(line, { fade = false, reason } = {}) {
   if (fade && a && lineGain) {
     flushFade();
     lineGain.gain.setValueAtTime(lineGain.gain.value, a.currentTime);
-    lineGain.gain.linearRampToValueAtTime(0, a.currentTime + 0.12);
+    lineGain.gain.linearRampToValueAtTime(0, a.currentTime + fade);
     fadeStop = stop;
-    fadeTimer = setTimeout(flushFade, 130);
+    fadeTimer = setTimeout(flushFade, fade * 1000 + 10);
   } else stop();
-  if (line.channel === 'radio' && a && voiceBus && !fade && line.started) squelch(a, a.currentTime + 0.02);
+  // the radio closes its transmission, unless the player cut it off
+  if (line.channel === 'radio' && a && voiceBus && fade !== HARD_FADE && line.started) squelch(a, a.currentTime + fade + 0.02);
   S.current = null;
   setMouth(-1);
   if (line.started) {
     S.history = [{ id: line.id, text: line.text, anchor: line.anchor, by: line.by, who: line.whoName, at: Date.now() }, ...S.history].slice(0, 20);
   }
-  endLine(line, { heard: Boolean(line.started), reason: reason ?? (fade ? 'cut' : 'ended') });
+  endLine(line, { heard: Boolean(line.started), reason: reason ?? line.releasing?.reason ?? 'ended' });
   if (!S.queue.length) duck(false);
   emit();
-  setTimeout(pump, fade ? 140 : GAP_MS);
+  setTimeout(pump, fade ? fade * 1000 + GAP_MS : GAP_MS);
+}
+
+/**
+ * Let the line being heard end early, but only where a listener hears an
+ * ending: after the sentence being said. The clip carries the times its
+ * sentences end (`b`, measured from its own pauses at build time); the line
+ * fades out inside that pause. In its last sentence it simply plays out. A
+ * line still in its start delay (nothing heard yet) just goes.
+ */
+function release(line, reason) {
+  if (!line || S.current !== line) return;
+  if (!line.started) return finish(line, { reason });
+  if (line.releasing) return;
+  const t = player?.currentTime ?? 0;
+  const at = (line.marks ?? []).find((m) => m > t + 0.02);
+  line.releasing = { reason, at: at ?? line.dur };
+  if (at != null) armRelease(line);
+  emit(); // the queue's waits shorten
+}
+function armRelease(line) {
+  clearTimeout(releaseTimer);
+  const { at } = line.releasing;
+  const wait = () => {
+    if (S.current !== line) return;
+    const t = player?.currentTime ?? at;
+    // a stalled player has not reached the pause yet: wait the rest
+    if (t < at - 0.03) releaseTimer = setTimeout(wait, ((at - t) / S.rate) * 1000);
+    else finish(line, { fade: SENTENCE_FADE });
+  };
+  releaseTimer = setTimeout(wait, ((at - (player?.currentTime ?? 0)) / S.rate) * 1000);
 }
 
 function play(line) {
@@ -366,6 +425,7 @@ function play(line) {
   }
   line.dur = clip.d;
   line.env = clip.e;
+  line.marks = clip.b ?? [];
   line.t0 = Date.now();
   S.current = line;
   chain = buildChannel(a, line.channel);
@@ -395,17 +455,43 @@ function play(line) {
     emit();
     if (p?.catch) p.catch(() => finish(line));
   }, line.delay);
-  // the UI never waits on 'ended': a timer closes the line whatever happens
-  endTimer = setTimeout(() => finish(line), line.delay + (clip.d / S.rate) * 1000 + 1200);
+  // the UI never waits on 'ended': a timer closes the line whatever happens.
+  // It counts from when the sound really plays (again after any stall), so a
+  // slow network never cuts the end of a sentence; a clip that never plays goes.
+  endTimer = setTimeout(() => finish(line), line.delay + 8000);
+  player.onplaying = () => {
+    if (S.current !== line) return;
+    clearTimeout(endTimer);
+    endTimer = setTimeout(() => finish(line), (Math.max(0, line.dur - player.currentTime) / S.rate) * 1000 + 1500);
+  };
   player.onended = () => finish(line);
   player.onerror = () => finish(line);
   return true;
+}
+
+// The read-aloud ends its sentence before the voice-over speaks (never cut
+// either): while it holds the floor, lines wait, and the wait does not age them.
+let holdFn = null;
+let heldSince = 0;
+function held() {
+  const h = Boolean(holdFn?.());
+  if (h && !heldSince) heldSince = Date.now();
+  if (!h && heldSince) {
+    const dt = Date.now() - heldSince;
+    heldSince = 0;
+    S.queue.forEach((q) => (q.at += dt));
+  }
+  return h;
 }
 
 function pump() {
   if (S.current || !S.queue.length) return;
   if (S.manifest == null) {
     loadManifest();
+    return;
+  }
+  if (held()) {
+    emit();
     return;
   }
   const now = Date.now();
@@ -432,10 +518,12 @@ function enqueue(line) {
     });
   };
   if (cur && (line.pri < cur.pri || (line.pri === 3 && cur.pri >= 2))) {
-    // more urgent (or the player asked): cut the current line
+    // more urgent (or the player asked): it goes next, the current line ends
+    // with the sentence it is in
     if (line.pri === 3) dropP3();
+    release(cur, 'cut');
+    line.at += eta(line.pri); // it waits for that sentence to end: the wait does not age it
     S.queue.unshift(line);
-    finish(cur, { fade: true, reason: 'cut' });
     return;
   }
   if (line.pri === 3) dropP3(); // a newer tap replaces an older one
@@ -463,7 +551,9 @@ function eta(pri) {
   let ms = 0;
   if (cur) {
     const d = cur.dur ?? clipOf(cur)?.d ?? 2;
-    ms += Math.max(0, (cur.t0 ?? now) + cur.delay + (d / S.rate) * 1000 - now) + GAP_MS;
+    if (cur.started && player) ms += (Math.max(0, (cur.releasing?.at ?? d) - player.currentTime) / S.rate) * 1000;
+    else ms += Math.max(0, (cur.t0 ?? now) + cur.delay - now) + (d / S.rate) * 1000;
+    ms += GAP_MS;
   }
   for (const q of S.queue) if (q.pri <= pri) ms += ((clipOf(q)?.d ?? 2) / S.rate) * 1000 + q.delay + GAP_MS;
   return ms;
@@ -506,6 +596,7 @@ function unlock() {
     if (p?.catch) p.catch(() => {});
   }
   loadManifest();
+  prefetch();
 }
 
 if (typeof window !== 'undefined') {
@@ -517,29 +608,11 @@ if (typeof window !== 'undefined') {
   };
   window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
   window.addEventListener('keydown', onGesture, { capture: true });
-  // any player action fades framing / ambient talk (crisis, responses and the
-  // world's own radio go on); framing lines not heard yet (waiting, or in
-  // their start delay) are dropped. A tap on a voice control ([data-vx-control],
-  // the chip's skip, the HUD button and its menu) is not a touch on the world.
-  const framing = (l) => l.pri >= 2 && l.pri !== 3 && FADES.has(l.by);
-  window.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e?.target?.closest?.('[data-vx-control]')) return;
-      const n = S.queue.length;
-      S.queue = S.queue.filter((q) => {
-        if (!framing(q)) return true;
-        endLine(q, { heard: false, reason: 'cut' });
-        return false;
-      });
-      const c = S.current;
-      if (c && framing(c)) finish(c, { fade: Boolean(c.started), reason: 'cut' });
-      else if (!c && n && !S.queue.length) duck(false);
-    },
-    { capture: true, passive: true },
-  );
+  // A tap on the world does not silence the voice-over: lines are short and
+  // only come at the seams, and a sentence cut by a tap sounds broken. The
+  // player who wants quiet has the chip's skip and the HUD control.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) voice.stop();
+    if (document.hidden) voice.stop({ now: true });
   });
 }
 
@@ -628,21 +701,32 @@ export const voice = {
     });
   },
 
-  /** Skip the line being heard. */
+  /** The player skips the line being heard: it fades out at once. */
   skip() {
-    if (S.current) finish(S.current, { fade: true, reason: 'skip' });
+    if (S.current) finish(S.current, { fade: HARD_FADE, reason: 'skip' });
+  },
+
+  /** The player skips this line (by id): faded at once if heard, dropped if waiting. */
+  cut(id) {
+    if (id == null) return false;
+    if (S.current?.id === id) {
+      finish(S.current, { fade: S.current.started ? HARD_FADE : 0, reason: 'skip' });
+      return true;
+    }
+    return voice.cancel(id);
   },
 
   /**
-   * Withdraw one line by the id say() returned: dropped if still waiting
-   * (queued or in its start delay, nothing is heard), faded if playing.
-   * Its onEnd still comes once, with reason 'skip'. False when it is over.
+   * Withdraw one line by the id say() returned (its moment is over): dropped
+   * if still waiting (queued or in its start delay, nothing is heard); if it
+   * is being heard, it ends with the sentence it is in. Its onEnd still comes
+   * once, with reason 'skip'. False when it is over.
    */
   cancel(id) {
     if (id == null) return false;
     const c = S.current;
     if (c && c.id === id) {
-      finish(c, { fade: Boolean(c.started), reason: 'skip' });
+      release(c, 'skip');
       return true;
     }
     const i = S.queue.findIndex((q) => q.id === id);
@@ -654,19 +738,39 @@ export const voice = {
     return true;
   },
 
+  /** Is this line (an id from say()) being heard right now? */
+  heard(id) {
+    return id != null && S.current?.id === id && Boolean(S.current.started);
+  },
+
   /** Is this line (an id from say()) still waiting or being heard? */
   pending(id) {
     if (id == null) return false;
     return S.current?.id === id || S.queue.some((q) => q.id === id);
   },
 
-  /** Stop everything (scene change, tab hidden). */
-  stop() {
+  /**
+   * Stop everything (a new page): what waits is dropped, the line being heard
+   * ends with its sentence. `{ now: true }` (hidden tab): faded at once.
+   */
+  stop({ now = false } = {}) {
     const q = S.queue;
     S.queue = [];
     q.forEach((l) => endLine(l, { heard: false, reason: 'stop' }));
-    if (S.current) finish(S.current, { fade: true, reason: 'stop' });
-    else duck(false);
+    if (!S.current) duck(false);
+    else if (now) finish(S.current, { fade: S.current.started ? HARD_FADE : 0, reason: 'stop' });
+    else release(S.current, 'stop');
+  },
+
+  /**
+   * The read-aloud holds the floor while `fn()` is true (it is finishing a
+   * sentence); lines wait for it. `poke()` when it lets go.
+   */
+  holdWhile(fn) {
+    holdFn = fn;
+  },
+  poke() {
+    pump();
   },
 
   /** Hear a line again (from the history or by tapping a speaker). */
@@ -684,14 +788,14 @@ export const voice = {
     if (!LEVELS.includes(level)) return;
     S.level = level;
     store('xp-voice', level);
-    if (level === 'off') voice.stop();
+    if (level === 'off') voice.stop({ now: true });
     else if (level === 'key') {
       S.queue = S.queue.filter((q) => {
         if (KEY_ONLY.has(q.pri)) return true;
         endLine(q, { heard: false, reason: 'level' });
         return false;
       });
-      if (S.current && !KEY_ONLY.has(S.current.pri)) finish(S.current, { fade: true, reason: 'level' });
+      if (S.current && !KEY_ONLY.has(S.current.pri)) release(S.current, 'level');
       else if (!S.current && !S.queue.length) duck(false);
     }
     emit();
@@ -713,7 +817,8 @@ export const voice = {
       clearTimeout(endTimer);
       const wait = c.started ? 0 : Math.max(0, c.t0 + c.delay - Date.now());
       const left = c.started ? Math.max(0, c.dur - (player?.currentTime || 0)) : c.dur;
-      endTimer = setTimeout(() => finish(c), wait + (left / rate) * 1000 + 1200);
+      endTimer = setTimeout(() => finish(c), wait + (left / rate) * 1000 + 1500);
+      if (c.releasing && c.releasing.at < c.dur) armRelease(c); // the sentence ends sooner or later now
     }
     emit();
   },

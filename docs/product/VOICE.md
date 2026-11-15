@@ -15,7 +15,7 @@ Text costs most people effort. The arena has two separate voices, each with one 
 | Words | Written for the ear, in context; never a reading of the screen | The screen's own text, in reading order |
 | Voices | ElevenLabs, pre-generated (§4) | The device's Indonesian voice (Edge/Chrome natural voices, Apple Damayanti, Android) |
 | Control | HUD button: **Semua → Penting → Mati** (long-press: speed, replay) | Book button: on / off (off by default), remembered |
-| Together | Has the floor | Waits for the voice-over, gives way mid-sentence and picks the sentence up again; skips what the voice-over says word for word, so nothing is heard twice |
+| Together | Has the floor, but waits for the reader to finish its sentence | Never starts a sentence while the voice-over has something to say; skips what the voice-over says word for word, so nothing is heard twice |
 
 Both are part of the **platform**. Content packs stay pure text: no audio, no voice ids, no timing.
 
@@ -27,8 +27,11 @@ Both are part of the **platform**. Content packs stay pure text: no audio, no vo
 | Speak at the seams, never over a decision | The voice-over speaks when the player is not reading or deciding: a realm opening, the cut between two beats, a consequence landing, a person cutting in, the ending. On the decision screen itself it is silent (except a character asking the question, the mentor after a long idle, and "Sepuluh detik."). |
 | Context, not a reading | A line says what the moment means ("Dewan menuntut pertumbuhan. Tim minta waktu… Kamu hanya bisa memberi satu."), not the headline on screen ("Tujuh bulan."). The chip at the top shows its words. |
 | One narrator, many people | Everything that is not a person is the same narrator voice. A person (a mentor, the board chair, a field crew on the radio, a reporter) always has a voice of their own, kept for the whole realm. |
-| One voice at a time | Priority queue: 0 crisis · 1 response to the player · 2 framing · 3 on demand · 4 ambient. Urgent lines cut in; stale lines are dropped, never played late; at most 2 waiting. |
-| A line belongs to its moment | A line goes when its moment goes: leaving the outcome, answering the crisis, a new page. A touch on the world fades framing narration; crisis calls and responses keep playing. Voice controls (`data-vx-control`) are not a touch on the world. |
+| **Never cut mid-sentence** | A voice that stops mid-sentence sounds broken: the pitch is left hanging, a phrase like "ini berdasarkan…" dangles. So a line that has started only ever ends **at the end of a sentence**. Whatever ends it early (its moment is over, a more urgent line, leaving the page) waits for the sentence being said to finish and fades out inside the pause after it, where nothing is heard. In its last sentence it just plays out. Each clip carries the times its sentences end (`b`, measured from the clip's own pauses at build time). The read-aloud follows the same rule (§3). Only the player's own skip (the chip's ✕, closing the mentor's card) and a hidden tab stop a line at once. |
+| Taps don't silence | A tap on the world (choosing, pressing "Lanjut", dragging) never fades the voice-over. A tap only stops a framing *chain* from going on to its next line. |
+| One voice at a time | Priority queue: 0 crisis · 1 response to the player · 2 framing · 3 on demand · 4 ambient. An urgent line goes next and the line being heard ends with its sentence; a line waiting for a sentence to end is not aged by that wait. Stale lines are dropped, never played late; at most 2 waiting. |
+| A line belongs to its moment | When its moment is over (leaving the outcome, answering the crisis, a new page) a line still waiting is dropped and the one being heard ends with its sentence; it never trails on into the next one. |
+| Never late, never truncated | Every clip is fetched once, quietly, after the first tap, so a line starts the instant its moment comes. The safety timer that closes a line counts from when its sound really plays (again after any stall), so a slow network never cuts the end of a sentence. |
 | Silence beats repetition | The same line is not repeated within 20 s; ambient lines only play into silence; most anchors have no line at all. |
 | Diegetic channels | Radio voices go through a radio filter (band-pass, soft clip, squelch), announcements through a PA; applied live in Web Audio, zero extra bytes. Mentors' avatars move their mouth with the clip's envelope. |
 | Never before a gesture | Audio unlocks on the first tap. A hidden tab stops both voices; any route change stops both. |
@@ -69,7 +72,13 @@ Hosts register the text a screen needs, in reading order, with `useReadAloud(tex
 | Swipe | the card on top (who, what), card by card |
 
 Several parts of one screen are read one after another; a part that changes (the next card) replaces its own sentences;
-a part that leaves stops. Text the voice-over says word for word (a mentor's line on its card) is left out. Switching the reader on reads the screen in front.
+a part that leaves drops what it had left to read. Text the voice-over says word for word (a mentor's line on its card)
+is left out. Switching the reader on reads the screen in front.
+
+Never cut mid-sentence, here too: the reader reads sentence by sentence and never starts one while the voice-over
+speaks or has a line waiting; when the voice-over needs the floor, the sentence being read finishes first (the
+voice-over waits for it), and a screen that leaves lets its sentence finish. Only switching the reader off (or a hidden
+tab) stops the device voice at once.
 
 ## 4. Engine contract (module code)
 
@@ -77,7 +86,10 @@ a part that leaves stops. Text the voice-over says word for word (a mentor's lin
 |---|---|
 | `voice.say(anchor, { by, who, pri, delay, caption, onStart, onEnd })` | Fires a moment; returns an id or `null` (voice off, before the first tap, *Penting* and not P0/P1/P3, said < 20 s ago). The track decides if anything is heard and by whom; `by` / `pri` are the moment's defaults. Never awaited. |
 | `onEnd({ heard, reason })` | Exactly once per id: `ended` · `cut` · `skip` · `stale` · `missing` (no line at this anchor) · `dropped` · `stop` · `level`. |
-| `voice.cancel(id)` · `voice.pending(id)` · `voice.busy()` | Withdraw one line · still waiting or heard? · anything heard or waiting (the reader waits on it). |
+| `voice.cancel(id)` · `voice.cut(id)` | Withdraw a line whose moment is over: dropped if waiting, ends **with its sentence** if heard · the player's own skip: faded at once. |
+| `voice.stop()` · `voice.stop({ now: true })` | A new page: waiting lines dropped, the line heard ends with its sentence · a hidden tab: at once. |
+| `voice.pending(id)` · `voice.heard(id)` · `voice.busy()` | Still waiting or heard? · being heard now? · anything heard or waiting (the reader waits on it). |
+| `voice.holdWhile(fn)` · `voice.poke()` | The reader holds the floor while finishing a sentence · lets go. |
 | `voice.has(anchor)` · `voice.duration(anchor)` · `voice.prime(anchors)` | A line here? · its length in s · warm crisis clips. |
 | `useVoiceChain(lines, on)` · `useVoiceRun()` · `useSayOnShow(text, opts)` | Anchors one after another (dossier, outcome, ending) · a run where the world answers · fire when shown. |
 | `useReadAloud(texts, active)` · `reader.toggle()` | Register what a screen needs read · the reader on/off. |
@@ -89,7 +101,8 @@ a part that leaves stops. Text the voice-over says word for word (a mentor's lin
 
 **Voice-over:** ElevenLabs `eleven_v4`, native Indonesian voices from the ElevenLabs voice library, generated once and
 shipped as small MP3 clips (`public/voice/<line id>.mp3`, mono 44.1 kHz 64 kb/s, levelled to −16 LUFS, silence
-trimmed) plus `manifest.json`. Numbers are written out in words in the track so they are read the Indonesian way.
+trimmed) plus `manifest.json`, which carries each clip's length, mouth envelope and sentence ends (`b`). Lines are
+written in short sentences, so a sentence end is never far. Numbers are written out in words in the track so they are read the Indonesian way.
 
 | Track voice | ElevenLabs voice | Speaks for |
 |---|---|---|

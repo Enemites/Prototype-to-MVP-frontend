@@ -277,8 +277,8 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
                   type="button"
                   className="self-start -mr-1 -mt-1 p-1 rounded hover:bg-black/5"
                   onClick={() => {
-                    // closing the card also hushes its line
-                    if (said.current.ev === (event.id ?? event.event_id)) voice.cancel(said.current.id);
+                    // the player closes the card: their own skip, the line stops at once
+                    if (said.current.ev === (event.id ?? event.event_id)) voice.cut(said.current.id);
                     onDone?.(event.id);
                   }}
                   aria-label="Tutup"

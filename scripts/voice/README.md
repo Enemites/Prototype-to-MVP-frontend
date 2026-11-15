@@ -9,7 +9,7 @@ scripts/voice/
   track.json      the script: voices (ElevenLabs voice ids) + lines [{id, on|match, say, voice, by, who?}]
   extract.mjs     every anchor the platform fires → anchors.json   (node --import ./scripts/voice/register.mjs scripts/voice/extract.mjs)
   anchors.json    generated; build.mjs --check reads it
-  build.mjs       raw takes → public/voice/<id>.mp3 + manifest.json (trim, −16 LUFS, mono 64 kb/s, envelope)
+  build.mjs       raw takes → public/voice/<id>.mp3 + manifest.json (trim, −16 LUFS, mono 64 kb/s, envelope, sentence ends)
   register.mjs / hooks.mjs   lets Node import the app's extensionless modules
 ```
 
@@ -17,7 +17,8 @@ scripts/voice/
 
 - `on`: the anchor texts, exactly as the platform fires them (the on-screen text at that moment). `match`: a regex for
   runtime text with numbers (`^Kirimin memegang \d+% pasar\.$`).
-- `say`: written for the ear. Context, not a reading of the screen; short (one or two sentences). Numbers in words
+- `say`: written for the ear. Context, not a reading of the screen; short sentences (one to three). The engine only
+  ever ends a line early at the end of a sentence, so short sentences keep it responsive. Numbers in words
   (`sembilan puluh`, `empat puluh persen`). Audio tags such as `[tense]` are allowed sparingly (`eleven_v4`); they are
   stripped from the caption.
 - `voice`: a key of `voices`. `narrator` for everything that is not a person; a person keeps one voice everywhere.
