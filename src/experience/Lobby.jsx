@@ -27,7 +27,8 @@ function readProgress() {
 
 /**
  * Lobby: zero-friction entry. One tap deals a situation; dossiers are
- * cards you pick up, not a form. Locks are progression hooks, not walls.
+ * cards you pick up, not a form. Every realm is open (a locked card is still
+ * drawn for content that is not authored yet).
  */
 export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
   const dossiers = useMemo(() => DOSSIERS.map((d) => ({ ...d, ...(d.playable ? scenarioById(d.id) : {}), playable: d.playable, lock: d.lock })), []);

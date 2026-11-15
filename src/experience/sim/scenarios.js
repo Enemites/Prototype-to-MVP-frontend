@@ -467,7 +467,13 @@ const runway = {
   failure: (v) => v.runway <= 0,
 };
 
-function swipeDecision(id, prompt, actions, items, summarize) {
+/**
+ * Swipe beat. `opts.untouched`: what a card left when the fuse burns counts as
+ * ({ action, effects } per card; default: deferred, market heat +2);
+ * `opts.choice`: the log label.
+ */
+function swipeDecision(id, prompt, actions, items, summarize, opts = {}) {
+  const untouchedAs = opts.untouched ?? { action: 'defer', effects: { heat: 2 } };
   const totals = (output) => {
     const counts = Object.fromEntries(actions.map((a) => [a.id, 0]));
     const parts = [];
@@ -508,16 +514,102 @@ function swipeDecision(id, prompt, actions, items, summarize) {
     },
     resolve(output) {
       const t = totals(output);
-      // Items left untouched when the fuse burns are treated as deferred.
+      // Items left untouched when the fuse burns count as the beat says (deferred by default).
       const untouched = items.length - (output?.processed_items?.length ?? 0);
       if (untouched > 0) {
-        t.counts.defer = (t.counts.defer ?? 0) + untouched;
-        t.effects = sumEffects(t.effects, { heat: untouched * 2 });
+        t.counts[untouchedAs.action] = (t.counts[untouchedAs.action] ?? 0) + untouched;
+        const per = Object.fromEntries(Object.entries(untouchedAs.effects ?? {}).map(([k, v]) => [k, v * untouched]));
+        t.effects = sumEffects(t.effects, per);
       }
-      return { choice: 'Triase antrean', effects: t.effects, moods: t.moods, ...summarize(t.counts) };
+      return { choice: opts.choice ?? 'Triase antrean', effects: t.effects, moods: t.moods, ...summarize(t.counts) };
     },
   };
 }
+
+/** Split a fixed total across bars (adjustable_bar, linked). fx(values) → { effects, moods }. */
+function splitDecision({ id, prompt, total, unit, bars, fx, choice, next, summarize }) {
+  return {
+    module: { module_instance_id: id, module_type: 'adjustable_bar', payload: { prompt, mode: 'linked', total, unit, bars } },
+    forecast(output) {
+      const f = fx(output?.values ?? {});
+      return { vitals: rangesFromEffects(f.effects, 0.25), moods: f.moods };
+    },
+    resolve(output) {
+      const v = output?.values ?? {};
+      const f = fx(v);
+      const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0]?.[0];
+      return { choice, effects: f.effects, moods: f.moods, next, ...summarize(v, bars.find((b) => b.id === top)?.label?.toLowerCase() ?? 'semua pos') };
+    },
+  };
+}
+
+/**
+ * Place people in zones (drag_and_drop). Each person brings a score per zone;
+ * `score({ zone: total }, restCount)` → { effects, moods, ... } for the result.
+ */
+function teamDecision({ id, prompt, crew, zones, score, choice, next, summarize }) {
+  const totals = (assignments) => {
+    const sum = Object.fromEntries(zones.map((z) => [z.id, 0]));
+    let placed = 0;
+    for (const a of assignments ?? []) {
+      const c = crew.find((x) => x.id === a.item_id);
+      if (!c || !(a.zone_id in sum)) continue;
+      sum[a.zone_id] += c.skill?.[a.zone_id] ?? 0;
+      placed++;
+    }
+    return { sum, placed, ...score(sum, (assignments ?? []).filter((a) => a.zone_id === 'rest').length) };
+  };
+  return {
+    module: {
+      module_instance_id: id,
+      module_type: 'drag_and_drop',
+      payload: {
+        prompt,
+        items: crew.map(({ id: cid, label, role, initials }) => ({ id: cid, label, role, initials, quantity: 1 })),
+        zones,
+        default_assignments: [],
+      },
+    },
+    forecast(output) {
+      const t = totals(output?.assignments);
+      return { vitals: rangesFromEffects(t.effects, 0.25), moods: t.moods };
+    },
+    resolve(output) {
+      const t = totals(output?.assignments);
+      return { choice, effects: t.effects, moods: t.moods, next, ...summarize(t) };
+    },
+  };
+}
+
+/** Answer in your own words (text_input). clarity(text) → 0..1; fx(c) → { effects, moods }. */
+function speechDecision({ id, prompt, placeholder, chips, signals, clarity, fx, choice, next, summarize }) {
+  // signals: [{ label, cues?, detect? }]: the writer sees each light up as their answer covers it
+  return {
+    module: {
+      module_instance_id: id,
+      module_type: 'text_input',
+      payload: { prompt, placeholder, min_length: 40, max_length: 600, stance_chips: chips, signals: signals.map((x) => x.label), interpretation_target: signals },
+    },
+    forecast(output) {
+      const f = fx(clarity(output?.response));
+      return { vitals: rangesFromEffects(f.effects, 0.2), moods: f.moods };
+    },
+    resolve(output) {
+      const c = clarity(output?.response);
+      const f = fx(c);
+      return { choice, effects: f.effects, moods: f.moods, next, ...summarize(c) };
+    },
+  };
+}
+
+/** A rough read of how clear an answer is: length, numbers, and the kinds of words that make it concrete. */
+const clarityOf = (text = '', parts) => {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  let c = Math.min(1, words / 55) * parts.len;
+  if (parts.numbers && /\d/.test(text)) c += parts.numbers;
+  for (const [rx, w] of parts.words ?? []) if (rx.test(text)) c += w;
+  return clamp(c);
+};
 
 function allocationDecision() {
   const total = 1200;
@@ -1009,36 +1101,859 @@ function spatialDecision() {
   };
 }
 
-export const SCENARIOS = [runway, grid];
+/* ======================================================================
+   SCENARIO 3 — PELABUHAN MOGOK (crisis)
+   ====================================================================== */
 
-/** Dossiers visible in the lobby. Locked ones are progression hooks. */
-export const DOSSIERS = [
-  { id: 'runway', playable: true },
-  { id: 'grid', playable: true },
-  {
-    id: 'port',
-    playable: false,
-    codename: 'TANJUNG',
-    title: 'Pelabuhan Mogok',
-    domainLabel: 'Krisis',
-    tagline: '3.000 kontainer tertahan. Serikat pekerja menunggu jawabanmu.',
-    tension: ['Kapal bergerak', 'Pekerja didengar'],
-    heat: 4,
-    minutes: 8,
-    lock: 'Selesaikan 2 arena',
+const port = {
+  id: 'port',
+  domain: 'crisis',
+  domainLabel: 'Krisis',
+  codename: 'TANJUNG',
+  title: 'Pelabuhan Mogok',
+  tagline: '3.000 kontainer tertahan. Serikat pekerja menunggu jawabanmu.',
+  tension: ['Kapal bergerak', 'Pekerja didengar'],
+  heat: 4,
+  minutes: 8,
+  role: 'Kepala operasi · Terminal Peti Kemas Tanjung Sari',
+  skills: ['Negosiasi di bawah tekanan', 'Menimbang kepentingan yang bertabrakan', 'Membaca orang, bukan hanya angka', 'Komunikasi krisis'],
+  brief: [
+    'Kamu memimpin operasi Terminal Peti Kemas Tanjung Sari.',
+    'Tiga hari lalu, 1.400 pekerja bongkar muat berhenti. Derek diam, 3.000 kontainer tertahan, dan kapal terus berdatangan.',
+    'Serikat menuntut upah dan keselamatan kerja. Pemilik kargo menuntut kapalnya bergerak. Keduanya punya alasan.',
+  ],
+  clock: { unit: 'Hari', start: 3, step: 1 },
+  tick: { queue: 2, cash: -0.6 },
+  vitals: [
+    { id: 'flow', label: 'Arus barang', unit: '%', value: 18, min: 0, max: 100, decimals: 0, danger: { below: 12 } },
+    { id: 'queue', label: 'Antrean kapal', unit: 'kapal', value: 14, min: 0, max: 40, decimals: 0, danger: { above: 28 }, invert: true },
+    { id: 'workers', label: 'Kepercayaan pekerja', unit: 'idx', value: 31, min: 0, max: 100, decimals: 0, danger: { below: 20 } },
+    { id: 'cash', label: 'Kas terminal', unit: 'M', value: 16, min: 0, max: 40, decimals: 1, danger: { below: 5 } },
+  ],
+  stakeholders: [
+    { id: 'union', name: 'Serikat pekerja', role: '1.400 anggota', initials: 'SP', mood: -0.3 },
+    { id: 'lines', name: 'Perusahaan pelayaran', role: 'Kapal menunggu', initials: 'PL', mood: -0.2 },
+    { id: 'shippers', name: 'Pemilik kargo', role: 'Barang tertahan', initials: 'PK', mood: -0.1 },
+    { id: 'ministry', name: 'Kementerian', role: 'Ingin pelabuhan jalan', initials: 'KM', mood: 0 },
+  ],
+  threads: [
+    { id: 'p_strike', title: 'Mogok hari ke-3', pressure: 'HIGH', origin: 'initial' },
+    { id: 'p_reefer', title: 'Kontainer pendingin: daya tinggal 48 jam', pressure: 'HIGH', origin: 'initial' },
+    { id: 'p_media', title: 'Media meliput dari gerbang', pressure: 'MEDIUM', origin: 'initial' },
+  ],
+  advisor: {
+    name: 'Bu Sekar',
+    role: 'Mediator senior · 25 tahun di meja runding',
+    idle: [
+      'Orang yang mogok jarang marah soal uang saja. Biasanya soal tidak didengar.',
+      'Setiap jam kamu diam, rumor di gerbang menulis versinya sendiri.',
+      'Tanya dirimu: apa yang bisa kamu janjikan, dan benar-benar kamu tepati?',
+    ],
+    bad: ['Kepercayaan dibangun pakai sendok, dihabiskan pakai sekop.', 'Tidak apa. Meja runding cepat lupa kalau langkah berikutnya jujur.'],
+    good: ['Itu yang mereka tunggu: diperlakukan sebagai orang, bukan sebagai biaya.', 'Bagus. Sekarang kamu punya yang lebih berharga dari waktu: kredibilitas.'],
   },
-  {
-    id: 'cash',
-    playable: false,
-    codename: 'BOCOR',
-    title: 'Kas Bocor',
-    domainLabel: 'Keuangan',
-    tagline: 'Rp 4 M hilang dari laporan kuartal. Audit dimulai Senin.',
-    tension: ['Transparansi', 'Stabilitas'],
-    heat: 5,
-    minutes: 12,
-    lock: 'Capai Level 4',
+  chatter: [
+    { text: 'Grup WA serikat: “jangan percaya janji lisan”', tone: 'bad', drift: { workers: -1 } },
+    { text: 'Syahbandar: dua kapal lagi masuk antrean malam ini', tone: 'bad', drift: { queue: 1 } },
+    { text: 'TV lokal siaran langsung dari gerbang utama', tone: 'info' },
+    { text: 'Asosiasi eksportir minta audiensi dengan kementerian', tone: 'bad' },
+    { text: 'Warung di depan gerbang memberi kopi gratis untuk pekerja', tone: 'neutral' },
+    { text: 'Operator derek senior: “kami cuma ingin pulang dengan selamat”', tone: 'info', drift: { workers: 1 } },
+    { text: 'Pelabuhan tetangga menawarkan diskon sandar 30%', tone: 'bad', drift: { queue: -1, cash: -0.2 } },
+  ],
+  start: 'p1',
+  beats: {
+    p1: {
+      clock: 'Hari 3 · 06.10',
+      direction: 'REVEAL',
+      headline: 'Hari ke-3.',
+      subline: 'Derek diam sejak Senin. Empat belas kapal menunggu di luar alur.',
+      title: 'Apa langkah pertamamu?',
+      dispatch:
+        'Ratusan pekerja berkumpul di gerbang utama sejak subuh. Perwakilan serikat menolak bicara lewat telepon: mereka ingin bertemu langsung. Di sisi lain, tiga perusahaan pelayaran mengancam memindahkan rute ke pelabuhan tetangga mulai pekan depan.',
+      countdown: 45,
+      instruments: [
+        {
+          module_instance_id: 'p1_queue',
+          module_type: 'data',
+          payload: {
+            title: 'Kapal menunggu',
+            visualization_type: 'line_chart',
+            unit: 'kapal',
+            chart: { x_key: 'label', y_key: 'value', data: [5, 8, 11, 14].map((value, i) => ({ label: `Hari ${i}`, value })) },
+          },
+        },
+        {
+          module_instance_id: 'p1_loss',
+          module_type: 'data',
+          payload: { title: 'Kerugian per hari', visualization_type: 'metric', value: 'Rp 2,1 M', delta: 'naik tiap hari', tone: 'bad' },
+        },
+      ],
+      decision: selection('p1_move', 'Mainkan satu kartu.', [
+        {
+          id: 'talk',
+          kicker: 'A · Dengar',
+          label: 'Datang ke gerbang sendiri',
+          description: 'Temui perwakilan serikat di tenda mereka. Tanpa pengacara, tanpa kamera.',
+          hint: 'Tidak ada kapal yang bergerak hari ini. Tapi untuk pertama kalinya, mereka mau duduk.',
+          tags: ['hari ini', 'tanpa janji'],
+          effects: { workers: 14, flow: 2, queue: 1, cash: -0.4 },
+          moods: { union: 0.35, lines: -0.1, ministry: 0.1 },
+          next: 'p2',
+          open: [{ id: 'p_talks', title: 'Perundingan dibuka', pressure: 'MEDIUM', origin: 'user_decision' }],
+          feed: [{ text: 'Perwakilan serikat: “akhirnya ada yang datang”', tone: 'good' }],
+          outcome: {
+            headline: 'Tenda di gerbang menjadi meja runding.',
+            why: 'Datang tanpa pengawalan mengirim pesan yang tidak bisa dikirim lewat surat: kamu menganggap mereka serius.',
+            chain: ['Datang langsung', 'Serikat mau bicara', 'Tuntutan jadi jelas', 'Kapal masih menunggu'],
+          },
+        },
+        {
+          id: 'replace',
+          kicker: 'B · Paksa',
+          label: 'Datangkan operator pengganti',
+          description: 'Kontrak 200 operator derek dari luar daerah. Terminal jalan lagi besok pagi.',
+          hint: 'Kapal bergerak cepat. Gerbang bisa berubah jadi garis bentrok.',
+          tags: ['+200 operator', 'Rp 1,8 M'],
+          effects: { flow: 22, queue: -5, workers: -24, cash: -1.8 },
+          moods: { union: -0.5, lines: 0.3, shippers: 0.2, ministry: -0.15 },
+          next: 'p2',
+          open: [{ id: 'p_clash', title: 'Ketegangan di gerbang', pressure: 'CRITICAL', origin: 'user_decision' }],
+          feed: [{ text: 'Bus operator pengganti dihadang di jalan masuk', tone: 'bad' }],
+          outcome: {
+            headline: 'Derek bergerak. Gerbang memanas.',
+            why: 'Mengganti pekerja yang mogok membuka arus barang, dan mengubah sengketa upah menjadi soal harga diri.',
+            chain: ['Operator pengganti', 'Derek jalan', 'Serikat merasa dikhianati', 'Gerbang memanas'],
+          },
+        },
+        {
+          id: 'corridor',
+          kicker: 'C · Jalur darurat',
+          label: 'Minta jalur kemanusiaan',
+          description: 'Usulkan ke serikat: hanya kontainer pendingin dan obat yang dibongkar, sisanya tetap mogok.',
+          hint: 'Kargo paling rapuh selamat. Kapal lain tetap antre.',
+          tags: ['kargo darurat', 'butuh persetujuan'],
+          effects: { flow: 8, workers: 6, cash: -0.3 },
+          moods: { union: 0.15, shippers: 0.2, lines: -0.05 },
+          next: 'p2',
+          close: ['p_reefer'],
+          feed: [{ text: 'Serikat setuju membongkar kargo obat dan pendingin', tone: 'good' }],
+          outcome: {
+            headline: 'Kontainer pendingin bergerak. Sisanya menunggu.',
+            why: 'Serikat setuju karena permintaannya masuk akal: tidak ada yang mau disalahkan atas obat yang rusak.',
+            chain: ['Jalur darurat', 'Serikat setuju', 'Kargo rapuh selamat', 'Antrean tetap panjang'],
+          },
+        },
+        {
+          id: 'wait',
+          kicker: 'D · Tahan',
+          label: 'Tunggu pemerintah turun tangan',
+          description: 'Biarkan kementerian yang memanggil serikat. Kamu menjaga jarak.',
+          hint: 'Tidak ada risiko hari ini. Hanya kapal yang terus berdatangan.',
+          tags: ['tanpa biaya', 'pasif'],
+          effects: { queue: 4, flow: -4, workers: -6, cash: -0.8 },
+          moods: { union: -0.15, lines: -0.25, ministry: -0.1 },
+          next: 'p2',
+          open: [{ id: 'p_reroute', title: 'Pelayaran mengancam pindah rute', pressure: 'HIGH', origin: 'decision_consequence' }],
+          outcome: {
+            headline: 'Diam terbaca sebagai tidak peduli.',
+            why: 'Menunggu pihak lain menyelesaikan masalahmu memberi waktu bagi semua pihak untuk mengeras.',
+            chain: ['Menunggu', 'Kapal bertambah', 'Serikat mengeras', 'Pelayaran bersiap pindah'],
+          },
+        },
+      ]),
+    },
+
+    p2: {
+      clock: 'Hari 3 · 14.00',
+      direction: 'COMPLICATE',
+      headline: 'Satu dermaga.',
+      subline: 'Supervisor bisa menjalankan satu dermaga. Semua orang ingin giliran pertama.',
+      title: 'Siapa yang dapat dermaga hari ini?',
+      dispatch:
+        'Supervisor dan sebagian kecil operator yang tidak ikut mogok bisa menjalankan satu dermaga. Lima permintaan masuk dalam satu jam. Setiap kapal yang kamu bongkar membuat kapal lain menunggu lebih lama.',
+      countdown: 45,
+      decision: swipeDecision(
+        'p2_berth',
+        'Geser kanan untuk bongkar, kiri untuk tahan, atas untuk alihkan ke pelabuhan lain.',
+        [
+          { id: 'unload', label: 'Bongkar', dir: 'right', tone: 'good' },
+          { id: 'hold', label: 'Tahan', dir: 'left', tone: 'caution' },
+          { id: 'divert', label: 'Alihkan', dir: 'up', tone: 'info' },
+        ],
+        [
+          {
+            id: 'reefer',
+            label: 'MV Samudra Beku',
+            meta: 'Udang beku · 120 kontainer',
+            description: 'Genset kontainer tinggal 30 jam. Setelah itu, seluruh muatan busuk.',
+            fx: {
+              unload: { effects: { flow: 4, queue: -1, cash: 0.3 }, moods: { shippers: 0.2 } },
+              hold: { effects: { cash: -0.6 }, moods: { shippers: -0.3 } },
+              divert: { effects: { queue: -1, flow: -1 }, moods: { lines: -0.1, shippers: 0.05 } },
+            },
+          },
+          {
+            id: 'medicine',
+            label: 'Kontainer obat rumah sakit',
+            meta: 'Vaksin & insulin · 6 kontainer',
+            description: 'Distributor farmasi menelepon setiap jam. Rumah sakit mulai menghitung stok.',
+            fx: {
+              unload: { effects: { flow: 1, workers: 3 }, moods: { ministry: 0.2, union: 0.1 } },
+              hold: { effects: { workers: -2 }, moods: { ministry: -0.3 } },
+              divert: { moods: { ministry: -0.1 } },
+            },
+          },
+          {
+            id: 'coffee',
+            label: 'Eksportir kopi Gayo',
+            meta: 'Kontrak ekspor · tenggat 5 hari',
+            description: 'Kalau kapal ini telat, pembeli di Rotterdam membatalkan kontrak senilai Rp 14 M.',
+            fx: {
+              unload: { effects: { flow: 3, cash: 0.4 }, moods: { shippers: 0.25 } },
+              hold: { moods: { shippers: -0.25 } },
+              divert: { effects: { queue: -1 }, moods: { shippers: 0.05 } },
+            },
+          },
+          {
+            id: 'liner',
+            label: 'MV Nusa Raya',
+            meta: 'Pelayaran besar · 900 kontainer',
+            description: 'Kapal terbesar di antrean. Pemiliknya mengancam memindahkan semua rutenya jika tidak dibongkar minggu ini.',
+            fx: {
+              unload: { effects: { flow: 6, queue: -2, workers: -3 }, moods: { lines: 0.3, union: -0.1 } },
+              hold: { effects: { queue: 1 }, moods: { lines: -0.3 } },
+              divert: { effects: { queue: -2, cash: -0.5 }, moods: { lines: -0.15 } },
+            },
+          },
+          {
+            id: 'cars',
+            label: 'Kapal mobil impor',
+            meta: 'Showroom menunggu · 400 unit',
+            description: 'Muatannya bisa menunggu. Dealernya tidak sabar: unitnya sudah terjual ke pembeli.',
+            fx: {
+              unload: { effects: { flow: 2, workers: -2 } },
+              hold: { moods: { shippers: -0.05 } },
+              divert: { effects: { queue: -1 }, moods: { shippers: -0.05 } },
+            },
+          },
+        ],
+        (counts) => ({
+          next: 'p3',
+          close: (counts.unload ?? 0) >= 2 ? ['p_reefer'] : [],
+          headline:
+            (counts.unload ?? 0) >= 4
+              ? 'Dermaga bekerja melewati batas. Begitu juga orang-orangnya.'
+              : (counts.divert ?? 0) >= 3
+                ? 'Kapal pergi ke pelabuhan tetangga. Sebagian mungkin tidak kembali.'
+                : 'Yang paling rapuh lebih dulu. Yang lain menunggu.',
+          why: `${counts.unload ?? 0} dibongkar, ${counts.hold ?? 0} ditahan, ${counts.divert ?? 0} dialihkan.`,
+          chain:
+            (counts.divert ?? 0) >= 3
+              ? ['Kapal dialihkan', 'Antrean berkurang', 'Pelayaran mencoba pelabuhan lain', 'Rute bisa pindah']
+              : ['Satu dermaga', 'Prioritas ditentukan', 'Kargo rapuh selamat', 'Antrean tetap ada'],
+        }),
+        { choice: 'Giliran dermaga', untouched: { action: 'hold', effects: { queue: 1 } } }
+      ),
+    },
+
+    p3: {
+      clock: 'Hari 4 · 09.00',
+      direction: 'STABILIZE',
+      headline: 'Meja runding.',
+      subline: 'Serikat menyodorkan empat tuntutan. Direksi memberimu Rp 6 M untuk tawaran pertama.',
+      title: 'Bagi Rp 6 M untuk tawaran pertamamu.',
+      dispatch:
+        'Serikat akan membaca prioritasmu dari angkanya, bukan dari kata-katamu. Geser pembatas pada bilah: dunia menunjukkan perkiraannya sebelum kamu menyodorkan tawaran.',
+      decision: splitDecision({
+        id: 'p3_offer',
+        prompt: 'Tarik pembatas untuk membagi paket.',
+        total: 6000,
+        unit: 'jt',
+        bars: [
+          { id: 'wage', label: 'Kenaikan upah', hint: 'Kepercayaan pekerja ↑ · kas ↓', min: 0, max: 6000, step: 250, default: 2000 },
+          { id: 'safety', label: 'Keselamatan kerja', hint: 'Kepercayaan ↑↑ · arus barang ↑', min: 0, max: 6000, step: 250, default: 1500 },
+          { id: 'status', label: 'Status karyawan tetap', hint: 'Serikat ↑ · kas ↓', min: 0, max: 6000, step: 250, default: 1000 },
+          { id: 'reserve', label: 'Cadangan kas', hint: 'Kas ↑', min: 0, max: 6000, step: 250, default: 1500 },
+        ],
+        fx: (v) => {
+          const w = v.wage ?? 0;
+          const s = v.safety ?? 0;
+          const t = v.status ?? 0;
+          const r = v.reserve ?? 0;
+          return {
+            effects: {
+              workers: ((w - 1500) / 1500) * 5 + ((s - 1000) / 1000) * 6 + ((t - 1000) / 1000) * 3 + 4,
+              flow: ((w + s - 2500) / 2500) * 5 + 6,
+              queue: -((w + s - 2500) / 2500) * 2 - 2,
+              cash: ((r - 1500) / 1500) * 1.5 - 1.2,
+            },
+            moods: {
+              union: ((w + s + t - 4000) / 4000) * 0.4 + 0.1,
+              ministry: ((s - 1000) / 1000) * 0.1,
+              lines: ((w + s - 2500) / 2500) * 0.1,
+            },
+          };
+        },
+        choice: 'Tawaran pertama',
+        next: 'p4',
+        summarize: (v, label) => ({
+          close: ['p_talks'],
+          headline: `Tawaran disodorkan. Bobot terbesar: ${label}.`,
+          why: 'Serikat tidak hanya membaca jumlahnya, tapi urutannya: apa yang kamu dahulukan menunjukkan apa yang kamu dengar.',
+          chain: ['Paket dibagi', `Fokus: ${label}`, 'Serikat menimbang', 'Jawaban besok pagi'],
+        }),
+      }),
+    },
+
+    p4: {
+      clock: 'Hari 4 · 23.40',
+      direction: 'REVEAL',
+      headline: 'Malam, 23.40.',
+      subline: 'Provokasi di gerbang. Genset kontainer pendingin mulai gagal.',
+      title: 'Kamu punya enam orang. Tempatkan mereka.',
+      dispatch:
+        'Kabar bohong beredar bahwa perundingan batal. Massa mulai mendorong pagar gerbang utama. Di dermaga 3, dua genset kontainer pendingin mati dan harus disambung ulang malam ini. Semua orang sudah terjaga sejak subuh.',
+      countdown: 60,
+      decision: teamDecision({
+        id: 'p4_night',
+        prompt: 'Seret orang ke tempat yang paling butuh mereka, atau ketuk orang lalu ketuk zona.',
+        crew: [
+          { id: 'wayan', label: 'Pak Wayan', role: 'Operator derek senior', initials: 'WY', skill: { gate: 2, dock: 3 } },
+          { id: 'ratih', label: 'Ratih', role: 'Keselamatan kerja', initials: 'RT', skill: { gate: 1, dock: 2 } },
+          { id: 'dedi', label: 'Dedi', role: 'Keamanan', initials: 'DD', skill: { gate: 1, dock: 1 } },
+          { id: 'fikri', label: 'Fikri', role: 'Humas', initials: 'FK', skill: { gate: 2, dock: 0 } },
+          { id: 'lastri', label: 'Bu Lastri', role: 'HR · dipercaya serikat', initials: 'LS', skill: { gate: 3, dock: 0 } },
+          { id: 'you', label: 'Kamu', role: 'Kepala operasi', initials: 'KM', skill: { gate: 3, dock: 1 } },
+        ],
+        zones: [
+          { id: 'gate', label: 'Tenangkan gerbang', hint: 'Butuh wajah yang dipercaya', capacity: 4, tone: 'bad' },
+          { id: 'dock', label: 'Selamatkan dermaga 3', hint: 'Butuh tangan teknis', capacity: 3, tone: 'info' },
+          { id: 'rest', label: 'Istirahat', hint: 'Perundingan lagi jam sembilan', capacity: 6, tone: 'good' },
+        ],
+        score: (sum, rest) => {
+          const effects = {};
+          const moods = {};
+          if (sum.gate >= 5) Object.assign(effects, { workers: 8 }), (moods.union = 0.2);
+          else if (sum.gate >= 3) Object.assign(effects, { workers: 1 });
+          else Object.assign(effects, { workers: -14, queue: 2 }), (moods.union = -0.3), (moods.ministry = -0.2);
+          if (sum.dock >= 4) Object.assign(effects, { flow: 5, cash: 0.8 }), (moods.shippers = 0.2);
+          else Object.assign(effects, { cash: -1.5 }), (moods.shippers = -0.25);
+          if (rest >= 1) effects.workers = (effects.workers ?? 0) + 1;
+          return { effects, moods };
+        },
+        choice: 'Penempatan malam',
+        next: 'p5',
+        summarize: ({ sum, rest }) => {
+          const gateOk = sum.gate >= 5;
+          const dockOk = sum.dock >= 4;
+          return {
+            close: gateOk ? ['p_clash'] : [],
+            open: gateOk ? [] : [{ id: 'p_scuffle', title: 'Dorong-dorongan di gerbang', pressure: 'CRITICAL', origin: 'decision_consequence' }],
+            headline: gateOk && dockOk ? 'Gerbang tenang, genset menyala. Malam yang panjang berakhir baik.' : gateOk ? 'Gerbang tenang. Dua kontainer pendingin tidak tertolong.' : dockOk ? 'Kargo selamat. Gerbang pecah jadi dorong-dorongan.' : 'Malam ini semuanya terlambat sedikit.',
+            why: `Kepercayaan di gerbang ${sum.gate}/5, tenaga teknis di dermaga ${sum.dock}/4, ${rest} orang beristirahat.`,
+            chain: gateOk ? ['Wajah yang dikenal datang', 'Rumor diluruskan', 'Massa mundur', 'Perundingan tetap jalan'] : ['Gerbang kekurangan orang', 'Rumor menyebar', 'Pagar didorong', 'Polisi datang'],
+          };
+        },
+      }),
+    },
+
+    p5: {
+      clock: 'Hari 5 · 10.00',
+      direction: 'RESOLVE',
+      headline: 'Konferensi pers.',
+      subline: 'Serikat, kamera, dan kementerian mendengar jawaban yang sama.',
+      title: '“Kapan pelabuhan ini kembali normal?”',
+      dispatch:
+        'Ruang rapat terminal penuh. Wartawan di depan, perwakilan serikat di sisi kiri, staf kementerian di belakang. Apa pun yang kamu katakan akan dikutip, dan diingat oleh 1.400 orang di luar sana.',
+      decision: speechDecision({
+        id: 'p5_press',
+        prompt: 'Jawab dengan kalimatmu sendiri.',
+        placeholder: 'Mulai dari yang paling penting…',
+        chips: ['Kami mendengar ', 'Mulai besok, ', 'Yang tidak bisa kami janjikan: ', 'Keselamatan pekerja ', 'Dalam 7 hari, '],
+        signals: [
+          { label: 'Pengakuan', cues: ['dengar', 'mendengar', 'pekerja', 'keselamatan', 'keluarga', 'maaf', 'hormat'] },
+          { label: 'Janji yang bisa ditepati', cues: ['janji', 'berjanji', 'komitmen', 'akan', 'mulai'] },
+          { label: 'Garis waktu', detect: 'time' },
+        ],
+        clarity: (text) =>
+          clarityOf(text, {
+            len: 0.35,
+            numbers: 0.15,
+            words: [
+              [/dengar|pekerja|keselamatan|keluarga|maaf|hormat/i, 0.2],
+              [/janji|komitmen|akan|mulai/i, 0.15],
+              [/hari|minggu|jam|besok|senin|selasa|rabu|kamis|jumat/i, 0.15],
+            ],
+          }),
+        fx: (c) => ({
+          effects: { workers: (c - 0.4) * 20, flow: 4 + c * 10, queue: -3 - c * 4 },
+          moods: { union: (c - 0.45) * 0.9, ministry: (c - 0.45) * 0.5, lines: (c - 0.4) * 0.4 },
+        }),
+        choice: 'Jawaban di depan kamera',
+        next: null,
+        summarize: (c) => ({
+          close: ['p_strike', 'p_media'],
+          headline: c > 0.7 ? 'Serikat menerima. Derek bergerak lagi besok pagi.' : c > 0.4 ? 'Serikat menunggu bukti. Sebagian derek bergerak.' : 'Ruangan riuh. Gerbang tetap tertutup.',
+          why: c > 0.7 ? 'Pengakuan, janji yang bisa ditepati, dan tanggal: tiga hal yang membuat orang mau kembali bekerja.' : 'Jawaban tanpa pengakuan atau tanggal terdengar seperti menunda, bukan menyelesaikan.',
+          chain: ['Jawabanmu', c > 0.55 ? 'Didengar sebagai jujur' : 'Didengar sebagai mengulur', c > 0.55 ? 'Serikat melunak' : 'Serikat menunggu', 'Hari ke-5'],
+        }),
+      }),
+    },
   },
-];
+  ending(v) {
+    if (v.cash <= 0) return { type: 'FAILURE_COLLAPSE', title: 'Terminal lumpuh.', reason: 'Kas habis sebelum derek bergerak. Pelayaran memindahkan rutenya ke pelabuhan tetangga.' };
+    if (v.queue >= 40) return { type: 'FAILURE_COLLAPSE', title: 'Alur pelayaran tersumbat.', reason: 'Antrean kapal melewati batas aman. Syahbandar menutup alur masuk.' };
+    if (v.flow >= 50 && v.workers >= 50) return { type: 'SUCCESS_RESOLUTION', title: 'Kapal bergerak, pekerja didengar.', reason: 'Arus barang pulih dan serikat kembali bekerja dengan kesepakatan yang mereka percaya.' };
+    return { type: 'TRADEOFF_RESOLUTION', title: 'Derek bergerak, luka tertinggal.', reason: 'Pelabuhan jalan lagi, tapi kepercayaan di gerbang masih harus dibangun ulang.' };
+  },
+  failure: (v) => v.cash <= 0 || v.queue >= 40,
+};
+
+/* ======================================================================
+   SCENARIO 4 — KAS BOCOR (finance)
+   ====================================================================== */
+
+const cash = {
+  id: 'cash',
+  domain: 'finance',
+  domainLabel: 'Keuangan',
+  codename: 'BOCOR',
+  title: 'Kas Bocor',
+  tagline: 'Rp 4 M hilang dari laporan kuartal. Audit dimulai Senin.',
+  tension: ['Transparansi', 'Stabilitas'],
+  heat: 5,
+  minutes: 9,
+  role: 'CFO interim · Pasar Raya Group (60 toko)',
+  skills: ['Menelusuri bukti dengan tenang', 'Transparansi di bawah tekanan', 'Menjaga operasional tetap jalan', 'Akuntabilitas'],
+  brief: [
+    'Kamu baru tiga minggu menjadi CFO interim Pasar Raya Group.',
+    'Kemarin malam kamu menemukannya: Rp 4 M keluar dari rekening bank, tapi tidak pernah tercatat di buku besar.',
+    'Audit eksternal dimulai Senin. Bank meninjau kovenan pinjaman bulan ini. Dan seseorang di gedung ini mungkin tahu lebih banyak darimu.',
+  ],
+  clock: { unit: 'Hari', start: 1, step: 1 },
+  tick: { trust: -1, legal: 2 },
+  vitals: [
+    { id: 'trace', label: 'Jejak dana', unit: '%', value: 8, min: 0, max: 100, decimals: 0 },
+    { id: 'legal', label: 'Risiko hukum', unit: 'idx', value: 34, min: 0, max: 100, decimals: 0, danger: { above: 75 }, invert: true },
+    { id: 'trust', label: 'Kepercayaan', unit: 'idx', value: 56, min: 0, max: 100, decimals: 0, danger: { below: 30 } },
+    { id: 'morale', label: 'Moral tim', unit: 'idx', value: 52, min: 0, max: 100, decimals: 0, danger: { below: 28 } },
+    { id: 'cash', label: 'Kas', unit: 'M', value: 38, min: 0, max: 80, decimals: 1, danger: { below: 12 } },
+  ],
+  stakeholders: [
+    { id: 'board', name: 'Dewan komisaris', role: 'Ingin kepastian', initials: 'DK', mood: 0 },
+    { id: 'auditor', name: 'Auditor eksternal', role: 'Mulai Senin', initials: 'AU', mood: 0 },
+    { id: 'team', name: 'Tim finance', role: '14 orang', initials: 'TF', mood: 0.1 },
+    { id: 'bank', name: 'Bank kreditur', role: 'Pinjaman Rp 120 M', initials: 'BK', mood: 0.1 },
+  ],
+  threads: [
+    { id: 'c_gap', title: 'Rp 4 M tidak tercatat di laporan Q3', pressure: 'HIGH', origin: 'initial' },
+    { id: 'c_audit', title: 'Audit eksternal mulai Senin', pressure: 'MEDIUM', origin: 'initial' },
+    { id: 'c_covenant', title: 'Kovenan bank ditinjau bulan ini', pressure: 'MEDIUM', origin: 'initial' },
+  ],
+  advisor: {
+    name: 'Pak Johan',
+    role: 'Eks-auditor forensik · 22 tahun',
+    idle: [
+      'Uang tidak pernah benar-benar hilang. Ia pindah. Tugasmu menemukan ke mana.',
+      'Yang paling berbahaya di audit bukan selisihnya, tapi kesan bahwa kamu menyembunyikannya.',
+      'Ikuti tanda tangannya, bukan ceritanya.',
+    ],
+    bad: ['Itu akan muncul di catatan auditor. Siapkan penjelasannya dari sekarang.', 'Mundur selangkah. Orang yang panik menimpa jejaknya sendiri.'],
+    good: ['Rapi. Jejak yang bersih lebih meyakinkan daripada seribu kata.', 'Itu langkah orang yang tidak punya apa-apa untuk disembunyikan.'],
+  },
+  chatter: [
+    { text: 'Slack #finance: “siapa yang pegang akses approval vendor?”', tone: 'info' },
+    { text: 'Email bank: “mohon laporan kas mingguan, terima kasih”', tone: 'neutral' },
+    { text: 'Grup WA karyawan: rumor PHK di kantor pusat', tone: 'bad', drift: { morale: -1 } },
+    { text: 'Log ERP: tiga login di luar jam kerja minggu lalu', tone: 'bad', drift: { trace: 1 } },
+    { text: 'Toko Bekasi: penjualan akhir pekan naik 6%', tone: 'good', drift: { cash: 0.3 } },
+    { text: 'Pemasok sayur: “pembayaran bisa dipercepat?”', tone: 'neutral' },
+  ],
+  start: 'c1',
+  beats: {
+    c1: {
+      clock: 'Kamis · 21.30',
+      direction: 'REVEAL',
+      headline: 'Rp 4 M.',
+      subline: 'Ada di rekening koran. Tidak ada di buku besar.',
+      title: 'Apa langkah pertamamu?',
+      dispatch:
+        'Kantor sudah sepi. Selisihnya bukan salah ketik: Rp 4,02 M keluar dalam sebelas transfer selama empat bulan, semuanya disetujui dengan akses yang sah. Kamu belum tahu akses siapa.',
+      countdown: 45,
+      instruments: [
+        {
+          module_instance_id: 'c1_out',
+          module_type: 'data',
+          payload: {
+            title: 'Transfer tak tercatat per bulan',
+            visualization_type: 'bar_chart',
+            unit: 'M',
+            chart: {
+              x_key: 'label',
+              y_key: 'value',
+              data: [
+                { label: 'Jun', value: 0.4 },
+                { label: 'Jul', value: 0.9 },
+                { label: 'Agu', value: 1.2 },
+                { label: 'Sep', value: 1.5 },
+              ],
+            },
+          },
+        },
+        {
+          module_instance_id: 'c1_gap',
+          module_type: 'data',
+          payload: { title: 'Selisih', visualization_type: 'metric', value: 'Rp 4,02 M', delta: 'naik tiap bulan', tone: 'bad' },
+        },
+      ],
+      decision: selection('c1_move', 'Mainkan satu kartu.', [
+        {
+          id: 'disclose',
+          kicker: 'A · Terbuka',
+          label: 'Lapor ke komisaris malam ini',
+          description: 'Kirim memo singkat ke ketua komisaris dan komite audit: apa yang kamu temukan, dan apa yang belum kamu tahu.',
+          hint: 'Tidak ada yang bisa menuduhmu menutupi. Tapi berita buruk tanpa jawaban membuat orang cemas.',
+          tags: ['malam ini', 'tanpa jawaban'],
+          effects: { legal: -10, trust: -4, trace: 4, morale: -2 },
+          moods: { board: 0.2, auditor: 0.3, bank: -0.05, team: -0.1 },
+          next: 'c2',
+          feed: [{ text: 'Ketua komisaris membalas: “terima kasih, besok pagi kita bicara”', tone: 'good' }],
+          outcome: {
+            headline: 'Komisaris tahu sebelum siapa pun bertanya.',
+            why: 'Melaporkan lebih dulu memindahkan pertanyaan dari “kenapa disembunyikan” menjadi “bagaimana kita menemukannya”.',
+            chain: ['Memo terkirim', 'Komite audit dibentuk', 'Cemas di lantai atas', 'Kamu terlindung'],
+          },
+        },
+        {
+          id: 'quiet',
+          kicker: 'B · Senyap',
+          label: 'Telusuri diam-diam dulu',
+          description: 'Satu akhir pekan. Kamu dan satu akuntan yang kamu percaya, tanpa memberi tahu siapa pun.',
+          hint: 'Kamu datang ke komisaris dengan jawaban. Kecuali kalau kabarnya bocor lebih dulu.',
+          tags: ['2 hari', 'berisiko'],
+          effects: { trace: 16, legal: 8, morale: 1 },
+          moods: { auditor: -0.15 },
+          next: 'c2',
+          open: [{ id: 'c_secret', title: 'Investigasi tanpa sepengetahuan komisaris', pressure: 'MEDIUM', origin: 'user_decision' }],
+          outcome: {
+            headline: 'Akhir pekan yang sunyi, jejak yang jelas.',
+            why: 'Kamu bergerak cepat tanpa gangguan, dan menanggung sendiri risikonya kalau ada yang bertanya kenapa diam.',
+            chain: ['Investigasi senyap', 'Pola transfer terlihat', 'Belum ada yang tahu', 'Risiko kalau bocor'],
+          },
+        },
+        {
+          id: 'forensic',
+          kicker: 'C · Ahli',
+          label: 'Sewa auditor forensik independen',
+          description: 'Firma forensik mulai besok pagi. Mahal dan lambat di awal, tapi temuannya sulit dibantah.',
+          hint: 'Kredibel di mata semua orang. Tagihannya juga.',
+          tags: ['Rp 850 jt', 'mulai besok'],
+          effects: { trace: 10, legal: -6, cash: -0.85, trust: 4, morale: -3 },
+          moods: { board: 0.15, auditor: 0.25, bank: 0.1, team: -0.15 },
+          next: 'c2',
+          outcome: {
+            headline: 'Orang luar membuka buku. Semua orang menahan napas.',
+            why: 'Penyelidik independen membuat temuan dipercaya, tapi tim yang diperiksa merasa dicurigai.',
+            chain: ['Firma forensik masuk', 'Akses dibekukan', 'Tim merasa diawasi', 'Temuan kredibel'],
+          },
+        },
+        {
+          id: 'freeze',
+          kicker: 'D · Rem',
+          label: 'Bekukan semua pembayaran keluar',
+          description: 'Tidak ada transfer tanpa dua tanda tangan, mulai pagi ini, sampai semuanya jelas.',
+          hint: 'Kebocoran berhenti. Pemasok dan toko-toko ikut tertahan.',
+          tags: ['berlaku segera', '60 toko'],
+          effects: { legal: -4, cash: 1.5, morale: -8, trust: -6 },
+          moods: { team: -0.25, bank: 0.1, board: 0.05 },
+          next: 'c2',
+          open: [{ id: 'c_suppliers', title: 'Pemasok menagih pembayaran tertunda', pressure: 'HIGH', origin: 'user_decision' }],
+          outcome: {
+            headline: 'Keran ditutup. Toko-toko mulai bertanya.',
+            why: 'Membekukan pembayaran menghentikan kebocoran, tapi bisnis yang sehat juga butuh uang yang mengalir.',
+            chain: ['Pembayaran beku', 'Kebocoran berhenti', 'Pemasok menagih', 'Toko gelisah'],
+          },
+        },
+      ]),
+    },
+
+    c2: {
+      clock: 'Jumat · 08.00',
+      direction: 'COMPLICATE',
+      headline: 'Lima transaksi.',
+      subline: 'Semuanya bisa mencurigakan. Atau masuk akal, kalau kamu tahu ceritanya.',
+      title: 'Pilah transaksinya.',
+      dispatch:
+        'Kamu menarik semua transaksi di atas Rp 300 jt dari empat bulan terakhir. Setiap tanda yang kamu pasang akan diperiksa auditor, dan setiap tanda yang salah membuat seseorang di gedung ini dituduh.',
+      countdown: 50,
+      decision: swipeDecision(
+        'c2_ledger',
+        'Geser kanan untuk tandai, kiri untuk anggap wajar, atas untuk telusuri lebih dalam.',
+        [
+          { id: 'flag', label: 'Tandai', dir: 'right', tone: 'caution' },
+          { id: 'clear', label: 'Wajar', dir: 'left', tone: 'good' },
+          { id: 'dig', label: 'Telusuri', dir: 'up', tone: 'info' },
+        ],
+        [
+          {
+            id: 'vendor',
+            label: 'PT Cahaya Abadi Sentosa',
+            meta: 'Vendor baru · 6 invoice',
+            description: 'Semua invoice angka bulat, masing-masing Rp 650 jt. Alamat kantornya sebuah ruko kosong.',
+            fx: {
+              flag: { effects: { trace: 12, legal: -3 }, moods: { auditor: 0.1 } },
+              clear: { effects: { legal: 8, trace: -2 }, moods: { auditor: -0.2 } },
+              dig: { effects: { trace: 16, cash: -0.1, morale: -1 } },
+            },
+          },
+          {
+            id: 'travel',
+            label: 'Reimburse perjalanan direksi',
+            meta: 'Rp 380 jt · tanpa nota',
+            description: 'Disetujui oleh direktur operasional, untuk dirinya sendiri.',
+            fx: {
+              flag: { effects: { trace: 5, legal: -2, morale: -2 }, moods: { board: -0.1 } },
+              clear: { effects: { legal: 4 } },
+              dig: { effects: { trace: 7, morale: -2 } },
+            },
+          },
+          {
+            id: 'interco',
+            label: 'Transfer antar-entitas',
+            meta: 'Rp 1,2 M · ke anak usaha',
+            description: 'Ke anak usaha logistik. Ada perjanjian pinjamannya, tapi belum ditandatangani.',
+            fx: {
+              flag: { effects: { trace: 4, trust: -2 }, moods: { team: -0.05 } },
+              clear: { effects: { trace: 2, legal: 2 } },
+              dig: { effects: { trace: 9, cash: -0.05 } },
+            },
+          },
+          {
+            id: 'ghost',
+            label: 'Gaji “Andi S.”',
+            meta: 'Karyawan yang sudah resign',
+            description: 'Masih menerima gaji empat bulan setelah keluar. Rekening penerimanya baru dibuka bulan Juni.',
+            fx: {
+              flag: { effects: { trace: 10, legal: -3 }, moods: { auditor: 0.1 } },
+              clear: { effects: { legal: 6 }, moods: { auditor: -0.15 } },
+              dig: { effects: { trace: 12, morale: -1 } },
+            },
+          },
+          {
+            id: 'rent',
+            label: 'Sewa gudang Cikupa',
+            meta: 'Rp 540 jt · dibayar dua kali',
+            description: 'Pemilik gudang bilang hanya menerima sekali. Bank bilang dua kali.',
+            fx: {
+              flag: { effects: { trace: 6, legal: -2 } },
+              clear: { effects: { legal: 3, cash: -0.5 } },
+              dig: { effects: { trace: 9, cash: 0.5 } },
+            },
+          },
+        ],
+        (counts) => {
+          const pulled = (counts.flag ?? 0) + (counts.dig ?? 0);
+          return {
+            next: 'c3',
+            headline: pulled >= 4 ? 'Polanya terlihat: satu nama muncul tiga kali.' : (counts.clear ?? 0) >= 3 ? 'Sebagian besar terlihat wajar. Terlalu wajar.' : 'Beberapa benang mulai bisa ditarik.',
+            why: `${counts.flag ?? 0} ditandai, ${counts.dig ?? 0} ditelusuri, ${counts.clear ?? 0} dianggap wajar.`,
+            chain: pulled >= 4 ? ['Transaksi dipilah', 'Pola muncul', 'Satu akses berulang', 'Jejak menguat'] : ['Transaksi dipilah', 'Sebagian dilepas', 'Jejak samar', 'Auditor akan bertanya'],
+          };
+        },
+        { choice: 'Pilah transaksi', untouched: { action: 'clear', effects: { legal: 3 } } }
+      ),
+    },
+
+    c3: {
+      clock: 'Sabtu · 10.15',
+      direction: 'ESCALATE',
+      headline: 'Bocor.',
+      subline: 'Seorang wartawan ekonomi menelepon. Dia tahu angkanya.',
+      title: 'Apa yang kamu katakan?',
+      dispatch:
+        '“Kami mendapat informasi ada selisih Rp 4 M di laporan Pasar Raya Group. Benar?” Grup WhatsApp karyawan sudah ramai. Bank belum menelepon, tapi pasti akan.',
+      countdown: 40,
+      decision: selection('c3_move', 'Mainkan satu kartu.', [
+        {
+          id: 'confirm',
+          kicker: 'A · Akui',
+          label: 'Benarkan, dengan konteks',
+          description: 'Akui ada selisih yang sedang diperiksa auditor independen. Tidak menyebut nama siapa pun.',
+          hint: 'Beritanya terbit dengan versimu di dalamnya.',
+          tags: ['on the record'],
+          effects: { trust: 6, legal: -4, morale: 3 },
+          dynamic: (w) => ((w.v.legal ?? 0) > 55 ? { trust: -4 } : {}),
+          moods: { bank: 0.1, board: 0.1, team: 0.15 },
+          next: 'c4',
+          close: ['c_secret'],
+          outcome: {
+            headline: 'Beritanya terbit, dengan kalimatmu di paragraf kedua.',
+            why: 'Mengakui lebih dulu menggeser cerita dari “skandal yang ditutupi” menjadi “masalah yang sedang ditangani”.',
+            chain: ['Konfirmasi', 'Berita terbit', 'Versimu ikut dikutip', 'Karyawan lega'],
+          },
+        },
+        {
+          id: 'nocomment',
+          kicker: 'B · Tolak',
+          label: 'Tidak berkomentar',
+          description: 'Tidak membenarkan, tidak membantah. Arahkan ke siaran pers resmi minggu depan.',
+          hint: 'Aman secara hukum hari ini. Spekulasi mengisi kekosongan.',
+          tags: ['aman', 'kosong'],
+          effects: { trust: -10, legal: 2, morale: -5 },
+          moods: { bank: -0.2, team: -0.15 },
+          next: 'c4',
+          open: [{ id: 'c_rumor', title: 'Spekulasi di media sosial', pressure: 'HIGH', origin: 'decision_consequence' }],
+          outcome: {
+            headline: 'Kekosongan itu diisi orang lain.',
+            why: 'Tanpa versimu, berita ditulis dari sumber yang tidak kamu kenal, dan bank membacanya lebih dulu.',
+            chain: ['Tanpa komentar', 'Spekulasi', 'Bank membaca berita', 'Karyawan cemas'],
+          },
+        },
+        {
+          id: 'hunt',
+          kicker: 'C · Buru',
+          label: 'Cari dulu siapa pembocornya',
+          description: 'Periksa akses email dan dokumen sebelum bicara ke siapa pun.',
+          hint: 'Kamu mungkin menemukan pembocornya. Tim pasti merasakan perburuannya.',
+          tags: ['internal', 'memecah tim'],
+          effects: { morale: -12, trace: 6, trust: -4, legal: 3 },
+          moods: { team: -0.35 },
+          next: 'c4',
+          outcome: {
+            headline: 'Pembocornya ketemu. Begitu juga ketakutan di lantai tiga.',
+            why: 'Memburu pembocor di tengah krisis memberi pesan bahwa masalahnya adalah orang yang bicara, bukan uang yang hilang.',
+            chain: ['Akses diperiksa', 'Pembocor ketemu', 'Tim saling curiga', 'Berita tetap terbit'],
+          },
+        },
+        {
+          id: 'bank',
+          kicker: 'D · Prioritas',
+          label: 'Telepon bank lebih dulu',
+          description: 'Sebelum wartawan menulis, ceritakan semuanya ke relationship manager bank.',
+          hint: 'Kovenan lebih aman. Beritanya tetap terbit tanpa versimu.',
+          tags: ['bank dulu'],
+          effects: { trust: 2, legal: -2, cash: 0.5 },
+          moods: { bank: 0.35, team: -0.05 },
+          next: 'c4',
+          close: ['c_covenant'],
+          outcome: {
+            headline: 'Bank mendengar dari kamu, bukan dari koran.',
+            why: 'Kreditur yang diberi tahu lebih dulu cenderung memberi waktu; yang terkejut cenderung menarik pinjaman.',
+            chain: ['Telepon bank', 'Bank memberi waktu', 'Berita terbit', 'Kovenan aman'],
+          },
+        },
+      ]),
+    },
+
+    c4: {
+      clock: 'Senin · 07.00',
+      direction: 'STABILIZE',
+      headline: 'Senin, 07.00.',
+      subline: 'Auditor tiba jam sembilan. Gaji 2.300 karyawan harus cair hari ini.',
+      title: 'Kamu punya enam orang. Tempatkan mereka.',
+      dispatch:
+        'Ruang rapat lantai tiga disiapkan untuk auditor. Sistem ERP masih menyimpan log yang bisa menunjukkan siapa menyetujui transfer itu. Dan payroll harus jalan sebelum siang.',
+      countdown: 60,
+      decision: teamDecision({
+        id: 'c4_monday',
+        prompt: 'Seret orang ke tempat yang paling butuh mereka, atau ketuk orang lalu ketuk zona.',
+        crew: [
+          { id: 'mira', label: 'Mira', role: 'Akuntan senior', initials: 'MR', skill: { audit: 3, erp: 1, ops: 1 } },
+          { id: 'bayu', label: 'Bayu', role: 'IT · ERP', initials: 'BY', skill: { audit: 0, erp: 3, ops: 1 } },
+          { id: 'sari', label: 'Sari', role: 'Pajak', initials: 'SR', skill: { audit: 2, erp: 0, ops: 1 } },
+          { id: 'rudi', label: 'Rudi', role: 'Treasury', initials: 'RD', skill: { audit: 1, erp: 1, ops: 3 } },
+          { id: 'dina', label: 'Dina', role: 'Legal', initials: 'DN', skill: { audit: 2, erp: 1, ops: 0 } },
+          { id: 'you', label: 'Kamu', role: 'CFO interim', initials: 'KM', skill: { audit: 2, erp: 0, ops: 1 } },
+        ],
+        zones: [
+          { id: 'audit', label: 'Dampingi auditor', hint: 'Butuh yang paham buku', capacity: 3, tone: 'info' },
+          { id: 'erp', label: 'Lacak log ERP', hint: 'Butuh akses teknis', capacity: 3, tone: 'bad' },
+          { id: 'ops', label: 'Jalankan payroll', hint: 'Gaji harus cair hari ini', capacity: 3, tone: 'good' },
+        ],
+        score: (sum) => {
+          const effects = {};
+          const moods = {};
+          if (sum.audit >= 5) Object.assign(effects, { legal: -10, trust: 4 }), (moods.auditor = 0.3);
+          else Object.assign(effects, { legal: 8 }), (moods.auditor = -0.25);
+          if (sum.erp >= 4) effects.trace = 18;
+          else if (sum.erp >= 2) effects.trace = 6;
+          if (sum.ops >= 3) Object.assign(effects, { morale: 6 }), (moods.team = 0.2);
+          else Object.assign(effects, { morale: -12, trust: (effects.trust ?? 0) - 6 }), (moods.team = -0.35);
+          return { effects, moods };
+        },
+        choice: 'Penempatan Senin',
+        next: 'c5',
+        summarize: ({ sum }) => {
+          const a = sum.audit >= 5;
+          const e = sum.erp >= 4;
+          const o = sum.ops >= 3;
+          return {
+            close: a ? ['c_audit'] : [],
+            open: o ? [] : [{ id: 'c_payroll', title: 'Gaji terlambat cair', pressure: 'CRITICAL', origin: 'decision_consequence' }],
+            headline: a && e && o ? 'Auditor dilayani, log ditemukan, gaji cair jam sebelas.' : !o ? 'Gaji telat sampai sore. Lantai toko ramai bertanya.' : !e ? 'Auditor puas. Log ERP masih tertutup.' : 'Jejaknya ketemu. Auditor menunggu jawaban.',
+            why: `Pendampingan auditor ${sum.audit}/5, pelacakan ERP ${sum.erp}/4, payroll ${sum.ops}/3.`,
+            chain: e ? ['Log ERP dibuka', 'Satu akun approval', 'Login di luar jam kerja', 'Nama ditemukan'] : ['Log belum dibuka', 'Bukti masih samar', 'Auditor bertanya', 'Waktu habis'],
+          };
+        },
+      }),
+    },
+
+    c5: {
+      clock: 'Senin · 16.00',
+      direction: 'RESOLVE',
+      headline: 'Rapat komisaris.',
+      subline: 'Mereka ingin tahu tiga hal: apa yang terjadi, siapa yang bertanggung jawab, apa yang berubah.',
+      title: '“Jelaskan kepada kami apa yang terjadi.”',
+      dispatch:
+        'Tujuh komisaris, satu auditor, satu notulen. Temuanmu ada di layar. Yang mereka nilai sekarang bukan hanya angkanya, tapi apakah mereka bisa percaya bahwa ini tidak akan terulang.',
+      decision: speechDecision({
+        id: 'c5_board',
+        prompt: 'Jelaskan dengan kalimatmu sendiri.',
+        placeholder: 'Mulai dari yang paling penting…',
+        chips: ['Yang terjadi: ', 'Yang bertanggung jawab: ', 'Mulai hari ini, ', 'Kontrol baru: ', 'Dalam 30 hari, '],
+        signals: [
+          { label: 'Fakta & angka', detect: 'number' },
+          { label: 'Tanggung jawab', cues: ['tanggung jawab', 'bertanggung jawab', 'saya', 'kami'] },
+          { label: 'Kontrol & garis waktu', cues: ['kontrol', 'otorisasi', 'tanda tangan', 'prosedur', 'audit'], detect: 'time' },
+        ],
+        clarity: (text) =>
+          clarityOf(text, {
+            len: 0.35,
+            numbers: 0.2,
+            words: [
+              [/tanggung jawab|kontrol|otorisasi|tanda tangan|audit|prosedur/i, 0.25],
+              [/hari|minggu|bulan|kuartal|mulai/i, 0.2],
+            ],
+          }),
+        fx: (c) => ({
+          effects: { trust: (c - 0.4) * 22, legal: -c * 12, morale: 2 + c * 3 },
+          moods: { board: (c - 0.45) * 0.9, auditor: (c - 0.45) * 0.6, bank: (c - 0.45) * 0.4 },
+        }),
+        choice: 'Penjelasan untuk komisaris',
+        next: null,
+        summarize: (c) => ({
+          close: ['c_gap'],
+          headline: c > 0.7 ? 'Komisaris mengangguk. Kamu diminta tetap memimpin.' : c > 0.4 ? 'Komisaris mencatat. Mereka ingin laporan tertulis.' : 'Komisaris saling pandang. Rapat ditunda.',
+          why: c > 0.7 ? 'Fakta, tanggung jawab, dan kontrol baru dengan tanggal: itu yang membuat kejadian terdengar selesai, bukan disembunyikan.' : 'Penjelasan tanpa angka atau kontrol baru terdengar seperti cerita, bukan perbaikan.',
+          chain: ['Penjelasanmu', c > 0.55 ? 'Terdengar tuntas' : 'Masih ada celah', c > 0.55 ? 'Komisaris percaya' : 'Komisaris ragu', 'Keputusan minggu ini'],
+        }),
+      }),
+    },
+  },
+  ending(v) {
+    if (v.cash <= 5) return { type: 'FAILURE_COLLAPSE', title: 'Kovenan pecah.', reason: 'Kas jatuh di bawah batas pinjaman. Bank menarik fasilitas kreditnya.' };
+    if (v.legal >= 90) return { type: 'FAILURE_COLLAPSE', title: 'Kasus berpindah ke penyidik.', reason: 'Risiko hukum melewati batas: komisaris menyerahkan kasusnya ke penyidik, dan namamu ikut diperiksa.' };
+    if (v.trace >= 70 && v.trust >= 50 && v.legal < 55)
+      return { type: 'SUCCESS_RESOLUTION', title: 'Kebocoran ditemukan, kepercayaan bertahan.', reason: 'Jejak dana tertelusuri, kontrol diperbaiki, dan komisaris memintamu tetap memimpin keuangan.' };
+    return { type: 'TRADEOFF_RESOLUTION', title: 'Lubang ditambal, pertanyaan tersisa.', reason: 'Kebocoran berhenti, tapi tidak semua orang yakin ceritanya sudah lengkap.' };
+  },
+  failure: (v) => v.cash <= 5 || v.legal >= 90,
+};
+
+export const SCENARIOS = [runway, grid, port, cash];
+
+/** Dossiers visible in the lobby, in order. Every one is playable: nobody comes to test a locked door. */
+export const DOSSIERS = [{ id: 'runway', playable: true }, { id: 'grid', playable: true }, { id: 'port', playable: true }, { id: 'cash', playable: true }];
 
 export const scenarioById = (id) => SCENARIOS.find((s) => s.id === id);

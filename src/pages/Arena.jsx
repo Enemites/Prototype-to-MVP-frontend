@@ -64,8 +64,10 @@ function SimRun({ scenarioId, onExit, onReplay, onSwitch }) {
       /* storage unavailable */
     }
   }, [world.ending, scenarioId]);
-  const others = SCENARIOS.filter((s) => s.id !== scenarioId);
-  return <ArenaStage world={world} onExit={onExit} onReplay={onReplay} onNext={others.length ? () => onSwitch(others[0].id) : undefined} />;
+  // "next realm" walks the lobby's order, wrapping around
+  const at = SCENARIOS.findIndex((s) => s.id === scenarioId);
+  const next = SCENARIOS.length > 1 ? SCENARIOS[(at + 1) % SCENARIOS.length] : null;
+  return <ArenaStage world={world} onExit={onExit} onReplay={onReplay} onNext={next ? () => onSwitch(next.id) : undefined} />;
 }
 
 function LiveArena({ arenaId, onExit }) {
