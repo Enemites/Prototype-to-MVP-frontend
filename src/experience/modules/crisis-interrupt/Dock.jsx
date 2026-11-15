@@ -204,7 +204,7 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
                 </motion.div>
               ) : (
                 <motion.p key="none" className="text-[12px] leading-snug" style={{ color: 'var(--xp-ink-3)' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  {canHover ? `Arahkan atau tekan 1–${m.options.length} untuk melihat akibatnya di arena.` : 'Ketuk satu kartu — arena di atas meramal akibatnya.'}{' '}
+                  {canHover ? `Arahkan atau tekan 1–${m.options.length} untuk melihat akibatnya di realm.` : 'Ketuk satu kartu — realm di atas meramal akibatnya.'}{' '}
                   {def && (
                     <span style={{ color: 'var(--xp-caution)' }}>
                       Waktu habis = <b>{def.label}</b>.
@@ -245,7 +245,7 @@ export function Ticket({ m, result, reduce }) {
         {result.timedOut ? 'Waktu habis' : 'Terkunci'}
       </motion.span>
       <div className="relative z-[1] xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
-        Reaksi tercatat di arena · {m.event.tag}
+        Reaksi tercatat di realm · {m.event.tag}
       </div>
       <div className="relative z-[1] mt-1 flex items-baseline gap-2 flex-wrap pr-24">
         <span className="xp-serif text-[22px] sm:text-[24px] leading-tight">{o?.label ?? 'Tidak ada respons'}</span>

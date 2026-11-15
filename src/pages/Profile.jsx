@@ -373,7 +373,7 @@ export default function Profile() {
                 Belum ada artifact
               </p>
               <p className="nx-ink-muted max-w-sm mx-auto">
-                Selesaikan arena untuk mengumpulkan bukti pertempuranmu
+                Selesaikan realm untuk mengumpulkan bukti pertempuranmu
               </p>
             </div>
           )}

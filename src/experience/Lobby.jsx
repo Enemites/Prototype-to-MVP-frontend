@@ -76,7 +76,7 @@ export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
             <span className="text-[14px] font-extrabold tracking-[0.02em]" style={{ fontVariationSettings: "'wdth' 80" }}>
               ENEMITES
             </span>
-            <span className="xp-kicker hidden sm:inline">Arena</span>
+            <span className="xp-kicker hidden sm:inline">Realms</span>
           </Link>
           <nav className="flex items-center gap-1">
             <Link to="/lab" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]" title="Modul interaksi tanpa konten dan dengan contoh konten">
@@ -389,7 +389,7 @@ function CustomSheet({ onClose, onGenerate, canGenerate, generating, error }) {
         </button>
         {!canGenerate && (
           <p className="mt-3 text-center text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-            Dossier demo bisa dimainkan tanpa akun. <Link to="/login?redirect=/arena" className="underline">Masuk</Link> untuk arena yang dibangkitkan AI.
+            Dossier demo bisa dimainkan tanpa akun. <Link to="/login?redirect=/realms" className="underline">Masuk</Link> untuk realm yang dibangkitkan AI.
           </p>
         )}
       </motion.form>

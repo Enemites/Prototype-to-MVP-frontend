@@ -50,8 +50,8 @@ export default function Home() {
             </span>
           </Link>
           <nav className="flex items-center gap-1">
-            <Link to="/arena" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]">
-              Arena
+            <Link to="/realms" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]">
+              Realms
             </Link>
             <Link to="/leaderboard" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px] hidden sm:inline-flex">
               Peringkat
@@ -72,7 +72,7 @@ export default function Home() {
           <div className="mx-auto max-w-[1180px]">
             <section className="pt-10 sm:pt-14">
               <motion.div className="xp-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                Arena keputusan · disimulasikan AI
+                Realms keputusan · disimulasikan AI
               </motion.div>
               <motion.h1
                 className="xp-serif mt-4 leading-[0.98] tracking-[-0.025em] max-w-[960px]"
@@ -88,10 +88,10 @@ export default function Home() {
                   Startup kehabisan napas. Grid listrik di ambang padam. Kamu memegang kendali — dan setiap keputusan menggeser dunia, di depan matamu.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button className="xp-btn xp-btn-solid h-[54px] px-7 text-[15px]" onClick={() => navigate('/arena?play=runway')}>
+                  <button className="xp-btn xp-btn-solid h-[54px] px-7 text-[15px]" onClick={() => navigate('/realms?play=runway')}>
                     Main sekarang <ArrowRight className="h-4 w-4" />
                   </button>
-                  <Link to="/arena" className="xp-btn h-[54px] px-5 text-[14px]">
+                  <Link to="/realms" className="xp-btn h-[54px] px-5 text-[14px]">
                     Semua situasi
                   </Link>
                 </div>

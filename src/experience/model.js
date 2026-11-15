@@ -54,7 +54,7 @@ export const DIRECTION = {
   BRANCH: { label: 'Cabang', verb: 'Jalur berubah' },
   STABILIZE: { label: 'Stabil', verb: 'Ruang bernapas' },
   RESOLVE: { label: 'Resolusi', verb: 'Benang ditutup' },
-  END: { label: 'Akhir', verb: 'Arena berakhir' },
+  END: { label: 'Akhir', verb: 'Realm berakhir' },
 };
 
 export const ENDING = {

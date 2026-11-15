@@ -53,7 +53,7 @@ export default function Lab() {
     <div className="xp-root" style={{ height: '100dvh', overflow: 'hidden' }}>
       <div className="mod-root h-full flex flex-col">
         <header className="flex-none flex items-center gap-x-4 gap-y-2 px-3 sm:px-4 py-2 flex-wrap lg:flex-nowrap" style={{ borderBottom: '1px solid var(--th-edge-2)', background: '#080a0d' }}>
-          <Link to="/arena" className="mod-icon" aria-label="Kembali ke arena">
+          <Link to="/realms" className="mod-icon" aria-label="Kembali ke realms">
             <ArrowLeft className="h-3.5 w-3.5" />
           </Link>
           <div className="leading-tight">
@@ -172,7 +172,7 @@ export default function Lab() {
             {result ? (
               <>
                 <p className="mt-2 text-[13px]" style={{ color: 'var(--th-text-2)' }}>
-                  Inilah yang dikirim modul ke arena / world model saat selesai — skema yang sama untuk semua paket konten.
+                  Inilah yang dikirim modul ke realm / world model saat selesai — skema yang sama untuk semua paket konten.
                 </p>
                 <pre data-testid="module-output" className="mt-3 text-[11px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
                   {JSON.stringify(result, null, 2)}

@@ -81,7 +81,7 @@ export const CASES = [
 
 /** The variants, in the order each adds one idea to the previous one (V5 is the other route). */
 export const VARIANTS = [
-  { id: 'v0', short: 'V0', name: 'Sekarang', idea: 'Kartu seperti di arena hari ini: semua teks di muka kartu.' },
+  { id: 'v0', short: 'V0', name: 'Sekarang', idea: 'Kartu seperti di realms hari ini: semua teks di muka kartu.' },
   { id: 'v1', short: 'V1', name: 'Ringkas', idea: 'Muka kartu hanya judul. Penjelasan dan efek muncul saat kartu diangkat.' },
   { id: 'v2', short: 'V2', name: '+ Kata kerja', idea: 'V1 + kosakata kata kerja tetap (ikon, warna, urutan sama di semua realm).' },
   { id: 'v3', short: 'V3', name: '+ Sasaran & harga', idea: 'V2 + gambar sasaran (siapa/apa) + satu chip harga. Aksi = kata kerja × sasaran.' },

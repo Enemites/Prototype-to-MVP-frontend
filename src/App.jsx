@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useLayoutEffect, useRef } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from '../Layout.jsx';
 import Home from './pages/Home.jsx';
 import Arena from './pages/Arena.jsx';
@@ -31,12 +31,19 @@ function HushOnNavigate() {
   return null;
 }
 
+// old /arena links (shared, bookmarked) land on /realms with their query
+function RealmsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/realms${search}`} replace />;
+}
+
 function App() {
   return (
     <>
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/arena" element={<Arena />} />
+      <Route path="/realms" element={<Arena />} />
+      <Route path="/arena" element={<RealmsRedirect />} />
       <Route path="/lab" element={<Lab />} />
       <Route path="/profile" element={<Layout currentPageName="Profile"><Profile /></Layout>} />
       <Route path="/leaderboard" element={<Layout currentPageName="Leaderboard"><Leaderboard /></Layout>} />

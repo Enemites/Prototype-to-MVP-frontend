@@ -13,8 +13,8 @@ import '../experience/xp.css';
 
 /**
  * /arena               → lobby (dossiers, deal-a-situation, custom builder)
- * /arena?play=<id>     → demo simulation (no backend, no login)
- * /arena?id=<arena id> → live modular arena (backend world model)
+ * /realms?play=<id>     → demo simulation (no backend, no login)
+ * /realms?id=<arena id> → live modular arena (backend world model)
  */
 export default function Arena() {
   const [search, setSearch] = useSearchParams();
@@ -25,7 +25,7 @@ export default function Arena() {
   const authed = apiClient.auth.isAuthenticated();
 
   if (id) {
-    if (!authed) return <Navigate to={`/login?redirect=${encodeURIComponent(`/arena?id=${id}`)}`} replace />;
+    if (!authed) return <Navigate to={`/login?redirect=${encodeURIComponent(`/realms?id=${id}`)}`} replace />;
     return <LiveArena key={id} arenaId={id} onExit={() => setSearch({})} />;
   }
 

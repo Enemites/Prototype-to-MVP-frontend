@@ -139,7 +139,7 @@ export function useLiveWorld(arenaId) {
 
   return {
     mode: 'live',
-    scenario: { title: ctx.arena_title ?? arenaState?.title ?? 'Arena', codename: arenaState?.domain_tag?.toUpperCase?.() ?? 'LIVE', domainLabel: arenaState?.domain_tag },
+    scenario: { title: ctx.arena_title ?? arenaState?.title ?? 'Realm', codename: arenaState?.domain_tag?.toUpperCase?.() ?? 'LIVE', domainLabel: arenaState?.domain_tag },
     phase,
     busy,
     error,

@@ -710,7 +710,7 @@ function Slip({ m, ev, hoverC, on, last, locked }) {
   let text;
   let key;
   if (locked) {
-    kicker = 'Dikunci · konteks arena berikutnya';
+    kicker = 'Dikunci · konteks realm berikutnya';
     text = `${ev.on.length ? names(m, ev.on).join(', ') : 'Tanpa batasan aktif'}.`;
     key = 'locked';
   } else if (hoverC) {

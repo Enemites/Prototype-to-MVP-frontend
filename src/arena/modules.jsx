@@ -301,7 +301,7 @@ export function Data({ payload }) {
   if (kind === 'bar_chart' || kind === 'line_chart') {
     const Chart = kind === 'bar_chart' ? BarChart : LineChart;
     return (
-      <section aria-label={p.title ?? 'Data arena'}>
+      <section aria-label={p.title ?? 'Data realm'}>
         <h3>{p.title}</h3>
         <div style={{ width: '100%', height: 240 }}>
           <ResponsiveContainer>

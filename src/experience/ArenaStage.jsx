@@ -252,15 +252,15 @@ function TopBar({ world, onExit, sound, onSound, onSheet, openCount, hot }) {
       <div className="flex items-center gap-2 min-w-0 flex-1">
         {confirm ? (
           <button className="xp-btn h-9 px-3 text-[12px]" style={{ borderColor: 'var(--xp-signal)', color: 'var(--xp-signal)' }} onClick={leave}>
-            Tinggalkan arena?
+            Tinggalkan realm?
           </button>
         ) : (
-          <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={() => (midGame ? setConfirm(true) : leave())} aria-label="Keluar dari arena">
+          <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={() => (midGame ? setConfirm(true) : leave())} aria-label="Keluar dari realm">
             <ArrowLeft className="h-4 w-4" />
           </button>
         )}
         <div className="min-w-0 leading-tight">
-          <div className="xp-kicker truncate">{world.scenario?.codename ?? 'Arena'}</div>
+          <div className="xp-kicker truncate">{world.scenario?.codename ?? 'Realm'}</div>
           <div className="text-[15px] font-bold truncate" style={{ fontVariationSettings: "'wdth' 85" }}>
             {world.scenario?.title}
           </div>

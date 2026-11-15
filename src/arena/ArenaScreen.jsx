@@ -15,7 +15,7 @@ export const ArenaScreen = ({
   useEffect(() => {
     if (screen && !screen.completed_at) onPresented(screen);
   }, [screen?.screen_id, onPresented]);
-  if (!screen) return <p>Layar arena belum tersedia.</p>;
+  if (!screen) return <p>Layar realm belum tersedia.</p>;
   const modules = screen.modules ?? [];
   const required = modules.filter(
     (m) =>

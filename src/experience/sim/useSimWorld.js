@@ -266,7 +266,7 @@ export function useSimWorld(scenarioId) {
       if (streak.length === 3 && streak.every((x) => x.net > 0.3 && x.latency < 30) && !s.medals.some((m) => m.tier === 'RAMPAGE'))
         experience.push({ id: uid('ex'), kind: 'stamp', tier: 'RAMPAGE', tone: 'good', message: 'Tiga keputusan beruntun, semuanya menggeser dunia ke arahmu.' });
       if (b.comparison)
-        experience.push({ id: uid('ex'), kind: 'comparison', message: `Keputusanmu lebih berimbang daripada ${Math.round(rand(58, 86))}% operator di arena ini.`, demo: true });
+        experience.push({ id: uid('ex'), kind: 'comparison', message: `Keputusanmu lebih berimbang daripada ${Math.round(rand(58, 86))}% operator di realm ini.`, demo: true });
       else if (!timedOut && latency < 14 && Math.random() < 0.45)
         experience.push({ id: uid('ex'), kind: 'comparison', message: `Kamu memutuskan lebih cepat dari ${Math.round(rand(62, 91))}% operator pada situasi ini.`, demo: true });
       // `cue` tells the voice layer how urgent the mentor's line is (good/bad answer the player; idle is ambient)

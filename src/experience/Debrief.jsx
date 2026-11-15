@@ -54,14 +54,14 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
     <motion.div className="fixed inset-0 z-[180] overflow-y-auto xp-scroll" style={{ background: 'var(--xp-bg)' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="mx-auto max-w-[1040px] px-5 sm:px-8 pt-10 pb-24">
         <motion.div {...fade(0)} className="flex items-center gap-2 flex-wrap">
-          <span className="xp-chip">Akhir arena · {world.scenario?.codename}</span>
+          <span className="xp-chip">Akhir realm · {world.scenario?.codename}</span>
           {e.demo && <span className="xp-chip" style={{ color: 'var(--xp-ink-3)' }}>Simulasi demo</span>}
         </motion.div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_auto] items-start">
           <div>
             <motion.h1 {...fade(0.15)} className="xp-serif leading-[1.02] tracking-[-0.02em]" style={{ fontSize: 'clamp(40px, 7vw, 76px)', fontWeight: 500 }}>
-              {e.title ?? 'Arena selesai.'}
+              {e.title ?? 'Realm selesai.'}
             </motion.h1>
             {e.reason && (
               <motion.p {...fade(0.35)} className="xp-serif italic mt-4 text-[19px] leading-relaxed max-w-[620px]" style={{ color: 'var(--xp-ink-2)' }}>
@@ -192,7 +192,7 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
             </ul>
             {e.unresolved?.length > 0 && (
               <p className="mt-3 xp-serif italic text-[14px]" style={{ color: 'var(--xp-ink-3)' }}>
-                Benang yang masih terbuka akan menunggumu di arena berikutnya.
+                Benang yang masih terbuka akan menunggumu di realm berikutnya.
               </p>
             )}
           </motion.section>
@@ -263,7 +263,7 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
                   …di siklus pertama kamu tidak memilih <em>“{log[0].choice}”</em>? Dunia akan bercabang ke arah yang sama sekali berbeda.
                 </>
               ) : (
-                'Setiap arena bisa dimainkan ulang — dan tidak pernah berjalan sama dua kali.'
+                'Setiap realm bisa dimainkan ulang — dan tidak pernah berjalan sama dua kali.'
               )}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -326,7 +326,7 @@ function ArcChart({ arc = [], focus, onFocus }) {
   });
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' ');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full h-auto" role="img" aria-label="Kurva tekanan sepanjang arena">
+    <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full h-auto" role="img" aria-label="Kurva tekanan sepanjang realm">
       {[0.25, 0.5, 0.75].map((g) => (
         <line key={g} x1={pad} x2={W - pad} y1={12 + (1 - g) * (H - 36)} y2={12 + (1 - g) * (H - 36)} stroke="var(--xp-line)" strokeDasharray="2 6" />
       ))}

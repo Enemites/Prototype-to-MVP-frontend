@@ -353,7 +353,7 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
       {onContinue && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="mt-7 flex items-center gap-4">
           <button ref={btn} className="xp-btn xp-btn-solid h-12 px-6 text-[14px]" onClick={onContinue} disabled={busy}>
-            {ending ? 'Lihat akhir arena' : 'Lanjut'} <ArrowRight className="h-4 w-4" />
+            {ending ? 'Lihat akhir realm' : 'Lanjut'} <ArrowRight className="h-4 w-4" />
           </button>
           <span className="hidden sm:flex items-center gap-1.5 xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
             <span className="xp-kbd">

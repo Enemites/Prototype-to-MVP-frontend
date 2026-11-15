@@ -86,7 +86,7 @@ export default function Layout({ children, currentPageName }) {
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-[var(--ink)] text-lg leading-none tracking-tight">ENEMITES</span>
-                <span className="text-[10px] nx-mono text-[var(--ink-3)] tracking-[0.28em]">ARENA</span>
+                <span className="text-[10px] nx-mono text-[var(--ink-3)] tracking-[0.28em]">REALMS</span>
               </div>
             </Link>
 

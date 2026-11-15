@@ -19,7 +19,7 @@ export const ArenaShell = ({ arena_instance_id }) => {
             <button onClick={() => arena.refresh()}>Coba kembali</button>
           </>
         ) : (
-          <p role="status">Memuat arena…</p>
+          <p role="status">Memuat realm…</p>
         )}
       </div>
     );
@@ -27,7 +27,7 @@ export const ArenaShell = ({ arena_instance_id }) => {
     return (
       <div className="p-8 space-y-4">
         <h1>
-          Arena {arenaState.status === 'completed' ? 'selesai' : 'berakhir'}
+          Realm {arenaState.status === 'completed' ? 'selesai' : 'berakhir'}
         </h1>
         <AssessmentResults arenaId={arena_instance_id} />
       </div>

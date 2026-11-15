@@ -248,7 +248,7 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
       )}
       {editing && node.locked && (
         <p className="xp-mono text-[10px] mt-2 opacity-60">
-          <Lock className="inline h-3 w-3 -mt-0.5" /> Batas arena dari AI — tidak bisa dipindah.
+          <Lock className="inline h-3 w-3 -mt-0.5" /> Batas realm dari AI — tidak bisa dipindah.
         </p>
       )}
     </>

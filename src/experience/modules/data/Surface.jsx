@@ -16,7 +16,7 @@ const STATE = {
   unknown: ['belum pasti', 'var(--xp-ink-3)'],
   predicted: ['ramalan', 'var(--xp-info)'],
 };
-const SOURCE = { arena: 'keadaan arena', ai: 'inferensi AI', simulation: 'simulasi', history: 'riwayat' };
+const SOURCE = { arena: 'keadaan realm', ai: 'inferensi AI', simulation: 'simulasi', history: 'riwayat' };
 
 /** Confluence data point → the Readout payload. */
 const toReadout = (d) => ({
