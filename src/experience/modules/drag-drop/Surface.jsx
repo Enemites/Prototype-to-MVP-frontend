@@ -24,6 +24,7 @@ import { normalize, FIT, signed } from './model';
 import { Prop, TONE } from './Props';
 import './drag-drop.css';
 import { kOf } from '../kit/fit';
+import { Person as Figure } from '../../people/Person';
 
 const empty = (initial) => ({ where: { ...initial }, order: Object.keys(initial), pos: {} });
 const isTouch = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
@@ -936,6 +937,10 @@ function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashIt
 }
 
 /* ── coin token ─────────────────────────────────────────────────────── */
+// a token that is a person (content says kind:'person', or its meta is a role) wears a face
+const ROLE = /backend|frontend|devops|sales|support|ceo|cto|cfo|manager|koordinator|relawan|dokter|perawat|sopir|kurir|teknisi|analis|staf|engineer|designer|desainer|operator|guru|petugas|pm\b|qa\b/i;
+const isPerson = (it) => it.kind === 'person' || (it.kind == null && (ROLE.test(it.meta ?? '') || it.label === 'Kamu'));
+
 function Token({ unit, big, count, held, dragging, clash, landing, onLanded, onDown, onKey, reduce, locked, where, named }) {
   const ref = useRef(null);
   const controls = useAnimationControls();
@@ -971,7 +976,13 @@ function Token({ unit, big, count, held, dragging, clash, landing, onLanded, onD
       onClick={(e) => e.stopPropagation()}
     >
       <span className={`dd-coin ${big ? 'dd-coin-big' : ''}`}>
-        <span className="dd-coin-ink">{it.initials}</span>
+        {isPerson(it) ? (
+          <span className="absolute inset-[3px] rounded-full overflow-hidden grid place-items-center" aria-hidden>
+            <Figure who={{ id: it.id, name: it.label, role: it.meta }} mood={clash ? -0.5 : held || dragging ? 0.45 : 0.15} size={big ? 46 : 36} round />
+          </span>
+        ) : (
+          <span className="dd-coin-ink">{it.initials}</span>
+        )}
         {clash && (
           <span className="dd-coin-zap">
             <Zap size={9} />

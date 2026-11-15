@@ -2,6 +2,22 @@ import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { payloadOf } from '../model';
 import { sfx } from '../sound';
+import { Person as Figure } from '../people/Person';
+
+/**
+ * How the room takes an answer while it is written, in steps (so heads nod at
+ * a threshold, not on every key): length, numbers, time and honest trade-offs.
+ */
+function roomMood(text) {
+  const t = text.trim();
+  if (!t) return 0;
+  const words = t.split(/\s+/).length;
+  let s = Math.min(0.45, (words / 45) * 0.45);
+  if (/\d/.test(t)) s += 0.2;
+  if (/hari|minggu|bulan|kuartal|besok|jam\b/i.test(t)) s += 0.15;
+  if (/korban|tidak akan|risiko|trade|tapi|namun/i.test(t)) s += 0.2;
+  return Math.round(Math.min(1, s) * 4) / 4;
+}
 
 const DEFAULT_CHIPS = ['Karena ', 'Risiko terbesar: ', 'Yang saya korbankan: ', 'Dalam 30 hari '];
 
@@ -10,7 +26,7 @@ const DEFAULT_CHIPS = ['Karena ', 'Risiko terbesar: ', 'Yang saya korbankan: ', 
  * low cognitive cost, so stance chips seed the first words. Guidance shows
  * what strong answers contain — without pretending to grade on the client.
  */
-export function Statement({ module, onChange, onPreview }) {
+export function Statement({ module, onChange, onPreview, people = [] }) {
   const p = payloadOf(module);
   const [value, setValue] = useState('');
   const [edits, setEdits] = useState(0);
@@ -47,8 +63,23 @@ export function Statement({ module, onChange, onPreview }) {
     });
   }
 
+  const room = roomMood(value);
+  const listeners = people.slice(0, 4);
   return (
     <div className="w-full max-w-[760px] mx-auto px-4">
+      {/* the room you are answering: their faces follow your answer as it takes shape */}
+      {listeners.length > 0 && (
+        <div className="mb-2 flex items-end justify-center gap-3" aria-label="Yang mendengarkan">
+          {listeners.map((p, i) => (
+            <div key={p.id} className="flex flex-col items-center w-[64px]">
+              <Figure who={p} mood={value.trim() ? -0.3 + room * 1.05 - (i === listeners.length - 1 ? 0.2 : 0) : -0.05} size={54} />
+              <span className="xp-mono text-[9px] text-center leading-tight mt-0.5 line-clamp-1" style={{ color: 'var(--xp-ink-3)' }}>
+                {p.name}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
       <motion.div initial={{ opacity: 0, y: 16, rotate: -0.6 }} animate={{ opacity: 1, y: 0, rotate: -0.3 }} className="xp-paper relative">
         <div className="relative z-[1] px-5 pt-4 pb-3">
           <div className="flex items-center justify-between">

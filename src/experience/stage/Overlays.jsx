@@ -5,9 +5,9 @@ import { DIRECTION, toneColor } from '../model';
 import { sfx } from '../sound';
 import { voice } from '../voice/engine';
 import { PLATFORM_LINES } from '../voice/plan';
-import { whoKey } from '../voice/cast';
-import { useMouth, useReadAloud } from '../voice/useVoice';
+import { useReadAloud } from '../voice/useVoice';
 import { VoiceButton, ReadButton } from '../voice/VoiceLayer';
+import { Person as Figure } from '../people/Person';
 import { useVoiceChain } from './Narrative';
 
 /* ------------------------------------------------------------------ */
@@ -266,7 +266,7 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
           >
             <div className="xp-paper relative px-4 py-3.5">
               <div className="relative z-[1] flex gap-3">
-                <MentorMark who={mentorOf(event, advisor)} />
+                <MentorMark who={mentorOf(event, advisor)} cue={event.cue} />
                 <div className="min-w-0">
                   <p className="xp-serif italic text-[16px] leading-snug">“{event.message}”</p>
                   <p className="mt-1.5 xp-mono text-[10px] tracking-[0.08em]" style={{ color: 'var(--xp-paper-ink-3)' }}>
@@ -323,26 +323,12 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
   );
 }
 
-/** The mentor's initials; a ring breathes with their voice while a line is heard. */
-function MentorMark({ who }) {
-  const mouth = useMouth(whoKey(who));
-  const initials = String(who?.name ?? 'M')
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2);
+/** The mentor in person: their face says how the call landed, their mouth moves with their line. */
+function MentorMark({ who, cue }) {
+  const mood = cue === 'good' ? 0.65 : cue === 'bad' ? -0.25 : 0.15;
   return (
-    <span
-      className="grid place-items-center h-9 w-9 rounded-full shrink-0 xp-mono text-[11px] font-semibold"
-      style={{
-        background: 'var(--xp-paper-ink)',
-        color: 'var(--xp-paper)',
-        boxShadow: mouth >= 0 ? `0 0 0 2px var(--xp-paper), 0 0 0 ${3 + mouth}px var(--xp-paper-ink-2)` : 'none',
-        transition: 'box-shadow 90ms linear',
-      }}
-      data-speaking={mouth >= 0 || undefined}
-    >
-      {initials}
+    <span className="shrink-0 -ml-1 -mb-3.5 self-end" data-speaking-figure>
+      <Figure who={who} mood={mood} size={70} />
     </span>
   );
 }
@@ -404,6 +390,29 @@ export function Briefing({ scenario, onBegin, vitalsCount }) {
               </motion.p>
             ))}
           </div>
+          {/* the people of this situation say hello: a face before any number */}
+          {(scenario.stakeholders?.length > 0 || scenario.advisor) && (
+            <motion.div className="mt-7" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
+              <div className="xp-kicker">Orang-orang di situasi ini</div>
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-3">
+                {[...(scenario.stakeholders ?? []), ...(scenario.advisor ? [{ ...scenario.advisor, id: 'mentor', mentor: true }] : [])].map((p, i) => (
+                  <motion.li
+                    key={p.id ?? p.name}
+                    className="w-[74px] flex flex-col items-center text-center"
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 1.3 + i * 0.12, type: 'spring', stiffness: 260, damping: 18 }}
+                  >
+                    <Figure who={p} mood={p.mood ?? 0.2} size={64} wave={i % 2 === 0 || p.mentor} />
+                    <span className="mt-1 text-[11.5px] font-semibold leading-tight">{p.name}</span>
+                    <span className="xp-mono text-[9.5px] leading-tight mt-0.5" style={{ color: p.mentor ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}>
+                      {p.mentor ? 'mentormu' : p.role}
+                    </span>
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          )}
           {scenario.tension && (
             <motion.div className="mt-7 flex items-center gap-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
               <span className="text-[13px] font-semibold">{scenario.tension[0]}</span>

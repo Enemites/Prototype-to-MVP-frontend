@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, LayoutGroup, useAnimationControls } from 'framer-motion';
 import { payloadOf, toneColor } from '../model';
 import { sfx, haptic } from '../sound';
+import { Person as Figure } from '../people/Person';
 
 /**
  * Drag and drop as a board of tokens (people, money, megawatts…).
@@ -169,8 +170,8 @@ function Token({ item, picked, onPick, onDragOver, onDrop }) {
       aria-pressed={picked}
       aria-label={`${item.label}, ${item.role ?? ''}`}
     >
-      <span className="relative z-[1] grid place-items-center h-[30px] w-[30px] rounded-full xp-mono text-[10.5px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
-        {item.initials ?? item.label?.slice(0, 2).toUpperCase()}
+      <span className="relative z-[1] grid place-items-center h-[34px] w-[34px] rounded-full overflow-hidden -my-1" style={{ background: 'var(--xp-paper-ink)' }}>
+        <Figure who={{ id: item.id, name: item.label, role: item.role }} mood={picked ? 0.55 : 0.15} size={34} round />
       </span>
       <span className="relative z-[1] leading-none text-left">
         <span className="block text-[12.5px] font-semibold">{item.label}</span>

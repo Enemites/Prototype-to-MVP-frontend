@@ -5,6 +5,7 @@ import { DIRECTION, formatDelta, deltaTone, toneColor, payloadOf } from '../mode
 import { voice } from '../voice/engine';
 import { roleOf } from '../voice/cast';
 import { useReadAloud } from '../voice/useVoice';
+import { Person as Figure } from '../people/Person';
 
 // framing talk (P2 / P4: not a response, not on demand): a tap stops it from going on
 const framing = (o) => {
@@ -296,6 +297,7 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
               </motion.span>
             );
           })}
+          {/* the people it landed on react: a nod or a shake of the head, in person */}
           {moods.map((p, i) => {
             const d = outcome.moodDeltas[p.id];
             return (
@@ -304,11 +306,14 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: base + chain.length * 0.28 + (changes.length + i) * 0.07 }}
-                className="xp-mono text-[11.5px] rounded-md px-2 py-1 border"
+                className="inline-flex items-center gap-2 rounded-full pl-1 pr-3 py-1 border"
                 style={{ borderColor: 'var(--xp-line)' }}
               >
-                <span style={{ color: 'var(--xp-ink-3)' }}>{p.name}</span>{' '}
-                <span style={{ color: d > 0 ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>{d > 0 ? '▲ lebih puas' : '▼ kurang puas'}</span>
+                <Figure who={p} mood={p.mood ?? d} react={d > 0 ? 'nod' : 'shake'} size={34} round />
+                <span className="xp-mono text-[11.5px] leading-tight">
+                  <span style={{ color: 'var(--xp-ink-2)' }}>{p.name}</span>{' '}
+                  <span style={{ color: d > 0 ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>{d > 0 ? '▲ lebih puas' : '▼ kurang puas'}</span>
+                </span>
               </motion.span>
             );
           })}

@@ -426,6 +426,7 @@ export function useSimWorld(scenarioId) {
       heat: scenario.heat,
       minutes: scenario.minutes,
       advisor: scenario.advisor ?? null, // the mentor's voice and mouth key
+      stakeholders: scenario.stakeholders, // as they start: the dossier's cast, the debrief's "before"
     },
     phase: state.phase,
     cycle: state.cycle,

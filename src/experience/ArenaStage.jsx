@@ -5,7 +5,7 @@ import './xp.css';
 import { composeScreen, moduleId, computePressure, pressureTier } from './model';
 import { sfx } from './sound';
 import { VitalsStrip, TensionLine } from './stage/Instruments';
-import { Threads, Stakeholders, Feed } from './stage/Rails';
+import { Threads, Stakeholders, Feed, PeopleStrip } from './stage/Rails';
 import { Readout } from './stage/Readout';
 import { Dispatch, Outcome } from './stage/Narrative';
 import { BeatTransition, Fuse, ExperienceLayer, Briefing } from './stage/Overlays';
@@ -144,6 +144,10 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
                     <motion.div key={`s-${screenId}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.35 }}>
                       <div className={roles.instruments.length ? 'grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start' : ''}>
                       <Dispatch screen={world.screen} beat={world.beat} direction={world.direction} clock={world.clock} narrative={roles.narrative} whispers={roles.whispers} voiced={deciding && !isOps} />
+                      {/* the side rail is hidden below lg: the people come into the main column */}
+                      <div className="lg:hidden mt-4">
+                        <PeopleStrip people={world.stakeholders} forecast={deciding ? forecast : null} />
+                      </div>
                       {roles.instruments.length > 0 && (
                         <div className="mt-5 xl:mt-0 grid gap-3 sm:grid-cols-2 xl:grid-cols-1 xl:pt-10">
                           {roles.instruments.map((m) =>
@@ -171,7 +175,7 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
             <div className="flex-none pb-4 pt-1">
               <AnimatePresence mode="wait">
                 {deciding && roles.decisions.length > 0 && (
-                  <Dock key={`d-${screenId}`} modules={roles.decisions} vitals={world.vitals} onPreview={preview} onDraft={actions.setDraft} onTouch={actions.touch} onCommit={(list) => actions.commit(list)} />
+                  <Dock key={`d-${screenId}`} modules={roles.decisions} vitals={world.vitals} people={world.stakeholders} onPreview={preview} onDraft={actions.setDraft} onTouch={actions.touch} onCommit={(list) => actions.commit(list)} />
                 )}
                 {deciding && roles.decisions.length === 0 && !isOps && actions.complete && (
                   <motion.div key="cont" className="flex justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

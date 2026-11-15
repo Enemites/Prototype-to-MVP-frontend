@@ -12,6 +12,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Hash, Scale, Clock, FlaskConical, HelpCircle, Link2, Footprints, Check, Lightbulb } from 'lucide-react';
+import { Person as Figure } from '../../people/Person';
 
 export const LIGHT = '#ffd27d';
 /** Lamp colours by target index: on the dark board, and as ink on paper. */
@@ -371,6 +372,8 @@ export const Scene = memo(function Scene({ recipient, sender = 'Kamu', narrow, d
         <line x1={L.mast - 7} y1={L.mastTop + 14} x2={L.mast + 7} y2={L.mastTop + 14} stroke="#8f897d" strokeWidth="1.4" />
         <line x1={L.mast - 5} y1={L.mastTop + 26} x2={L.mast + 5} y2={L.mastTop + 26} stroke="#8f897d" strokeWidth="1.2" />
         <circle cx={L.mast} cy={L.mastTop} r="2.4" fill="#ff5b1f" className="wm-blink" />
+        {/* you, at your post: talking while you type */}
+        <Figure who={{ id: 'sender', name: sender, role: 'pengirim', presents: 'f' }} mood={0.2} talking={typing} size={narrow ? 52 : 46} x={L.you - 34 - (narrow ? 50 : 44)} y={L.base - (narrow ? 50 : 44)} />
         <Label x={L.you} y={L.base + 31} name={sender} sub="pengirim" size={narrow ? 15 : 14} />
       </g>
 
@@ -404,6 +407,15 @@ export const Scene = memo(function Scene({ recipient, sender = 'Kamu', narrow, d
         <g transform={`translate(${L.rx} ${L.base}) scale(${s}) translate(${-L.rx} ${-L.base})`}>
           <Building skin={skin} cx={L.rx} by={L.base} lit={lit} ghost={received == null ? forecast : 0} busy={typing || arrivedNow} />
         </g>
+        {/* the person who will read it, at the door: their face previews how it will land, then reacts */}
+        <Figure
+          who={{ id: 'recipient', name: recipient.name, role: recipient.role }}
+          mood={received != null ? -0.35 + received * 1.25 : 0}
+          ghost={received == null && depth > 0 ? -0.25 + forecast * 1.1 : null}
+          size={narrow ? 56 : 50}
+          x={L.rx - 72 * s - (narrow ? 56 : 50)}
+          y={L.base - (narrow ? 54 : 48)}
+        />
         <circle cx={hook[0]} cy={hook[1]} r="2.2" fill="#a8c7c2" />
         {arrivedNow && !reduced && <circle cx={hook[0]} cy={hook[1]} r="10" fill="none" stroke={LIGHT} strokeWidth="2" className="ti-ping" />}
 

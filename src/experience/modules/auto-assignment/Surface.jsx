@@ -18,6 +18,7 @@ import { glyph } from '../kit/glyphs';
 import { sfx, haptic } from '../../sound';
 import { normalize, deal, measure, output, levelOf, reasonLabel, reasonTone, fmt, UNCOVERED } from './model';
 import './auto-assignment.css';
+import { Person as Figure } from '../../people/Person';
 
 const fine = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 function useMedia(q) {
@@ -264,8 +265,9 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
               )}
             </AnimatePresence>
             <button type="button" className="aa-plate" onClick={() => pick('actor', a.id)} aria-label={`${a.name}, ${a.role}. Beban ${fmt(load)} dari ${fmt(a.capacity)} ${m.cap.unit}, ${LEVEL[lvl].t}.`} aria-pressed={sel?.t === 'actor' && sel.id === a.id}>
-              <span className="aa-medal h-8 w-8">
-                <Glyph k={a.glyph} size={14} />
+              <span className="aa-medal h-10 w-10 overflow-hidden relative">
+                {/* the person behind the seat (a driver, a coordinator): their face follows their load */}
+                <Figure who={{ id: a.id, name: a.name, role: a.role }} mood={lvl === 'over' ? -0.6 : lvl === 'risk' ? -0.3 : mine.length ? 0.35 : 0.05} size={40} round />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block xp-serif text-[15px] leading-tight truncate">{a.name}</span>

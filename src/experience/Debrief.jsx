@@ -6,6 +6,7 @@ import { useCountUp } from './stage/Instruments';
 import { useVoiceChain } from './stage/Narrative';
 import { useReadAloud } from './voice/useVoice';
 import { sfx } from './sound';
+import { Person as Figure } from './people/Person';
 
 const MEDAL_NAME = { COMEBACK: 'Comeback', 'FIRST BLOOD': 'First Blood', RAMPAGE: 'Rampage', FLAWLESS: 'Flawless', SAVAGE: 'Savage', GODLIKE: 'Godlike' };
 
@@ -67,6 +68,28 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
             {meta.label}
           </motion.div>
         </div>
+
+        {/* The people, at the end: how each of them looks at you now */}
+        {world.stakeholders?.length > 0 && (
+          <motion.section {...fade(0.5)} className="mt-12">
+            <h2 className="xp-kicker">Bagaimana mereka melihatmu sekarang</h2>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-4">
+              {world.stakeholders.map((p) => {
+                const start = world.scenario?.stakeholders?.find((s0) => s0.id === p.id)?.mood ?? 0;
+                const d = (p.mood ?? 0) - start;
+                return (
+                  <li key={p.id} className="w-[92px] flex flex-col items-center text-center">
+                    <Figure who={p} mood={p.mood ?? 0} react={d > 0.05 ? 'nod' : d < -0.05 ? 'shake' : null} size={80} />
+                    <span className="mt-1 text-[12px] font-semibold leading-tight">{p.name}</span>
+                    <span className="xp-mono text-[10px] mt-0.5" style={{ color: d > 0.05 ? 'var(--xp-stable)' : d < -0.05 ? 'var(--xp-signal)' : 'var(--xp-ink-3)' }}>
+                      {d > 0.05 ? '▲ lebih percaya' : d < -0.05 ? '▼ kecewa' : 'sama saja'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.section>
+        )}
 
         {/* The arc */}
         {log.length > 0 && (

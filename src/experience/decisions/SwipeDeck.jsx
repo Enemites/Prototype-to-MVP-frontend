@@ -3,6 +3,10 @@ import { motion, AnimatePresence, useMotionValue, useTransform, animate } from '
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Undo2 } from 'lucide-react';
 import { payloadOf, toneColor } from '../model';
 import { sfx, haptic } from '../sound';
+import { Person as Figure } from '../people/Person';
+
+// how the person on the card takes the way you are leaning it
+const LEAN_MOOD = { good: 0.7, info: 0.3, caution: -0.45, bad: -0.65 };
 
 const ICON = { left: ArrowLeft, right: ArrowRight, up: ArrowUp, down: ArrowDown };
 const KEY = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
@@ -225,10 +229,15 @@ function TopCard({ item, actions, fly, onDecide, onTentative, position }) {
         <h3 className="mt-3 text-[23px] font-extrabold leading-[1.02]" style={{ fontVariationSettings: "'wdth' 80" }}>
           {item.label}
         </h3>
-        <p className="xp-serif mt-2 text-[15px] leading-snug" style={{ color: 'var(--xp-paper-ink-2)' }}>
+        <p className="xp-serif mt-2 pr-14 text-[15px] leading-snug" style={{ color: 'var(--xp-paper-ink-2)' }}>
           {item.description}
         </p>
       </div>
+      {/* the person behind the card: worried while they wait, and their face
+          answers the way you lean it before you let go */}
+      <span className="absolute right-1.5 bottom-0 z-[1] pointer-events-none" aria-hidden>
+        <Figure who={{ id: item.id, name: item.label, role: item.meta }} mood={-0.25} ghost={leanAction ? LEAN_MOOD[leanAction.tone] ?? 0.2 : null} size={78} />
+      </span>
       <AnimatePresence>
         {leanAction && (
           <div

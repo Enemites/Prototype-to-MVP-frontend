@@ -5,11 +5,21 @@
 import { Lock } from 'lucide-react';
 import { glyph } from '../kit/glyphs';
 import { isGood } from './model';
+import { Person as Figure } from '../../people/Person';
 
 const SUITS = ['diamond', 'circle', 'triangle', 'square', 'hexagon', 'octagon'];
 export const glyphOf = (o) => glyph(o.glyph ?? SUITS[o.index % SUITS.length]);
 
 /** Up to three arrows: which vitals the card pushes, and how hard. */
+
+/** An option that is a person (a patient on a bed, a candidate): 'patient' | 'person' | null. */
+function personOf(o) {
+  if (o.kind === 'person') return 'person';
+  const k = `${o.kicker ?? ''}`;
+  if (/\bbed\b|\bpasien\b|\d+\s*th\b/i.test(k)) return 'patient';
+  if (/^(pak|bu|ibu|bapak|mbak|mas|oma|opa|nenek|kakek|dr\.?)\s/i.test(o.label ?? '')) return 'person';
+  return null;
+}
 export function Arrows({ o, vitals, max = 3, dense }) {
   const items = vitals
     .map((v) => {
@@ -54,9 +64,15 @@ export function CardFace({ o, vitals, badge, onTable, compact }) {
         )}
       </div>
       <div className={`${compact ? 'mt-1.5' : 'mt-2'} flex items-start gap-2.5`}>
-        <span className={`sel-medal ${compact ? 'h-8 w-8' : 'h-9 w-9'} flex-none mt-0.5`}>
-          <G className="h-4 w-4" strokeWidth={2.2} />
-        </span>
+        {personOf(o) ? (
+          <span className={`sel-medal ${compact ? 'h-9 w-9' : 'h-11 w-11'} flex-none -mt-0.5 overflow-hidden relative`}>
+            <Figure who={{ id: o.id, name: o.label, role: o.kicker }} mood={personOf(o) === 'patient' ? -0.4 : 0.1} size={compact ? 36 : 44} round />
+          </span>
+        ) : (
+          <span className={`sel-medal ${compact ? 'h-8 w-8' : 'h-9 w-9'} flex-none mt-0.5`}>
+            <G className="h-4 w-4" strokeWidth={2.2} />
+          </span>
+        )}
         <h3 className={`${compact ? 'text-[16px]' : 'text-[18px] sm:text-[19px]'} font-extrabold leading-[1.02] tracking-[-0.01em]`} style={{ fontVariationSettings: "'wdth' 80" }}>
           {o.label}
         </h3>

@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeftRight, Lock, AlertTriangle } from 'lucide-react';
 import { glyph } from '../kit/glyphs';
 import { fmt, fairnessWord } from './model';
+import { Person as Figure } from '../../people/Person';
 
 /* ── a role / task token ───────────────────────────────────────────── */
 export function Token({ m, p, chip, held, swapHint, warn, dragging, skipLayout, reduce, landed, onDown, onTap, where }) {
@@ -47,9 +48,18 @@ export function Token({ m, p, chip, held, swapHint, warn, dragging, skipLayout, 
 /* ── medallion: shape = kind (platform), glyph = content ──────────── */
 export function Medallion({ a, status, bob, size = 40 }) {
   const G = glyph(a.glyph);
+  const person = a.kind === 'person' || (!a.kind && !/truck|van|cpu|bot|server|drone|ship|container/.test(a.glyph ?? ''));
+  // a person is drawn as one (their mood follows their load); bots and units keep their glyph
+  const mood = status === 'over' ? -0.6 : status === 'full' ? 0.2 : status === 'ok' ? 0.35 : 0.1;
   return (
     <span className={`ma-medal ${bob ? 'wm-bob' : ''}`} data-kind={a.kind} data-s={status} style={{ width: size, height: size }} aria-hidden>
-      <G style={{ width: size * 0.45, height: size * 0.45 }} />
+      {person ? (
+        <span className="absolute inset-0 rounded-full overflow-hidden grid place-items-center">
+          <Figure who={{ id: a.id, name: a.name, role: a.role }} mood={mood} size={size} round />
+        </span>
+      ) : (
+        <G style={{ width: size * 0.45, height: size * 0.45 }} />
+      )}
       <span className="ma-lamp" data-s={status} />
     </span>
   );

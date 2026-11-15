@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { glyph } from '../kit/glyphs';
 import { useMouth } from '../../voice/useVoice';
 import { whoKey } from '../../voice/cast';
+import { Person as Figure } from '../../people/Person';
 
 export const OPT_COLORS = ['#ff8a4c', '#8fb3ff', '#62ffb6', '#ffc24b', '#d59bff', '#ff7aa8'];
 const SUITS = ['diamond', 'circle', 'triangle', 'square', 'hexagon', 'octagon'];
@@ -106,7 +107,10 @@ export function Seat({ a, pos, opt, certainty, phase, badge, badgeTone, on, comp
           )}
         </svg>
         <SeatVoice a={a} />
-        {a.initials}
+        {/* the faction in person: a face (or a few) that leans with them */}
+        <span className="absolute inset-0 rounded-full overflow-hidden grid place-items-center" aria-hidden>
+          <Figure who={a} mood={!a.present ? -0.15 : badgeTone === 'bad' ? -0.45 : on ? 0.35 : 0.1} size={size} round />
+        </span>
         {a.present && (
           <motion.span
             key={opt?.id ?? 'none'}

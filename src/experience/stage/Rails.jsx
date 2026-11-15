@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { toneColor } from '../model';
+import { Person as Figure } from '../people/Person';
 
 const HEAT = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
 const HEAT_COLOR = {
@@ -72,12 +73,14 @@ export function Threads({ threads = [] }) {
   );
 }
 
-/* Stakeholders: people react. Mood is a ring, forecast is a ghost ring. */
+/* Stakeholders: people react. Each is a living cartoon person whose face
+   carries their mood; the ring is the mood, the ghost ring (and a faint change
+   of expression) is how a choice you are holding would leave them. */
 export function Stakeholders({ people = [], forecast }) {
   return (
     <section aria-label="Pemangku kepentingan">
       <RailTitle>Orang-orang</RailTitle>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-3 pt-1">
+      <ul className="grid grid-cols-2 gap-x-2 gap-y-3 pt-1">
         {people.map((p) => (
           <Person key={p.id} p={p} ghost={forecast?.moods?.[p.id]} />
         ))}
@@ -86,10 +89,39 @@ export function Stakeholders({ people = [], forecast }) {
   );
 }
 
+/**
+ * The same people as a compact strip, for screens where the side rail is
+ * hidden (phones, tablets): faces stay in view while you hold a card, and show
+ * how it would land on each of them.
+ */
+export function PeopleStrip({ people = [], forecast }) {
+  if (!people.length) return null;
+  return (
+    <ul className="flex gap-3 overflow-x-auto xp-noscroll py-1 -mx-1 px-1" aria-label="Orang-orang">
+      {people.map((p) => {
+        const m = p.mood ?? 0;
+        const ghost = forecast?.moods?.[p.id];
+        const g = ghost != null ? Math.max(-1, Math.min(1, m + ghost)) : null;
+        return (
+          <li key={p.id} className="flex flex-col items-center shrink-0 w-[62px]">
+            <span className="rounded-full p-[2px]" style={{ boxShadow: `0 0 0 2px ${moodColor(g ?? m)}`, transition: 'box-shadow 0.3s' }}>
+              <Figure who={p} mood={m} ghost={g} size={44} round />
+            </span>
+            <span className="mt-1 text-[10.5px] font-semibold leading-tight text-center line-clamp-2">{p.name}</span>
+            <span className="xp-mono text-[9px]" style={{ color: g != null ? moodColor(g) : 'var(--xp-ink-3)' }}>
+              {g != null ? `→ ${moodWord(g)}` : moodWord(m)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 const moodColor = (m) => (m > 0.25 ? 'var(--xp-stable)' : m < -0.25 ? 'var(--xp-signal)' : m < -0.05 ? 'var(--xp-caution)' : 'var(--xp-ink-2)');
 const moodWord = (m) => (m > 0.5 ? 'puas' : m > 0.2 ? 'condong' : m > -0.2 ? 'netral' : m > -0.5 ? 'gelisah' : 'marah');
 
-export function Person({ p, ghost, size = 38 }) {
+export function Person({ p, ghost, size = 58 }) {
   const r = size / 2 - 3;
   const c = 2 * Math.PI * r;
   const m = p.mood ?? 0;
@@ -97,7 +129,7 @@ export function Person({ p, ghost, size = 38 }) {
   const g = ghost != null ? Math.max(-1, Math.min(1, m + ghost)) : null;
   const changed = p.prevMood != null && Math.abs(p.mood - p.prevMood) > 0.05;
   return (
-    <li className="flex items-center gap-2.5 min-w-0">
+    <li className="flex flex-col items-center text-center gap-1 min-w-0">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90" aria-hidden>
           <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--xp-line-2)" strokeWidth="2" fill="none" />
@@ -126,17 +158,12 @@ export function Person({ p, ghost, size = 38 }) {
             />
           )}
         </svg>
-        <motion.span
-          className="absolute inset-0 grid place-items-center xp-mono text-[10.5px] font-semibold"
-          animate={changed ? { rotate: [0, -8, 8, 0] } : {}}
-          transition={{ duration: 0.5 }}
-          key={p.mood}
-        >
-          {p.initials}
-        </motion.span>
+        <span className="absolute inset-[5px] grid place-items-center" data-changed={changed || undefined}>
+          <Figure who={p} mood={m} ghost={g} size={size - 10} round />
+        </span>
       </div>
       <div className="min-w-0 leading-tight">
-        <div className="text-[12.5px] font-semibold truncate">{p.name}</div>
+        <div className="text-[12px] font-semibold leading-tight line-clamp-2">{p.name}</div>
         <div className="xp-mono text-[10px] truncate" style={{ color: ghost != null ? moodColor(g) : 'var(--xp-ink-3)' }}>
           {ghost != null ? `→ ${moodWord(g)}` : moodWord(m)}
         </div>

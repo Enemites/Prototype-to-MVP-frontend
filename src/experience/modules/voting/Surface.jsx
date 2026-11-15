@@ -24,6 +24,7 @@ import { geometry, Room, Seat, Urn, colorOf } from './Chamber';
 import './voting.css';
 import { voice } from '../../voice/engine';
 import { whoKey } from '../../voice/cast';
+import { Person as Figure } from '../../people/Person';
 
 function useCompact() {
   const q = '(max-width: 640px)';
@@ -471,8 +472,8 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
   const tray = (
     <div className="flex items-center gap-3 justify-center" data-testid="tray">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="vot-medal flex-none" style={{ width: compact ? 34 : 40, height: compact ? 34 : 40, fontSize: 11 }}>
-          {m.user.name.slice(0, 2).toUpperCase()}
+        <span className="vot-medal flex-none overflow-hidden" style={{ width: compact ? 34 : 40, height: compact ? 34 : 40 }}>
+          <Figure who={{ id: 'you', name: m.user.name, role: m.user.role }} mood={0.2} size={compact ? 34 : 40} round />
         </span>
         <span className="min-w-0 leading-tight">
           <span className="block text-[12.5px] font-semibold truncate">{m.user.name}</span>

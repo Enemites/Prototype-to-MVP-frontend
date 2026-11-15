@@ -9,6 +9,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock, Siren, Clock, Hourglass } from 'lucide-react';
 import { glyph } from '../kit/glyphs';
+import { Person as Figure } from '../../people/Person';
 import { LEVELS, levelIndex, levelLabel, fmtDelta, isGood } from './model';
 
 const LEVEL_C = ['var(--xp-info)', 'var(--xp-caution)', 'var(--xp-signal)', 'var(--xp-signal)'];
@@ -94,8 +95,12 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
       <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,2fr)] items-start">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="grid place-items-center h-7 w-7 rounded-md flex-none" style={{ background: 'rgba(255,91,31,0.16)', color: 'var(--xp-signal)' }}>
-              <EvI className="h-4 w-4" aria-hidden />
+            {/* whoever brings the news, in person: worried, and talking as they call it in */}
+            <span className="relative flex-none -my-2" aria-hidden>
+              <Figure who={{ id: `msg-${ev.id}`, name: ev.reporter ?? 'Petugas lapangan', role: ev.reporterRole ?? 'regu lapangan' }} mood={-0.7} talking={left > total - 3.5} size={compact ? 48 : 56} />
+              <span className="absolute -right-1 bottom-1 grid place-items-center h-5 w-5 rounded-full" style={{ background: 'var(--xp-signal)', color: '#14110e' }}>
+                <EvI className="h-3 w-3" />
+              </span>
             </span>
             <h3 id="ci-title" className="xp-serif text-[19px] sm:text-[22px] leading-tight">
               {ev.title}

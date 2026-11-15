@@ -9,6 +9,7 @@ import { decisionOf, decisionClaims, synthesisFor } from './model';
 import { PERSONA_ICON } from './Chamber';
 import { useMouth } from '../../voice/useVoice';
 import { whoKey } from '../../voice/cast';
+import { Person as Figure } from '../../people/Person';
 
 const sign = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0');
 const goodOf = (m, v) => (v === 0 ? 0 : Math.sign(v) === m.better ? 1 : -1);
@@ -17,7 +18,10 @@ export function Portrait({ a, size = 26, ring }) {
   const I = PERSONA_ICON[a.persona];
   return (
     <span className="bc-portrait" style={{ width: size, height: size, background: a.coat, boxShadow: ring ? `0 0 0 2px ${ring}` : undefined }} aria-hidden>
-      <span style={{ fontSize: size * 0.42 }}>{a.initial}</span>
+      {/* the same person as at the desk: their colours, their face */}
+      <span className="absolute inset-0 rounded-full overflow-hidden grid place-items-center">
+        <Figure who={{ ...a, look: { skin: a.skin, coat: a.coat, hair: a.hair } }} mood={0.15} size={size} round />
+      </span>
       {I && size >= 30 && (
         <span className="bc-portrait-badge">
           <I className="h-2.5 w-2.5" />

@@ -1,0 +1,55 @@
+/* PLATFORM · people: small, constant signs of life. Everything is transform /
+   opacity on SVG groups (cheap), de-synced per person by --pp-d, and still
+   under prefers-reduced-motion. */
+
+.pp { overflow: visible; display: block; flex: none; }
+.pp g { transform-box: fill-box; }
+
+/* breathing: the whole person rises a hair */
+.pp-body { animation: pp-breathe 3.9s ease-in-out infinite; animation-delay: var(--pp-d, 0s); transform-origin: 50% 100%; }
+@keyframes pp-breathe { 50% { transform: translateY(-1.6px) scaleY(1.008); } }
+
+/* the head: a slow idle look-around; a nod or a shake when their mood moves */
+.pp-head { transform-origin: 50% 85%; animation: pp-look 9s ease-in-out infinite; animation-delay: var(--pp-d, 0s); }
+@keyframes pp-look {
+  0%, 18%, 100% { transform: rotate(0deg); }
+  26%, 40% { transform: rotate(-4deg) translateX(-0.6px); }
+  58%, 70% { transform: rotate(3deg) translateX(0.6px); }
+}
+.pp-nod .pp-head { animation: pp-nod 0.85s ease-out 1; }
+@keyframes pp-nod {
+  0% { transform: rotate(0) translateY(0); }
+  25% { transform: rotate(3deg) translateY(2.5px); }
+  50% { transform: rotate(-1deg) translateY(-2px); }
+  75% { transform: rotate(2deg) translateY(1.5px); }
+  100% { transform: rotate(0) translateY(0); }
+}
+.pp-nod { animation: pp-hop 0.6s ease-out 1; }
+@keyframes pp-hop { 40% { transform: translateY(-5px); } }
+.pp-shake .pp-head { animation: pp-shake 0.85s ease-in-out 1; }
+@keyframes pp-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-7deg); }
+  40% { transform: rotate(6deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(3deg); }
+}
+
+/* talking: a little bob while their line is heard */
+.pp-head.pp-talking { animation: pp-bob 0.42s ease-in-out infinite; }
+@keyframes pp-bob { 50% { transform: translateY(-1.2px) rotate(-1deg); } }
+
+/* blinking, every few seconds, never in sync */
+.pp-eyes { transform-origin: 50% 50%; animation: pp-blink 4.7s infinite; animation-delay: var(--pp-d, 0s); }
+@keyframes pp-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.12); } }
+
+/* hello */
+.pp-wave { transform-origin: 0% 100%; animation: pp-wave 0.55s ease-in-out 4 alternate; animation-delay: 0.4s; }
+@keyframes pp-wave { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+
+.pp-sweat { animation: pp-sweat 1.6s ease-in infinite; }
+@keyframes pp-sweat { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-body, .pp-head, .pp-eyes, .pp-wave, .pp-sweat, .pp-nod, .pp-nod .pp-head, .pp-shake .pp-head, .pp-head.pp-talking { animation: none !important; }
+}

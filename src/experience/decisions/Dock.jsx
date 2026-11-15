@@ -38,7 +38,7 @@ const clean = (o) => {
  * thumb zone, sharing one commit gesture. Multiple modules on one screen
  * are stacked as numbered steps under the same commit.
  */
-export function Dock({ modules, vitals, onPreview, onDraft, onCommit, onTouch }) {
+export function Dock({ modules, vitals, people = [], onPreview, onDraft, onCommit, onTouch }) {
   const [outputs, setOutputs] = useState({});
   const committed = useRef(false);
   const outputsRef = useRef({});
@@ -91,6 +91,7 @@ export function Dock({ modules, vitals, onPreview, onDraft, onCommit, onTouch })
                 <Comp
                   module={m}
                   vitals={vitals}
+                  people={people}
                   initialOutput={m.user_output}
                   onChange={(out) => setOut(id, out)}
                   onPreview={(out) => {
