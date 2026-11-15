@@ -71,6 +71,7 @@ const runway = {
   live: true,
   role: 'CEO · startup logistik tahap seed',
   skills: ['Prioritisasi di bawah tekanan', 'Alokasi sumber daya', 'Komunikasi pemangku kepentingan'],
+  scene: { setting: 'startup', cast: [{ who: 'board', pose: 'crossed', x: 480, s: 0.88, flip: true }, { who: 'team', pose: 'worry', x: 330, s: 0.82 }, { who: 'you', pose: 'talk', x: 170, s: 1.06 }] },
   brief: [
     'Kamu memimpin Kirimin — aplikasi yang menghubungkan 1.200 UMKM dengan kurir lokal.',
     'Uang di bank cukup untuk tujuh bulan. Pagi ini, rival terbesarmu mengumumkan pendanaan baru.',
@@ -131,6 +132,7 @@ const runway = {
     b1: {
       direction: 'REVEAL',
       headline: 'Tujuh bulan.',
+      scene: { setting: 'board', cast: [{ who: 'board', pose: 'point', x: 440, s: 1, flip: true }, { who: 'team', pose: 'shrug', x: 210, s: 0.94 }] },
       subline: 'Itu sisa napas Kirimin. Rival kamu baru saja raise tiga kali lipat.',
       title: 'Apa langkah pertamamu?',
       dispatch:
@@ -242,6 +244,7 @@ const runway = {
     b2g: {
       direction: 'COMPLICATE',
       headline: 'Tiket ×3.',
+      scene: { setting: 'startup', cast: [{ who: 'you', pose: 'phone', x: 200, s: 1.05 }, { who: 'customers', pose: 'worry', x: 445, s: 0.95, flip: true }] },
       subline: 'Volume naik lebih cepat daripada kemampuan tim menjawabnya.',
       title: 'Triase antrean pagi ini.',
       dispatch:
@@ -333,6 +336,7 @@ const runway = {
     b2r: {
       direction: 'ESCALATE',
       headline: 'Harga −30%.',
+      scene: { setting: 'street', cast: [{ who: 'customers', pose: 'shrug', x: 240, s: 1 }, { who: 'investor', pose: 'crossed', x: 455, s: 0.9, flip: true }] },
       subline: 'Gudangku memakai uang barunya untuk satu hal: membeli pangsa pasar.',
       title: 'Bagaimana kamu merespons perang harga?',
       dispatch:
@@ -419,6 +423,7 @@ const runway = {
     b3: {
       direction: 'STABILIZE',
       headline: 'Kuartal baru.',
+      scene: { setting: 'office', cast: [{ who: { id: 'cfo', name: 'CFO', role: 'keuangan' }, pose: 'clipboard', x: 440, s: 1, flip: true }, { who: 'you', pose: 'talk', x: 200, s: 1 }] },
       subline: 'Satu kesempatan untuk membagi uang dengan benar.',
       title: 'Bagi Rp 1,2 M untuk 90 hari ke depan.',
       dispatch:
@@ -430,6 +435,7 @@ const runway = {
     b3s: {
       direction: 'COMPLICATE',
       headline: 'Hari 1 dari 90.',
+      scene: { setting: 'warehouse', cast: [{ who: { id: 'eks', name: 'Tim Ekspansi', role: 'regu lapangan' }, pose: 'walk', x: 240, s: 1, march: true }, { who: { id: 'kurir', name: 'Kurir Kirimin', role: 'kurir' }, pose: 'walk', x: 430, s: 0.9, march: true }] },
       subline: 'Gudangku masuk dari timur dengan uang tiga kali lipat.',
       title: 'Pegang pasarmu. Rebut yang belum dimiliki siapa pun.',
       dispatch:
@@ -440,6 +446,7 @@ const runway = {
     b4: {
       direction: 'REVEAL',
       headline: 'Jumat, 23.10.',
+      scene: { setting: 'control', cast: [{ who: { id: 'raka', name: 'Raka', role: 'Backend' }, pose: 'desk', x: 190, s: 0.95 }, { who: { id: 'dimas', name: 'Dimas', role: 'DevOps' }, pose: 'worry', x: 330, s: 0.9 }, { who: 'you', pose: 'phone', x: 480, s: 1.05, flip: true }] },
       subline: 'Server mati. Deal enterprise ditandatangani Senin pagi.',
       title: 'Kamu punya enam orang. Tempatkan mereka.',
       dispatch:
@@ -451,6 +458,7 @@ const runway = {
     b5: {
       direction: 'RESOLVE',
       headline: 'Ruang dewan.',
+      scene: { setting: 'board', cast: [{ who: { id: 'chair', name: 'Ketua dewan', role: 'ketua dewan komisaris' }, pose: 'point', x: 430, s: 1.05, flip: true }, { who: 'you', pose: 'idle', x: 200, s: 0.95 }] },
       subline: 'Satu pertanyaan sebelum mereka memutuskan.',
       title: '“Kenapa kami harus percaya rencana 90 harimu?”',
       dispatch:
@@ -806,6 +814,7 @@ const grid = {
   live: true,
   role: 'Dispatcher kepala · pusat kendali regional',
   skills: ['Keputusan di bawah waktu', 'Trade-off biaya vs. keandalan', 'Prioritas layanan vital', 'Membaca sistem yang bergerak'],
+  scene: { setting: 'control', cast: [{ who: 'you', pose: 'desk', x: 250, s: 1.06 }, { who: 'mentor', pose: 'crossed', x: 455, s: 0.94, flip: true }] },
   brief: [
     'Kamu memegang kendali dispatch untuk 11 juta pelanggan.',
     'Suhu 38°C. Semua orang menyalakan AC. Dan dalam 20 menit, panel surya berhenti menyuplai.',
@@ -854,6 +863,7 @@ const grid = {
       clock: 'Pukul 17.52',
       direction: 'REVEAL',
       headline: 'Pukul 17.52.',
+      scene: { setting: 'control', cast: [{ who: 'you', pose: 'phone', x: 240, s: 1.05 }, { who: 'mentor', pose: 'point', x: 450, s: 0.95, flip: true }] },
       subline: 'Beban naik 9% dalam 20 menit. Matahari terbenam — panel surya berhenti menyuplai.',
       title: 'Beban puncak datang. Apa langkah pertamamu?',
       dispatch:
@@ -931,6 +941,7 @@ const grid = {
       clock: 'Pukul 18.00–21.00',
       direction: 'ESCALATE',
       headline: 'Tiga jam terpanjang.',
+      scene: { setting: 'control', cast: [{ who: { id: 'crew', name: 'Regu lapangan', role: 'regu lapangan' }, pose: 'phone', x: 460, s: 0.95, flip: true }, { who: 'you', pose: 'desk', x: 230, s: 1.05 }] },
       subline: 'Beban puncak datang. Kali ini kamu memegang jaringannya langsung — dan dunia tidak berhenti berputar.',
       title: 'Jaga Jawa–Bali menyala sampai 21.00.',
       dispatch: 'Keputusanmu barusan sudah mengubah kondisi awal jaringan. Mulai sekarang waktu berjalan: beban naik, matahari terbenam, mesin bisa gagal. Jeda kapan pun kamu butuh berpikir.',
@@ -941,6 +952,7 @@ const grid = {
       clock: 'Pukul 21.15',
       direction: 'COMPLICATE',
       headline: 'Pukul 21.15.',
+      scene: { setting: 'street', cast: [{ who: 'citizens', pose: 'worry', x: 210, s: 1 }, { who: 'vital', pose: 'phone', x: 445, s: 0.95, flip: true }] },
       subline: 'Puncak lewat, tapi jaringan masih rapuh. Lima permintaan prioritas, kapasitas untuk dua.',
       title: 'Siapa yang dipulihkan lebih dulu?',
       dispatch: 'Telepon masuk bersamaan. Setiap permintaan sah. Tidak semuanya bisa dipenuhi malam ini — cadangan yang tersisa adalah hasil dari tiga jam terakhir.',
@@ -1117,6 +1129,7 @@ const port = {
   minutes: 8,
   role: 'Kepala operasi · Terminal Peti Kemas Tanjung Sari',
   skills: ['Negosiasi di bawah tekanan', 'Menimbang kepentingan yang bertabrakan', 'Membaca orang, bukan hanya angka', 'Komunikasi krisis'],
+  scene: { setting: 'gate', cast: [{ who: 'union', pose: 'sign', sign: 'UPAH & K3', x: 450, s: 1, flip: true }, { who: 'you', pose: 'talk', x: 190, s: 1.06 }] },
   brief: [
     'Kamu memimpin operasi Terminal Peti Kemas Tanjung Sari.',
     'Tiga hari lalu, 1.400 pekerja bongkar muat berhenti. Derek diam, 3.000 kontainer tertahan, dan kapal terus berdatangan.',
@@ -1167,6 +1180,7 @@ const port = {
       clock: 'Hari 3 · 06.10',
       direction: 'REVEAL',
       headline: 'Hari ke-3.',
+      scene: { setting: 'gate', cast: [{ who: { id: 'orator', name: 'Orator serikat', role: 'serikat pekerja' }, pose: 'megaphone', x: 420, s: 1.05, flip: true }, { who: { id: 'w1', name: 'Pekerja dermaga', role: 'buruh pelabuhan' }, pose: 'sign', sign: 'DENGAR KAMI', x: 240, s: 0.84 }, { who: { id: 'w2', name: 'Operator derek', role: 'operator derek' }, pose: 'cheer', x: 575, s: 0.8, flip: true }] },
       subline: 'Derek diam sejak Senin. Empat belas kapal menunggu di luar alur.',
       title: 'Apa langkah pertamamu?',
       dispatch:
@@ -1268,6 +1282,7 @@ const port = {
       clock: 'Hari 3 · 14.00',
       direction: 'COMPLICATE',
       headline: 'Satu dermaga.',
+      scene: { setting: 'port', cast: [{ who: 'lines', pose: 'phone', x: 200, s: 1 }, { who: 'shippers', pose: 'worry', x: 450, s: 0.95, flip: true }] },
       subline: 'Supervisor bisa menjalankan satu dermaga. Semua orang ingin giliran pertama.',
       title: 'Siapa yang dapat dermaga hari ini?',
       dispatch:
@@ -1361,6 +1376,7 @@ const port = {
       clock: 'Hari 4 · 09.00',
       direction: 'STABILIZE',
       headline: 'Meja runding.',
+      scene: { setting: 'board', cast: [{ who: 'union', pose: 'crossed', x: 445, s: 1, flip: true }, { who: 'you', pose: 'clipboard', x: 200, s: 1 }] },
       subline: 'Serikat menyodorkan empat tuntutan. Direksi memberimu Rp 6 M untuk tawaran pertama.',
       title: 'Bagi Rp 6 M untuk tawaran pertamamu.',
       dispatch:
@@ -1410,6 +1426,7 @@ const port = {
       clock: 'Hari 4 · 23.40',
       direction: 'REVEAL',
       headline: 'Malam, 23.40.',
+      scene: { setting: 'gate', cast: [{ who: { id: 'lastri', name: 'Bu Lastri', role: 'HR · dipercaya serikat' }, pose: 'talk', x: 210, s: 1.05 }, { who: { id: 'crowd', name: 'Massa pekerja', role: 'buruh pelabuhan' }, pose: 'megaphone', x: 450, s: 0.95, flip: true }] },
       subline: 'Provokasi di gerbang. Genset kontainer pendingin mulai gagal.',
       title: 'Kamu punya enam orang. Tempatkan mereka.',
       dispatch:
@@ -1462,6 +1479,7 @@ const port = {
       clock: 'Hari 5 · 10.00',
       direction: 'RESOLVE',
       headline: 'Konferensi pers.',
+      scene: { setting: 'press', cast: [{ who: 'you', pose: 'talk', x: 320, s: 1.05 }, { who: 'union', pose: 'crossed', x: 530, s: 0.82, flip: true }] },
       subline: 'Serikat, kamera, dan kementerian mendengar jawaban yang sama.',
       title: '“Kapan pelabuhan ini kembali normal?”',
       dispatch:
@@ -1526,6 +1544,7 @@ const cash = {
   minutes: 9,
   role: 'CFO interim · Pasar Raya Group (60 toko)',
   skills: ['Menelusuri bukti dengan tenang', 'Transparansi di bawah tekanan', 'Menjaga operasional tetap jalan', 'Akuntabilitas'],
+  scene: { setting: 'office', cast: [{ who: 'you', pose: 'worry', x: 250, s: 1.06 }, { who: 'mentor', pose: 'crossed', x: 455, s: 0.9, flip: true }] },
   brief: [
     'Kamu baru tiga minggu menjadi CFO interim Pasar Raya Group.',
     'Kemarin malam kamu menemukannya: Rp 4 M keluar dari rekening bank, tapi tidak pernah tercatat di buku besar.',
@@ -1576,6 +1595,7 @@ const cash = {
       clock: 'Kamis · 21.30',
       direction: 'REVEAL',
       headline: 'Rp 4 M.',
+      scene: { setting: 'office', cast: [{ who: 'you', pose: 'worry', x: 300, s: 1.08 }] },
       subline: 'Ada di rekening koran. Tidak ada di buku besar.',
       title: 'Apa langkah pertamamu?',
       dispatch:
@@ -1682,6 +1702,7 @@ const cash = {
       clock: 'Jumat · 08.00',
       direction: 'COMPLICATE',
       headline: 'Lima transaksi.',
+      scene: { setting: 'office', cast: [{ who: { id: 'mira', name: 'Mira', role: 'Akuntan senior' }, pose: 'clipboard', x: 440, s: 1, flip: true }, { who: 'you', pose: 'talk', x: 205, s: 1 }] },
       subline: 'Semuanya bisa mencurigakan. Atau masuk akal, kalau kamu tahu ceritanya.',
       title: 'Pilah transaksinya.',
       dispatch:
@@ -1769,6 +1790,7 @@ const cash = {
       clock: 'Sabtu · 10.15',
       direction: 'ESCALATE',
       headline: 'Bocor.',
+      scene: { setting: 'press', cast: [{ who: { id: 'jurnalis', name: 'Wartawan', role: 'wartawan ekonomi' }, pose: 'phone', x: 445, s: 1, flip: true }, { who: 'you', pose: 'worry', x: 200, s: 1 }] },
       subline: 'Seorang wartawan ekonomi menelepon. Dia tahu angkanya.',
       title: 'Apa yang kamu katakan?',
       dispatch:
@@ -1850,6 +1872,7 @@ const cash = {
       clock: 'Senin · 07.00',
       direction: 'STABILIZE',
       headline: 'Senin, 07.00.',
+      scene: { setting: 'board', cast: [{ who: 'auditor', pose: 'clipboard', x: 440, s: 1, flip: true }, { who: 'team', pose: 'desk', x: 210, s: 0.9 }] },
       subline: 'Auditor tiba jam sembilan. Gaji 2.300 karyawan harus cair hari ini.',
       title: 'Kamu punya enam orang. Tempatkan mereka.',
       dispatch:
@@ -1903,6 +1926,7 @@ const cash = {
       clock: 'Senin · 16.00',
       direction: 'RESOLVE',
       headline: 'Rapat komisaris.',
+      scene: { setting: 'board', cast: [{ who: 'board', pose: 'crossed', x: 445, s: 1, flip: true }, { who: 'you', pose: 'talk', x: 200, s: 1 }] },
       subline: 'Mereka ingin tahu tiga hal: apa yang terjadi, siapa yang bertanggung jawab, apa yang berubah.',
       title: '“Jelaskan kepada kami apa yang terjadi.”',
       dispatch:

@@ -50,6 +50,44 @@
 .pp-sweat { animation: pp-sweat 1.6s ease-in infinite; }
 @keyframes pp-sweat { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(5px); } }
 
+/* whole figures (Figurine): gestures are small translations, so they hold
+   wherever the figure stands in a scene */
+.pp-scene g { transform-box: fill-box; }
+/* groups placed by a transform attribute (a figure on the stage, a flip, a held
+   prop) scale and rotate about the user-space origin, not their own box:
+   fill-box would move every scaled figure up and every flipped one sideways */
+.pp .pp-place { transform-box: view-box; transform-origin: 0 0; }
+.pp-hands-cheer { animation: pp-cheer 0.62s ease-in-out infinite alternate; animation-delay: var(--pp-d, 0s); }
+@keyframes pp-cheer { to { transform: translateY(-7px); } }
+.pp-hands-worry { animation: pp-worry 1.8s ease-in-out infinite; animation-delay: var(--pp-d, 0s); }
+@keyframes pp-worry { 50% { transform: translate(1.5px, 2px); } }
+.pp-hands-sign { animation: pp-signbob 1.1s ease-in-out infinite alternate; animation-delay: var(--pp-d, 0s); }
+@keyframes pp-signbob { to { transform: translateY(-9px); } }
+.pp-hands-megaphone { animation: pp-shout 0.5s ease-in-out infinite alternate; }
+@keyframes pp-shout { to { transform: translate(3px, -2px); } }
+.pp-hands-point { animation: pp-jab 1.4s ease-in-out infinite; }
+@keyframes pp-jab { 40% { transform: translateX(5px); } 60% { transform: translateX(0); } }
+.pp-hands-talk { animation: pp-gesture 1.2s ease-in-out infinite alternate; animation-delay: var(--pp-d, 0s); }
+@keyframes pp-gesture { to { transform: translate(-3px, -5px); } }
+.pp-hands-phone { animation: pp-phone 2.4s ease-in-out infinite; }
+@keyframes pp-phone { 50% { transform: translateY(-2px); } }
+.pp-hands-wave { animation: pp-wavehand 0.5s ease-in-out infinite alternate; }
+@keyframes pp-wavehand { to { transform: translateX(8px) rotate(6deg); } }
+.pp-step-l { animation: pp-step 0.7s ease-in-out infinite; }
+.pp-step-r { animation: pp-step 0.7s ease-in-out infinite; animation-delay: -0.35s; }
+@keyframes pp-step { 50% { transform: translateY(-5px); } }
+.pp-pose-walk > .pp-body, .pp-pose-walk { animation: none; }
+.pp-flash { animation: pp-flash 2.6s ease-out infinite; }
+@keyframes pp-flash { 0%, 70%, 100% { opacity: 0; } 74% { opacity: 0.9; } 82% { opacity: 0; } }
+.pp-screen-blink { animation: pp-screen 1.3s steps(2) infinite; }
+@keyframes pp-screen { 50% { opacity: 0.35; } }
+.pp-march { animation: pp-march 7s linear infinite; }
+@keyframes pp-march { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-hands-cheer, .pp-hands-worry, .pp-hands-sign, .pp-hands-megaphone, .pp-hands-point, .pp-hands-talk, .pp-hands-phone, .pp-hands-wave, .pp-step-l, .pp-step-r, .pp-flash, .pp-screen-blink, .pp-march { animation: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pp-body, .pp-head, .pp-eyes, .pp-wave, .pp-sweat, .pp-nod, .pp-nod .pp-head, .pp-shake .pp-head, .pp-head.pp-talking { animation: none !important; }
 }

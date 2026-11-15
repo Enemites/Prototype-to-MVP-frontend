@@ -427,12 +427,13 @@ export function useSimWorld(scenarioId) {
       minutes: scenario.minutes,
       advisor: scenario.advisor ?? null, // the mentor's voice and mouth key
       stakeholders: scenario.stakeholders, // as they start: the dossier's cast, the debrief's "before"
+      scene: scenario.scene ?? null, // the realm's big picture (dossier, debrief)
     },
     phase: state.phase,
     cycle: state.cycle,
     clock: clockLabel(scenario, state.cycle, state.beatId),
     direction: beat?.direction ?? null,
-    beat: beat ? { id: state.beatId, headline: beat.headline, subline: beat.subline, live: !!beat.live } : null,
+    beat: beat ? { id: state.beatId, headline: beat.headline, subline: beat.subline, live: !!beat.live, scene: beat.scene ?? null } : null,
     screen,
     vitals: state.vitals,
     stakeholders: scenario.stakeholders.map((s) => ({ ...s, mood: state.moods[s.id], prevMood: state.prevMoods[s.id] })),

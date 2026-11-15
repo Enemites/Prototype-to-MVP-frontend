@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, CornerDownLeft } from 'lucide-react';
 import { DIRECTION, formatDelta, deltaTone, toneColor, payloadOf } from '../model';
@@ -6,6 +6,8 @@ import { voice } from '../voice/engine';
 import { roleOf } from '../voice/cast';
 import { useReadAloud } from '../voice/useVoice';
 import { Person as Figure } from '../people/Person';
+import { reactionScene } from '../people/cast';
+import { SceneCard } from './SceneCard';
 
 // framing talk (P2 / P4: not a response, not on demand): a tap stops it from going on
 const framing = (o) => {
@@ -199,7 +201,7 @@ export function Whisper({ text, onPaper = false }) {
 }
 
 /* Implication: the ripple of a decision, told as cause → effect. */
-export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending }) {
+export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending, setting, role }) {
   const btn = useRef(null);
   useEffect(() => {
     const t = setTimeout(() => btn.current?.focus({ preventScroll: true }), 900);
@@ -218,6 +220,13 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
       { text: outcome?.timedOut ? outcome.whyBase : outcome?.why, by: 'narrator', pri: 2, delay: 300 },
     ],
     present
+  );
+  // the one it landed on hardest, big, in this beat's place (people as they
+  // were at the commit: the scene is built once, the reaction plays once)
+  const scene = useMemo(
+    () => (outcome ? reactionScene({ setting, people, deltas: outcome.moodDeltas ?? {}, role }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [outcome]
   );
   if (!outcome) return null;
   const chain = outcome.chain ?? [];
@@ -240,6 +249,15 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
       <h2 className="xp-serif mt-2 text-[26px] sm:text-[30px] leading-[1.12]" style={{ fontWeight: 500 }}>
         {outcome.headline ?? 'Keputusan diterapkan.'}
       </h2>
+      {scene && (
+        <SceneCard
+          scene={scene}
+          height="clamp(180px, 40vw, 250px)"
+          className="mt-4"
+          delay={0.12}
+          caption={`${scene.focus.name} ${scene.delta > 0 ? '▲' : '▼'}`}
+        />
+      )}
 
       {chain.length > 0 && (
         <ol className="mt-5 flex flex-wrap items-center gap-y-2" aria-label="Rantai sebab-akibat">

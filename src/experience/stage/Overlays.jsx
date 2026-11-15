@@ -9,11 +9,13 @@ import { useReadAloud } from '../voice/useVoice';
 import { VoiceButton, ReadButton } from '../voice/VoiceLayer';
 import { Person as Figure } from '../people/Person';
 import { useVoiceChain } from './Narrative';
+import { SceneCard } from './SceneCard';
+import { resolveScene } from '../people/cast';
 
 /* ------------------------------------------------------------------ */
 /* Beat transition — Arena Structure's direction, felt as a scene cut  */
 /* ------------------------------------------------------------------ */
-export function BeatTransition({ show, cycle, direction, headline, subline }) {
+export function BeatTransition({ show, cycle, direction, headline, subline, scene }) {
   const [skip, setSkip] = useState(false);
   useEffect(() => {
     setSkip(false);
@@ -81,6 +83,8 @@ export function BeatTransition({ show, cycle, direction, headline, subline }) {
                 {subline}
               </motion.p>
             )}
+            {/* the cut lands on people: who this beat is about, in their place */}
+            {scene && <SceneCard scene={scene} height="clamp(170px, 30vh, 300px)" className="mt-7 mx-auto w-[min(640px,88vw)]" delay={0.55} />}
           </div>
           <span className="absolute bottom-6 xp-mono text-[10px] tracking-[0.12em]" style={{ color: 'var(--xp-ink-4)' }}>
             ketuk untuk lewati
@@ -359,9 +363,10 @@ export function Briefing({ scenario, onBegin, vitalsCount }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.5 } }}
     >
-      <div className="min-h-full flex items-end sm:items-center justify-center px-4 py-10">
+      {/* auto margins, not align-items: a dossier taller than the screen scrolls from its top */}
+      <div className="min-h-full flex flex-col items-center px-4 py-10">
         <motion.article
-          className="w-full max-w-[640px]"
+          className="w-full max-w-[640px] mt-auto sm:mb-auto"
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 90, damping: 18, delay: 0.15 }}
@@ -383,6 +388,8 @@ export function Briefing({ scenario, onBegin, vitalsCount }) {
           <p className="xp-mono text-[11.5px] mt-3 tracking-[0.06em]" style={{ color: 'var(--xp-ink-3)' }}>
             Peranmu: {scenario.role}
           </p>
+          {/* the situation as a picture before any sentence: you, in it, with them */}
+          <SceneCard scene={resolveScene(scenario.scene, { role: scenario.role, advisor: scenario.advisor, stakeholders: scenario.stakeholders })} height="clamp(170px, 40vw, 240px)" className="mt-5" delay={0.3} />
           <div className="mt-6 space-y-3">
             {(scenario.brief ?? []).map((line, i) => (
               <motion.p key={i} className="xp-serif text-[19px] sm:text-[21px] leading-[1.45]" style={{ color: i === 0 ? 'var(--xp-ink)' : 'var(--xp-ink-2)' }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.35 }}>

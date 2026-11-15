@@ -101,10 +101,52 @@ function Body({ L, pat }) {
   );
 }
 
-/** One person, head-and-shoulders, in a -60..60 × -134..0 box. */
-function Figure({ L, m, preview, talk, wave, react }) {
+/** The head (neck up): skin, hair or hijab, the face with its mood, glasses, headgear. Shared by the bust and the full figure. */
+export function Head({ L, m, preview, talk }) {
   const skinShade = mix(L.skin, '#3a2418', 0.25);
   const { brows, mouth } = face(m, preview);
+  return (
+      <g className={`pp-head${talk >= 0 ? ' pp-talking' : ''}`}>
+      {!L.hijab && <rect x="-7" y="-82" width="14" height="13" fill={skinShade} />}
+      <ellipse cx="0" cy="-101" rx={L.hijab ? 18 : 21} ry={L.hijab ? 21 : 23} fill={L.skin} />
+      <path d="M6,-122 C18,-118 22,-108 21,-98 C20,-88 14,-80 4,-78 C12,-86 14,-100 6,-122 Z" fill="rgba(0,0,0,0.1)" />
+      {!L.hijab && <circle cx="-21" cy="-99" r="4" fill={L.skin} />}
+      {!L.hijab && <circle cx="21" cy="-99" r="4" fill={skinShade} />}
+      {L.hijab && <path d="M-19,-112 C-10,-121 10,-121 19,-112 C10,-116 -10,-116 -19,-112 Z" fill={mix(L.hijab, '#000000', 0.18)} />}
+      <Hair L={L} />
+      {/* face */}
+      <g className="pp-eyes">
+        <circle cx="-7" cy="-100" r="2.3" fill={INK} />
+        <circle cx="7" cy="-100" r="2.3" fill={INK} />
+      </g>
+      <path d={brows} stroke={mix(L.hair, INK, 0.3)} strokeWidth="2" strokeLinecap="round" fill="none" className="pp-brows" />
+      {(preview ?? m) > 0.4 && (
+        <g fill="rgba(222,96,82,0.28)">
+          <circle cx="-13" cy="-92" r="3.2" />
+          <circle cx="13" cy="-92" r="3.2" />
+        </g>
+      )}
+      {L.beard && <path d="M-12,-90 C-12,-78 12,-78 12,-90 C8,-84 -8,-84 -12,-90 Z" fill={L.hair} />}
+      {talk >= 0 ? (
+        <path d={TALK[talk]} stroke="#6b3d2c" fill={talk ? '#6b3d2c' : 'none'} strokeWidth="1.6" strokeLinecap="round" />
+      ) : (
+        <path d={MOUTH[mouth]} stroke="#6b3d2c" fill={mouth === 'big' ? '#6b3d2c' : 'none'} strokeWidth="1.7" strokeLinecap="round" />
+      )}
+      {(preview ?? m) < -0.6 && <path d="M19,-118 C16,-113 16,-110 19,-109 C22,-110 22,-113 19,-118 Z" fill="#9fd0ea" className="pp-sweat" />}
+      {L.glasses && (
+        <g fill="none" stroke={INK} strokeWidth="1.7">
+          <circle cx="-8" cy="-100" r="6.3" fill="rgba(200,220,255,0.16)" />
+          <circle cx="8" cy="-100" r="6.3" fill="rgba(200,220,255,0.16)" />
+          <path d="M-1.7,-100 L1.7,-100" />
+        </g>
+      )}
+      <Headgear L={L} />
+    </g>
+  );
+}
+
+/** One person, head-and-shoulders, in a -60..60 × -134..0 box. */
+export function Figure({ L, m, preview, talk, wave, react }) {
   const pat = useId().replace(/:/g, '');
   return (
     <g className={`pp-body${react ? ` pp-${react}` : ''}`} style={{ '--pp-d': `${-L.phase * 4}s` }}>
@@ -122,42 +164,7 @@ function Figure({ L, m, preview, talk, wave, react }) {
           <circle cx="51" cy="-96" r="7" fill={L.skin} />
         </g>
       )}
-      <g className={`pp-head${talk >= 0 ? ' pp-talking' : ''}`}>
-        {!L.hijab && <rect x="-7" y="-82" width="14" height="13" fill={skinShade} />}
-        <ellipse cx="0" cy="-101" rx={L.hijab ? 18 : 21} ry={L.hijab ? 21 : 23} fill={L.skin} />
-        <path d="M6,-122 C18,-118 22,-108 21,-98 C20,-88 14,-80 4,-78 C12,-86 14,-100 6,-122 Z" fill="rgba(0,0,0,0.1)" />
-        {!L.hijab && <circle cx="-21" cy="-99" r="4" fill={L.skin} />}
-        {!L.hijab && <circle cx="21" cy="-99" r="4" fill={skinShade} />}
-        {L.hijab && <path d="M-19,-112 C-10,-121 10,-121 19,-112 C10,-116 -10,-116 -19,-112 Z" fill={mix(L.hijab, '#000000', 0.18)} />}
-        <Hair L={L} />
-        {/* face */}
-        <g className="pp-eyes">
-          <circle cx="-7" cy="-100" r="2.3" fill={INK} />
-          <circle cx="7" cy="-100" r="2.3" fill={INK} />
-        </g>
-        <path d={brows} stroke={mix(L.hair, INK, 0.3)} strokeWidth="2" strokeLinecap="round" fill="none" className="pp-brows" />
-        {(preview ?? m) > 0.4 && (
-          <g fill="rgba(222,96,82,0.28)">
-            <circle cx="-13" cy="-92" r="3.2" />
-            <circle cx="13" cy="-92" r="3.2" />
-          </g>
-        )}
-        {L.beard && <path d="M-12,-90 C-12,-78 12,-78 12,-90 C8,-84 -8,-84 -12,-90 Z" fill={L.hair} />}
-        {talk >= 0 ? (
-          <path d={TALK[talk]} stroke="#6b3d2c" fill={talk ? '#6b3d2c' : 'none'} strokeWidth="1.6" strokeLinecap="round" />
-        ) : (
-          <path d={MOUTH[mouth]} stroke="#6b3d2c" fill={mouth === 'big' ? '#6b3d2c' : 'none'} strokeWidth="1.7" strokeLinecap="round" />
-        )}
-        {(preview ?? m) < -0.6 && <path d="M19,-118 C16,-113 16,-110 19,-109 C22,-110 22,-113 19,-118 Z" fill="#9fd0ea" className="pp-sweat" />}
-        {L.glasses && (
-          <g fill="none" stroke={INK} strokeWidth="1.7">
-            <circle cx="-8" cy="-100" r="6.3" fill="rgba(200,220,255,0.16)" />
-            <circle cx="8" cy="-100" r="6.3" fill="rgba(200,220,255,0.16)" />
-            <path d="M-1.7,-100 L1.7,-100" />
-          </g>
-        )}
-        <Headgear L={L} />
-      </g>
+      <Head L={L} m={m} preview={preview} talk={talk} />
     </g>
   );
 }
@@ -166,7 +173,7 @@ function Figure({ L, m, preview, talk, wave, react }) {
  * The last change of mood as a reaction class (nod when it rose, shake when it
  * fell); `forced` plays one on mount (a figure that appears to react to news).
  */
-function useReaction(m, forced) {
+export function useReaction(m, forced) {
   const prev = useRef(m);
   const [react, setReact] = useState(forced ?? null);
   useEffect(() => {

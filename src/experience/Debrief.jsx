@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, RotateCcw, LogOut } from 'lucide-react';
 import { ENDING, DIRECTION, formatValue, formatDelta, deltaTone, toneColor } from './model';
@@ -7,6 +7,8 @@ import { useVoiceChain } from './stage/Narrative';
 import { useReadAloud } from './voice/useVoice';
 import { sfx } from './sound';
 import { Person as Figure } from './people/Person';
+import { groupScene } from './people/cast';
+import { SceneCard } from './stage/SceneCard';
 
 const MEDAL_NAME = { COMEBACK: 'Comeback', 'FIRST BLOOD': 'First Blood', RAMPAGE: 'Rampage', FLAWLESS: 'Flawless', SAVAGE: 'Savage', GODLIKE: 'Godlike' };
 
@@ -35,6 +37,15 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
       { text: e.reason, by: 'narrator', pri: 2, delay: 300 },
     ],
     present
+  );
+  const group = useMemo(
+    () =>
+      groupScene({
+        setting: world.scenario?.scene?.setting,
+        people: world.stakeholders ?? [],
+        start: Object.fromEntries((world.scenario?.stakeholders ?? []).map((p) => [p.id, p.mood ?? 0])),
+      }),
+    [world.scenario, world.stakeholders]
   );
   const log = world.log ?? [];
   const decisiveCycles = new Set((e.decisive ?? []).map((d) => d.cycle));
@@ -73,6 +84,8 @@ export function Debrief({ world, onReplay, onNext, onExit, resultsSlot }) {
         {world.stakeholders?.length > 0 && (
           <motion.section {...fade(0.5)} className="mt-12">
             <h2 className="xp-kicker">Bagaimana mereka melihatmu sekarang</h2>
+            {/* all of them, big, in the realm's place: cheering, arms crossed, hands on heads */}
+            <SceneCard scene={group} height="clamp(190px, 40vw, 280px)" className="mt-4" delay={0.6} />
             <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-4">
               {world.stakeholders.map((p) => {
                 const start = world.scenario?.stakeholders?.find((s0) => s0.id === p.id)?.mood ?? 0;

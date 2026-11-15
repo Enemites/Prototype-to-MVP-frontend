@@ -15,6 +15,7 @@ import { Debrief } from './Debrief';
 import { LiveModule } from './modules/LiveModule';
 import { voice } from './voice/engine';
 import { VoiceButton, ReadButton } from './voice/VoiceLayer';
+import { resolveScene } from './people/cast';
 
 const MEDAL_SHORT = { COMEBACK: 'CB', 'FIRST BLOOD': 'FB', RAMPAGE: 'RP', SAVAGE: 'SV', FLAWLESS: 'FL', GODLIKE: 'GL' };
 
@@ -98,6 +99,15 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
   const deciding = phase === 'deciding';
   const showScreen = ['transition', 'deciding', 'committing'].includes(phase);
 
+  // the beat's big picture (content names the place and who is in it) plays
+  // at the cut between beats, and the outcome reuses its place. The decision
+  // screen keeps the small faces: there the table needs the room.
+  const beatScene = useMemo(
+    () => resolveScene(world.beat?.scene, { role: world.scenario?.role, advisor: world.scenario?.advisor, stakeholders: world.stakeholders }),
+    [world.beat?.scene, world.scenario, world.stakeholders]
+  );
+  const sceneSetting = world.beat?.scene?.setting ?? world.scenario?.scene?.setting;
+
   return (
     <motion.div className="xp-root" style={{ '--p': pressure }} animate={controls}>
       <div className="xp-layer xp-stage-grid">
@@ -165,7 +175,7 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
                   )}
                   {phase === 'outcome' && world.outcome && (
                     <motion.div key={`o-${screenId}`} className="min-h-[50vh] flex items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      <Outcome outcome={world.outcome} vitals={world.vitals} people={world.stakeholders} onContinue={actions.advance} busy={world.busy} ending={!world.outcome.next && world.mode === 'sim'} />
+                      <Outcome outcome={world.outcome} vitals={world.vitals} people={world.stakeholders} setting={sceneSetting} role={world.scenario?.role} onContinue={actions.advance} busy={world.busy} ending={!world.outcome.next && world.mode === 'sim'} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -198,7 +208,7 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
       </div>
 
       <AnimatePresence>{phase === 'briefing' && <Briefing key="brief" scenario={world.scenario} vitalsCount={world.vitals.length} onBegin={actions.begin} />}</AnimatePresence>
-      <BeatTransition show={phase === 'transition'} cycle={world.cycle} direction={world.direction} headline={world.beat?.headline} subline={world.beat?.subline} />
+      <BeatTransition show={phase === 'transition'} cycle={world.cycle} direction={world.direction} headline={world.beat?.headline} subline={world.beat?.subline} scene={beatScene} />
       <Fuse countdown={world.countdown} active={deciding} />
       <ExperienceLayer events={world.experience} paused={phase === 'transition' || phase === 'briefing' || phase === 'ended'} advisor={world.scenario?.advisor} onDone={actions.dismissExperience} onRendered={actions.ackExperience} onShake={shake} />
       <MobileSheet open={sheet} onClose={() => setSheet(false)} world={world} forecast={deciding ? forecast : null} />
