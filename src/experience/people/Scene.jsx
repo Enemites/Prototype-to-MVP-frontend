@@ -301,7 +301,7 @@ SETTINGS.hospital = SETTINGS.street;
  * cast: [{ who, pose, mood, ghost, x, s, flip, sign, talking, react }] — drawn
  * back (small s) to front (large s). `height` is the rendered px height.
  */
-export const Scene = memo(function Scene({ setting = 'office', cast = [], height = 220, className = '', label }) {
+export const Scene = memo(function Scene({ setting = 'office', cast = [], height = 220, className = '', label, frame = 'cast' }) {
   const id = useId().replace(/:/g, '');
   const S = SETTINGS[setting] ?? SETTINGS.office;
   // a collective (a union, a board, a team) stands as three: two behind, one in
@@ -323,7 +323,7 @@ export const Scene = memo(function Scene({ setting = 'office', cast = [], height
   // the camera frames the people, not the whole stage: on a narrow phone they
   // stay big; a wide box shows more of the place around them
   const [lo, hi] = useMemo(() => {
-    if (!ordered.length) return [0, W];
+    if (frame === 'full' || !ordered.length) return [0, W]; // 'full': the whole stage, so overlays can be placed by x
     let a = Infinity;
     let b = -Infinity;
     for (const c of ordered) {
@@ -339,7 +339,7 @@ export const Scene = memo(function Scene({ setting = 'office', cast = [], height
       b = m + MIN_FRAME / 2;
     }
     return [Math.max(-W / 2, a), Math.min(W * 1.5, b)];
-  }, [ordered]);
+  }, [ordered, frame]);
   return (
     // meet + an oversized backdrop: every figure stays whole (heads never cropped)
     // in a wide desktop strip or a narrow phone, and the place fills the box

@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { Suspense, lazy, useLayoutEffect, useRef } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from '../Layout.jsx';
 import Home from './pages/Home.jsx';
@@ -8,6 +8,8 @@ import Leaderboard from './pages/Leaderboard.jsx';
 import Calibration from './pages/Calibration.jsx';
 import Login from './pages/Login.jsx';
 import Lab from './pages/Lab.jsx';
+// experiments load on their own, so they never weigh on the app
+const Feature1 = lazy(() => import('./pages/experiments/Feature1.jsx'));
 import { VoiceCaption } from './experience/voice/VoiceLayer.jsx';
 import { voice } from './experience/voice/engine';
 import { reader } from './experience/voice/reader';
@@ -40,6 +42,7 @@ function App() {
       <Route path="/leaderboard" element={<Layout currentPageName="Leaderboard"><Leaderboard /></Layout>} />
       <Route path="/login" element={<Login />} />
       <Route path="/calibration" element={<Layout currentPageName="Calibration"><Calibration /></Layout>} />
+      <Route path="/experiments/feature1" element={<Suspense fallback={null}><Feature1 /></Suspense>} />
     </Routes>
     <HushOnNavigate />
     <VoiceCaption />
