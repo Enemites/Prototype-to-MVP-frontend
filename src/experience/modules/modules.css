@@ -138,6 +138,10 @@
 .th-flow { animation: th-dash 1.1s linear infinite; }
 .th-flow-slow { animation: th-dash-slow 2.4s linear infinite; }
 .th-pulse { animation: th-pulse 1.4s ease-in-out infinite; }
+/* the compass arrow flows toward its target */
+@keyframes th-guide-flow { to { stroke-dashoffset: -36; } }
+.th-guide-flow { animation: th-guide-flow 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .th-guide-flow { animation: none; } }
 .th-ping { animation: th-ping 1.2s ease-out forwards; transform-box: fill-box; transform-origin: center; }
 .th-spin { animation: th-spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
 .th-sweep { animation: th-sweep 4s linear infinite; transform-box: view-box; }

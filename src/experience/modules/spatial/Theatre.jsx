@@ -14,16 +14,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Maximize2, Minus, Plus, Coins, Move, Layers, X, Swords, CloudRain, AlertTriangle, TrendingUp, Flag as FlagIcon } from 'lucide-react';
+import { Maximize2, Minus, Plus, Coins, Move, Layers, X, Swords, CloudRain, AlertTriangle, TrendingUp, Flag as FlagIcon, Compass as CompassIcon } from 'lucide-react';
 import { useRuntime } from '../kit/useRuntime';
 import { Notice, StampToast, SoundToggle, clockLabel } from '../kit/Hud';
-import { LiveTitle, SunClock, Gauge, SplitBar, Missions, Horizon, Toolbox, Crisis, Coach, Verdict, PausedBadge } from '../kit/Shell';
+import { LiveTitle, SunClock, Gauge, SplitBar, Missions, Horizon, Toolbox, Crisis, Verdict, PausedBadge } from '../kit/Shell';
 import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
 import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
 import { Defs, LandCanvas, Sheet, WaterLife, Contours, LandLabels, Zones, RegionLabels, RoadBeds, Traffic, Bridges, Weather, Fog } from './MapLayers';
 import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C } from './Entities';
 import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
+import { FieldPrimer, NextMoveCard, GuideArrow, nextMove } from './Guide';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import '../modules.css';
@@ -243,6 +244,34 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     const mine = list.filter((u) => s.sites[u.intent.target]?.owner === 'player');
     return (lens === 'threat' ? list : mine).slice(0, lens === 'threat' ? 8 : 3);
   }, [s, visibleUnit, lens]);
+
+  // ── the compass: one good move, read off the board every few ticks ─────
+  const [guideOn, setGuideOn] = useState(() => {
+    try {
+      return localStorage.getItem('spatial-guide') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const setGuide = (on) => {
+    setGuideOn(on);
+    try {
+      localStorage.setItem('spatial-guide', on ? '1' : '0');
+    } catch {
+      /* private mode: this visit only */
+    }
+  };
+  const [skipped, setSkipped] = useState(() => new Set());
+  const busyKey = Object.values(s.units)
+    .filter((u) => u.side === 'player')
+    .map((u) => `${u.id}${u.task ? 't' : ''}${u.leg || u.route?.length ? 'm' : ''}${u.dead ? 'x' : ''}`)
+    .join('|');
+  const move = useMemo(
+    () => (guideOn && rt.started && !s.ended ? nextMove(pack, s, intents, skipped) : null),
+    // the board moves every tick; the advice only needs a fresh look every few
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [guideOn, rt.started, s.ended, Math.floor(s.t / 4), busyKey, intents.map((u) => u.id + u.intent.target).join(), skipped, s.res.player >= 60]
+  );
 
   // ── gestures ───────────────────────────────────────────────────────────
   const [drag, setDrag] = useState(null);
@@ -671,6 +700,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               <Links pack={pack} s={s} links={shownLinks} uid={uid} names={pack.linkNames ?? {}} focus={!!sel} />
               <Intents pack={pack} s={s} items={intents} uid={uid} />
               <Plans pack={pack} s={s} selected={selectedPlanUnit} uid={uid} onChipDown={(e, id) => startUnitDrag(e, id, true)} />
+              {move && !drag && !radial && !sel && !crisis && <GuideArrow move={move} from={shown.find((u) => u.id === move.unit.id)?.pos ?? move.unit.pos} k={1 / Math.max(0.7, Math.min(1.6, zoom))} />}
               {drag?.kind === 'unit' && drag.live && <DragPreview preview={drag.preview} cursor={drag.cursor} from={drag.from ?? s.units[drag.unit]?.pos} ok={drag.ops?.length > 0} />}
 
               {Object.values(s.sites)
@@ -753,6 +783,20 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           {/* lens bar: relations appear only when asked for */}
           <LensBar pack={pack} lens={lens} setLens={setLens} counts={counts} />
 
+          <AnimatePresence>
+            {move && !drag && !radial && !sel && !crisis && (
+              <NextMoveCard
+                key={move.key}
+                move={move}
+                pack={pack}
+                s={s}
+                onDo={() => issue(move.unit.id, [{ to: move.site.id, op: move.op.id, target: move.site.id }], false)}
+                onSkip={() => setSkipped((k) => new Set([...k, move.key]))}
+                onOff={() => setGuide(false)}
+              />
+            )}
+          </AnimatePresence>
+
           {drag?.live && drag.screen && wrap.current && <DragChip drag={drag} s={s} pack={pack} box={wrap.current.getBoundingClientRect()} />}
 
           {lensLegend.length > 0 && (
@@ -769,6 +813,9 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
             </button>
             <button className="mod-icon" onClick={() => fit(true)} aria-label="Tampilkan seluruh peta">
               <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+            <button className="mod-icon" onClick={() => setGuide(!guideOn)} aria-pressed={guideOn} aria-label={guideOn ? 'Matikan kompas' : 'Nyalakan kompas'} title="Kompas: satu langkah bagus sekarang" style={guideOn ? { color: '#8fd3ff', borderColor: '#8fd3ff' } : undefined}>
+              <CompassIcon className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -824,11 +871,9 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           </AnimatePresence>
           <AnimatePresence>
             {!rt.started && (
-              <Coach
+              <FieldPrimer
                 key="coach"
-                kicker={pack.kicker ?? 'Dunia dijeda'}
-                dispatch={pack.brief}
-                line={pack.mission}
+                pack={pack}
                 tips={[
                   { k: 'Wilayah', v: `Garis berpendar = siapa memegang ${pack.vocab?.region?.toLowerCase() ?? 'wilayah'} itu. Kota yang terang sedang kuat; gelembung di atasnya berarti ada masalah. Jarum di atas menunjukkan siapa unggul.` },
                   { k: 'Seret', v: `Seret ${pack.vocab?.unit?.toLowerCase() ?? 'unit'}mu ke sebuah titik. Rute menempel ke jalan; lepas untuk memilih operasi.` },
@@ -909,13 +954,21 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
 function LensBar({ pack, lens, setLens, counts }) {
   const list = pack.lenses ?? [];
   const cur = list.find((l) => l.type === lens);
+  // the relation lenses fold behind one chip: a first look sees the map, not six questions
+  const [open, setOpen] = useState(false);
+  const shownList = open || lens ? list : [];
   return (
     <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-16px)]" onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-1 rounded-full p-1 overflow-x-auto mod-scroll" role="toolbar" aria-label="Lensa relasi" style={{ background: 'rgba(14,14,13,0.82)', border: '1px solid var(--xp-line-2)', backdropFilter: 'blur(4px)' }}>
         <button className="mod-chip h-7" aria-pressed={!lens} onClick={() => setLens(null)} title="Peta bersih: wilayah, jalan, unit">
           <Layers className="h-3 w-3" /> Peta
         </button>
-        {list.map((l) => (
+        {list.length > 0 && !open && !lens && (
+          <button className="mod-chip h-7" onClick={() => setOpen(true)} title="Lihat hubungan antar tempat: pasokan, tekanan, kepemilikan…">
+            Hubungan ▸
+          </button>
+        )}
+        {shownList.map((l) => (
           <button key={l.id} className="mod-chip h-7" aria-pressed={lens === l.type} onClick={() => setLens(lens === l.type ? null : l.type)} title={l.question}>
             <span className="h-2 w-2 rounded-full" style={{ background: LINK_C[l.type] }} />
             {l.label}
@@ -925,9 +978,16 @@ function LensBar({ pack, lens, setLens, counts }) {
           </button>
         ))}
       </div>
-      {cur && (
+      {cur ? (
         <div className="mt-1 ml-2 inline-block rounded-full px-2.5 py-1 text-[11px]" style={{ background: 'rgba(14,14,13,0.82)', color: LINK_C[cur.type] }}>
           {cur.question}
+        </div>
+      ) : (
+        // who is who, always one glance away
+        <div className="mt-1 ml-1 inline-flex items-center gap-2.5 rounded-full px-2.5 py-1 text-[11px]" style={{ background: 'rgba(14,14,13,0.82)' }}>
+          <span style={{ color: 'var(--side-player)' }}>● {pack.sides?.player?.label ?? 'Kamu'} = kamu</span>
+          <span style={{ color: 'var(--side-enemy)' }}>● {pack.sides?.enemy?.label ?? 'Lawan'} = lawan</span>
+          <span className="hidden sm:inline" style={{ color: 'var(--xp-ink-3)' }}>○ bebas</span>
         </div>
       )}
     </div>

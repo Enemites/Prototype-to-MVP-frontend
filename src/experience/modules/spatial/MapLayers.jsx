@@ -321,14 +321,15 @@ export function RegionLabels({ pack, geo, control, zoom, sideLabel }) {
         const holder = o === 'contested' ? 'diperebutkan' : o ? sideLabel(o) : 'belum dikuasai';
         const col = o === 'contested' ? '#ffe08a' : o ? SIDE[o] : 'rgba(237,232,221,0.4)';
         return (
-          <g key={g.id} transform={`translate(${p.x},${p.y}) scale(${k})`} opacity={zoom > 2.2 ? 0.5 : 1}>
+          // at the first view the region names are a whisper and their numbers stay hidden: the places carry the story
+          <g key={g.id} transform={`translate(${p.x},${p.y}) scale(${k})`} opacity={zoom > 2.2 ? 0.5 : zoom > 1.25 ? 1 : 0.55}>
             <text textAnchor="middle" className="mod-mono" fontSize="11" letterSpacing="3.4" fill="rgba(237,232,221,0.58)" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.7)', strokeWidth: 3 }}>
               {g.name.toUpperCase()}
             </text>
-            <text y="14" textAnchor="middle" className="mod-mono" fontSize="9.5" letterSpacing="1" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.7)', strokeWidth: 3 }}>
+            {zoom > 1.25 && <text y="14" textAnchor="middle" className="mod-mono" fontSize="9.5" letterSpacing="1" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.7)', strokeWidth: 3 }}>
               {o ? '● ' : '○ '}
               {holder} · nilai {String(g.value ?? 1).replace('.', ',')}
-            </text>
+            </text>}
           </g>
         );
       })}

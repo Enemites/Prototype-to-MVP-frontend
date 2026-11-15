@@ -281,7 +281,18 @@ export const SiteMark = memo(function SiteMark({ site, capture, threatened, sele
   if (threatened && !capture) issues.push({ k: 'threat', I: SwordsI, tone: 'warn' });
   if (site.owner === 'player' && str < 0.35) issues.push({ k: 'weak', I: AlertI, tone: 'bad' });
   const holder = site.owner ? pack?.sides?.[site.owner]?.label ?? site.owner : site.kind === 'slot' ? 'lahan kosong' : 'bebas';
-  const stat = site.owner ? `${holder} · ${Math.round(str * 100)}%` : holder;
+  // what the place means to you, in words: no percentages to decode at a glance
+  const plain =
+    site.owner === 'player'
+      ? `milikmu · ${str >= 0.7 ? 'kuat' : str >= 0.35 ? 'cukup' : 'lemah'}`
+      : site.owner === 'enemy'
+        ? `${holder} · lawan`
+        : site.owner === 'npc'
+          ? `${holder} · bisa diambil alih`
+          : site.kind === 'slot'
+            ? 'lahan kosong · bisa dibangun'
+            : 'bebas · bisa direbut';
+  const stat = threatened && site.owner === 'player' ? 'diincar lawan!' : plain;
   return (
     <g transform={`translate(${site.pos.x},${site.pos.y})`} opacity={dim ? 0.45 : 1} style={{ transition: 'opacity 0.25s' }}>
       {site.range && site.owner === 'enemy' && (hovered || selected) && <circle r={site.range} fill="var(--side-enemy)" fillOpacity="0.06" stroke="var(--side-enemy)" strokeDasharray="5 5" strokeOpacity="0.7" />}
