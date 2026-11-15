@@ -25,10 +25,6 @@ export const Defs = memo(function Defs({ uid }) {
       <marker id={`${uid}-arrow-intent`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 Z" fill="var(--side-enemy)" />
       </marker>
-      <pattern id={`${uid}-hatch-c`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="5" height="10" fill="var(--side-player)" fillOpacity="0.32" />
-        <rect x="5" width="5" height="10" fill="var(--side-enemy)" fillOpacity="0.32" />
-      </pattern>
       <radialGradient id={`${uid}-glow`}>
         <stop offset="0" stopColor="#ffcf7a" stopOpacity="0.85" />
         <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
@@ -53,6 +49,31 @@ export const Defs = memo(function Defs({ uid }) {
   );
 });
 
+/** Paint `src` and the light of the hour (dusk glow, night multiply) into a 2d context. */
+function tint(ctx, src, nq) {
+  const { width: w, height: h } = ctx.canvas;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.drawImage(src, 0, 0);
+  const dusk = nq > 0 && nq < 0.85 ? clamp(1 - Math.abs(nq - 0.38) / 0.4) : 0;
+  if (dusk > 0) {
+    ctx.fillStyle = `rgba(255,150,70,${dusk * 0.14})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+  if (nq > 0) {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = `rgba(42,58,112,${nq * 0.72})`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+// A static picture is best shown as a bitmap: a 2d canvas is re-uploaded to
+// the compositor on every frame something else on the map animates (~10 ms a
+// frame on a mid phone for this 2400×1500 sheet); a bitmaprenderer canvas is
+// handed its pixels once and then composited like an image.
+const BITMAP = typeof window !== 'undefined' && 'ImageBitmapRenderingContext' in window && typeof window.createImageBitmap === 'function';
+
 /**
  * The painted land as an HTML canvas behind the SVG, moved with a CSS
  * transform so panning and zooming never re-encode an image. Night and dusk
@@ -63,23 +84,35 @@ export function LandCanvas({ land, tf, night = 0 }) {
   const nq = Math.round(night * 20) / 20;
   useEffect(() => {
     const cv = ref.current;
-    if (!cv) return;
+    if (!cv) return undefined;
     const src = paintLand(land);
-    const ctx = cv.getContext('2d');
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.drawImage(src, 0, 0);
-    const dusk = nq > 0 && nq < 0.85 ? clamp(1 - Math.abs(nq - 0.38) / 0.4) : 0;
-    if (dusk > 0) {
-      ctx.fillStyle = `rgba(255,150,70,${dusk * 0.14})`;
-      ctx.fillRect(0, 0, cv.width, cv.height);
+    const out = BITMAP && cv.getContext('bitmaprenderer');
+    if (!out) {
+      tint(cv.getContext('2d'), src, nq);
+      return undefined;
     }
-    if (nq > 0) {
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.fillStyle = `rgba(42,58,112,${nq * 0.72})`;
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.globalCompositeOperation = 'source-over';
+    let live = true;
+    if (typeof OffscreenCanvas === 'function') {
+      // synchronous: the tinted land lands in the same frame, as before
+      const off = new OffscreenCanvas(cv.width, cv.height);
+      const ctx = off.getContext('2d');
+      if (ctx) {
+        tint(ctx, src, nq);
+        out.transferFromImageBitmap(off.transferToImageBitmap());
+        return undefined;
+      }
     }
+    const tmp = document.createElement('canvas');
+    tmp.width = cv.width;
+    tmp.height = cv.height;
+    tint(tmp.getContext('2d'), src, nq);
+    window.createImageBitmap(tmp).then((bmp) => {
+      if (live) out.transferFromImageBitmap(bmp);
+      else bmp.close();
+    });
+    return () => {
+      live = false;
+    };
   }, [land, nq]);
   return (
     <canvas
@@ -90,6 +123,29 @@ export function LandCanvas({ land, tf, night = 0 }) {
       className="absolute left-0 top-0 pointer-events-none"
       style={{ width: land.W, height: land.H, transformOrigin: '0 0', transform: tf, boxShadow: '0 0 0 1px rgba(237,232,221,0.06)' }}
     />
+  );
+}
+
+/**
+ * A world-sized vector sheet stacked over the canvas and moved with the same
+ * transform. Each sheet is its own compositor layer, so the cars, flags and
+ * units animating in the sheet above never re-raster the heavy, slow-changing
+ * drawing below them (contours, zones, roads), and panning just slides the
+ * layer. `clip` keeps the drawing inside the world rect (the old clip group);
+ * without it the sheet paints past the edge like the map svg does.
+ */
+export function Sheet({ geo, tf, clip = false, children }) {
+  return (
+    <svg
+      aria-hidden
+      className="absolute left-0 top-0 pointer-events-none"
+      width={geo.W}
+      height={geo.H}
+      viewBox={`0 0 ${geo.W} ${geo.H}`}
+      style={{ transformOrigin: '0 0', transform: tf, willChange: 'transform', overflow: clip ? 'hidden' : 'visible' }}
+    >
+      {children}
+    </svg>
   );
 }
 
@@ -216,6 +272,10 @@ export function Zones({ geo, control, uid, night = 0, hoverRegion }) {
   return (
     <g pointerEvents="none">
       <defs>
+        <pattern id={`${uid}-hatch-c`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="10" fill="var(--side-player)" fillOpacity="0.32" />
+          <rect x="5" width="5" height="10" fill="var(--side-enemy)" fillOpacity="0.32" />
+        </pattern>
         {areas.map((a) => (
           <clipPath key={a.id} id={`${uid}-z-${a.id}`}>
             <path d={a.d} />
@@ -276,18 +336,24 @@ export function RegionLabels({ pack, geo, control, zoom, sideLabel }) {
   );
 }
 
-/** Roads like the plant's service road: asphalt band, dashed centre, lamps, traffic. */
-export function Roads({ geo, highlight, night = 0 }) {
+/**
+ * Roads like the plant's service road: asphalt band, dashed centre, lamps,
+ * traffic. Drawn in three layers — beds, traffic, bridges — so the moving
+ * cars sit on their own sheet, in the same order as one road layer.
+ */
+const groundOf = (geo) => Object.values(geo.edges).filter((e) => e.kind !== 'sea' && e.kind !== 'air');
+
+/** Road beds: casing, asphalt, centre dashes, sea/air lanes, the dragged route, lamps. */
+export const RoadBeds = memo(function RoadBeds({ geo, highlight, night = 0 }) {
   const edges = Object.values(geo.edges);
-  const ground = edges.filter((e) => e.kind !== 'sea' && e.kind !== 'air');
+  const ground = groundOf(geo);
   const lamps = useMemo(() => {
     const out = [];
-    for (const e of ground) {
+    for (const e of groundOf(geo)) {
       if (e.kind !== 'highway') continue;
       for (let d = 60; d < e.geo.length - 30; d += 120) out.push({ key: `${e.id}-${d}`, ...along(e.geo, d / e.geo.length) });
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo]);
   return (
     <g pointerEvents="none">
@@ -319,8 +385,15 @@ export function Roads({ geo, highlight, night = 0 }) {
           <circle r="1.5" fill={night > 0.3 ? '#ffd27d' : 'rgba(237,232,221,0.35)'} />
         </g>
       ))}
-      {/* traffic: the board is lived in */}
-      {ground
+    </g>
+  );
+});
+
+/** Traffic: the board is lived in. */
+export const Traffic = memo(function Traffic({ geo, night = 0 }) {
+  return (
+    <g pointerEvents="none">
+      {groundOf(geo)
         .filter((e) => e.kind !== 'track' && e.geo.length > 120)
         .map((e, i) => (
           <g key={`car${e.id}`}>
@@ -330,6 +403,15 @@ export function Roads({ geo, highlight, night = 0 }) {
             <rect x="1" y="-2.2" width="3" height="4.4" rx="0.8" fill="rgba(0,0,0,0.4)" />
           </g>
         ))}
+    </g>
+  );
+});
+
+/** Bridges over the rivers, above the traffic. */
+export const Bridges = memo(function Bridges({ geo }) {
+  const edges = Object.values(geo.edges);
+  return (
+    <g pointerEvents="none">
       {edges.flatMap((e) =>
         e.bridges.map((b, i) => (
           <g key={`${e.id}-b${i}`} transform={`translate(${b.x},${b.y}) rotate(${(b.ang * 180) / Math.PI})`}>
@@ -344,7 +426,7 @@ export function Roads({ geo, highlight, night = 0 }) {
       )}
     </g>
   );
-}
+});
 
 /** A moving weather front: cloud bank with a ground shadow; rain unless it is fog. */
 export function Weather({ w, uid }) {

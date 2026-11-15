@@ -21,7 +21,7 @@ import { LiveTitle, SunClock, Gauge, SplitBar, Missions, Horizon, Toolbox, Crisi
 import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
 import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
-import { Defs, LandCanvas, WaterLife, Contours, LandLabels, Zones, RegionLabels, Roads, Weather, Fog } from './MapLayers';
+import { Defs, LandCanvas, Sheet, WaterLife, Contours, LandLabels, Zones, RegionLabels, RoadBeds, Traffic, Bridges, Weather, Fog } from './MapLayers';
 import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C } from './Entities';
 import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
 import { sfx, haptic } from '../../sound';
@@ -621,6 +621,37 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : 'var(--xp-line-2)', background: '#1f1b18' }}
         >
           {view && <LandCanvas land={geo.land} tf={tf} night={s.night ?? 0} />}
+          {/* everything under the sites that never takes a tap lives on its own layers (see Sheet), in the same order */}
+          {view && (
+            <Sheet geo={geo} tf={tf} clip>
+              <WaterLife geo={geo} night={s.night ?? 0} />
+            </Sheet>
+          )}
+          {view && (
+            <Sheet geo={geo} tf={tf}>
+              <clipPath id={`${uid}-clip`}>
+                <rect x="0" y="0" width={geo.W} height={geo.H} />
+              </clipPath>
+              <g clipPath={`url(#${uid}-clip)`}>
+                <Contours geo={geo} night={s.night ?? 0} />
+                <Zones geo={geo} control={s.control} uid={uid} night={s.night ?? 0} hoverRegion={hover && s.sites[hover]?.region} />
+              </g>
+              <RoadBeds geo={geo} highlight={highlight} night={s.night ?? 0} />
+            </Sheet>
+          )}
+          {view && (
+            <Sheet geo={geo} tf={tf}>
+              <Traffic geo={geo} night={s.night ?? 0} />
+            </Sheet>
+          )}
+          {view && (
+            <Sheet geo={geo} tf={tf}>
+              <Bridges geo={geo} />
+              <LandLabels geo={geo} pack={pack} uid={uid} />
+              <RegionLabels pack={pack} geo={geo} control={s.control} zoom={zoom} sideLabel={sideLabel} />
+              {pack.fog !== false && <Fog geo={geo} views={views} uid={uid} night={s.night} />}
+            </Sheet>
+          )}
           {view && (
             <svg
               ref={svg}
@@ -635,18 +666,6 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               aria-label={`Peta ${pack.title}. Seret unit ke sebuah titik untuk memberi perintah.`}
             >
               <Defs uid={uid} />
-              <clipPath id={`${uid}-clip`}>
-                <rect x="0" y="0" width={geo.W} height={geo.H} />
-              </clipPath>
-              <g clipPath={`url(#${uid}-clip)`}>
-                <WaterLife geo={geo} night={s.night ?? 0} />
-                <Contours geo={geo} night={s.night ?? 0} />
-                <Zones geo={geo} control={s.control} uid={uid} night={s.night ?? 0} hoverRegion={hover && s.sites[hover]?.region} />
-              </g>
-              <Roads geo={geo} highlight={highlight} night={s.night ?? 0} />
-              <LandLabels geo={geo} pack={pack} uid={uid} />
-              <RegionLabels pack={pack} geo={geo} control={s.control} zoom={zoom} sideLabel={sideLabel} />
-              {pack.fog !== false && <Fog geo={geo} views={views} uid={uid} night={s.night} />}
               <Weather w={s.weather} uid={uid} />
               <Links pack={pack} s={s} links={previewLinks} uid={uid} names={pack.linkNames ?? {}} preview />
               <Links pack={pack} s={s} links={shownLinks} uid={uid} names={pack.linkNames ?? {}} focus={!!sel} />
