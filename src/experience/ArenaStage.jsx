@@ -94,6 +94,13 @@ export function ArenaStage({ world, onExit, onReplay, onNext, resultsSlot }) {
     return () => window.removeEventListener('keydown', key);
   }, [phase, actions]);
 
+  // the realm's voice-over clips are fetched ahead (only this realm's)
+  const realmId = world.scenario?.id;
+  useEffect(() => {
+    voice.scope(realmId);
+    return () => voice.scope(null);
+  }, [realmId]);
+
   const openThreads = world.threads.filter((t) => t.status !== 'resolved');
   const hasNewThread = world.threads.some((t) => t.isNew);
   const deciding = phase === 'deciding';

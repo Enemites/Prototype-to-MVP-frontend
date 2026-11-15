@@ -1,7 +1,7 @@
 ---
 created: 2026-11-13
-last_updated: 2026-11-14
-version: 4
+last_updated: 2026-11-15
+version: 5
 ---
 
 # Voice: a voice-over and a reader
@@ -13,9 +13,9 @@ Text costs most people effort. The arena has two separate voices, each with one 
 | What it is | The flow of a realm, heard: one narrator carries it, people in the world speak in their own voices | The device's text-to-speech reading what a screen needs read |
 | When | At the seams of the flow only (see §2) | When a screen appears, if the player switched it on |
 | Words | Written for the ear, in context; never a reading of the screen | The screen's own text, in reading order |
-| Voices | ElevenLabs, pre-generated (§4) | The device's Indonesian voice (Edge/Chrome natural voices, Apple Damayanti, Android) |
+| Voices | Kokoro-82M, generated locally, English (§5) | The device's Indonesian voice (Edge/Chrome natural voices, Apple Damayanti, Android) |
 | Control | HUD button: **Semua → Penting → Mati** (long-press: speed, replay) | Book button: on / off (off by default), remembered |
-| Together | Has the floor, but waits for the reader to finish its sentence | Never starts a sentence while the voice-over has something to say; skips what the voice-over says word for word, so nothing is heard twice |
+| Together | Has the floor, but waits for the reader to finish its sentence | Never starts a sentence while the voice-over has something to say; skips what the voice-over says word for word, so nothing is heard twice (with an English voice-over and an Indonesian screen nothing is word for word, so the reader reads the screen in full) |
 
 Both are part of the **platform**. Content packs stay pure text: no audio, no voice ids, no timing.
 
@@ -25,7 +25,7 @@ Both are part of the **platform**. Content packs stay pure text: no audio, no vo
 |---|---|
 | Text is the floor | Everything works on mute. A missing clip, blocked audio or the iOS silent switch is silent, never an error. Nothing waits for a line to end. |
 | Speak at the seams, never over a decision | The voice-over speaks when the player is not reading or deciding: a realm opening, the cut between two beats, a consequence landing, a person cutting in, the ending. On the decision screen itself it is silent (except a character asking the question, the mentor after a long idle, and "Sepuluh detik."). |
-| Context, not a reading | A line says what the moment means ("Dewan menuntut pertumbuhan. Tim minta waktu… Kamu hanya bisa memberi satu."), not the headline on screen ("Tujuh bulan."). The chip at the top shows its words. |
+| Context, not a reading | A line says what the moment means ("The board wants growth. The team wants time to fix the foundation. You can only give one."), not the headline on screen ("Tujuh bulan."). The chip at the top shows its words. |
 | One narrator, many people | Everything that is not a person is the same narrator voice. A person (a mentor, the board chair, a field crew on the radio, a reporter) always has a voice of their own, kept for the whole realm. |
 | **Never cut mid-sentence** | A voice that stops mid-sentence sounds broken: the pitch is left hanging, a phrase like "ini berdasarkan…" dangles. So a line that has started only ever ends **at the end of a sentence**. Whatever ends it early (its moment is over, a more urgent line, leaving the page) waits for the sentence being said to finish and fades out inside the pause after it, where nothing is heard. In its last sentence it just plays out. Each clip carries the times its sentences end (`b`, measured from the clip's own pauses at build time). The read-aloud follows the same rule (§3). Only the player's own skip (the chip's ✕, closing the mentor's card) and a hidden tab stop a line at once. |
 | Taps don't silence | A tap on the world (choosing, pressing "Lanjut", dragging) never fades the voice-over. A tap only stops a framing *chain* from going on to its next line. |
@@ -99,23 +99,29 @@ tab) stops the device voice at once.
 
 ## 5. Voices and model
 
-**Voice-over:** ElevenLabs `eleven_v4`, native Indonesian voices from the ElevenLabs voice library, generated once and
-shipped as small MP3 clips (`public/voice/<line id>.mp3`, mono 44.1 kHz 64 kb/s, levelled to −16 LUFS, silence
-trimmed) plus `manifest.json`, which carries each clip's length, mouth envelope and sentence ends (`b`). Lines are
-written in short sentences, so a sentence end is never far. Numbers are written out in words in the track so they are read the Indonesian way.
+**Voice-over:** Kokoro-82M (open weights, Apache-2.0), run locally by `scripts/voice/kokoro.py`: no script text
+leaves the machine and nothing is billed per character. Kokoro speaks English, so the voice-over is **English** while
+the screen stays Indonesian: it adds context in a second language and never repeats the screen (each track line keeps
+its Indonesian wording as `say_id`, ready for an Indonesian voice model). Clips ship as small MP3s
+(`public/voice/<line id>.mp3`, mono 44.1 kHz 64 kb/s, levelled to −16 LUFS, silence trimmed) plus `manifest.json`,
+which carries each clip's length, mouth envelope and sentence ends (`b`). Lines are written in short sentences, so a
+sentence end is never far. Numbers are written out in words.
 
-| Track voice | ElevenLabs voice | Speaks for |
+| Track voice | Kokoro voice | Speaks for |
 |---|---|---|
-| `narrator` | Dhawa (calm, cinematic, young adult female) | the one voice-over |
-| `ratna` | Serena (warm, middle-aged female) | Bu Ratna, mentor, Runway |
-| `hendro` | Baron (calm, mature male) | Pak Hendro, mentor, Grid Senja |
-| `chair` | Akbar (deep, authoritative male) | Ketua dewan, Runway |
-| `reporter` | Tyo Utama (energetic news male, radio) | Tim lapangan Kirimin |
-| `crew` | Airelion (street-talker male, Sundanese accent, radio) | Regu lapangan, Grid Senja |
+| `narrator` | `af_heart` (warm, clear; Kokoro's best-rated voice) | the one voice-over |
+| `ratna` | `af_bella` | Bu Ratna, mentor, Runway |
+| `hendro` | `am_fenrir` (a little slower) | Pak Hendro, mentor, Grid Senja |
+| `chair` | `am_michael` | Ketua dewan, Runway |
+| `reporter` | `am_puck` (radio) | Tim lapangan Kirimin, Runway |
+| `crew` | `af_kore` (radio) | Regu lapangan, Grid Senja |
+| `sekar` | `bf_emma` | Bu Sekar, mediator, Pelabuhan Mogok |
+| `journalist` | `af_sarah` | Wartawan at the press conference, Pelabuhan Mogok |
+| `johan` | `bm_george` (a little slower) | Pak Johan, eks-auditor, Kas Bocor |
+| `commissioner` | `bm_fable` | Ketua komisaris, Kas Bocor |
 
-**Licence.** Clips generated on an ElevenLabs free plan may not be used commercially and need "ElevenLabs" credited;
-this mock is fine as is. Before a public launch, regenerate the track on a paid plan (same script, same voice ids:
-`scripts/voice/README.md`).
+**Check.** Every take is transcribed back locally (Whisper `base.en`) and compared with `say`: the whole track reads
+back at about 1.5% word difference, almost all of it numbers written as digits.
 
 **Read-aloud:** the browser's `speechSynthesis`, Indonesian voice picked in this order: natural/online voices (Edge),
 Google (Chrome), Damayanti / Gadis / Ardi, then any `id-ID` voice. No voice on the device: the button is disabled with
@@ -126,5 +132,6 @@ a reason.
 1. Make sure the moment fires an anchor (`voice/plan.js`, and `voice.say(screenText, …)` at that moment in the code).
 2. Add a line to `scripts/voice/track.json`: `id`, `on` (anchor texts) or `match` (regex for runtime text), `say`,
    `voice`, `by`, and `who` for a person. Check it: `node scripts/voice/build.mjs --check`.
-3. Generate the take (ElevenLabs, `scripts/voice/README.md`), then `node scripts/voice/build.mjs --raw <dir>`.
+3. Generate the take (`python3 scripts/voice/kokoro.py --models <dir> --out <raw> --only <id>`, see
+   `scripts/voice/README.md`), then `node scripts/voice/build.mjs --raw <raw> --only <id>`.
    An anchor whose text is edited in the content goes silent until the track follows (`--check` names it).

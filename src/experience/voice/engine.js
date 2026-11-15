@@ -131,13 +131,19 @@ const clipOf = (line) => entryOf(line.key, line.anchor);
 
 // Every clip is fetched once, quietly, after the first tap: a line then starts
 // the instant its moment comes, never late and never cut by a slow network.
-let prefetched = false;
+// Fetch ahead only what can be heard here: the platform's own lines and the
+// realm in play (voice.scope), each file once. A whole track is megabytes; a
+// realm is a few hundred kilobytes.
+let scope = null;
+const fetched = new Set();
 function prefetch() {
   const m = S.manifest;
-  if (prefetched || !S.unlocked || !m || m === 'missing' || S.level === 'off') return;
+  if (!S.unlocked || !m || m === 'missing' || S.level === 'off') return;
   if (typeof navigator !== 'undefined' && navigator.connection?.saveData) return;
-  prefetched = true;
-  const files = [...new Set([...Object.values(m.clips), ...(m.patterns ?? [])].map((c) => c.f).filter(Boolean))];
+  const all = [...Object.values(m.clips), ...(m.patterns ?? [])];
+  const files = [...new Set(all.filter((c) => c.f && (!c.g || c.g === 'platform' || c.g === scope)).map((c) => c.f))].filter((f) => !fetched.has(f));
+  if (!files.length) return;
+  files.forEach((f) => fetched.add(f));
   let i = 0;
   const next = () => {
     if (i >= files.length || S.level === 'off') return;
@@ -689,6 +695,12 @@ export const voice = {
   /** Is anything being heard or waiting? (the read-aloud waits for silence) */
   busy() {
     return Boolean(S.current || S.queue.length);
+  },
+
+  /** The realm in play (its id, the prefix of its track lines): its clips are fetched ahead. null: platform only. */
+  scope(group = null) {
+    scope = group || null;
+    prefetch();
   },
 
   /** Warm the cache for lines that must start instantly (crisis calls). */

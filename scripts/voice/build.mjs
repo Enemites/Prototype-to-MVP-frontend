@@ -1,6 +1,6 @@
 // Voice track → public/voice: one small MP3 per track line + manifest.json.
 //
-//   node scripts/voice/build.mjs --raw <dir>      (dir holds <line id>.mp3 as generated)
+//   node scripts/voice/build.mjs --raw <dir>      (dir holds <line id>.wav or .mp3 as generated)
 //   node scripts/voice/build.mjs --raw <dir> --only runway-b1,grid-e1
 //   node scripts/voice/build.mjs --check          (track vs anchors, no audio)
 //
@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync, copyFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -61,12 +61,23 @@ if (checkOnly) process.exit(problems.length ? 1 : 0);
 
 // ── audio ─────────────────────────────────────────────────────────────────
 const tmp = mkdtempSync(join(tmpdir(), 'voice-'));
-const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args]);
+const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
 
 function process1(src, out) {
-  // trim leading / trailing silence (reverse trick for the tail), level, encode
-  const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse';
-  ff(['-i', src, '-af', `${trim},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100`, '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', out]);
+  // trim leading / trailing silence, level, encode. The edges are found first
+  // (silencedetect) and cut with atrim: silenceremove followed by loudnorm can
+  // stall ffmpeg 6.1 mid-file. Keep 0.05 s of air before the voice, 0.12 s after.
+  const err = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', src, '-af', 'silencedetect=n=-50dB:d=0.05', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8' }).stderr;
+  const total = Number(/Duration: (\d+):(\d+):([\d.]+)/.exec(err)?.slice(1).reduce((t, x, i) => t + Number(x) * [3600, 60, 1][i], 0)) || 0;
+  const starts = [...err.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const ends = [...err.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  let from = 0;
+  let to = total;
+  if (starts.length && starts[0] <= 0.01 && ends.length) from = Math.max(0, ends[0] - 0.05);
+  const lastStart = starts[starts.length - 1];
+  if (lastStart != null && starts.length > ends.length) to = Math.min(total, lastStart + 0.12); // silence runs to the end
+  const trim = to > from ? `atrim=start=${from.toFixed(3)}:end=${to.toFixed(3)},asetpts=PTS-STARTPTS,` : '';
+  ff(['-i', src, '-af', `${trim}loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100`, '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', out]);
 }
 
 /** Sentence ends inside a line's words (not the last): a [.!?…] followed by a capital. */
@@ -139,7 +150,8 @@ const patterns = [];
 let made = 0;
 for (const l of track.lines) {
   const out = join(pub, `${l.id}.mp3`);
-  const raw = rawDir ? join(rawDir, `${l.id}.mp3`) : null;
+  // a raw take may be an MP3 (a hosted TTS) or a WAV (a local model such as Kokoro)
+  const raw = rawDir ? ['wav', 'mp3'].map((x) => join(rawDir, `${l.id}.${x}`)).find((f) => existsSync(f)) ?? null : null;
   const want = !only || only.includes(l.id);
   if (want && raw && existsSync(raw)) {
     const staged = join(tmp, `${l.id}.mp3`);
@@ -150,7 +162,8 @@ for (const l of track.lines) {
   if (!existsSync(out)) continue; // not generated yet: the moment stays silent
   const words = spoken(l.say);
   const { d, e, b } = measure(out, words);
-  const entry = { f: l.id, d, e, by: l.by, v: l.voice };
+  // g: the line's group (its realm, or "platform"), so the player fetches only the realm it is in
+  const entry = { f: l.id, g: l.id.split('-')[0], d, e, by: l.by, v: l.voice };
   if (b.length) entry.b = b;
   if (l.who) entry.who = l.who;
   for (const a of l.on ?? []) {
