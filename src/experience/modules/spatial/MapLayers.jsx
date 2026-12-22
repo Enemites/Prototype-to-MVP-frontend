@@ -1,10 +1,8 @@
-// PLATFORM · Theatre map layers, in the game-map register.
+// PLATFORM · Theatre map layers, Obsidian-Slate Architectural Tabletop register.
 //
-// Bottom to top: painted land (canvas, see paint.js) → water life → hex grid
-// and region borders → territory (fills, glowing holder borders, flip waves)
-// → roads and bridges → land labels → region names → fog → weather.
-// Every layer is generic: it draws whatever geography and holders the
-// content and the engine produce.
+// Bottom to top: painted obsidian-slate land (canvas, see paint.js) → quiet
+// water glints → whisper contours → hairline territory zones → satin roads and
+// slate bridges → land labels → region names → atmospheric fog → weather.
 
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { paintLand, paintedLand, PAINT_K } from './paint';
@@ -26,30 +24,42 @@ export const Defs = memo(function Defs({ uid }) {
         <path d="M0,0 L10,5 L0,10 Z" fill="var(--side-enemy)" />
       </marker>
       <radialGradient id={`${uid}-glow`}>
-        <stop offset="0" stopColor="#ffcf7a" stopOpacity="0.85" />
-        <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
+        <stop offset="0" stopColor="#ffe08a" stopOpacity="0.72" />
+        <stop offset="1" stopColor="#ffe08a" stopOpacity="0" />
       </radialGradient>
       <radialGradient id={`${uid}-vignette`} cx="50%" cy="50%" r="75%">
-        <stop offset="0.7" stopColor="#000" stopOpacity="0" />
-        <stop offset="1" stopColor="#000" stopOpacity="0.32" />
+        <stop offset="0.72" stopColor="#04070c" stopOpacity="0" />
+        <stop offset="1" stopColor="#04070c" stopOpacity="0.28" />
       </radialGradient>
       <radialGradient id={`${uid}-cloud`}>
-        <stop offset="0" stopColor="#d9d1c2" stopOpacity="0.6" />
-        <stop offset="0.7" stopColor="#bdb5a7" stopOpacity="0.4" />
-        <stop offset="1" stopColor="#a8a092" stopOpacity="0" />
+        <stop offset="0" stopColor="#cdd8e6" stopOpacity="0.46" />
+        <stop offset="0.7" stopColor="#9fb0c4" stopOpacity="0.28" />
+        <stop offset="1" stopColor="#7c8ea4" stopOpacity="0" />
       </radialGradient>
       <radialGradient id={`${uid}-shadow`}>
-        <stop offset="0" stopColor="#0b1a26" stopOpacity="0.35" />
-        <stop offset="1" stopColor="#0b1a26" stopOpacity="0" />
+        <stop offset="0" stopColor="#050a12" stopOpacity="0.34" />
+        <stop offset="1" stopColor="#050a12" stopOpacity="0" />
       </radialGradient>
       <filter id={`${uid}-soft`} x="-10%" y="-10%" width="120%" height="120%">
         <feGaussianBlur stdDeviation="4" />
       </filter>
+      <radialGradient id={`${uid}-tok-base`} cx="34%" cy="24%" r="76%">
+        <stop offset="0%" stopColor="#1d2636" />
+        <stop offset="100%" stopColor="#0d131d" />
+      </radialGradient>
+      <radialGradient id={`${uid}-tok-enemy`} cx="34%" cy="24%" r="76%">
+        <stop offset="0%" stopColor="#281820" />
+        <stop offset="100%" stopColor="#120b10" />
+      </radialGradient>
+      <linearGradient id={`${uid}-tok-sheen`} x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stopColor="#e8f0fc" stopOpacity="0.16" />
+        <stop offset="55%" stopColor="#e8f0fc" stopOpacity="0" />
+      </linearGradient>
     </defs>
   );
 });
 
-/** Paint `src` and the light of the hour (dusk glow, night multiply) into a 2d context. */
+/** Paint `src` with gentle light-of-hour tint (keeps dawn/night maps luminous). */
 function tint(ctx, src, nq) {
   const { width: w, height: h } = ctx.canvas;
   ctx.globalCompositeOperation = 'source-over';
@@ -57,27 +67,22 @@ function tint(ctx, src, nq) {
   ctx.drawImage(src, 0, 0);
   const dusk = nq > 0 && nq < 0.85 ? clamp(1 - Math.abs(nq - 0.38) / 0.4) : 0;
   if (dusk > 0) {
-    ctx.fillStyle = `rgba(255,150,70,${dusk * 0.14})`;
+    ctx.fillStyle = `rgba(220,128,72,${dusk * 0.08})`;
     ctx.fillRect(0, 0, w, h);
   }
   if (nq > 0) {
     ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = `rgba(42,58,112,${nq * 0.72})`;
+    ctx.fillStyle = `rgba(34,52,92,${nq * 0.42})`;
     ctx.fillRect(0, 0, w, h);
     ctx.globalCompositeOperation = 'source-over';
   }
 }
 
-// A static picture is best shown as a bitmap: a 2d canvas is re-uploaded to
-// the compositor on every frame something else on the map animates (~10 ms a
-// frame on a mid phone for this 2400×1500 sheet); a bitmaprenderer canvas is
-// handed its pixels once and then composited like an image.
 const BITMAP = typeof window !== 'undefined' && 'ImageBitmapRenderingContext' in window && typeof window.createImageBitmap === 'function';
 
 /**
  * The painted land as an HTML canvas behind the SVG, moved with a CSS
- * transform so panning and zooming never re-encode an image. Night and dusk
- * tint the paint itself, so everything drawn above it stays crisp.
+ * transform so panning and zooming never re-encode an image.
  */
 export function LandCanvas({ land, tf, night = 0 }) {
   const ref = useRef(null);
@@ -93,7 +98,6 @@ export function LandCanvas({ land, tf, night = 0 }) {
     }
     let live = true;
     if (typeof OffscreenCanvas === 'function') {
-      // synchronous: the tinted land lands in the same frame, as before
       const off = new OffscreenCanvas(cv.width, cv.height);
       const ctx = off.getContext('2d');
       if (ctx) {
@@ -121,19 +125,12 @@ export function LandCanvas({ land, tf, night = 0 }) {
       height={Math.round(land.H * PAINT_K)}
       aria-hidden
       className="absolute left-0 top-0 pointer-events-none"
-      style={{ width: land.W, height: land.H, transformOrigin: '0 0', transform: tf, boxShadow: '0 0 0 1px rgba(237,232,221,0.06)' }}
+      style={{ width: land.W, height: land.H, transformOrigin: '0 0', transform: tf, boxShadow: '0 0 0 1px rgba(216,228,242,0.06)' }}
     />
   );
 }
 
-/**
- * A world-sized vector sheet stacked over the canvas and moved with the same
- * transform. Each sheet is its own compositor layer, so the cars, flags and
- * units animating in the sheet above never re-raster the heavy, slow-changing
- * drawing below them (contours, zones, roads), and panning just slides the
- * layer. `clip` keeps the drawing inside the world rect (the old clip group);
- * without it the sheet paints past the edge like the map svg does.
- */
+/** A world-sized vector sheet stacked over the canvas and moved with the same transform. */
 export function Sheet({ geo, tf, clip = false, children }) {
   return (
     <svg
@@ -149,13 +146,7 @@ export function Sheet({ geo, tf, clip = false, children }) {
   );
 }
 
-/**
- * Relief, the minimal way: contour lines over the painted relief. A thin
- * line every step, a heavier index line every fifth, so valleys and rises
- * read at a glance and the woods sit on a slope instead of floating on a
- * flat colour. Vector (crisp at any zoom), computed once per land, two
- * paths in total so panning stays cheap.
- */
+/** Whisper-clean survey contours (half the density, zero dark drop-shadow noise). */
 export const Contours = memo(function Contours({ geo, night = 0 }) {
   const { land } = geo;
   const { thin, index } = useMemo(() => {
@@ -163,34 +154,32 @@ export const Contours = memo(function Contours({ geo, night = 0 }) {
     const a = [];
     const b = [];
     let n = 0;
-    for (let lv = 0.035; lv < 0.99; lv += 0.032, n++) {
+    for (let lv = 0.05; lv < 0.98; lv += 0.06, n++) {
       for (const l of isolines(relief, land.gw, land.gh, lv)) {
         if (l.pts.length < 5) continue;
-        (n % 5 === 4 ? b : a).push(pathOf(chaikin(l.pts, l.closed, 1), l.closed));
+        (n % 4 === 3 ? b : a).push(pathOf(chaikin(l.pts, l.closed, 1), l.closed));
       }
     }
     return { thin: a.join(' '), index: b.join(' ') };
   }, [land]);
-  const k = 1 - night * 0.3;
+  const k = 1 - night * 0.25;
   return (
     <g pointerEvents="none" fill="none" strokeLinejoin="round">
-      <path d={thin} stroke="#0b0a08" strokeOpacity={0.3 * k} strokeWidth="1.5" transform="translate(0.5,0.8)" />
-      <path d={thin} stroke="#efe6d2" strokeOpacity={0.2 * k} strokeWidth="0.75" />
-      <path d={index} stroke="#0b0a08" strokeOpacity={0.42 * k} strokeWidth="2.6" transform="translate(0.7,1.1)" />
-      <path d={index} stroke="#efe6d2" strokeOpacity={0.38 * k} strokeWidth="1.25" />
+      <path d={thin} stroke="#d8e4f2" strokeOpacity={0.055 * k} strokeWidth="0.7" />
+      <path d={index} stroke="#d8e4f2" strokeOpacity={0.11 * k} strokeWidth="1.05" />
     </g>
   );
 });
 
-/** Small moving things on the water: wave ticks on the sea, a slow current on rivers. */
+/** Quiet water glints: subtle wave ticks on the sea, soft current on rivers. */
 export const WaterLife = memo(function WaterLife({ geo, night = 0 }) {
   const { land } = geo;
   const waves = useMemo(() => {
     const { landDist } = paintedLand(land);
     const out = [];
     let n = 0;
-    for (let y = 30; y < land.H && out.length < 46; y += 52)
-      for (let x = 20; x < land.W && out.length < 46; x += 64) {
+    for (let y = 30; y < land.H && out.length < 40; y += 56)
+      for (let x = 20; x < land.W && out.length < 40; x += 72) {
         n++;
         const jx = x + ((n * 37) % 30);
         const jy = y + ((n * 53) % 24);
@@ -202,21 +191,21 @@ export const WaterLife = memo(function WaterLife({ geo, night = 0 }) {
     return out;
   }, [land]);
   return (
-    <g pointerEvents="none" opacity={1 - night * 0.5}>
+    <g pointerEvents="none" opacity={1 - night * 0.4}>
       {waves.map((w) => (
-        <path key={w.k} d={`M${w.x},${w.y} q4,-3.5 8,0 t8,0`} fill="none" stroke="rgba(143,193,216,0.55)" strokeWidth="1.2" strokeLinecap="round" className="wm-wave" style={{ animationDelay: `${(w.k % 9) * 0.55}s` }} />
+        <path key={w.k} d={`M${w.x},${w.y} q4,-3 8,0 t8,0`} fill="none" stroke="rgba(143,193,216,0.28)" strokeWidth="1.1" strokeLinecap="round" className="wm-wave" style={{ animationDelay: `${(w.k % 9) * 0.55}s` }} />
       ))}
       {land.rivers.map((r, i) => (
-        <path key={i} d={pathOf(r.pts, false)} fill="none" stroke="#8fc1d8" strokeOpacity="0.5" strokeWidth="1" className="wm-river" />
+        <path key={i} d={pathOf(r.pts, false)} fill="none" stroke="#8fc1d8" strokeOpacity="0.3" strokeWidth="0.9" className="wm-river" />
       ))}
     </g>
   );
 });
 
-/** Names on the land: peaks, rivers, lakes, the sea. */
+/** Editorial land labels kept subordinate to clickable settlements. */
 export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
   const { land } = geo;
-  const water = { fill: 'rgba(143,193,216,0.8)', stroke: 'rgba(10,10,9,0.7)', strokeWidth: 3, paintOrder: 'stroke', fontStyle: 'italic', style: { fontFamily: 'var(--xp-serif)' } };
+  const water = { fill: 'rgba(154,198,226,0.44)', stroke: 'rgba(8,12,18,0.55)', strokeWidth: 2.4, paintOrder: 'stroke', fontStyle: 'italic', style: { fontFamily: 'var(--xp-serif)' } };
   const sea = land.sea;
   const seaName = pack.world?.seaName ?? sea?.name;
   const seaPos = sea && (sea.edge === 'south' ? { x: land.W * 0.3, y: land.H - 24, r: 0 } : sea.edge === 'north' ? { x: land.W * 0.5, y: 30, r: 0 } : sea.edge === 'west' ? { x: 30, y: land.H * 0.5, r: -90 } : { x: land.W - 30, y: land.H * 0.5, r: 90 });
@@ -226,7 +215,7 @@ export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
         r.name ? (
           <g key={`r${i}`}>
             <path id={`${uid}-river-${i}`} d={pathOf(r.pts, false)} fill="none" stroke="none" />
-            <text fontSize="12" letterSpacing="1.5" dy="-9" {...water}>
+            <text fontSize="11.5" letterSpacing="1.6" dy="-8" {...water}>
               <textPath href={`#${uid}-river-${i}`} startOffset="24%">
                 {r.name}
               </textPath>
@@ -236,13 +225,13 @@ export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
       )}
       {land.lakes.map((l, i) =>
         l.name ? (
-          <text key={`l${i}`} x={l.x} y={l.y + 4} textAnchor="middle" fontSize="12" {...water}>
+          <text key={`l${i}`} x={l.x} y={l.y + 4} textAnchor="middle" fontSize="11.5" {...water}>
             {l.name}
           </text>
         ) : null
       )}
       {seaName && seaPos && (
-        <text x={seaPos.x} y={seaPos.y} transform={seaPos.r ? `rotate(${seaPos.r} ${seaPos.x} ${seaPos.y})` : undefined} textAnchor="middle" fontSize="16" letterSpacing="7" {...water} strokeWidth="3.5">
+        <text x={seaPos.x} y={seaPos.y} transform={seaPos.r ? `rotate(${seaPos.r} ${seaPos.x} ${seaPos.y})` : undefined} textAnchor="middle" fontSize="15" letterSpacing="7" {...water} strokeWidth="2.8">
           {seaName}
         </text>
       )}
@@ -250,10 +239,10 @@ export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
         .filter((p) => p.name)
         .map((p, i) => (
           <g key={`p${i}`} transform={`translate(${p.x},${p.y})`}>
-            <text y="30" textAnchor="middle" fontSize="12" fontWeight="600" letterSpacing="1.2" fill="rgba(237,232,221,0.7)" stroke="rgba(10,10,9,0.75)" strokeWidth="3" paintOrder="stroke" fontStyle="italic" style={{ fontFamily: 'var(--xp-serif)' }}>
+            <text y="24" textAnchor="middle" fontSize="11" fontWeight="500" letterSpacing="1.2" fill="rgba(218,228,242,0.44)" stroke="rgba(8,12,18,0.6)" strokeWidth="2.6" paintOrder="stroke" fontStyle="italic" style={{ fontFamily: 'var(--xp-serif)' }}>
               {p.name}
             </text>
-            <text y="43" textAnchor="middle" className="mod-mono" fontSize="9.5" fill="rgba(237,232,221,0.45)" stroke="rgba(10,10,9,0.75)" strokeWidth="2.6" paintOrder="stroke">
+            <text y="36" textAnchor="middle" className="mod-mono" fontSize="9" fill="rgba(218,228,242,0.32)" stroke="rgba(8,12,18,0.6)" strokeWidth="2.2" paintOrder="stroke">
               {p.m.toLocaleString('id-ID')} m
             </text>
           </g>
@@ -263,9 +252,8 @@ export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
 });
 
 /**
- * Regions as yards on the board (the plant's zones, grown from the terrain):
- * a dashed outline when free; when held, a faint wash of the holder's colour
- * and a soft inner glow along the border. Contested regions are hatched.
+ * Serene territory zones: whisper-soft colour wash + crisp hairline borders
+ * (thick 24px neon worms removed).
  */
 export function Zones({ geo, control, uid, night = 0, hoverRegion }) {
   const areas = geo.areas.areas;
@@ -273,8 +261,8 @@ export function Zones({ geo, control, uid, night = 0, hoverRegion }) {
     <g pointerEvents="none">
       <defs>
         <pattern id={`${uid}-hatch-c`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="5" height="10" fill="var(--side-player)" fillOpacity="0.32" />
-          <rect x="5" width="5" height="10" fill="var(--side-enemy)" fillOpacity="0.32" />
+          <rect width="5" height="10" fill="var(--side-player)" fillOpacity="0.22" />
+          <rect x="5" width="5" height="10" fill="var(--side-enemy)" fillOpacity="0.22" />
         </pattern>
         {areas.map((a) => (
           <clipPath key={a.id} id={`${uid}-z-${a.id}`}>
@@ -288,20 +276,19 @@ export function Zones({ geo, control, uid, night = 0, hoverRegion }) {
         const hov = hoverRegion === a.id;
         return (
           <g key={a.id}>
-            {o && o !== 'contested' && <path d={a.d} fill={col} fillOpacity={0.06 + night * 0.03} style={{ transition: 'fill 0.8s, fill-opacity 0.8s' }} />}
-            {o === 'contested' && <path d={a.d} fill={`url(#${uid}-hatch-c)`} opacity="0.55" />}
-            {o && <path d={a.d} fill="none" stroke={col} strokeOpacity="0.26" strokeWidth="24" clipPath={`url(#${uid}-z-${a.id})`} style={{ transition: 'stroke 0.8s' }} />}
+            {o && o !== 'contested' && <path d={a.d} fill={col} fillOpacity={0.075 + night * 0.025} style={{ transition: 'fill 0.7s, fill-opacity 0.7s' }} />}
+            {o === 'contested' && <path d={a.d} fill={`url(#${uid}-hatch-c)`} opacity="0.45" />}
             <path
               d={a.d}
               fill="none"
-              stroke={o ? col : 'rgba(237,232,221,0.16)'}
-              strokeOpacity={o ? 0.9 : 1}
-              strokeWidth={o ? 1.6 : 1.2}
-              strokeDasharray={o && o !== 'contested' ? undefined : '5 6'}
+              stroke={o ? col : 'rgba(218,228,242,0.12)'}
+              strokeOpacity={o ? 0.52 : 1}
+              strokeWidth={o ? 1.2 : 0.9}
+              strokeDasharray={o && o !== 'contested' ? undefined : '4 6'}
               clipPath={`url(#${uid}-z-${a.id})`}
-              style={{ transition: 'stroke 0.8s' }}
+              style={{ transition: 'stroke 0.7s' }}
             />
-            {hov && <path d={a.d} fill="rgba(237,232,221,0.04)" stroke="rgba(237,232,221,0.55)" strokeWidth="1.6" clipPath={`url(#${uid}-z-${a.id})`} />}
+            {hov && <path d={a.d} fill="rgba(218,228,242,0.04)" stroke="rgba(230,238,248,0.45)" strokeWidth="1.4" clipPath={`url(#${uid}-z-${a.id})`} />}
           </g>
         );
       })}
@@ -309,7 +296,7 @@ export function Zones({ geo, control, uid, night = 0, hoverRegion }) {
   );
 }
 
-/** Region names in the plant's zone voice: spaced mono caps, holder underneath. */
+/** Region names: quiet spaced mono caps. */
 export function RegionLabels({ pack, geo, control, zoom, sideLabel }) {
   const k = clamp(1.2 / Math.sqrt(Math.max(0.5, zoom)), 0.8, 1.25);
   return (
@@ -319,17 +306,18 @@ export function RegionLabels({ pack, geo, control, zoom, sideLabel }) {
         const p = a?.label ?? { x: g.at[0], y: g.at[1] };
         const o = control[g.id]?.owner;
         const holder = o === 'contested' ? 'diperebutkan' : o ? sideLabel(o) : 'belum dikuasai';
-        const col = o === 'contested' ? '#ffe08a' : o ? SIDE[o] : 'rgba(237,232,221,0.4)';
+        const col = o === 'contested' ? '#ffe08a' : o ? SIDE[o] : 'rgba(218,228,242,0.38)';
         return (
-          // at the first view the region names are a whisper and their numbers stay hidden: the places carry the story
-          <g key={g.id} transform={`translate(${p.x},${p.y}) scale(${k})`} opacity={zoom > 2.2 ? 0.5 : zoom > 1.25 ? 1 : 0.55}>
-            <text textAnchor="middle" className="mod-mono" fontSize="11" letterSpacing="3.4" fill="rgba(237,232,221,0.58)" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.7)', strokeWidth: 3 }}>
+          <g key={g.id} transform={`translate(${p.x},${p.y}) scale(${k})`} opacity={zoom > 2.2 ? 0.45 : zoom > 1.25 ? 0.82 : 0.32}>
+            <text textAnchor="middle" className="mod-mono" fontSize="10.5" letterSpacing="3.4" fill="rgba(226,234,244,0.6)" style={{ paintOrder: 'stroke', stroke: 'rgba(8,12,18,0.65)', strokeWidth: 2.6 }}>
               {g.name.toUpperCase()}
             </text>
-            {zoom > 1.25 && <text y="14" textAnchor="middle" className="mod-mono" fontSize="9.5" letterSpacing="1" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.7)', strokeWidth: 3 }}>
-              {o ? '● ' : '○ '}
-              {holder} · nilai {String(g.value ?? 1).replace('.', ',')}
-            </text>}
+            {zoom > 1.25 && (
+              <text y="14" textAnchor="middle" className="mod-mono" fontSize="9.5" letterSpacing="1" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(8,12,18,0.65)', strokeWidth: 2.6 }}>
+                {o ? '● ' : '○ '}
+                {holder} · nilai {String(g.value ?? 1).replace('.', ',')}
+              </text>
+            )}
           </g>
         );
       })}
@@ -337,14 +325,9 @@ export function RegionLabels({ pack, geo, control, zoom, sideLabel }) {
   );
 }
 
-/**
- * Roads like the plant's service road: asphalt band, dashed centre, lamps,
- * traffic. Drawn in three layers — beds, traffic, bridges — so the moving
- * cars sit on their own sheet, in the same order as one road layer.
- */
 const groundOf = (geo) => Object.values(geo.edges).filter((e) => e.kind !== 'sea' && e.kind !== 'air');
 
-/** Road beds: casing, asphalt, centre dashes, sea/air lanes, the dragged route, lamps. */
+/** Clean satin road ribbons: recessed edge, smooth slate surface, crisp centerline. */
 export const RoadBeds = memo(function RoadBeds({ geo, highlight, night = 0 }) {
   const edges = Object.values(geo.edges);
   const ground = groundOf(geo);
@@ -359,38 +342,38 @@ export const RoadBeds = memo(function RoadBeds({ geo, highlight, night = 0 }) {
   return (
     <g pointerEvents="none">
       {ground.map((e) => (
-        <path key={`c${e.id}`} d={e.geo.d} stroke="rgba(0,0,0,0.42)" strokeWidth={e.kind === 'highway' ? 12 : e.kind === 'road' ? 8 : 4} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={e.kind === 'track' ? '3 4' : undefined} />
+        <path key={`c${e.id}`} d={e.geo.d} stroke="rgba(6,9,14,0.52)" strokeWidth={e.kind === 'highway' ? 10.5 : e.kind === 'road' ? 7 : 3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={e.kind === 'track' ? '3 4' : undefined} />
       ))}
       {ground.map((e) => (
-        <path key={`s${e.id}`} d={e.geo.d} stroke={e.kind === 'highway' ? '#3b342d' : '#35302a'} strokeWidth={e.kind === 'highway' ? 8 : e.kind === 'road' ? 5 : 0} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path key={`s${e.id}`} d={e.geo.d} stroke={e.kind === 'highway' ? '#3b4452' : '#303846'} strokeWidth={e.kind === 'highway' ? 6.4 : e.kind === 'road' ? 4.2 : 0} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       ))}
       {ground.map((e) => (
-        <path key={`m${e.id}`} d={e.geo.d} stroke="rgba(237,232,221,0.22)" strokeWidth={e.kind === 'track' ? 1.2 : 0.9} strokeDasharray={e.kind === 'highway' ? '8 10' : e.kind === 'road' ? '5 9' : '2 5'} fill="none" />
+        <path key={`m${e.id}`} d={e.geo.d} stroke={e.kind === 'highway' ? 'rgba(226,234,244,0.24)' : 'rgba(226,234,244,0.16)'} strokeWidth={e.kind === 'track' ? 1.1 : 0.85} strokeDasharray={e.kind === 'highway' ? '8 10' : e.kind === 'road' ? '5 9' : '2 5'} fill="none" />
       ))}
       {edges
         .filter((e) => e.kind === 'sea' || e.kind === 'air')
         .map((e) => (
-          <path key={`x${e.id}`} d={e.geo.d} stroke="rgba(143,193,216,0.45)" strokeWidth="1.3" strokeDasharray={e.kind === 'sea' ? '9 7' : '2 6'} fill="none" />
+          <path key={`x${e.id}`} d={e.geo.d} stroke="rgba(143,193,216,0.34)" strokeWidth="1.2" strokeDasharray={e.kind === 'sea' ? '9 7' : '2 6'} fill="none" />
         ))}
       {edges.map((e) =>
         highlight?.has(e.id) ? (
           <g key={`h${e.id}`}>
-            <path d={e.geo.d} stroke="#ffe08a" strokeOpacity="0.25" strokeWidth="12" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d={e.geo.d} stroke="#ffe08a" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={e.geo.d} stroke="#ffe08a" strokeOpacity="0.22" strokeWidth="11" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={e.geo.d} stroke="#ffe08a" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         ) : null
       )}
       {lamps.map((l) => (
-        <g key={l.key} transform={`translate(${l.x + Math.sin(l.ang) * 8},${l.y - Math.cos(l.ang) * 8})`}>
-          {night > 0.3 && <circle r="9" fill="#ffd27d" opacity={0.13 * night} />}
-          <circle r="1.5" fill={night > 0.3 ? '#ffd27d' : 'rgba(237,232,221,0.35)'} />
+        <g key={l.key} transform={`translate(${l.x + Math.sin(l.ang) * 7.5},${l.y - Math.cos(l.ang) * 7.5})`}>
+          {night > 0.3 && <circle r="8" fill="#ffe08a" opacity={0.12 * night} />}
+          <circle r="1.4" fill={night > 0.3 ? '#ffe08a' : 'rgba(226,234,244,0.28)'} />
         </g>
       ))}
     </g>
   );
 });
 
-/** Traffic: the board is lived in. */
+/** Decorative traffic kept exported for compatibility (omitted in Theatre). */
 export const Traffic = memo(function Traffic({ geo, night = 0 }) {
   return (
     <g pointerEvents="none">
@@ -408,7 +391,7 @@ export const Traffic = memo(function Traffic({ geo, night = 0 }) {
   );
 });
 
-/** Bridges over the rivers, above the traffic. */
+/** Clean slate bridges with crisp steel rails. */
 export const Bridges = memo(function Bridges({ geo }) {
   const edges = Object.values(geo.edges);
   return (
@@ -416,11 +399,11 @@ export const Bridges = memo(function Bridges({ geo }) {
       {edges.flatMap((e) =>
         e.bridges.map((b, i) => (
           <g key={`${e.id}-b${i}`} transform={`translate(${b.x},${b.y}) rotate(${(b.ang * 180) / Math.PI})`}>
-            <rect x={-b.len / 2 - 1} y={-6} width={b.len + 2} height={12} rx="1.5" fill="#000" opacity="0.4" transform="translate(1.5,2)" />
-            <rect x={-b.len / 2} y={-5} width={b.len} height={10} rx="1.2" fill="#4a4137" stroke="#1d1914" strokeWidth="0.8" />
-            <path d={`M${-b.len / 2},-5 H${b.len / 2} M${-b.len / 2},5 H${b.len / 2}`} stroke="#8f897d" strokeWidth="1.1" />
-            {Array.from({ length: Math.max(2, Math.floor(b.len / 5)) }, (_, k) => (
-              <line key={k} x1={-b.len / 2 + 2 + k * 5} x2={-b.len / 2 + 2 + k * 5} y1={-5} y2={-8} stroke="#8f897d" strokeWidth="0.8" />
+            <rect x={-b.len / 2 - 1} y={-5.5} width={b.len + 2} height={11} rx="1.5" fill="#05080d" opacity="0.45" transform="translate(1.5,2)" />
+            <rect x={-b.len / 2} y={-4.5} width={b.len} height={9} rx="1.2" fill="#495464" stroke="#141922" strokeWidth="0.85" />
+            <path d={`M${-b.len / 2},-4.5 H${b.len / 2} M${-b.len / 2},4.5 H${b.len / 2}`} stroke="#9aa8ba" strokeWidth="1.05" />
+            {Array.from({ length: Math.max(2, Math.floor(b.len / 5.5)) }, (_, k) => (
+              <line key={k} x1={-b.len / 2 + 2 + k * 5.5} x2={-b.len / 2 + 2 + k * 5.5} y1={-4.5} y2={-7.2} stroke="#9aa8ba" strokeWidth="0.75" />
             ))}
           </g>
         ))
@@ -433,7 +416,7 @@ export const Bridges = memo(function Bridges({ geo }) {
 export function Weather({ w, uid }) {
   if (!w) return null;
   const fog = /fog|kabut/i.test(w.name ?? '');
-  const drops = Array.from({ length: 30 }, (_, i) => ({ x: ((i * 73) % 100) / 100 - 0.5, y: ((i * 37) % 100) / 100 - 0.5 }));
+  const drops = Array.from({ length: 28 }, (_, i) => ({ x: ((i * 73) % 100) / 100 - 0.5, y: ((i * 37) % 100) / 100 - 0.5 }));
   const puffs = [
     [0, 0, 0.62],
     [-0.42, 0.08, 0.46],
@@ -445,25 +428,25 @@ export function Weather({ w, uid }) {
     <g transform={`translate(${w.x},${w.y})`} style={{ transition: 'transform 0.68s linear' }} pointerEvents="none">
       <ellipse cx={w.r * 0.18} cy={w.r * 0.3} rx={w.r * 1.05} ry={w.r * 0.7} fill={`url(#${uid}-shadow)`} />
       {!fog && (
-        <g stroke="#dbeaf5" strokeOpacity="0.55" strokeWidth="1.3">
+        <g stroke="#d0e4f7" strokeOpacity="0.48" strokeWidth="1.2">
           {drops.map((d, i) => (
             <line key={i} x1={d.x * w.r * 1.6} y1={d.y * w.r * 1.2 + w.r * 0.15} x2={d.x * w.r * 1.6 - 5} y2={d.y * w.r * 1.2 + w.r * 0.15 + 13} className="th-rain" style={{ animationDelay: `${(i % 7) * 0.09}s` }} />
           ))}
         </g>
       )}
-      <g opacity={fog ? 0.55 : 0.68}>
+      <g opacity={fog ? 0.5 : 0.6}>
         {puffs.map(([x, y, r], i) => (
           <circle key={i} cx={x * w.r} cy={y * w.r - w.r * 0.1} r={r * w.r} fill={`url(#${uid}-cloud)`} />
         ))}
       </g>
-      <text y={-w.r * 0.55} textAnchor="middle" className="mod-mono" fontSize="11" letterSpacing="2" fill="rgba(237,232,221,0.75)" stroke="rgba(10,10,9,0.7)" strokeWidth="3" paintOrder="stroke">
+      <text y={-w.r * 0.55} textAnchor="middle" className="mod-mono" fontSize="10.5" letterSpacing="2" fill="rgba(226,234,244,0.68)" stroke="rgba(8,12,18,0.65)" strokeWidth="2.8" paintOrder="stroke">
         {(w.name ?? 'CUACA').toUpperCase()}
       </text>
     </g>
   );
 }
 
-/** Fog of sight: what your sensors see is cut out of a cool dimness; ridges throw shadows. */
+/** Atmospheric fog of sight with quiet sensor ring. */
 export function Fog({ geo, views, uid, night }) {
   return (
     <g pointerEvents="none">
@@ -473,9 +456,9 @@ export function Fog({ geo, views, uid, night }) {
           <path key={v.id} d={pathOf(v.pts, true)} fill="#000" />
         ))}
       </mask>
-      <rect x={0} y={0} width={geo.land.W} height={geo.land.H} fill="#0a0908" opacity={0.18 + (night ?? 0) * 0.12} mask={`url(#${uid}-fog)`} />
+      <rect x={0} y={0} width={geo.land.W} height={geo.land.H} fill="#070b12" opacity={0.25 + (night ?? 0) * 0.1} mask={`url(#${uid}-fog)`} />
       {views.map((v) => (
-        <path key={`o${v.id}`} d={pathOf(v.pts, true)} fill="none" stroke="var(--side-player)" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="2 5" />
+        <path key={`o${v.id}`} d={pathOf(v.pts, true)} fill="none" stroke="var(--side-player)" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 5" />
       ))}
     </g>
   );

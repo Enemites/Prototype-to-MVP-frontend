@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-11
-version: 5
+last_updated: 2026-12-22
+version: 6
 sources:
   - name: "Spatial Interaction"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
@@ -147,6 +147,34 @@ Semua ini dihasilkan dari geografi yang sama, tanpa tambahan data konten.
 - Lempeng bertingkat kini hanya dipakai di dataran tinggi (≥ pita bukit). Dataran rendah dibawa oleh kontur, sehingga tidak ada dua bahasa relief yang bertabrakan. Tambalan sawah dan rumput dikurangi supaya garis terbaca.
 
 Papan heksagon (`hex.js`) dihapus. Kendali wilayah tetap papan skor. Perubahannya terlihat dari pendar halaman, cincin titik, dan teks naik "Direbut!" atau "Lepas!".
+
+## 1e. Revisi 5 — Nol-Beban Kognitif & Kompatibilitas Dunia Dinamis
+
+Masukan setelah revisi 4 & pengetesan langsung: meskipun panduan kompas dan label sederhana sudah ditambahkan, antarmuka masih terasa *overwhelming* dan tidak intuitif secara mekanisme maupun visual lintas konten apa pun.
+
+Akar masalahnya bukan pada gambar peta, melainkan pada **model mental interaksi dan beban memori kerja**:
+
+1. **Inverted Agent-First RTS Micro.** Pemain dipaksa mengingat matriks kemampuan unit tersembunyi, mencari kendaraan kecil, menyeret melintasi peta, lalu membaca popup empat baris. Mengklik titik justru membuka `Inspector` baca-saja tanpa tombol aksi.
+2. **Working-Memory Overflow.** Terlalu banyak sinyal visual bersaing sekaligus: modal tutorial penuh `FieldPrimer`, kartu saran 440px menutupi peta, mobil trafik dekoratif yang menyerupai unit asli, label status dua baris di semua titik, serta header analog `Gauge` yang tebal.
+3. **Model Kredit (bukan Tunai).** Biaya belajar dibayar di depan sebelum pemain merasakan satu pun keputusan berdampak dan respons dunia.
+
+Solusi 100% milik platform (`tactics.js`, `Guide.jsx`, `Panels.jsx`, `Theatre.jsx`) agar tetap kompatibel dengan paket konten dinamis/adaptif dari world model backend:
+
+| Prinsip | Implementasi Platform | Kenapa tahan konten dinamis |
+| --- | --- | --- |
+| **Grammar 4 arketipe universal** | `archetypeOf(op.kind)` memetakan semua operasi ke 4 warna/ikon tetap: **Kuasai** (`capture`/`partner`/`build`), **Tekan** (`attack`), **Jaga** (`defend`/`repair`), **Dukung** (`collect`/`scout`). | AI boleh memberi nama operasi apa pun; warna dan intuisi tombol tetap sama. |
+| **Target-First Smart Dispatch** | Ketuk titik/lawan → sistem memilihkan unit terbaik (prioritas siaga, ETA tercepat, kekuatan tertinggi), menyalakan jalur + bayangan Cakrawala, lalu menampilkan ≤3 tombol aksi 1-ketuk (dengan opsi `ganti unit` dan `Detail & relasi ▸` terlipat). | Menurunkan usaha dari *N unit × M titik* menjadi 1 ketuk pada tujuan (*10% user, 90% sistem*). |
+| **Unit-Aiming & Deploy-Aiming (+ seret-lepas)** | Ketuk kartu unit di **Squad Dock** bawah → titik tak relevan meredup, target valid menyala dengan lencana aksi (`+16%`, `Tekan`, `Jaga`) untuk eksekusi 1-ketuk. Ketuk kartu cadangan krem → markas sendiri menyala emas. Seret-lepas tetap berfungsi penuh. | Bekerja untuk unit darat maupun udara tanpa menghafal aturan jalan atau matriks izin. |
+| **Anggaran Perhatian (≤3 suar)** | `triageHotspots` membatasi sorotan otomatis ke **≤1 ancaman** (`Diincar!`/`Kritis!`) + **≤2 peluang** diegetik langsung di atas titik. Ancaman di luar kamera muncul sebagai panah tepi layar (*tap to pan*). | Peta dengan 12 atau 40 titik tetap tenang. |
+| **Anti-kebisingan** | Mobil trafik dekoratif dihilangkan dari `Theatre` (hanya unit permainan nyata yang bergerak); label status baris ke-2 hanya muncul saat dipilih/di-hover/terancam; label kartografi dan nama wilayah diredupkan. | Sinyal = data; dekorasi tidak pernah menyamar sebagai entitas aktif. |
+| **Zero-Wall Opening & Jeda Taktis** | Modal tutorial penuh diganti pita undangan tipis `OpeningInvite` di atas peta + 1 busur panduan ke peluang terbaik. Aksi pertama langsung menyalakan waktu. Saat memilih target/membidik, `useRuntime({ hold })` menjeda waktu otomatis agar pemain tidak panik. | Rasio reward-ke-usaha langsung terbayar di detik pertama. |
+| **Micro-Reward Model Tunai** | Bilah tarik-tambang horizontal dengan kilat `+Δ%`, riak komando instan, ledakan konfeti CSS saat perebutan/pembangunan, lencana naik `DIREBUT!`, dan dengung sukses saat sasaran terpenuhi. | Setiap keputusan kecil memberi umpan balik visual dan audio langsung. |
+
+Otomasi (*Doctrine*) disederhanakan menjadi **preset 1-klik** (`doctrinePresets`) yang diturunkan secara dinamis dari `unit.ops` dan kamus `pack.doctrine`, dengan pembangun aturan `KETIKA/LAKUKAN/PADA` tersimpan di bagian terlipat `Aturan khusus ▸`.
+
+**Arah visual peta — *Obsidian-Slate Architectural Tabletop*.** Meski beban kontrol sudah turun, tekstur peta cokelat yang penuh noise (petak sawah miring, titik kebun, kerikil, gunung segitiga kartun, dan pita batas wilayah 24 px) masih membuat mata lelah. Permukaan peta (`paint.js`, `MapLayers.jsx`, `Entities.jsx`, `.th-warm`) dibangun ulang menjadi meja arsitektural matte gelap yang tenang: elevasi obsidian-slate halus tanpa grain piksel, teras dataran tinggi tipis dengan chevron puncak minimalis, hutan sebagai dua lapis poligon kanopi organik mulus, air teal gelap yang mundur, garis kontur berbisik, serta batas wilayah hairline tanpa neon tebal. Warna pihak memakai aksen semantik bersih (cobalt `#5aa8ff`, coral `#ff5e4d`, periwinkle `#b79eff`, chalk `#c6d0dc`) dan pencahayaan malam yang tetap terbaca.
+
+**Ikonografi Swiss / Kartografi khusus (`icons.jsx`) & token machined.** Seluruh ikon generik bawaan (`Sparkles`, `Coins`, `Swords`, `Settings`, `Zap`), karakter Unicode (`★`, `◆`, `●`, `○`, `▸`, `ƒ`), rumah kotak prosedural, kendaraan mainan, bendera tongkat, dan gelembung bicara kartun di dalam `src/experience/modules/spatial/` diganti satu pustaka vektor duotone 24×24 khusus: ikon aksi mengikuti `op.kind` (`Claim`, `Accord`, `Construct`, `Strike`, `SignalDisrupt`, `Fortify`, `Restore`, `Recon` optik tanpa *sparkles*, `Extract`), instrumen HUD konsisten (`ReserveIcon` lintas domain, `AutoLoopIcon`, `ReticleIcon`, `WaypointIcon`, `DeployIcon`, `SwapIcon`, `ObjectiveMark`), situs tampil sebagai medali obsidian-slate dengan emblem arsitektural dan busur kekuatan radial, serta unit menjadi *counter* taktis satu-bagian dengan glyph peran kontras tinggi.
 
 ## 2. Analisis paralel: tiga hipotesis
 

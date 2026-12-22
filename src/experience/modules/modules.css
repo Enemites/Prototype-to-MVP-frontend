@@ -141,7 +141,17 @@
 /* the compass arrow flows toward its target */
 @keyframes th-guide-flow { to { stroke-dashoffset: -36; } }
 .th-guide-flow { animation: th-guide-flow 0.9s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .th-guide-flow { animation: none; } }
+@keyframes th-ready-ring { 0%, 100% { opacity: 0.35; transform: scale(0.92); } 50% { opacity: 0.95; transform: scale(1.08); } }
+.th-ready-ring { transform-box: fill-box; transform-origin: center; animation: th-ready-ring 1.8s ease-in-out infinite; }
+@keyframes th-beacon-bob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }
+.th-beacon-bob { animation: th-beacon-bob 2.4s ease-in-out infinite; }
+@keyframes th-confetti {
+  0% { opacity: 1; transform: translate(0px, 0px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 24px), var(--dy, -24px)) scale(0.35); }
+}
+.th-confetti { transform-box: fill-box; transform-origin: center; animation: th-confetti 0.85s cubic-bezier(.15,.7,.3,1) forwards; }
+.th-tactical-hold { box-shadow: inset 0 0 0 1.5px rgba(255, 194, 75, 0.55), inset 0 0 36px rgba(255, 194, 75, 0.08); }
+@media (prefers-reduced-motion: reduce) { .th-guide-flow, .th-ready-ring, .th-beacon-bob, .th-confetti { animation: none !important; } }
 .th-ping { animation: th-ping 1.2s ease-out forwards; transform-box: fill-box; transform-origin: center; }
 .th-spin { animation: th-spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
 .th-sweep { animation: th-sweep 4s linear infinite; transform-box: view-box; }
@@ -153,25 +163,25 @@
    an illustrated sheet. Side and relation colours are re-tuned for a warm
    map so they never sink into the terrain. */
 .th-warm {
-  --th-bg: #0d0d0c;
-  --th-panel: #141413;
-  --th-panel-2: #1b1a18;
-  --th-panel-3: #24221f;
-  --th-edge: #2a2824;
-  --th-edge-2: #3b3833;
-  --th-text: #ede8dd;
-  --th-text-2: rgba(237, 232, 221, 0.74);
-  --th-text-3: rgba(237, 232, 221, 0.5);
-  --th-text-4: rgba(237, 232, 221, 0.3);
-  --side-player: #8fb3ff;
-  --side-enemy: #ff6a3d;
-  --side-npc: #c5b3ff;
-  --side-free: #d8c9a9;
-  --ln-supply: #f4ecd8;
-  --ln-influence: #f29ad8;
+  --th-bg: #0c1016;
+  --th-panel: #11161e;
+  --th-panel-2: #171d27;
+  --th-panel-3: #1f2734;
+  --th-edge: #26303f;
+  --th-edge-2: #364357;
+  --th-text: #eef2f7;
+  --th-text-2: rgba(238, 242, 247, 0.76);
+  --th-text-3: rgba(238, 242, 247, 0.52);
+  --th-text-4: rgba(238, 242, 247, 0.3);
+  --side-player: #5aa8ff;
+  --side-enemy: #ff5e4d;
+  --side-npc: #b79eff;
+  --side-free: #c6d0dc;
+  --ln-supply: #e8eef6;
+  --ln-influence: #f08ad4;
   --ln-threat: #ffc24b;
-  --ln-alliance: #62ffb6;
-  --ln-intel: #8de0ff;
+  --ln-alliance: #56f0b0;
+  --ln-intel: #7fdcff;
   --sel: #ffffff;
   --target: #ffe08a;
 }

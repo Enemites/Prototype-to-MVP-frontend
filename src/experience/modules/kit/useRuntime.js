@@ -31,7 +31,7 @@ const WORLD_VOICE = {
   answer: { by: 'radio', pri: 1, delay: 300 },
 };
 
-export function useRuntime({ init, tick, apply, onEvent, onState, hush, baseMs = BASE_MS }) {
+export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = false, baseMs = BASE_MS }) {
   const [state, setState] = useState(init);
   const [paused, setPaused] = useState(true);
   const [speed, setSpeed] = useState(1);
@@ -81,10 +81,10 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, baseMs =
   }, []);
 
   useEffect(() => {
-    if (paused || state.ended) return undefined;
+    if (paused || hold || state.ended) return undefined;
     const iv = setInterval(() => publish(cb.current.tick(ref.current)), baseMs / speed);
     return () => clearInterval(iv);
-  }, [paused, speed, state.ended, publish, baseMs]);
+  }, [paused, hold, speed, state.ended, publish, baseMs]);
 
   const act = useCallback(
     (action) => {
@@ -143,6 +143,7 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, baseMs =
     interrupt: state.crisis ?? null,
     choose,
     paused,
+    held: Boolean(hold && !paused && started && !state.ended),
     started,
     speed,
     setSpeed,

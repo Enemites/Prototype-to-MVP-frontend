@@ -1,30 +1,52 @@
-// PLATFORM · Spatial Interaction surface — "Papan Teater".
+// PLATFORM · Spatial Interaction surface — "Papan Teater" (Revisi 5).
 //
-// A game map inside the shared live shell:
-//   top    — LIVE + mission, sun clock, the tug-of-war needle, missions
-//   field  — painted land, hex territory, roads, buildings, units
-//   bottom — resource + reinforcement cards, the horizon (share forecast)
-// Grammar: SEE (colour on the hexes = who holds what) → ASK (a lens or a tap
-// shows only the relations you asked about) → DRAG (a unit to a place; the
-// route snaps to roads with ETA and risk) → DROP (≤4 operations, default
-// first) → WATCH (time runs, rivals show intent, the world model interrupts
-// with crises that stop the clock and ask one question).
+// Designed for zero cognitive overload across any dynamic/adaptive content pack:
+//   top    — slim bar: LIVE + compact clock/speed + TugOfWarBar + mission pills
+//   field  — calm painted diorama (no fake traffic!), ≤ 3 diegetic hotspot
+//            beacons, offscreen edge pings, and smart action-first popovers
+//   bottom — unified SquadDock (resource + living units + reserve cards) +
+//            compact Horizon (forecast + command ghost)
+// Three seamless ways to command:
+//   1. Target-First Smart Dispatch (tap any site/enemy → best unit pre-picked)
+//   2. Unit-Aiming / Deploy-Aiming (tap unit/reserve in dock → tap glowing target)
+//   3. Direct Drag-and-Drop (map unit or dock card → drop on target)
+// Tactical auto-pause holds the clock while aiming/choosing so there is no panic.
 //
 // Props: { pack, mode: 'lab'|'arena', onComplete(output), onFeed, onExperience, onLive, onReplay }
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Maximize2, Minus, Plus, Coins, Move, Layers, X, Swords, CloudRain, AlertTriangle, TrendingUp, Flag as FlagIcon, Compass as CompassIcon } from 'lucide-react';
+import {
+  AutoLoopIcon,
+  BeaconToggleIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  CrisisMark,
+  EventMark,
+  FactionSwatch,
+  FitViewIcon,
+  LayersIcon,
+  MoonIcon,
+  PauseIcon,
+  PlayIcon,
+  ReinforceMark,
+  ReticleIcon,
+  ShiftMark,
+  StormMark,
+  SunIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from './icons';
 import { useRuntime } from '../kit/useRuntime';
 import { Notice, StampToast, SoundToggle, clockLabel } from '../kit/Hud';
-import { LiveTitle, SunClock, Gauge, SplitBar, Missions, Horizon, Toolbox, Crisis, Verdict, PausedBadge } from '../kit/Shell';
+import { LiveTitle, Horizon, Crisis, Verdict, PausedBadge } from '../kit/Shell';
 import { optionView } from '../kit/crisis';
-import { glyph } from '../kit/glyphs';
 import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
-import { Defs, LandCanvas, Sheet, WaterLife, Contours, LandLabels, Zones, RegionLabels, RoadBeds, Traffic, Bridges, Weather, Fog } from './MapLayers';
-import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C } from './Entities';
-import { Legend, Inspector, IntelLog, OpRadial } from './Panels';
-import { FieldPrimer, NextMoveCard, GuideArrow, nextMove } from './Guide';
+import { smartDispatchFor, targetsForUnit, triageHotspots, isUnitBusy, objectiveSiteIds, archetypeOf } from './tactics';
+import { Defs, LandCanvas, Sheet, WaterLife, Contours, LandLabels, Zones, RegionLabels, RoadBeds, Bridges, Weather, Fog } from './MapLayers';
+import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C, padOf } from './Entities';
+import { Legend, IntelLog, OpRadial, TugOfWarBar, TargetActionCard, UnitControlCard, SquadDock } from './Panels';
+import { OpeningInvite, HotspotBeacons, OffscreenPings } from './Guide';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import '../modules.css';
@@ -44,13 +66,19 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, onLive, onReplay }) {
   const uid = useMemo(() => `th${++UID}`, []);
   const geo = useMemo(() => geographyOf(pack), [pack]);
+  const objIds = useMemo(() => objectiveSiteIds(pack), [pack]);
   const [log, setLog] = useState([]);
   const [bursts, setBursts] = useState([]);
   const [pops, setPops] = useState([]);
   const [stamp, setStamp] = useState(null);
+  const [deltaPop, setDeltaPop] = useState(null);
+  const [resGain, setResGain] = useState(null);
+  const [objFlash, setObjFlash] = useState(null);
   const logId = useRef(0);
+  const popSeq = useRef(0);
+  const didDragRef = useRef(false);
   const sideLabel = useCallback((k) => pack.sides?.[k]?.label ?? k, [pack]);
-  // the player's hands are busy (a unit in hand, the op ring open): the world's framing lines wait
+  // the player's hands are busy (a unit in hand, choosing an action): framing voice lines wait
   const hands = useRef(false);
 
   // crisis calls must start the instant the world stops: warm their clips
@@ -58,6 +86,18 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     const crises = (pack.script ?? []).filter((e) => e.kind === 'crisis');
     voice.prime([...crises.map((e) => e.title), ...crises.flatMap((e) => (e.options ?? []).map((o) => o.after))].filter(Boolean));
   }, [pack]);
+
+  const spawnBurst = useCallback((x, y, color, celebrate = false) => {
+    const id = ++logId.current;
+    setBursts((b) => [...b.slice(-8), { id, x, y, color, celebrate }]);
+    setTimeout(() => setBursts((b) => b.filter((q) => q.id !== id)), celebrate ? 1800 : 1400);
+  }, []);
+
+  const spawnPop = useCallback((x, y, text, color) => {
+    const id = ++logId.current;
+    setPops((q) => [...q.slice(-6), { id, x, y, text, color }]);
+    setTimeout(() => setPops((q) => q.filter((item) => item.id !== id)), 1700);
+  }, []);
 
   const onEvent = useCallback(
     (e, s) => {
@@ -67,15 +107,18 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       if (!e.quietFeed) onFeed?.({ text: e.text, tone: e.tone === 'caution' ? 'warn' : e.tone, t: clockLabel(pack.clock, s.t) });
       const at = e.burst ?? e.at ?? e.contact;
       const p = at && (s.sites[at]?.pos ?? s.units[at]?.pos);
+      const celebrate = Boolean(e.capture === 'player' || (e.tone === 'good' && e.burst && e.sound === 'lights'));
       if (p && (e.burst || e.contact)) {
         const color = e.capture ? SIDE_C[e.capture] : e.contact ? 'var(--side-unknown)' : e.tone === 'good' ? 'var(--good)' : 'var(--bad)';
-        setBursts((b) => [...b.slice(-8), { id, x: p.x, y: p.y, color }]);
-        setTimeout(() => setBursts((b) => b.filter((q) => q.id !== id)), 1600);
+        spawnBurst(p.x, p.y, color, celebrate);
       }
       if (p && e.capture) {
-        const text = e.capture === 'player' ? 'Direbut!' : e.capture === 'enemy' ? 'Lepas!' : 'Bergabung';
-        setPops((q) => [...q.slice(-6), { id, x: p.x, y: p.y - 30, text, color: SIDE_C[e.capture] }]);
-        setTimeout(() => setPops((q) => q.filter((x) => x.id !== id)), 1700);
+        const text = e.capture === 'player' ? 'DIREBUT!' : e.capture === 'enemy' ? 'Lepas!' : 'Bergabung';
+        spawnPop(p.x, p.y - 32, text, e.capture === 'player' ? '#62ffb6' : SIDE_C[e.capture]);
+        if (e.capture === 'player') sfx.lights();
+      } else if (p && celebrate) {
+        spawnPop(p.x, p.y - 32, 'BERHASIL!', '#62ffb6');
+        sfx.lights();
       }
       if (e.stamp) {
         const st = { id, tier: e.stamp, tone: e.tone, message: e.text };
@@ -85,21 +128,94 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         sfx.stamp();
       }
     },
-    [pack, onFeed, onExperience]
+    [pack, onFeed, onExperience, spawnBurst, spawnPop]
   );
+
+  // ── interaction modes (declared before useRuntime so hold stays reactive) ──
+  const [lens, setLens] = useState(null);
+  const [focusTarget, setFocusTarget] = useState(null); // { id, kind, preferredUnitId? }
+  const [aimUnit, setAimUnit] = useState(null);
+  const [aimDeploy, setAimDeploy] = useState(null);
+  const [unitDetail, setUnitDetail] = useState(null);
+  const [hoverOrder, setHoverOrder] = useState(null);
+  const [unitChoiceMap, setUnitChoiceMap] = useState({});
+  const [hover, setHover] = useState(null);
+  const [hoverType, setHoverType] = useState(null);
+  const hoverTimer = useRef(0);
+  const [hoverLive, setHoverLive] = useState(null);
+  const [drag, setDrag] = useState(null);
+  const [radial, setRadial] = useState(null);
+
+  const tacticalHold = Boolean(focusTarget || aimUnit || aimDeploy || unitDetail || drag?.live || radial);
+  hands.current = tacticalHold;
 
   const rt = useRuntime({
     init: () => setupSpatial(pack),
-    // projections (ghosts, horizon) skip the sensor geometry: same outcome, a fraction of the cost
     tick: (s, o) => tickSpatial(pack, s, o?.quiet ? { ...o, cheap: true } : o),
     apply: (s, a) => applySpatial(pack, s, a),
     onEvent,
     hush: () => hands.current,
+    hold: tacticalHold,
     onState: (s) => onLive?.({ share: s.share, enemyShare: s.enemyShare, resource: s.res.player, clock: clockLabel(pack.clock, s.t) }),
   });
   const s = rt.state;
 
-  // ── view (pan / zoom) ─────────────────────────────────────────────────
+  const clearModes = useCallback(() => {
+    setFocusTarget(null);
+    setAimUnit(null);
+    setAimDeploy(null);
+    setUnitDetail(null);
+    setHoverOrder(null);
+    setRadial(null);
+    setUnitChoiceMap({});
+  }, []);
+
+  // reset hover/selection state on pack switch
+  useEffect(() => {
+    setUnitChoiceMap({});
+  }, [focusTarget?.id]);
+
+  // ── micro-reward deltas (share %, resource income, objectives) ─────────
+  const prevShareRef = useRef(s.share);
+  const prevResRef = useRef(s.res.player);
+  const prevObjDoneRef = useRef(new Set((s.objectives ?? []).filter((o) => o.done).map((o) => o.id)));
+
+  useEffect(() => {
+    const diff = Math.round((s.share - prevShareRef.current) * 100);
+    if (rt.started && Math.abs(diff) >= 1) {
+      const id = ++popSeq.current;
+      setDeltaPop({ id, val: diff });
+      setTimeout(() => setDeltaPop((cur) => (cur?.id === id ? null : cur)), 1900);
+    }
+    prevShareRef.current = s.share;
+  }, [s.share, rt.started]);
+
+  useEffect(() => {
+    const diff = Math.floor(s.res.player - prevResRef.current);
+    if (rt.started && diff >= 5) {
+      const id = ++popSeq.current;
+      setResGain({ id, val: diff });
+      setTimeout(() => setResGain((cur) => (cur?.id === id ? null : cur)), 1400);
+    }
+    prevResRef.current = s.res.player;
+  }, [s.res.player, rt.started]);
+
+  useEffect(() => {
+    for (const o of s.objectives ?? []) {
+      if (o.done && !prevObjDoneRef.current.has(o.id)) {
+        prevObjDoneRef.current.add(o.id);
+        if (rt.started) {
+          sfx.lights();
+          setObjFlash(o.id);
+          setTimeout(() => setObjFlash((cur) => (cur === o.id ? null : cur)), 1800);
+        }
+      } else if (!o.done && prevObjDoneRef.current.has(o.id)) {
+        prevObjDoneRef.current.delete(o.id);
+      }
+    }
+  }, [s.objectives, rt.started]);
+
+  // ── view (pan / zoom) ──────────────────────────────────────────────────
   const wrap = useRef(null);
   const svg = useRef(null);
   const [size, setSize] = useState({ w: 1000, h: 640 });
@@ -120,11 +236,9 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       let w;
       let h;
       if (full) {
-        // the whole sheet
         h = wide ? bh : bw / A;
         w = wide ? bh * A : bw;
       } else if (A > 1.05) {
-        // open inside the land: fill the field, never show empty margins
         w = wide ? bw * 0.92 : bh * 0.86 * A;
         h = w / A;
       } else {
@@ -132,10 +246,9 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         w = h * A;
       }
       const home = Object.values(s.sites).find((x) => x.owner === 'player' && x.entry)?.pos ?? { x: geo.W / 2, y: geo.H / 2 };
-      const z = 1;
-      const cx = A > 1.05 ? (geo.W / 2) * 0.6 + home.x * 0.4 : home.x + 60;
+      const cx = A > 1.05 ? (geo.W / 2) * 0.62 + home.x * 0.38 : home.x + 60;
       const cy = (geo.H / 2) * 0.65 + home.y * 0.35;
-      setView(clampView({ x: cx - (w * z) / 2, y: cy - (h * z) / 2, w: w * z, h: h * z }, geo));
+      setView(clampView({ x: cx - w / 2, y: cy - h / 2, w, h }, geo));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [size.w, size.h, geo]
@@ -143,9 +256,17 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   useEffect(() => {
     fit();
   }, [fit]);
+
+  const panTo = useCallback(
+    (pos) => {
+      if (!pos) return;
+      setView((v) => (v ? clampView({ ...v, x: pos.x - v.w / 2, y: pos.y - v.h * 0.44 }, geo, 40) : v));
+    },
+    [geo]
+  );
+
   const zoom = view ? 1400 / Math.max(view.w, (view.h * 1600) / 1000) : 1;
   const zoomK = Math.max(0.8, Math.min(1.3, 1 / Math.sqrt(Math.max(0.6, zoom))));
-  // the painted land is a canvas under the svg, moved with the same transform
   const tf = useMemo(() => {
     if (!view) return 'none';
     const sc = Math.min(size.w / view.w, size.h / view.h);
@@ -173,6 +294,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     pt.x = x;
     pt.y = y;
     const m = el.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
     const p = pt.matrixTransform(m);
     return { x: p.x - box.left, y: p.y - box.top };
   }, []);
@@ -199,13 +321,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return () => el.removeEventListener('wheel', onWheel);
   }, [zoomBy]);
 
-  // ── selection / lens ───────────────────────────────────────────────────
-  const [lens, setLens] = useState(null);
-  const [sel, setSel] = useState(null);
-  const [hover, setHover] = useState(null);
-  const [hoverType, setHoverType] = useState(null);
-  const hoverTimer = useRef(0);
-  const [hoverLive, setHoverLive] = useState(null);
+  // ── hover / relations / visibility ─────────────────────────────────────
   const enter = (id) => () => {
     setHover(id);
     clearTimeout(hoverTimer.current);
@@ -217,27 +333,24 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     clearTimeout(hoverTimer.current);
   };
 
+  const sel = focusTarget?.id ?? unitDetail ?? aimUnit ?? null;
   const visibleUnit = useCallback((u) => !u.dead && (u.side !== 'enemy' || !s.fog || !!s.vis?.[u.id]), [s]);
   const related = useMemo(() => (sel ? s.links.filter((l) => l.a === sel || l.b === sel) : []), [s.links, sel]);
   const shownLinks = useMemo(() => {
-    if (sel) return related.filter((l) => (!lens || l.type === lens) && (!hoverType || l.type === hoverType));
+    if (hoverType && sel) return related.filter((l) => l.type === hoverType);
     if (lens) return s.links.filter((l) => l.type === lens);
     return [];
   }, [s.links, sel, lens, related, hoverType]);
-  const previewLinks = useMemo(() => (!sel && hoverLive ? s.links.filter((l) => (l.a === hoverLive || l.b === hoverLive) && (!lens || l.type === lens)) : []), [s.links, sel, hoverLive, lens]);
+  const previewLinks = useMemo(
+    () => (!sel && !aimUnit && !aimDeploy && hoverLive ? s.links.filter((l) => (l.a === hoverLive || l.b === hoverLive) && (!lens || l.type === lens)) : []),
+    [s.links, sel, aimUnit, aimDeploy, hoverLive, lens]
+  );
   const counts = useMemo(() => {
     const c = {};
     for (const l of s.links) c[l.type] = (c[l.type] ?? 0) + 1;
     return c;
   }, [s.links]);
-  const near = useMemo(() => {
-    const set = new Set();
-    for (const l of related) {
-      set.add(l.a);
-      set.add(l.b);
-    }
-    return set;
-  }, [related]);
+
   // at rest: up to three visible opponent intents aimed at you
   const intents = useMemo(() => {
     const list = Object.values(s.units).filter((u) => u.side === 'enemy' && visibleUnit(u) && u.intent && (u.leg || u.route.length || u.airTo || u.task));
@@ -245,7 +358,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return (lens === 'threat' ? list : mine).slice(0, lens === 'threat' ? 8 : 3);
   }, [s, visibleUnit, lens]);
 
-  // ── the compass: one good move, read off the board every few ticks ─────
+  // ── attention-budget beacons (≤ 1 threat, ≤ 2 opportunities) ───────────
   const [guideOn, setGuideOn] = useState(() => {
     try {
       return localStorage.getItem('spatial-guide') !== '0';
@@ -258,32 +371,75 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     try {
       localStorage.setItem('spatial-guide', on ? '1' : '0');
     } catch {
-      /* private mode: this visit only */
+      /* private mode */
     }
   };
-  const [skipped, setSkipped] = useState(() => new Set());
   const busyKey = Object.values(s.units)
     .filter((u) => u.side === 'player')
     .map((u) => `${u.id}${u.task ? 't' : ''}${u.leg || u.route?.length ? 'm' : ''}${u.dead ? 'x' : ''}`)
     .join('|');
-  const move = useMemo(
-    () => (guideOn && rt.started && !s.ended ? nextMove(pack, s, intents, skipped) : null),
-    // the board moves every tick; the advice only needs a fresh look every few
+  const hotspots = useMemo(
+    () => (guideOn && !s.ended ? triageHotspots(pack, s, intents) : { threat: null, opportunities: [], all: [] }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [guideOn, rt.started, s.ended, Math.floor(s.t / 4), busyKey, intents.map((u) => u.id + u.intent.target).join(), skipped, s.res.player >= 60]
+    [guideOn, s.ended, Math.floor(s.t / 3), busyKey, intents.map((u) => u.id + u.intent.target).join(), s.res.player >= 30, Object.values(s.sites).map((x) => `${x.id}:${x.owner ?? ''}:${x.strength < 40 ? 1 : 0}`).join()]
+  );
+  const topOpportunity = hotspots.opportunities[0] ?? null;
+
+  // ── smart dispatch & unit-aim maps ─────────────────────────────────────
+  const threatened = useMemo(() => new Set(intents.map((u) => u.intent.target)), [intents]);
+  const dispatch = useMemo(() => {
+    if (!focusTarget) return null;
+    return smartDispatchFor(pack, s, focusTarget.id, {
+      preferredUnitId: focusTarget.preferredUnitId ?? null,
+      threatened: threatened.has(focusTarget.id),
+    });
+  }, [pack, s, focusTarget, threatened]);
+
+  const unitTargets = useMemo(
+    () => (aimUnit ? targetsForUnit(pack, s, aimUnit, visibleUnit) : {}),
+    [pack, s, aimUnit, visibleUnit]
   );
 
-  // ── gestures ───────────────────────────────────────────────────────────
-  const [drag, setDrag] = useState(null);
-  const [radial, setRadial] = useState(null);
-  hands.current = !!(drag || radial);
+  // ── commands (auto-start time on first action!) ────────────────────────
+  const ensureStarted = useCallback(() => {
+    if (!rt.started) rt.start();
+  }, [rt]);
+
+  const issue = useCallback(
+    (unitId, steps, append = false) => {
+      ensureStarted();
+      rt.act({ type: 'order', unit: unitId, steps, append });
+      const tgtId = steps?.[0]?.target ?? steps?.[0]?.to;
+      const p = tgtId && (s.sites[tgtId]?.pos ?? s.units[tgtId]?.pos);
+      if (p) spawnBurst(p.x, p.y, '#8fd3ff', false);
+      sfx.commit();
+      haptic([10, 26, 12]);
+      clearModes();
+    },
+    [ensureStarted, rt, s.sites, s.units, spawnBurst, clearModes]
+  );
+
+  const doDeploy = useCallback(
+    (poolId, siteId) => {
+      ensureStarted();
+      rt.act({ type: 'deploy', pool: poolId, site: siteId });
+      const p = s.sites[siteId]?.pos;
+      if (p) spawnBurst(p.x, p.y, '#62ffb6', true);
+      sfx.drop();
+      haptic([8, 28, 10]);
+      clearModes();
+    },
+    [ensureStarted, rt, s.sites, spawnBurst, clearModes]
+  );
+
+  // ── pointer / drag gestures ────────────────────────────────────────────
   const pan = useRef(null);
   const pointers = useRef(new Map());
 
   const snapTarget = useCallback(
     (w, unit) => {
       const k = (view?.w ?? 1600) / Math.max(1, size.w);
-      const R = 38 * k;
+      const R = 42 * k;
       let best = null;
       for (const x of Object.values(s.sites)) {
         const d = Math.hypot(x.pos.x - w.x, x.pos.y - w.y);
@@ -293,7 +449,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         for (const e of Object.values(s.units)) {
           if (e.side !== 'enemy' || !visibleUnit(e)) continue;
           const d = Math.hypot(e.pos.x - w.x, e.pos.y - w.y);
-          if (d < R * 0.8 && (!best || d < best.d)) best = { id: e.id, d, kind: 'unit' };
+          if (d < R * 0.85 && (!best || d < best.d)) best = { id: e.id, d, kind: 'unit' };
         }
       return best;
     },
@@ -312,28 +468,61 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     pan.current = { x: e.clientX, y: e.clientY, view, moved: false };
   };
 
-  const startUnitDrag = (e, unitId, append = false) => {
-    e.stopPropagation();
+  const startUnitDrag = (e, unitId, { append = false, source = 'map' } = {}) => {
+    if (source === 'map') e.stopPropagation();
     const u = s.units[unitId];
     if (!u) return;
     if (u.side !== 'player') {
-      setSel(unitId);
+      // tapping an enemy unit directly opens smart dispatch (or 1-tap attack if aiming)
+      if (aimUnit) {
+        const tgtInfo = unitTargets[unitId];
+        if (tgtInfo?.affordableOps?.length === 1) {
+          const op = tgtInfo.affordableOps[0];
+          issue(aimUnit, [{ to: tgtInfo.toSite, op: op.id, target: unitId }]);
+          return;
+        }
+        if (tgtInfo?.ops?.length) {
+          setFocusTarget({ id: unitId, kind: 'unit', preferredUnitId: aimUnit });
+          setAimUnit(null);
+          return;
+        }
+      }
+      setAimUnit(null);
+      setAimDeploy(null);
+      setUnitDetail(null);
+      setFocusTarget((cur) => (cur?.id === unitId ? null : { id: unitId, kind: 'unit' }));
+      sfx.tick();
       return;
     }
     const from = append ? null : u.pos;
-    try {
-      svg.current?.setPointerCapture?.(e.pointerId);
-    } catch {
-      /* capture is best-effort */
+    if (source === 'map') {
+      try {
+        svg.current?.setPointerCapture?.(e.pointerId);
+      } catch {
+        /* best-effort */
+      }
     }
-    setDrag({ kind: 'unit', unit: unitId, start: { x: e.clientX, y: e.clientY }, from, append, live: false });
+    setDrag({ kind: 'unit', unit: unitId, source, start: { x: e.clientX, y: e.clientY }, from, append, live: false });
+  };
+
+  const startDeployDrag = (e, poolItem) => {
+    const p = s.pool.find((x) => x.id === poolItem.id);
+    if (!p) return;
+    setDrag({ kind: 'deploy', source: 'dock', pool: p, start: { x: e.clientX, y: e.clientY }, live: false });
   };
 
   const onMove = (e) => {
     if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (drag) {
-      const moved = Math.hypot(e.clientX - drag.start.x, e.clientY - drag.start.y) > 6;
+      const moved = Math.hypot(e.clientX - drag.start.x, e.clientY - drag.start.y) > 7;
       if (!moved && !drag.live) return;
+      if (!drag.live) {
+        didDragRef.current = true;
+        sfx.lift();
+        haptic(6);
+        setFocusTarget(null);
+        setUnitDetail(null);
+      }
       const w = toWorld(e.clientX, e.clientY);
       const tgt = snapTarget(w, drag.kind === 'unit');
       let preview = drag.preview;
@@ -345,15 +534,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           preview = toSite ? previewRoute(pack, s, drag.unit, toSite) : null;
           ops = opsFor(pack, s, drag.unit, tgt.id);
           if (!drag.live || drag.target) sfx.tick();
-          if (u.mobility !== 'air' && !preview) ops = [];
+          if (u.mobility !== 'air' && !preview && u.at !== toSite) ops = [];
         } else {
           preview = null;
           ops = null;
         }
-      }
-      if (!drag.live) {
-        sfx.lift();
-        haptic(6);
       }
       setDrag({ ...drag, live: true, cursor: w, screen: { x: e.clientX, y: e.clientY }, target: tgt, preview, ops });
       return;
@@ -384,19 +569,23 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       const d = drag;
       setDrag(null);
       if (!d.live) {
-        if (d.kind === 'unit') {
-          setSel((cur) => (cur === d.unit && !d.append ? null : d.unit));
+        if (d.kind === 'unit' && d.source === 'map' && !d.append) {
+          // map unit tap toggles Unit-Aiming mode
+          setFocusTarget(null);
+          setAimDeploy(null);
+          setUnitDetail(null);
+          setAimUnit((cur) => (cur === d.unit ? null : d.unit));
           sfx.tick();
         }
         return;
       }
+      setTimeout(() => {
+        didDragRef.current = false;
+      }, 90);
       if (d.kind === 'deploy') {
         const site = d.target?.kind === 'site' ? s.sites[d.target.id] : null;
-        if (site && site.owner === 'player') {
-          rt.act({ type: 'deploy', pool: d.pool.id, site: site.id });
-          sfx.drop();
-          haptic([8, 30, 8]);
-        } else sfx.down();
+        if (site && site.owner === 'player') doDeploy(d.pool.id, site.id);
+        else sfx.down();
         return;
       }
       if (!d.target) {
@@ -411,6 +600,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         if (toSite) issue(u.id, [{ to: toSite }], d.append);
         return;
       }
+      const affordable = ops.filter((o) => o.afford);
+      if (affordable.length === 1 && !d.append) {
+        issue(u.id, [{ to: toSite, op: affordable[0].id, target: tgt.id }], false);
+        return;
+      }
       const tp = tgt.kind === 'site' ? s.sites[tgt.id].pos : s.units[tgt.id].pos;
       const sc = toScreen(tp.x, tp.y);
       setRadial({ unit: u.id, target: tgt, toSite, ops, at: sc, eta: d.preview ? d.preview.ticks : '—', append: d.append });
@@ -419,64 +613,179 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     }
     const p = pan.current;
     pan.current = null;
-    if (p && !p.moved && !p.pinch && e.target === e.currentTarget) setSel(null);
+    if (p && !p.moved && !p.pinch && e.target === e.currentTarget) clearModes();
   };
 
-  const issue = (unitId, steps, append) => {
-    rt.act({ type: 'order', unit: unitId, steps, append });
-    sfx.commit();
-    haptic([10, 30, 14]);
-    setSel(unitId);
-  };
-
-  const startDeploy = (e, item) => {
-    e.preventDefault();
-    const p = s.pool.find((x) => x.id === item.id);
-    if (!p) return;
-    setDrag({ kind: 'deploy', pool: p, start: { x: e.clientX, y: e.clientY }, live: false });
-  };
   useEffect(() => {
-    if (drag?.kind !== 'deploy') return undefined;
+    if (drag?.source !== 'dock') return undefined;
     const mv = (e) => onMove(e);
     const up = (e) => onUp(e);
     window.addEventListener('pointermove', mv);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
     return () => {
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
     };
   });
+
+  // ── tap handlers for sites & SquadDock ─────────────────────────────────
+  const handleSiteTap = useCallback(
+    (siteId) => {
+      const site = s.sites[siteId];
+      if (!site) return;
+      if (aimDeploy) {
+        if (site.owner === 'player') {
+          doDeploy(aimDeploy, siteId);
+        } else {
+          spawnPop(site.pos.x, site.pos.y - 26, 'Pilih titik milikmu', '#ffc24b');
+          sfx.down();
+        }
+        return;
+      }
+      if (aimUnit) {
+        const tgtInfo = unitTargets[siteId];
+        if (tgtInfo) {
+          if (tgtInfo.affordableOps.length === 1) {
+            const op = tgtInfo.affordableOps[0];
+            issue(aimUnit, [{ to: siteId, op: op.id, target: siteId }]);
+            return;
+          }
+          if (tgtInfo.ops.length > 0) {
+            setAimUnit(null);
+            setFocusTarget({ id: siteId, kind: 'site', preferredUnitId: aimUnit });
+            sfx.tick();
+            return;
+          }
+        }
+        // no ops for this unit here → pivot smoothly to Target-First Smart Dispatch
+        setAimUnit(null);
+        setFocusTarget({ id: siteId, kind: 'site' });
+        sfx.tick();
+        return;
+      }
+      setUnitDetail(null);
+      setHoverOrder(null);
+      setFocusTarget((cur) => (cur?.id === siteId ? null : { id: siteId, kind: 'site' }));
+      sfx.tick();
+    },
+    [s.sites, aimDeploy, aimUnit, unitTargets, doDeploy, issue, spawnPop]
+  );
+
+  const handleDockPickUnit = (unitId) => {
+    if (didDragRef.current) return;
+    setFocusTarget(null);
+    setAimDeploy(null);
+    setUnitDetail(null);
+    setAimUnit((cur) => (cur === unitId ? null : unitId));
+    sfx.tick();
+  };
+
+  const handleDockPickDeploy = (poolId) => {
+    if (didDragRef.current) return;
+    setFocusTarget(null);
+    setAimUnit(null);
+    setUnitDetail(null);
+    setAimDeploy((cur) => (cur === poolId ? null : poolId));
+    sfx.tick();
+  };
+
+  const handleOpenUnitSettings = (unitId) => {
+    setFocusTarget(null);
+    setAimUnit(null);
+    setAimDeploy(null);
+    setHoverOrder(null);
+    setUnitDetail((cur) => (cur === unitId ? null : unitId));
+    sfx.tick();
+  };
 
   // keyboard: Esc clears, L cycles lenses
   useEffect(() => {
     const onKey = (e) => {
       if (e.target?.closest?.('input, textarea')) return;
-      if (e.key === 'Escape') {
-        setRadial(null);
-        setSel(null);
-        setDrag(null);
-      } else if (e.key === 'l' || e.key === 'L') {
+      if (e.key === 'Escape') clearModes();
+      else if (e.key === 'l' || e.key === 'L') {
         const order = [null, ...(pack.lenses ?? []).map((l) => l.type)];
         setLens((cur) => order[(order.indexOf(cur) + 1) % order.length]);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pack]);
+  }, [pack, clearModes]);
 
-  // a crisis brings its place into view
+  // a crisis brings its place into view and clears active modes
   const crisis = rt.interrupt;
   const [crisisHover, setCrisisHover] = useState(null);
   const focus = crisis?.focus && (s.sites[crisis.focus]?.pos ?? s.units[crisis.focus]?.pos);
   useEffect(() => {
     if (!focus) return;
-    setView((v) => (v ? clampView({ ...v, x: focus.x - v.w / 2, y: focus.y - v.h * 0.38 }, geo, 40) : v));
-    setSel(null);
-    setRadial(null);
+    panTo(focus);
+    clearModes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [crisis?.key]);
 
-  // ── the horizon: your share against the rival's, now and ahead ────────
+  // ── unified route preview + Horizon ghost ──────────────────────────────
+  const activePreview = useMemo(() => {
+    if (drag?.kind === 'unit' && drag.live && drag.target) {
+      const def = drag.ops?.[0];
+      const toSite = drag.target.kind === 'site' ? drag.target.id : s.units[drag.target.id]?.at;
+      return {
+        preview: drag.preview,
+        cursor: drag.cursor,
+        from: drag.from ?? s.units[drag.unit]?.pos,
+        ok: (drag.ops?.length ?? 0) > 0,
+        eta: drag.preview?.ticks,
+        color: def ? archetypeOf(def.kind).color : 'var(--target)',
+        unitId: drag.unit,
+        opId: def?.id ?? null,
+        targetId: drag.target.id,
+        toSite,
+      };
+    }
+    if (hoverOrder?.preview) {
+      return {
+        preview: hoverOrder.preview,
+        eta: hoverOrder.eta,
+        color: hoverOrder.archetype?.color ?? '#8fd3ff',
+        unitId: hoverOrder.unit?.id,
+        opId: hoverOrder.op?.id ?? null,
+        targetId: hoverOrder.targetId ?? null,
+        toSite: hoverOrder.toSite ?? null,
+      };
+    }
+    if (focusTarget && dispatch?.recommendations?.length) {
+      const rec = dispatch.recommendations[0];
+      const idx = unitChoiceMap[rec.op.id] ?? 0;
+      const cand = rec.altUnits[idx % rec.altUnits.length] ?? rec;
+      if (cand?.preview || rec.toSite) {
+        return {
+          preview: cand.preview,
+          eta: cand.eta,
+          color: rec.archetype.color,
+          unitId: cand.unit.id,
+          opId: rec.op.id,
+          targetId: rec.targetId,
+          toSite: rec.toSite,
+        };
+      }
+    }
+    if (aimUnit && hover && unitTargets[hover]?.preview) {
+      const info = unitTargets[hover];
+      return {
+        preview: info.preview,
+        eta: info.eta,
+        color: info.archetype.color,
+        unitId: aimUnit,
+        opId: info.bestOp.id,
+        targetId: info.id,
+        toSite: info.toSite,
+      };
+    }
+    return null;
+  }, [drag, hoverOrder, focusTarget, dispatch, unitChoiceMap, aimUnit, hover, unitTargets, s.units]);
+
+  // ── the horizon: your share against the rival's, now and ahead ─────────
   const span = Math.min(40, s.duration - s.t);
   const proj = useCallback(
     (mutate) => {
@@ -488,18 +797,24 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const future = useMemo(() => (span > 0 ? [{ t: s.t, a: s.enemyShare, b: s.share }, ...proj()] : []), [Math.floor(s.t / 3), s.log.length, crisis?.key, span]);
-  const dragDefault = drag?.kind === 'unit' && drag.live && drag.target && drag.ops?.[0];
   const ghost = useMemo(() => {
     if (span <= 0) return null;
     if (crisis && crisisHover) return [{ t: s.t, a: s.enemyShare, b: s.share }, ...proj((st) => applySpatial(pack, st, { type: 'crisis', option: crisisHover }))];
-    if (dragDefault) {
-      const toSite = drag.target.kind === 'site' ? drag.target.id : s.units[drag.target.id]?.at;
-      if (!toSite) return null;
-      return [{ t: s.t, a: s.enemyShare, b: s.share }, ...proj((st) => applySpatial(pack, st, { type: 'order', unit: drag.unit, steps: [{ to: toSite, op: dragDefault.id, target: drag.target.id }] }))];
+    if (activePreview?.unitId && activePreview?.opId && activePreview?.toSite) {
+      return [
+        { t: s.t, a: s.enemyShare, b: s.share },
+        ...proj((st) =>
+          applySpatial(pack, st, {
+            type: 'order',
+            unit: activePreview.unitId,
+            steps: [{ to: activePreview.toSite, op: activePreview.opId, target: activePreview.targetId ?? activePreview.toSite }],
+          })
+        ),
+      ];
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [crisisHover, crisis?.key, dragDefault?.id, drag?.target?.id]);
+  }, [crisisHover, crisis?.key, activePreview?.unitId, activePreview?.opId, activePreview?.targetId]);
   const past = useMemo(() => s.hist.map((h) => ({ t: h.t, a: h.enemy, b: h.share })), [s.hist]);
   const lead = (pts) => {
     const g = pts.find((p) => p.t > s.t && p.b < p.a);
@@ -512,7 +827,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         .filter((e) => e.done || (e.lead && s.t >= e.t - e.lead))
         .map((e) => ({
           t: e.t,
-          icon: e.kind === 'spawn' ? Swords : e.kind === 'weather' ? CloudRain : e.kind === 'crisis' ? AlertTriangle : e.kind === 'site' ? TrendingUp : FlagIcon,
+          icon: e.kind === 'spawn' ? ReinforceMark : e.kind === 'weather' ? StormMark : e.kind === 'crisis' ? CrisisMark : e.kind === 'site' ? ShiftMark : EventMark,
           text: e.mark ?? (e.kind === 'spawn' ? 'lawan bertambah' : e.kind === 'weather' ? (e.name ?? 'cuaca').toLowerCase() : e.kind === 'crisis' ? 'krisis' : e.kind === 'site' ? 'nilai berubah' : 'peristiwa'),
           tone: e.kind === 'crisis' || e.kind === 'spawn' ? 'bad' : e.kind === 'weather' ? 'info' : null,
           span: e.kind === 'weather' ? e.duration ?? 30 : 0,
@@ -523,22 +838,20 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
 
   const views = pack.fog === false ? [] : s.views ?? [];
   const highlight = useMemo(() => {
-    if (!drag?.preview?.legs || drag.preview.legs === 'air') return null;
-    return new Set(drag.preview.legs.map((l) => l.edge));
-  }, [drag]);
+    if (!activePreview?.preview?.legs || activePreview.preview.legs === 'air') return null;
+    return new Set(activePreview.preview.legs.map((l) => l.edge));
+  }, [activePreview]);
   const captures = useMemo(() => {
     const c = {};
     for (const u of Object.values(s.units)) if (u.task && s.sites[u.task.target] && ['capture', 'partner', 'build'].includes(pack.ops?.[u.task.op]?.kind)) c[u.task.target] = { frac: u.task.prog / u.task.total, side: u.side };
     return c;
   }, [s, pack]);
-  const validDeploy = drag?.kind === 'deploy';
-  // places a visible rival is heading for get a bubble, like a plant in trouble
-  const threatened = useMemo(() => new Set(intents.map((u) => u.intent.target)), [intents]);
+
   const summary = s.ended ? summarizeSpatial(pack, s) : null;
   const lensLegend = [...new Set([...shownLinks, ...previewLinks].map((l) => l.type))];
   if (intents.length && !lensLegend.includes('threat')) lensLegend.push('threat');
 
-  const selectedPlanUnit = sel && s.units[sel]?.side === 'player' ? sel : null;
+  const selectedPlanUnit = aimUnit ?? unitDetail ?? (focusTarget && s.units[focusTarget.id]?.side === 'player' ? focusTarget.id : null);
   const shown = useMemo(() => {
     const at = {};
     const out = [];
@@ -546,18 +859,51 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       if (!visibleUnit(u)) continue;
       if (u.at && !u.leg && !u.airTo && s.sites[u.at]) {
         const k = (at[u.at] = (at[u.at] ?? -1) + 1);
-        const a = ([25, 155, 65, 115][k % 4] * Math.PI) / 180;
+        const a = ([14, 166, -42, 222][k % 4] * Math.PI) / 180;
         const site = s.sites[u.at];
-        const P = site.kind === 'slot' ? 17 : [16, 18, 24, 32][Math.min(3, site.size ?? 1)] * 1.45;
-        const d = P + 14;
-        out.push({ ...u, pos: { x: site.pos.x + Math.cos(a) * d, y: site.pos.y + Math.sin(a) * d * 0.62 + 4 } });
+        const d = padOf(site) + 22;
+        out.push({ ...u, pos: { x: site.pos.x + Math.cos(a) * d, y: site.pos.y + Math.sin(a) * d * 0.58 } });
       } else out.push(u);
     }
     return out;
   }, [s, visibleUnit]);
 
-  // ── instruments ────────────────────────────────────────────────────────
-  const bal = Math.max(0, Math.min(1, 0.5 + (s.share - s.enemyShare) * 0.95));
+  // ── offscreen urgent pings ─────────────────────────────────────────────
+  const offscreenItems = useMemo(() => {
+    const list = [];
+    if (hotspots.threat) {
+      list.push({ id: hotspots.threat.key, label: `${hotspots.threat.site.name} ${hotspots.threat.label.toLowerCase()}`, pos: hotspots.threat.site.pos, siteId: hotspots.threat.site.id });
+    }
+    if (focus && crisis?.focus) {
+      list.push({ id: `crisis:${crisis.key}`, label: 'Krisis!', pos: focus, siteId: s.sites[crisis.focus] ? crisis.focus : null });
+    }
+    return list;
+  }, [hotspots.threat, focus, crisis, s.sites]);
+
+  // ── aim badge builder ──────────────────────────────────────────────────
+  const aimBadgeForSite = (site) => {
+    if (aimDeploy) {
+      if (site.owner === 'player') return { label: '+ Turunkan', color: '#62ffb6', afford: true };
+      return null;
+    }
+    if (drag?.kind === 'deploy' && drag.live) {
+      if (site.owner === 'player') return { label: '+ Lepas di sini', color: '#ffe08a', afford: true };
+      return null;
+    }
+    if (aimUnit) {
+      const info = unitTargets[site.id];
+      if (!info) return null;
+      const gain = info.gain >= 0.01 ? ` +${Math.round(info.gain * 100)}%` : '';
+      return {
+        label: `${info.bestOp.label}${gain}`,
+        color: info.archetype.color,
+        afford: info.afford,
+      };
+    }
+    return null;
+  };
+
+  // ── slim header helpers ────────────────────────────────────────────────
   const ahead = s.share >= s.enemyShare;
   const missionValue = (o) => {
     if (o.kind === 'share') return pct(s.share);
@@ -568,89 +914,102 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return o.done ? '✓' : '…';
   };
   const missions = (s.objectives ?? []).map((o) => ({ id: o.id, label: o.label, ok: !!o.done, failed: !!o.failed, value: missionValue(o) }));
-  const res = Math.round(s.res.player);
-  const tools = [
-    ...s.pool.map((p) => ({
-      id: p.id,
-      icon: glyph(p.glyph),
-      title: p.name,
-      sub: p.used ? 'sudah diturunkan' : s.res.player < (p.cost ?? 0) ? `butuh ${p.cost} ${pack.vocab?.resourceUnit ?? ''}` : `${p.cost ?? 0} ${pack.vocab?.resourceUnit ?? ''} · seret ke titikmu`,
-      kind: 'drag',
-      disabled: p.used || s.res.player < (p.cost ?? 0),
-      accent: 'var(--side-player)',
-    })),
-    { id: 'hint-drag', kind: 'hint', icon: Move, title: `Seret ${pack.vocab?.unit?.toLowerCase() ?? 'unit'} di peta`, sub: 'ke sebuah titik' },
-  ];
   const ticks = [0, 1 / 3, 2 / 3, 1].map((f) => ({ t: Math.round(f * s.duration), label: clockLabel(pack.clock, Math.round(f * s.duration)) }));
+  const dayLight = (s.night ?? 0) < 0.5;
+  const showBeacons = guideOn && !drag?.live && !radial && !crisis && !aimUnit && !aimDeploy && !focusTarget && !unitDetail;
+  const screenAt = (id) => {
+    const p = s.sites[id]?.pos ?? shown.find((u) => u.id === id)?.pos ?? s.units[id]?.pos;
+    return p ? toScreen(p.x, p.y) : { x: size.w / 2, y: size.h / 2 };
+  };
 
   return (
     <div className={`mod-root th-warm h-full w-full flex flex-col min-h-0 gap-2 overflow-y-auto lg:overflow-visible xp-noscroll ${mode === 'lab' ? 'px-2 sm:px-3 pt-2' : ''}`} style={{ background: 'transparent' }}>
-      {/* ── instruments ── */}
-      <div className="flex-none grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1.5">
-            <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
+      {/* ── slim top header (~54px) ── */}
+      <div className="flex-none flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-4 gap-y-1.5">
+        <div className="flex flex-col gap-1 min-w-0 max-w-[280px] xl:max-w-[330px]">
+          <div className="flex items-center gap-2 min-w-0">
+            <LiveTitle title={pack.title} kicker={pack.mission} />
             {mode === 'lab' && (
-              <span className="ml-auto sm:ml-2">
+              <span className="lg:hidden shrink-0 ml-auto">
                 <SoundToggle />
               </span>
             )}
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <SunClock cfg={pack.clock} t={s.t} duration={s.duration} night={s.night ?? 0} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} />
-            {/* phones: the needle folds into a tug-of-war bar */}
-            <div className="sm:hidden text-right leading-tight">
-              <div className="xp-mono text-[20px]" style={{ color: ahead ? 'var(--side-player)' : 'var(--side-enemy)' }}>
-                {pct(s.share)}
-              </div>
-              <SplitBar a={s.share} b={s.enemyShare} ca="var(--side-player)" cb="var(--side-enemy)" w={84} />
-              <div className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
-                {sideLabel('enemy').toLowerCase()} {pct(s.enemyShare)}
-              </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {dayLight ? <SunIcon className="h-3.5 w-3.5" style={{ color: '#ffb15e' }} /> : <MoonIcon className="h-3.5 w-3.5" style={{ color: '#dfe6ff' }} />}
+            <span className="xp-mono text-[13.5px] font-medium tabular-nums whitespace-nowrap">{clockLabel(pack.clock, s.t)}</span>
+            <button
+              type="button"
+              className="xp-btn h-6 w-6 p-0 grid place-items-center"
+              onClick={rt.togglePause}
+              aria-label={rt.paused ? 'Jalankan waktu (spasi)' : 'Jeda (spasi)'}
+              title="Spasi"
+              style={rt.paused && rt.started ? { borderColor: 'var(--xp-caution)', color: 'var(--xp-caution)' } : undefined}
+            >
+              {rt.paused ? <PlayIcon className="h-3 w-3" /> : <PauseIcon className="h-3 w-3" />}
+            </button>
+            <div className="flex rounded-full border overflow-hidden" style={{ borderColor: 'var(--xp-line-2)' }} role="radiogroup" aria-label="Kecepatan waktu">
+              {[1, 2, 4].map((v, i) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={rt.speed === v}
+                  onClick={() => rt.setSpeed(v)}
+                  className="xp-mono text-[9.5px] h-5 w-6"
+                  style={{ background: rt.speed === v ? 'var(--xp-ink)' : 'transparent', color: rt.speed === v ? 'var(--xp-bg)' : 'var(--xp-ink-2)' }}
+                  title={`Tombol ${i + 1}`}
+                >
+                  {v}×
+                </button>
+              ))}
             </div>
+            {rt.held && (
+              <span className="xp-mono text-[9.5px] uppercase tracking-[0.08em] px-1.5 py-0.5 rounded-full border whitespace-nowrap" style={{ color: '#ffc24b', borderColor: 'rgba(255,194,75,0.55)', background: 'rgba(255,194,75,0.12)' }}>
+                Membidik
+              </span>
+            )}
           </div>
         </div>
-        <div className="hidden sm:flex justify-center">
-          <Gauge
-            pos={bal}
-            value={pct(s.share)}
-            label={pack.vocab?.score ?? 'Kendali'}
-            left={sideLabel('enemy').toUpperCase().slice(0, 12)}
-            right={sideLabel('player').toUpperCase().slice(0, 12)}
-            color={ahead ? 'var(--side-player)' : 'var(--side-enemy)'}
-            bands={[
-              [0, 0.42, 'var(--side-enemy)', 0.55],
-              [0.42, 0.5, '#ffc24b', 0.45],
-              [0.5, 0.58, 'var(--side-player)', 0.3],
-              [0.58, 1, 'var(--side-player)', 0.55],
-            ]}
-            sub={
-              <>
-                <span>
-                  {pack.vocab?.score?.toLowerCase() ?? 'kendali'} {pct(s.share)}
-                </span>
-                <SplitBar a={s.share} b={s.enemyShare} ca="var(--side-player)" cb="var(--side-enemy)" />
-                <span>
-                  {sideLabel('enemy').toLowerCase()} {pct(s.enemyShare)}
-                </span>
-              </>
-            }
-          />
+
+        <div className="flex-1 min-w-[200px] sm:min-w-[260px] flex justify-center">
+          <TugOfWarBar pack={pack} s={s} deltaPop={deltaPop} />
         </div>
-        <div className="hidden lg:flex flex-col items-end gap-1.5">
-          <Missions items={missions} />
+
+        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+          <ul className="flex flex-col gap-0.5 items-end">
+            {missions.map((o) => {
+              const flash = objFlash === o.id;
+              const tone = o.failed ? 'var(--xp-signal)' : o.ok ? 'var(--xp-stable)' : 'var(--xp-caution)';
+              return (
+                <li
+                  key={o.id}
+                  className={`flex items-center gap-1.5 text-[10.5px] leading-tight whitespace-nowrap ${flash ? 'wm-pop' : ''}`}
+                  title={o.label}
+                >
+                  <span className="max-w-[155px] truncate" style={{ color: o.ok ? 'var(--xp-ink-3)' : 'var(--xp-ink)', textDecoration: o.failed ? 'line-through' : 'none' }}>
+                    {o.label}
+                  </span>
+                  <span className="xp-mono text-[10px] min-w-[34px] text-right" style={{ color: o.ok ? 'var(--xp-ink-2)' : tone }}>
+                    {o.value}
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full flex-none" style={{ background: tone }} />
+                </li>
+              );
+            })}
+          </ul>
+          {mode === 'lab' && <SoundToggle />}
         </div>
       </div>
 
       {/* ── field ── */}
-      <div className="flex-1 min-h-[360px] lg:min-h-0 flex gap-3">
+      <div className="flex-1 min-h-[380px] lg:min-h-0 flex gap-3">
         <div
           ref={wrap}
-          className={`relative flex-1 min-w-0 min-h-[300px] rounded-[18px] border overflow-hidden ${rt.paused && rt.started ? 'mod-paused' : ''}`}
-          style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : 'var(--xp-line-2)', background: '#1f1b18' }}
+          className={`relative flex-1 min-w-0 min-h-[320px] rounded-[18px] border overflow-hidden ${rt.paused && rt.started ? 'mod-paused' : ''} ${rt.held ? 'th-tactical-hold' : ''}`}
+          style={{ borderColor: rt.held ? 'rgba(255,194,75,0.55)' : rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : 'var(--xp-line-2)', background: '#11161f' }}
         >
           {view && <LandCanvas land={geo.land} tf={tf} night={s.night ?? 0} />}
-          {/* everything under the sites that never takes a tap lives on its own layers (see Sheet), in the same order */}
           {view && (
             <Sheet geo={geo} tf={tf} clip>
               <WaterLife geo={geo} night={s.night ?? 0} />
@@ -668,11 +1027,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               <RoadBeds geo={geo} highlight={highlight} night={s.night ?? 0} />
             </Sheet>
           )}
-          {view && (
-            <Sheet geo={geo} tf={tf}>
-              <Traffic geo={geo} night={s.night ?? 0} />
-            </Sheet>
-          )}
+          {/* NOTE: decorative Traffic layer intentionally omitted so ONLY real units move on roads */}
           {view && (
             <Sheet geo={geo} tf={tf}>
               <Bridges geo={geo} />
@@ -688,28 +1043,40 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
               preserveAspectRatio="xMidYMid meet"
               onPointerDown={onBgDown}
-              onPointerMove={(e) => drag?.kind !== 'deploy' && onMove(e)}
-              onPointerUp={(e) => drag?.kind !== 'deploy' && onUp(e)}
-              onPointerCancel={(e) => drag?.kind !== 'deploy' && onUp(e)}
+              onPointerMove={(e) => drag?.source !== 'dock' && onMove(e)}
+              onPointerUp={(e) => drag?.source !== 'dock' && onUp(e)}
+              onPointerCancel={(e) => drag?.source !== 'dock' && onUp(e)}
               role="application"
-              aria-label={`Peta ${pack.title}. Seret unit ke sebuah titik untuk memberi perintah.`}
+              aria-label={`Peta ${pack.title}. Ketuk titik atau unit untuk memberi perintah.`}
             >
               <Defs uid={uid} />
               <Weather w={s.weather} uid={uid} />
               <Links pack={pack} s={s} links={previewLinks} uid={uid} names={pack.linkNames ?? {}} preview />
-              <Links pack={pack} s={s} links={shownLinks} uid={uid} names={pack.linkNames ?? {}} focus={!!sel} />
+              <Links pack={pack} s={s} links={shownLinks} uid={uid} names={pack.linkNames ?? {}} focus={!!hoverType} />
               <Intents pack={pack} s={s} items={intents} uid={uid} />
-              <Plans pack={pack} s={s} selected={selectedPlanUnit} uid={uid} onChipDown={(e, id) => startUnitDrag(e, id, true)} />
-              {move && !drag && !radial && !sel && !crisis && <GuideArrow move={move} from={shown.find((u) => u.id === move.unit.id)?.pos ?? move.unit.pos} k={1 / Math.max(0.7, Math.min(1.6, zoom))} />}
-              {drag?.kind === 'unit' && drag.live && <DragPreview preview={drag.preview} cursor={drag.cursor} from={drag.from ?? s.units[drag.unit]?.pos} ok={drag.ops?.length > 0} />}
+              <Plans pack={pack} s={s} selected={selectedPlanUnit} uid={uid} onChipDown={(e, id) => startUnitDrag(e, id, { append: true, source: 'map' })} />
+              {activePreview && (
+                <DragPreview
+                  preview={activePreview.preview}
+                  cursor={activePreview.cursor}
+                  from={activePreview.from}
+                  ok={activePreview.ok !== false}
+                  eta={activePreview.eta}
+                  color={activePreview.color}
+                />
+              )}
 
               {Object.values(s.sites)
                 .sort((a, b) => a.pos.y - b.pos.y)
                 .map((x) => {
-                  const isSel = sel === x.id;
-                  const isNear = near.has(x.id);
+                  const isSel = focusTarget?.id === x.id;
                   const dragTarget = drag?.live && drag.target?.id === x.id;
-                  const deployOk = validDeploy && x.owner === 'player';
+                  const aimOpt = aimBadgeForSite(x);
+                  const dim = Boolean(
+                    (aimUnit && !aimOpt) ||
+                      (aimDeploy && !aimOpt) ||
+                      (drag?.kind === 'deploy' && drag.live && !aimOpt)
+                  );
                   return (
                     <SiteMark
                       key={x.id}
@@ -720,15 +1087,16 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                       capture={captures[x.id]}
                       threatened={threatened.has(x.id)}
                       pack={pack}
+                      isObjective={objIds.has(x.id)}
+                      aimOption={aimOpt}
                       selected={isSel}
                       hovered={hover === x.id}
-                      target={dragTarget || deployOk}
-                      dim={!!sel && !isSel && !isNear}
-                      label={isSel || hover === x.id || isNear || (x.size ?? 0) >= 2 || !!x.owner || zoom > 1.25 || dragTarget || x.kind === 'slot'}
+                      target={dragTarget}
+                      dim={dim}
+                      label={isSel || hover === x.id || (x.size ?? 0) >= 2 || !!x.owner || zoom > 1.2 || dragTarget || x.kind === 'slot' || !!aimOpt || objIds.has(x.id)}
                       onDown={(e) => {
                         e.stopPropagation();
-                        setSel((cur) => (cur === x.id ? null : x.id));
-                        sfx.tick();
+                        handleSiteTap(x.id);
                       }}
                       onEnter={enter(x.id)}
                       onLeave={leave}
@@ -740,28 +1108,46 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                 if (!u || u.dead || visibleUnit(u) || s.t - seen.t > 30) return null;
                 return <GhostContact key={`g${id}`} id={id} seen={seen} t={s.t} name={u.name} zoomK={zoomK} />;
               })}
-              {shown.map((u) => (
-                <UnitMark
-                  key={u.id}
-                  u={u}
-                  t={s.t}
-                  night={s.night}
-                  zoomK={zoomK}
-                  selected={sel === u.id}
-                  hovered={hover === u.id}
-                  target={drag?.live && drag.target?.id === u.id}
-                  dim={!!sel && sel !== u.id && !near.has(u.id)}
-                  label={u.side !== 'npc' && (sel === u.id || hover === u.id || near.has(u.id) || zoom > 1.5 || (u.side === 'player' && (u.leg || u.airTo || !u.at)))}
-                  draggable={u.side === 'player'}
-                  onDown={(e) => startUnitDrag(e, u.id)}
-                  onEnter={enter(u.id)}
-                  onLeave={leave}
+              {shown.map((u) => {
+                const isSel = aimUnit === u.id || unitDetail === u.id || focusTarget?.id === u.id;
+                const aimEnemy = aimUnit && u.side === 'enemy' ? Boolean(unitTargets[u.id]) : false;
+                const dim = Boolean((aimUnit && u.id !== aimUnit && !aimEnemy) || aimDeploy);
+                return (
+                  <UnitMark
+                    key={u.id}
+                    u={u}
+                    t={s.t}
+                    night={s.night}
+                    zoomK={zoomK}
+                    selected={isSel}
+                    hovered={hover === u.id}
+                    target={(drag?.live && drag.target?.id === u.id) || aimEnemy}
+                    idle={u.side === 'player' && !isUnitBusy(u)}
+                    dim={dim}
+                    label={u.side !== 'npc' && (isSel || hover === u.id || zoom > 1.45 || (u.side === 'player' && (u.leg || u.airTo || !u.at)))}
+                    draggable={u.side === 'player'}
+                    onDown={(e) => startUnitDrag(e, u.id, { source: 'map' })}
+                    onEnter={enter(u.id)}
+                    onLeave={leave}
+                  />
+                );
+              })}
+
+              {/* ≤ 3 diegetic beacons (≤ 1 threat, ≤ 2 opportunities) */}
+              {showBeacons && (
+                <HotspotBeacons
+                  hotspots={hotspots}
+                  started={rt.started}
+                  shownUnits={shown}
+                  k={1 / Math.max(0.7, Math.min(1.55, zoom))}
+                  onPickSite={handleSiteTap}
                 />
-              ))}
+              )}
+
               <Bursts items={bursts} />
               {pops.map((p) => (
                 <g key={p.id} transform={`translate(${p.x},${p.y})`} pointerEvents="none">
-                  <text className="wm-rise" textAnchor="middle" fontSize="15" fontWeight="800" fill={p.color} stroke="#14110c" strokeWidth="3.6" paintOrder="stroke">
+                  <text className="wm-rise" textAnchor="middle" fontSize="15.5" fontWeight="800" fill={p.color} stroke="#14110c" strokeWidth="3.8" paintOrder="stroke">
                     {p.text}
                   </text>
                 </g>
@@ -780,42 +1166,109 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
             </svg>
           )}
 
-          {/* lens bar: relations appear only when asked for */}
-          <LensBar pack={pack} lens={lens} setLens={setLens} counts={counts} />
+          {/* Offscreen threat/crisis directional pings */}
+          <OffscreenPings
+            items={offscreenItems}
+            view={view}
+            size={size}
+            onFocus={(pos, siteId) => {
+              panTo(pos);
+              if (siteId && !crisis) handleSiteTap(siteId);
+            }}
+          />
 
+          {/* lens bar: compact by default */}
+          <LensBar pack={pack} lens={lens} setLens={setLens} counts={counts} showKey={rt.started} />
+
+          {/* Aiming banner (Unit-Aiming or Deploy-Aiming) */}
           <AnimatePresence>
-            {move && !drag && !radial && !sel && !crisis && (
-              <NextMoveCard
-                key={move.key}
-                move={move}
+            {(aimUnit || aimDeploy) && !crisis && !s.ended && (
+              <motion.div
+                key={aimUnit ?? aimDeploy}
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                className="absolute inset-x-0 top-12 sm:top-2.5 z-20 flex justify-center px-2 pointer-events-none"
+              >
+                <div
+                  className="pointer-events-auto inline-flex items-center gap-2 rounded-full px-3 py-1.5 border shadow-xl text-[12px]"
+                  style={{ background: 'rgba(13,13,12,0.94)', borderColor: aimDeploy ? '#62ffb6' : '#8fb3ff' }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                >
+                  <ReticleIcon className="h-3.5 w-3.5 shrink-0" style={{ color: aimDeploy ? '#62ffb6' : '#8fb3ff' }} />
+                  <span className="truncate max-w-[230px] sm:max-w-none">
+                    {aimDeploy ? (
+                      <>
+                        <b>{s.pool.find((p) => p.id === aimDeploy)?.name}</b> — ketuk titik milikmu
+                      </>
+                    ) : (
+                      <>
+                        <b>{s.units[aimUnit]?.name}</b> siap — ketuk titik menyala
+                      </>
+                    )}
+                  </span>
+                  {aimUnit && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenUnitSettings(aimUnit)}
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                      style={{ background: 'rgba(255,210,125,0.16)', color: '#ffd27d' }}
+                    >
+                      <AutoLoopIcon className="h-3 w-3" /> Otomasi
+                    </button>
+                  )}
+                  <button type="button" onClick={clearModes} className="mod-icon h-6 w-6 rounded-full" aria-label="Batal">
+                    <CloseIcon className="h-3 w-3" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Non-blocking opening invite strip (disappears on start or first interaction) */}
+          <AnimatePresence>
+            {!rt.started && !focusTarget && !aimUnit && !aimDeploy && !unitDetail && !drag?.live && (
+              <OpeningInvite
+                key="invite"
                 pack={pack}
-                s={s}
-                onDo={() => issue(move.unit.id, [{ to: move.site.id, op: move.op.id, target: move.site.id }], false)}
-                onSkip={() => setSkipped((k) => new Set([...k, move.key]))}
-                onOff={() => setGuide(false)}
+                topOpportunity={topOpportunity}
+                onStart={rt.start}
+                onQuickPick={(siteId) => {
+                  const pos = s.sites[siteId]?.pos;
+                  if (pos) panTo(pos);
+                  handleSiteTap(siteId);
+                }}
               />
             )}
           </AnimatePresence>
 
           {drag?.live && drag.screen && wrap.current && <DragChip drag={drag} s={s} pack={pack} box={wrap.current.getBoundingClientRect()} />}
 
-          {lensLegend.length > 0 && (
+          {lens && lensLegend.length > 0 && (
             <div className="absolute left-2 bottom-2 z-10 hidden sm:block pointer-events-none">
               <Legend pack={pack} types={lensLegend} roads={false} />
             </div>
           )}
           <div className="absolute right-2 bottom-2 z-10 flex flex-col gap-1">
-            <button className="mod-icon" onClick={() => zoomBy(1 / 1.25)} aria-label="Perbesar">
-              <Plus className="h-3.5 w-3.5" />
+            <button type="button" className="mod-icon" onClick={() => zoomBy(1 / 1.25)} aria-label="Perbesar">
+              <ZoomInIcon className="h-3.5 w-3.5" />
             </button>
-            <button className="mod-icon" onClick={() => zoomBy(1.25)} aria-label="Perkecil">
-              <Minus className="h-3.5 w-3.5" />
+            <button type="button" className="mod-icon" onClick={() => zoomBy(1.25)} aria-label="Perkecil">
+              <ZoomOutIcon className="h-3.5 w-3.5" />
             </button>
-            <button className="mod-icon" onClick={() => fit(true)} aria-label="Tampilkan seluruh peta">
-              <Maximize2 className="h-3.5 w-3.5" />
+            <button type="button" className="mod-icon" onClick={() => fit(true)} aria-label="Tampilkan seluruh peta">
+              <FitViewIcon className="h-3.5 w-3.5" />
             </button>
-            <button className="mod-icon" onClick={() => setGuide(!guideOn)} aria-pressed={guideOn} aria-label={guideOn ? 'Matikan kompas' : 'Nyalakan kompas'} title="Kompas: satu langkah bagus sekarang" style={guideOn ? { color: '#8fd3ff', borderColor: '#8fd3ff' } : undefined}>
-              <CompassIcon className="h-3.5 w-3.5" />
+            <button
+              type="button"
+              className="mod-icon"
+              onClick={() => setGuide(!guideOn)}
+              aria-pressed={guideOn}
+              aria-label={guideOn ? 'Matikan suar saran' : 'Nyalakan suar saran'}
+              title="Suar saran (maks. 3 penanda di peta)"
+              style={guideOn ? { color: '#8fd3ff', borderColor: '#8fd3ff' } : undefined}
+            >
+              <BeaconToggleIcon className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -837,15 +1290,55 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
             />
           )}
 
-          {/* selection card: what this is, what it is tied to, what you can tell it */}
+          {/* Target-First Smart Dispatch popover */}
           <AnimatePresence>
-            {sel && (s.sites[sel] || s.units[sel]) && !radial && !drag?.live && !crisis && (
-              <SelectionCard key={sel} at={(() => {
-                const p = s.sites[sel]?.pos ?? shown.find((u) => u.id === sel)?.pos ?? s.units[sel]?.pos;
-                return toScreen(p.x, p.y);
-              })()} size={size} onClose={() => setSel(null)}>
-                <Inspector pack={pack} s={s} sel={sel} related={related} hoverType={hoverType} setHoverType={setHoverType} onClose={() => setSel(null)} onDoctrine={(id, rule) => rt.act({ type: 'doctrine', unit: id, rule })} onCancel={(id) => rt.act({ type: 'cancel', unit: id })} />
-              </SelectionCard>
+            {focusTarget && dispatch?.target && !radial && !drag?.live && !crisis && (
+              <TargetActionCard
+                key={focusTarget.id}
+                pack={pack}
+                s={s}
+                dispatch={dispatch}
+                at={screenAt(focusTarget.id)}
+                size={size}
+                related={related}
+                unitChoiceMap={unitChoiceMap}
+                onCycleUnit={(opId, len) =>
+                  setUnitChoiceMap((m) => ({ ...m, [opId]: ((m[opId] ?? 0) + 1) % len }))
+                }
+                onExecute={(rec) =>
+                  issue(rec.unit.id, [{ to: rec.toSite, op: rec.op.id, target: rec.targetId }], false)
+                }
+                onMoveOnly={(mf) => issue(mf.unit.id, [{ to: mf.toSite }], false)}
+                onDeploy={doDeploy}
+                onHoverOrder={setHoverOrder}
+                hoverType={hoverType}
+                setHoverType={setHoverType}
+                onClose={clearModes}
+              />
+            )}
+          </AnimatePresence>
+
+          {/* Unit automation / settings popover */}
+          <AnimatePresence>
+            {unitDetail && s.units[unitDetail] && !focusTarget && !radial && !drag?.live && !crisis && (
+              <UnitControlCard
+                key={unitDetail}
+                pack={pack}
+                s={s}
+                unit={s.units[unitDetail]}
+                related={related}
+                at={screenAt(unitDetail)}
+                size={size}
+                onDoctrine={(id, rule) => rt.act({ type: 'doctrine', unit: id, rule })}
+                onCancel={(id) => rt.act({ type: 'cancel', unit: id })}
+                onAim={(id) => {
+                  setUnitDetail(null);
+                  setAimUnit(id);
+                }}
+                hoverType={hoverType}
+                setHoverType={setHoverType}
+                onClose={clearModes}
+              />
             )}
           </AnimatePresence>
 
@@ -866,22 +1359,6 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                   setCrisisHover(null);
                   rt.choose(id);
                 }}
-              />
-            )}
-          </AnimatePresence>
-          <AnimatePresence>
-            {!rt.started && (
-              <FieldPrimer
-                key="coach"
-                pack={pack}
-                tips={[
-                  { k: 'Wilayah', v: `Garis berpendar = siapa memegang ${pack.vocab?.region?.toLowerCase() ?? 'wilayah'} itu. Kota yang terang sedang kuat; gelembung di atasnya berarti ada masalah. Jarum di atas menunjukkan siapa unggul.` },
-                  { k: 'Seret', v: `Seret ${pack.vocab?.unit?.toLowerCase() ?? 'unit'}mu ke sebuah titik. Rute menempel ke jalan; lepas untuk memilih operasi.` },
-                  { k: 'Lensa', v: 'Peta tetap bersih. Pilih lensa di pojok kiri atas, atau ketuk sesuatu, untuk melihat relasinya saja.' },
-                  { k: 'Cakrawala', v: 'Di bawah peta: ramalan pangsa. Arsir merah = lawan akan menyalip. Garis biru = akibat perintah yang sedang kamu timbang.' },
-                ]}
-                note="Medan ikut bermain: tanjakan memperlambat, hutan menyamarkan, punggung bukit menghalangi pandangan."
-                onStart={rt.start}
               />
             )}
           </AnimatePresence>
@@ -907,30 +1384,27 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         </div>
 
         {mode === 'lab' && (
-          <aside className="hidden xl:block w-[260px] flex-none overflow-y-auto mod-scroll pr-1">
+          <aside className="hidden xl:block w-[252px] flex-none overflow-y-auto mod-scroll pr-1">
             <IntelLog pack={pack} items={log.slice(0, 18)} />
           </aside>
         )}
       </div>
 
-      {/* ── resource, reinforcements, horizon ── */}
-      <div className="flex-none grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 items-end pb-6">
-        <div className="flex items-stretch gap-2 min-w-0">
-          <div className="flex items-center gap-2 pl-2.5 pr-3 rounded-[12px] border shrink-0" style={{ borderColor: 'var(--xp-line-2)' }} title={pack.vocab?.resource ?? 'Sumber daya'}>
-            <Coins className="h-4 w-4" style={{ color: '#ffc24b' }} />
-            <span className="leading-tight">
-              <span className="block xp-kicker">{pack.vocab?.resource ?? 'Sumber daya'}</span>
-              <span className="block xp-mono text-[15px]">
-                {res}
-                <span className="text-[10px] ml-1" style={{ color: 'var(--xp-ink-3)' }}>
-                  {pack.vocab?.resourceUnit ?? ''}
-                </span>
-              </span>
-            </span>
-          </div>
-          <Toolbox items={tools} onDragStart={startDeploy} />
-        </div>
-        <div className="h-[78px] min-w-0">
+      {/* ── unified Squad Dock + compact Horizon ── */}
+      <div className="flex-none grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(260px,29%)] gap-x-4 gap-y-2 items-end pb-5">
+        <SquadDock
+          pack={pack}
+          s={s}
+          aimUnit={aimUnit}
+          aimDeploy={aimDeploy}
+          onPickUnit={handleDockPickUnit}
+          onDragUnit={(e, id) => startUnitDrag(e, id, { source: 'dock' })}
+          onOpenUnitSettings={handleOpenUnitSettings}
+          onPickDeploy={handleDockPickDeploy}
+          onDragDeploy={startDeployDrag}
+          resGain={resGain}
+        />
+        <div className="h-[66px] min-w-0">
           <Horizon
             t={s.t}
             duration={s.duration}
@@ -951,65 +1425,50 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
 }
 
 /** The lens bar: one question per chip; the map stays clean until you ask. */
-function LensBar({ pack, lens, setLens, counts }) {
+function LensBar({ pack, lens, setLens, counts, showKey = true }) {
   const list = pack.lenses ?? [];
   const cur = list.find((l) => l.type === lens);
-  // the relation lenses fold behind one chip: a first look sees the map, not six questions
   const [open, setOpen] = useState(false);
   const shownList = open || lens ? list : [];
   return (
     <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-16px)]" onPointerDown={(e) => e.stopPropagation()}>
-      <div className="flex items-center gap-1 rounded-full p-1 overflow-x-auto mod-scroll" role="toolbar" aria-label="Lensa relasi" style={{ background: 'rgba(14,14,13,0.82)', border: '1px solid var(--xp-line-2)', backdropFilter: 'blur(4px)' }}>
-        <button className="mod-chip h-7" aria-pressed={!lens} onClick={() => setLens(null)} title="Peta bersih: wilayah, jalan, unit">
-          <Layers className="h-3 w-3" /> Peta
+      <div className="flex items-center gap-1 rounded-full p-1 overflow-x-auto mod-scroll" role="toolbar" aria-label="Lensa relasi" style={{ background: 'rgba(13,17,24,0.84)', border: '1px solid var(--xp-line-2)', backdropFilter: 'blur(4px)' }}>
+        <button type="button" className="mod-chip h-6 text-[11px]" aria-pressed={!lens} onClick={() => setLens(null)} title="Peta bersih: wilayah, jalan, unit">
+          <LayersIcon className="h-3 w-3" /> Peta
         </button>
         {list.length > 0 && !open && !lens && (
-          <button className="mod-chip h-7" onClick={() => setOpen(true)} title="Lihat hubungan antar tempat: pasokan, tekanan, kepemilikan…">
-            Hubungan ▸
+          <button type="button" className="mod-chip h-6 text-[11px]" onClick={() => setOpen(true)} title="Lihat hubungan antar tempat">
+            Lensa <ChevronRightIcon className="h-2.5 w-2.5" />
           </button>
         )}
         {shownList.map((l) => (
-          <button key={l.id} className="mod-chip h-7" aria-pressed={lens === l.type} onClick={() => setLens(lens === l.type ? null : l.type)} title={l.question}>
+          <button key={l.id} type="button" className="mod-chip h-6 text-[11px]" aria-pressed={lens === l.type} onClick={() => setLens(lens === l.type ? null : l.type)} title={l.question}>
             <span className="h-2 w-2 rounded-full" style={{ background: LINK_C[l.type] }} />
             {l.label}
-            {counts[l.type] ? (
-              <span className="mod-mono text-[9.5px] opacity-70">{counts[l.type]}</span>
-            ) : null}
+            {counts[l.type] ? <span className="mod-mono text-[9.5px] opacity-70">{counts[l.type]}</span> : null}
           </button>
         ))}
       </div>
       {cur ? (
-        <div className="mt-1 ml-2 inline-block rounded-full px-2.5 py-1 text-[11px]" style={{ background: 'rgba(14,14,13,0.82)', color: LINK_C[cur.type] }}>
+        <div className="mt-1 ml-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10.5px]" style={{ background: 'rgba(13,17,24,0.84)', color: LINK_C[cur.type] }}>
           {cur.question}
         </div>
       ) : (
-        // who is who, always one glance away
-        <div className="mt-1 ml-1 inline-flex items-center gap-2.5 rounded-full px-2.5 py-1 text-[11px]" style={{ background: 'rgba(14,14,13,0.82)' }}>
-          <span style={{ color: 'var(--side-player)' }}>● {pack.sides?.player?.label ?? 'Kamu'} = kamu</span>
-          <span style={{ color: 'var(--side-enemy)' }}>● {pack.sides?.enemy?.label ?? 'Lawan'} = lawan</span>
-          <span className="hidden sm:inline" style={{ color: 'var(--xp-ink-3)' }}>○ bebas</span>
-        </div>
+        showKey && (
+          <div className="mt-1 ml-1 inline-flex items-center gap-2.5 rounded-full px-2.5 py-0.5 text-[10px]" style={{ background: 'rgba(13,17,24,0.78)' }}>
+            <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-player)' }}>
+              <FactionSwatch side="player" size={8} /> {pack.sides?.player?.label ?? 'Kamu'}
+            </span>
+            <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-enemy)' }}>
+              <FactionSwatch side="enemy" size={8} /> {pack.sides?.enemy?.label ?? 'Lawan'}
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
+              <FactionSwatch side="free" size={8} /> bebas
+            </span>
+          </div>
+        )
       )}
     </div>
-  );
-}
-
-/** A floating card next to the thing you touched (bottom sheet on phones). */
-function SelectionCard({ at, size, onClose, children }) {
-  const narrow = size.w < 640;
-  const left = at.x > size.w - 340 ? Math.max(8, at.x - 330) : Math.min(size.w - 316, at.x + 34);
-  const top = Math.max(52, Math.min(size.h - 360, at.y - 120));
-  return (
-    <motion.div
-      className={`absolute z-20 rounded-[14px] border shadow-2xl overflow-y-auto mod-scroll ${narrow ? 'left-2 right-2 bottom-2 max-h-[52%]' : 'w-[300px] max-h-[min(440px,80%)]'}`}
-      style={{ ...(narrow ? {} : { left, top }), background: 'rgba(14,14,13,0.96)', borderColor: 'var(--xp-line-2)' }}
-      initial={{ opacity: 0, y: 8, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 6 }}
-      onPointerDown={(e) => e.stopPropagation()}
-    >
-      <div className="p-3">{children}</div>
-    </motion.div>
   );
 }
 
@@ -1019,12 +1478,10 @@ function DragChip({ drag, s, pack, box }) {
   const def = drag.ops?.[0];
   const name = drag.target ? s.sites[drag.target.id]?.name ?? s.units[drag.target.id]?.name : null;
   if (drag.kind === 'deploy') {
-    const I = glyph(drag.pool.glyph);
     const ok = drag.target && s.sites[drag.target.id]?.owner === 'player';
     return (
       <div className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-[130%]" style={{ left: x, top: y }}>
         <div className="xp-paper flex items-center gap-2 px-2.5 py-1.5 text-[12px] font-bold shadow-xl" style={{ outline: ok ? '2px solid var(--target)' : 'none' }}>
-          <I className="relative z-[1] h-4 w-4" />
           <span className="relative z-[1]">{ok ? `Turunkan di ${name}` : 'Lepas di titik milikmu'}</span>
         </div>
       </div>

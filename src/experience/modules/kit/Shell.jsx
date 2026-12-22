@@ -256,31 +256,33 @@ export function Horizon({ t, duration, past = [], future = [], ghost, ticks = []
       </svg>
       {marks.map((m, i) => {
         const I = m.icon;
-        // marks closer than ~9% of the axis keep their icon but drop the text
-        const crowded = marks.some((o, j) => j !== i && Math.abs(o.t - m.t) < duration * 0.09 && (j < i || !o.text));
+        // marks closer than ~14% of the axis keep their icon (with tooltip) and drop text to prevent tick collisions
+        const crowded = marks.some((o, j) => j !== i && Math.abs(o.t - m.t) < duration * 0.14 && (j < i || !o.text));
         return (
           <div
             key={`m${m.t}${m.text}`}
-            className="absolute top-3 -translate-x-1/2 flex items-center gap-1 xp-mono text-[9px] pointer-events-none whitespace-nowrap"
+            className="absolute top-3.5 -translate-x-1/2 flex items-center gap-1 xp-mono text-[9px] pointer-events-none whitespace-nowrap"
             style={{ left: `${clamp(m.t / duration) * 100}%`, color: m.tone === 'bad' ? 'var(--xp-signal)' : m.tone === 'info' ? 'var(--xp-info)' : m.tone === 'good' ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}
             title={m.text}
           >
             {I && <I className="h-3 w-3" />}
-            {!crowded && <span className="hidden xl:inline">{m.text}</span>}
+            {!crowded && <span className="hidden 2xl:inline">{m.text}</span>}
           </div>
         );
       })}
-      <div className="absolute right-0 -bottom-5 xp-mono text-[10px] whitespace-nowrap" style={{ color: ghost ? '#8fb3ff' : toneC }}>
-        {ghost ? ghostStatus : status}
-      </div>
-      <div className="absolute left-0 -bottom-5 flex items-center gap-3 xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
-        <span className="flex items-center gap-1">
-          <span className="w-3 border-t border-dashed" style={{ borderColor: '#ede8dd' }} /> {legend.a}
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-3 border-t-2 border-dashed" style={{ borderColor: '#62ffb6' }} /> {legend.b}
-        </span>
-        {fmtY && <span className="hidden sm:inline">{fmtY}</span>}
+      <div className="absolute inset-x-0 -bottom-5 flex items-center justify-between gap-2 xp-mono text-[9.5px] min-w-0">
+        <div className={`items-center gap-2.5 shrink-0 ${ghost ? 'hidden sm:flex' : 'flex'}`} style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="flex items-center gap-1 whitespace-nowrap">
+            <span className="w-3 border-t border-dashed" style={{ borderColor: '#ede8dd' }} /> {legend.a}
+          </span>
+          <span className="flex items-center gap-1 whitespace-nowrap">
+            <span className="w-3 border-t-2 border-dashed" style={{ borderColor: '#62ffb6' }} /> {legend.b}
+          </span>
+          {fmtY && <span className="hidden sm:inline whitespace-nowrap">{fmtY}</span>}
+        </div>
+        <div className="ml-auto text-right truncate min-w-0" style={{ color: ghost ? '#8fb3ff' : toneC }}>
+          {ghost ? ghostStatus : status}
+        </div>
       </div>
     </div>
   );
