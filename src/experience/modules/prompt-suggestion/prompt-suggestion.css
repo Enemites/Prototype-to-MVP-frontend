@@ -22,12 +22,12 @@
 .ps-radio-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff5b1f; box-shadow: 0 0 6px rgba(255, 91, 31, 0.6); }
 .ps-opt-stats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; padding-top: 7px; border-top: 1px dashed var(--xp-paper-line); }
 .ps-stat { display: grid; line-height: 1.1; }
-.ps-stat-k { font-family: var(--xp-mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--xp-paper-ink-3); }
+.ps-stat-k { font-family: var(--xp-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--xp-paper-ink-3); }
 .ps-stat-v { font-family: var(--xp-mono); font-size: 15px; display: inline-flex; gap: 5px; align-items: baseline; }
-.ps-stat-v s { font-size: 11px; }
+.ps-stat-v s { font-size: 12px; }
 .ps-stat-v b { font-weight: 600; display: inline-block; }
-.ps-unit { font-size: 10px; color: var(--xp-paper-ink-3); }
-.ps-ev { margin-left: auto; font-family: var(--xp-mono); font-size: 9.5px; padding: 2px 7px; border-radius: 99px; border: 1px solid currentColor; }
+.ps-unit { font-size: 12px; color: var(--xp-paper-ink-3); }
+.ps-ev { margin-left: auto; font-family: var(--xp-mono); font-size: 12px; padding: 2px 7px; border-radius: 99px; border: 1px solid currentColor; }
 .ps-ev[data-ev='ok'] { color: #0f7a4d; }
 .ps-ev[data-ev='partial'] { color: #9a6200; }
 .ps-ev[data-ev='missing'] { color: #b8432a; border-style: dashed; }
@@ -42,7 +42,7 @@
   padding: 5px 6px 5px 9px; border-radius: 9px; font-size: 12px; color: #0d0d0c;
   background: #62ffb6; box-shadow: 0 6px 16px -8px rgba(98, 255, 182, 0.8);
 }
-.ps-own-k { font-family: var(--xp-mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin-right: 3px; }
+.ps-own-k { font-family: var(--xp-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin-right: 3px; }
 .ps-own-x { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: rgba(13, 13, 12, 0.12); }
 .ps-own-x:hover { background: rgba(13, 13, 12, 0.22); }
 .ps-own-x:focus-visible { outline: 2px solid #0d0d0c; outline-offset: 1px; }
@@ -51,7 +51,7 @@
 /* the deferred tab (dog-ear) */
 .ps-tab {
   position: absolute; right: 10px; top: -13px; display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 9px 3px 8px; border-radius: 8px 8px 8px 2px; font-family: var(--xp-mono); font-size: 10px;
+  padding: 3px 9px 3px 8px; border-radius: 8px 8px 8px 2px; font-family: var(--xp-mono); font-size: 12px;
   background: #ece6d8; color: #1a1915; border: 1px solid rgba(10, 10, 9, 0.35); box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.6);
   transform: rotate(2deg); cursor: pointer;
 }
@@ -88,11 +88,11 @@
 .ps-say { font-size: 19px; line-height: 1.3; margin-top: 6px; }
 .ps-cost { margin-top: 7px; font-size: 12.5px; line-height: 1.4; color: var(--xp-paper-ink-2); }
 .ps-cost-tag {
-  display: inline-block; font-family: var(--xp-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  display: inline-block; font-family: var(--xp-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
   padding: 1px 6px; margin-right: 4px; border-radius: 4px; color: #9a6200; border: 1px solid rgba(154, 98, 0, 0.45); transform: translateY(-1px);
 }
-.ps-preview { margin-top: 8px; padding: 6px 8px; border-radius: 8px; border: 1px dashed rgba(47, 95, 168, 0.5); background: rgba(143, 179, 255, 0.1); font-family: var(--xp-mono); font-size: 11px; color: var(--xp-paper-ink-2); display: grid; gap: 2px; }
-.ps-preview-k { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #2f5fa8; }
+.ps-preview { margin-top: 8px; padding: 6px 8px; border-radius: 8px; border: 1px dashed rgba(47, 95, 168, 0.5); background: rgba(143, 179, 255, 0.1); font-family: var(--xp-mono); font-size: 12px; color: var(--xp-paper-ink-2); display: grid; gap: 2px; }
+.ps-preview-k { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #2f5fa8; }
 .ps-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .ps-act {
   display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 11px; border-radius: 10px;
@@ -105,22 +105,22 @@
 .ps-act-yes { background: #1a1915; color: #ece6d8; border-color: #1a1915; }
 .ps-act-yes:hover { background: #2c2925; }
 .ps-act-why { margin-left: auto; color: #2f5fa8; }
-.ps-hint { margin-top: 7px; font-size: 9.5px; color: var(--xp-paper-ink-3); text-align: center; }
-.ps-note { margin-top: 2px; font-size: 10.5px; color: var(--xp-ink-3); }
+.ps-hint { margin-top: 7px; font-size: 12px; color: var(--xp-paper-ink-3); text-align: center; }
+.ps-note { margin-top: 2px; font-size: 12px; color: var(--xp-ink-3); }
 
 /* the text host as a drop target */
 .ps-text-target { border-radius: 16px; transition: box-shadow 0.2s; }
 .ps-text-target[data-over] { box-shadow: 0 0 0 3px rgba(98, 255, 182, 0.75); }
 
 /* assist status + rules */
-.ps-assist { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; letter-spacing: 0.04em; }
+.ps-assist { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: 0.04em; }
 .ps-assist-dot { width: 7px; height: 7px; border-radius: 50%; }
 .ps-rules { padding: 14px 14px 12px; border-radius: 14px; border: 1px solid var(--xp-line); background: rgba(44, 38, 34, 0.45); font-size: 12.5px; color: var(--xp-ink-2); }
 .ps-rules ul { margin-top: 8px; display: grid; gap: 7px; }
 .ps-rules li { padding-left: 12px; position: relative; line-height: 1.4; }
 .ps-rules li::before { content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--xp-ink-3); }
 .ps-rules b { color: var(--xp-ink); font-weight: 600; }
-.ps-legend li { font-family: var(--xp-mono); font-size: 11px; }
+.ps-legend li { font-family: var(--xp-mono); font-size: 12px; }
 
 /* world motion */
 .ps-fog { animation: ps-drift 9s ease-in-out infinite alternate; }
@@ -135,8 +135,8 @@
 /* phones: a compact note so the target stays in view */
 .ps-compact .ps-whisper, .ps-whisper.ps-compact { padding: 11px 12px 8px; }
 .ps-compact .ps-say { font-size: 16.5px; line-height: 1.28; margin-top: 4px; }
-.ps-compact .ps-cost { font-size: 11.5px; margin-top: 5px; }
-.ps-compact .ps-preview { margin-top: 6px; padding: 5px 7px; font-size: 10.5px; }
+.ps-compact .ps-cost { font-size: 12px; margin-top: 5px; }
+.ps-compact .ps-preview { margin-top: 6px; padding: 5px 7px; font-size: 12px; }
 .ps-compact .ps-actions { flex-wrap: nowrap; gap: 5px; margin-top: 8px; }
 .ps-compact .ps-act { padding: 0 9px; font-size: 12.5px; }
 .ps-compact .ps-act-why { padding: 0 10px; }

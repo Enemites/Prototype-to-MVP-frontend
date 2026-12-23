@@ -15,6 +15,7 @@ import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { clockLabel } from './Hud';
 import { useFitZoom, fitStyle } from './fit';
 import { sfx, haptic } from '../../sound';
+import { prefs } from '../../sim/store';
 import { voice } from '../../voice/engine';
 import { useSayOnShow, useReadAloud } from '../../voice/useVoice';
 
@@ -77,7 +78,7 @@ export function SunClock({ cfg, t, duration, night = 0, paused, started, speed, 
                 role="radio"
                 aria-checked={speed === v}
                 onClick={() => onSpeed(v)}
-                className="xp-mono text-[10px] h-6 w-7"
+                className="xp-mono text-[12px] h-6 w-7"
                 style={{ background: speed === v ? 'var(--xp-ink)' : 'transparent', color: speed === v ? 'var(--xp-bg)' : 'var(--xp-ink-2)' }}
                 title={`Tombol ${i + 1}`}
               >
@@ -119,27 +120,27 @@ export function Gauge({ pos, value, unit, left, right, bands = [], color = '#62f
         </motion.g>
         <circle cx="120" cy="108" r="7" fill="#0d0d0c" stroke={color} strokeWidth="2" />
         {left && (
-          <text x="20" y="116" fontSize="9" fill="rgba(237,232,221,0.45)" fontFamily="var(--xp-mono)">
+          <text x="4" y="116" fontSize="14" fill="rgba(237,232,221,0.7)">
             {left}
           </text>
         )}
         {right && (
-          <text x="220" y="116" fontSize="9" textAnchor="end" fill="rgba(237,232,221,0.45)" fontFamily="var(--xp-mono)">
+          <text x="236" y="116" fontSize="14" textAnchor="end" fill="rgba(237,232,221,0.7)">
             {right}
           </text>
         )}
       </svg>
-      <div className="-mt-1 text-center leading-none">
+      <div className="mt-1.5 text-center leading-none">
         <span className="xp-mono text-[22px] font-medium" style={{ color }}>
           {value}
         </span>
         {unit && (
-          <span className="xp-mono text-[10px] ml-1" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="xp-mono text-[12px] ml-1" style={{ color: 'var(--xp-ink-3)' }}>
             {unit}
           </span>
         )}
       </div>
-      {sub && <div className="mt-1.5 flex items-center gap-2 xp-mono text-[10px] whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>{sub}</div>}
+      {sub && <div className="mt-1.5 flex items-center gap-2 xp-mono text-[12px] whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>{sub}</div>}
     </div>
   );
 }
@@ -159,16 +160,16 @@ export function SplitBar({ a, b, ca = 'var(--xp-stable)', cb = 'var(--xp-signal)
 /* ------------------------------------------------------------------ */
 /* Missions: three lines, a dot each                                    */
 /* ------------------------------------------------------------------ */
-export function Missions({ items }) {
+export function Missions({ items, side }) {
   return (
-    <ul className="flex flex-col gap-1 items-end">
+    <ul className={`flex flex-col gap-1 ${side ? 'gap-1.5' : 'items-end'}`}>
       {items.map((o) => {
         const tone = o.failed ? 'var(--xp-signal)' : o.ok ? 'var(--xp-stable)' : 'var(--xp-caution)';
         return (
-          <li key={o.id ?? o.label} className="flex items-center gap-2 text-[11.5px] whitespace-nowrap">
-            <span style={{ color: o.ok ? 'var(--xp-ink-3)' : 'var(--xp-ink)', textDecoration: o.failed ? 'line-through' : 'none' }}>{o.label}</span>
+          <li key={o.id ?? o.label} className={`flex items-center gap-2 ${side ? 'text-[13px] leading-snug' : 'text-[12px] whitespace-nowrap'}`}>
+            <span className={side ? 'flex-1' : ''} style={{ color: o.ok ? 'var(--xp-ink-3)' : 'var(--xp-ink)', textDecoration: o.failed ? 'line-through' : 'none' }}>{o.label}</span>
             {o.value != null && (
-              <span className="xp-mono text-[10.5px] min-w-[52px] text-right" style={{ color: o.ok ? 'var(--xp-ink-2)' : tone }}>
+              <span className="xp-mono text-[12px] min-w-[52px] text-right whitespace-nowrap" style={{ color: o.ok ? 'var(--xp-ink-2)' : tone }}>
                 {o.value}
               </span>
             )}
@@ -216,7 +217,7 @@ export function Horizon({ t, duration, past = [], future = [], ghost, ticks = []
     <div className="relative h-full min-w-0">
       <div className="absolute inset-x-0 top-0 h-3">
         {ticks.map((k) => (
-          <span key={k.t} className={`absolute xp-mono text-[9.5px] whitespace-nowrap ${k.t <= 0 ? '' : k.t >= duration ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: `${(k.t / duration) * 100}%`, color: 'var(--xp-ink-4)' }}>
+          <span key={k.t} className={`absolute xp-mono text-[12px] whitespace-nowrap ${k.t <= 0 ? '' : k.t >= duration ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: `${(k.t / duration) * 100}%`, color: 'var(--xp-ink-4)' }}>
             {k.label}
           </span>
         ))}
@@ -261,7 +262,7 @@ export function Horizon({ t, duration, past = [], future = [], ghost, ticks = []
         return (
           <div
             key={`m${m.t}${m.text}`}
-            className="absolute top-3.5 -translate-x-1/2 flex items-center gap-1 xp-mono text-[9px] pointer-events-none whitespace-nowrap"
+            className="absolute top-3.5 -translate-x-1/2 flex items-center gap-1 xp-mono text-[12px] pointer-events-none whitespace-nowrap"
             style={{ left: `${clamp(m.t / duration) * 100}%`, color: m.tone === 'bad' ? 'var(--xp-signal)' : m.tone === 'info' ? 'var(--xp-info)' : m.tone === 'good' ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}
             title={m.text}
           >
@@ -270,7 +271,7 @@ export function Horizon({ t, duration, past = [], future = [], ghost, ticks = []
           </div>
         );
       })}
-      <div className="absolute inset-x-0 -bottom-5 flex items-center justify-between gap-2 xp-mono text-[9.5px] min-w-0">
+      <div className="absolute inset-x-0 -bottom-5 flex items-center justify-between gap-2 xp-mono text-[12px] min-w-0">
         <div className={`items-center gap-2.5 shrink-0 ${ghost ? 'hidden sm:flex' : 'flex'}`} style={{ color: 'var(--xp-ink-3)' }}>
           <span className="flex items-center gap-1 whitespace-nowrap">
             <span className="w-3 border-t border-dashed" style={{ borderColor: '#ede8dd' }} /> {legend.a}
@@ -302,7 +303,7 @@ export function Toolbox({ items, onDragStart, onTap, onHover }) {
           return (
             <div key={item.id} className="hidden 2xl:flex items-center gap-2 pl-2.5 pr-3 rounded-[12px] border shrink-0" style={{ borderColor: 'var(--xp-line-2)' }}>
               {I && <I className="h-4 w-4" style={{ color: 'var(--xp-ink-2)' }} />}
-              <span className="text-[11px] leading-tight" style={{ color: 'var(--xp-ink-2)' }}>
+              <span className="text-[12px] leading-tight" style={{ color: 'var(--xp-ink-2)' }}>
                 {item.title}
                 {item.sub && (
                   <>
@@ -332,9 +333,9 @@ export function Toolbox({ items, onDragStart, onTap, onHover }) {
               {I && <I className="h-4 w-4" />}
             </span>
             <span className="relative z-[1] leading-tight min-w-0">
-              <span className="block text-[11.5px] font-bold sm:whitespace-nowrap">{item.title}</span>
+              <span className="block text-[12px] font-bold sm:whitespace-nowrap">{item.title}</span>
               {item.sub && (
-                <span className="block xp-mono text-[9.5px] sm:whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <span className="block xp-mono text-[12px] sm:whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   {item.sub}
                 </span>
               )}
@@ -371,6 +372,7 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
     // track's person calls it in (??=: StrictMode's second run would get null,
     // said < 20 s ago; keep the first id). The read-aloud reads the body.
     titleId.current ??= voice.say(it.title, { by: 'announcer', pri: 0, delay: 300 });
+    if (prefs.noTimer) return undefined;
     const iv = setInterval(() => setLeft((l) => Math.max(0, l - 0.1)), 100);
     return () => clearInterval(iv);
     // one dock per crisis (keyed by the host): read once at mount
@@ -404,17 +406,22 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
           <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'var(--xp-line-2)' }}>
             <div className="h-full" style={{ width: `${(left / total) * 100}%`, background: left < 8 ? 'var(--xp-signal)' : 'var(--xp-ink-2)', transition: 'width 0.1s linear' }} />
           </div>
-          <span className="xp-mono text-[11px] tabular-nums flex-none" data-testid="crisis-timer" style={{ color: left < 8 ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
-            {Math.ceil(left)} dtk
+          <span className="xp-mono text-[13px] tabular-nums flex-none" data-testid="crisis-timer" style={{ color: left < 8 ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
+            {prefs.noTimer ? 'dijeda' : `${Math.ceil(left)} dtk`}
           </span>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto xp-noscroll px-3 pb-3 pt-1 sm:px-4 sm:pb-4">
           <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] items-start">
             <div>
               <h3 className="xp-serif text-[18px] sm:text-[22px] leading-tight">{it.title}</h3>
-              <p className="xp-serif text-[13px] sm:text-[13.5px] mt-1 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+              <p className="text-[14px] mt-1 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
                 {it.body}
               </p>
+              {it.unhandled?.text && (
+                <p className="text-[13px] mt-1 leading-snug" style={{ color: 'var(--xp-caution)' }}>
+                  Kalau dibiarkan: {it.unhandled.text.replace(/^./, (c) => c.toLowerCase())}.
+                </p>
+              )}
             </div>
             <div className={`grid gap-1.5 sm:gap-2 ${it.options.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
               {it.options.map((o) => (
@@ -425,29 +432,32 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
                     sfx.lift();
                     setPick(pick === o.id ? null : o.id);
                   }}
-                  className="xp-paper relative text-left px-3 py-2 sm:py-2.5"
+                  aria-pressed={pick === o.id}
+                  className="xp-paper relative text-left px-3 py-2.5"
                   animate={{ y: pick === o.id ? -5 : 0, opacity: pick && pick !== o.id ? 0.6 : 1 }}
                   whileHover={{ y: pick === o.id ? -5 : -2 }}
                   style={{ outline: pick === o.id ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3 }}
                 >
-                  <span className="relative z-[1] block xp-mono text-[9px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                    {o.kicker}
-                  </span>
-                  <span className="relative z-[1] block text-[14.5px] sm:text-[15px] font-extrabold leading-tight mt-0.5 sm:mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
+                  <span className="relative z-[1] block text-[15px] font-bold leading-tight" style={{ fontVariationSettings: "'wdth' 86" }}>
                     {o.label}
                   </span>
-                  <span className="relative z-[1] block xp-serif text-[12px] sm:text-[12.5px] leading-snug mt-0.5 sm:mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
-                    {pick === o.id && o.hint ? `◆ ${o.hint}` : o.description}
+                  <span className="relative z-[1] block text-[13px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
+                    {o.description}
                   </span>
+                  {pick === o.id && o.hint && (
+                    <span className="relative z-[1] block text-[13px] font-semibold leading-snug mt-1.5" style={{ color: 'var(--xp-paper-ink)' }}>
+                      {o.hint}
+                    </span>
+                  )}
                 </motion.button>
               ))}
             </div>
           </div>
           <div className="mt-2.5 flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
             <div className="flex-1 w-full">
-              <HoldToCommit ready={!!pick} label="Tahan untuk memerintahkan" hint="Pilih satu perintah — dampaknya tampil di cakrawala" onCommit={() => choose(pick)} global={false} />
+              <HoldToCommit ready={!!pick} label={`Perintahkan: ${it.options.find((o) => o.id === pick)?.label ?? ''}`} hint="Pilih satu perintah" onCommit={() => choose(pick)} global={false} />
             </div>
-            <button className="xp-btn xp-btn-ghost h-11 text-[12.5px]" onClick={() => choose(null)}>
+            <button className="xp-btn xp-btn-ghost h-11 text-[14px]" onClick={() => choose(null)}>
               {selfLabel}
             </button>
           </div>
@@ -460,7 +470,7 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
 /* ------------------------------------------------------------------ */
 /* Coach: the world waits until you are ready                           */
 /* ------------------------------------------------------------------ */
-export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, line, onStart, startLabel = 'Jalankan waktu' }) {
+export function Coach({ kicker = 'Sebelum mulai', dispatch, tips = [], note, line, onStart, startLabel = 'Jalankan waktu' }) {
   // the card fits the field it sits on (zoomed down when the field is short), never cut
   const box = useRef(null);
   const card = useRef(null);
@@ -476,7 +486,7 @@ export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, line
       <div ref={box} className="absolute inset-0 flex justify-center p-3 overflow-y-auto xp-noscroll">
         <motion.div
           ref={card}
-          className="w-[min(460px,100%)] rounded-[16px] border p-5 text-center my-auto"
+          className="w-[min(460px,100%)] rounded-[16px] border p-5 my-auto"
           style={{ background: 'rgba(14,14,13,0.98)', borderColor: 'var(--xp-line-2)', ...fitStyle(zoom) }}
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -484,7 +494,7 @@ export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, line
         >
           <div className="xp-kicker">{kicker}</div>
           <p className="xp-serif text-[17px] leading-snug mt-2">{dispatch}</p>
-          <ul className="mt-3 space-y-1.5 text-left text-[12.5px]" style={{ color: 'var(--xp-ink-2)' }}>
+          <ul className="mt-3 space-y-2 text-left text-[14px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
             {tips.map((t) => (
               <li key={t.k}>
                 <span className="font-semibold" style={{ color: 'var(--xp-ink)' }}>
@@ -495,15 +505,15 @@ export function Coach({ kicker = 'Dunia dijeda', dispatch, tips = [], note, line
             ))}
           </ul>
           {note && (
-            <p className="text-[12px] mt-3" style={{ color: 'var(--xp-ink-3)' }}>
+            <p className="text-[13px] mt-3" style={{ color: 'var(--xp-ink-2)' }}>
               {note}
             </p>
           )}
           <button className="xp-btn xp-btn-solid w-full h-12 mt-4 text-[14px]" onClick={onStart} autoFocus>
             <Play className="h-4 w-4" /> {startLabel}
           </button>
-          <div className="xp-mono text-[10px] mt-2" style={{ color: 'var(--xp-ink-4)' }}>
-            spasi = jeda · 1–3 = kecepatan
+          <div className="hidden lg:block text-[13px] mt-2" style={{ color: 'var(--xp-ink-3)' }}>
+            Spasi untuk jeda, 1 sampai 3 untuk kecepatan
           </div>
         </motion.div>
       </div>
@@ -519,14 +529,17 @@ export function Verdict({ kicker, title, tone, line, rows = [], objectives = [],
   const box = useRef(null);
   const card = useRef(null);
   const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 32 });
+  // focus without scrolling: the card is still being fitted when it lands
+  const go = useRef(null);
+  useEffect(() => go.current?.focus({ preventScroll: true }), []);
   // `line` (a pack verdict, verbatim; omitted = silent) is heard as the card lands
   useSayOnShow(line, { by: 'narrator', pri: 1, delay: 450 });
   return (
     <motion.div ref={box} className="absolute inset-0 z-40 grid place-items-center p-4 overflow-y-auto xp-noscroll" style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(8,8,7,0.55), rgba(8,8,7,0.85))' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <motion.div ref={card} className="w-full max-w-[480px] rounded-[18px] border p-6 text-center" style={{ background: 'rgba(14,14,13,0.97)', borderColor: tone === 'bad' ? 'var(--xp-signal)' : 'var(--xp-line-2)', ...fitStyle(zoom) }} initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}>
+      <motion.div ref={card} className="w-full max-w-[480px] rounded-[18px] border p-4 sm:p-6 text-center" style={{ background: 'rgba(14,14,13,0.97)', borderColor: tone === 'bad' ? 'var(--xp-signal)' : 'var(--xp-line-2)', ...fitStyle(zoom) }} initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}>
         <div className="xp-kicker">{kicker}</div>
-        <h3 className="xp-serif text-[30px] sm:text-[34px] leading-tight mt-2">{title}</h3>
-        <dl className="mt-5 grid grid-cols-3 gap-3 text-left">
+        <h3 className="xp-serif text-[24px] sm:text-[32px] leading-tight mt-1.5">{title}</h3>
+        <dl className="mt-4 grid grid-cols-3 gap-3 text-left">
           {rows.map((r) => (
             <div key={r.label}>
               <dt className="xp-kicker">{r.label}</dt>
@@ -549,7 +562,7 @@ export function Verdict({ kicker, title, tone, line, rows = [], objectives = [],
           </ul>
         )}
         {onCommit && (
-          <button className="xp-btn xp-btn-solid w-full h-12 mt-6 text-[14px]" onClick={onCommit} autoFocus>
+          <button ref={go} className="xp-btn xp-btn-solid w-full h-12 mt-5 text-[15px]" onClick={onCommit}>
             {commitLabel} <ArrowRight className="h-4 w-4" />
           </button>
         )}
@@ -566,7 +579,7 @@ export function Verdict({ kicker, title, tone, line, rows = [], objectives = [],
 /** Paused badge: the world is waiting for you. */
 export function PausedBadge({ text = 'Jeda · beri perintah, lalu lanjutkan', inline }) {
   return (
-    <div className={`${inline ? '' : 'absolute left-1/2 -translate-x-1/2 top-3 z-10 '}xp-mono text-[10px] tracking-[0.14em] uppercase rounded-full px-3 py-1.5 border pointer-events-none whitespace-nowrap`} style={{ background: 'rgba(14,14,13,0.9)', borderColor: 'var(--xp-caution)', color: 'var(--xp-caution)' }}>
+    <div className={`${inline ? '' : 'absolute left-1/2 -translate-x-1/2 top-3 z-10 '}text-[12px] rounded-full px-3 py-1.5 border pointer-events-none whitespace-nowrap`} style={{ background: 'rgba(14,14,13,0.9)', borderColor: 'var(--xp-caution)', color: 'var(--xp-caution)' }}>
       {text}
     </div>
   );

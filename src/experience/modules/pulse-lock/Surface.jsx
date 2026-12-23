@@ -490,7 +490,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
         <div className="grid gap-1.5 sm:gap-5 items-center sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_180px] px-1 sm:px-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="plk-lamp" ref={lampRef} aria-hidden />
-            <span className="xp-mono text-[10px] sm:text-[10.5px] tracking-[0.04em] leading-tight truncate" style={{ color: 'var(--xp-ink-2)' }}>
+            <span className="text-[12px] leading-tight truncate" style={{ color: 'var(--xp-ink-2)' }}>
               {status}
             </span>
           </div>
@@ -498,7 +498,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
             <div className="min-w-0">
               <div className="flex items-baseline justify-between">
                 <span className="xp-kicker">Jendela misi</span>
-                <span className="xp-mono text-[11px] tabular-nums" data-testid="pulse-fuse-readout" style={{ color: fuseOn && !summary ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }}>
+                <span className="text-[12px] tabular-nums" data-testid="pulse-fuse-readout" style={{ color: fuseOn && !summary ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }}>
                   <span ref={fuseNumRef}>{m.missionBeats}</span> ketuk
                 </span>
               </div>
@@ -509,7 +509,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
             <div className="min-w-0">
               <div className="flex items-baseline justify-between">
                 <span className="xp-kicker">Sinkron sekarang</span>
-                <span className="xp-mono text-[12px] sm:text-[13px] tabular-nums" style={{ color: 'var(--xp-ink)' }} ref={meterNumRef}>
+                <span className="text-[12px] sm:text-[13px] tabular-nums" style={{ color: 'var(--xp-ink)' }} ref={meterNumRef}>
                   0
                 </span>
               </div>
@@ -550,10 +550,10 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
               <div key={`c${k}`} className="plk-rule" data-kind="couple" data-on={on ? 'true' : 'false'} title={c.note}>
                 <Link2 className="h-3.5 w-3.5 flex-none mt-[1px]" aria-hidden />
                 <div className="min-w-0">
-                  <div className="xp-mono text-[10px] sm:text-[10.5px]">
+                  <div className="xp-mono text-[12px]">
                     Kunci {from.label} → {to.label}: {what}
                   </div>
-                  {c.note && <div className="text-[11.5px] leading-snug mt-0.5 hidden sm:block" style={{ color: 'var(--xp-ink-3)' }}>{c.note}</div>}
+                  {c.note && <div className="text-[12px] leading-snug mt-0.5 hidden sm:block" style={{ color: 'var(--xp-ink-3)' }}>{c.note}</div>}
                 </div>
               </div>
             );
@@ -574,10 +574,10 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
               >
                 <AlertTriangle className="h-3.5 w-3.5 flex-none mt-[1px]" aria-hidden />
                 <div className="min-w-0">
-                  <div className="xp-mono text-[10px] sm:text-[10.5px]">
+                  <div className="xp-mono text-[12px]">
                     {a.label} × {b.label}: jeda ≥ {fmtNum(c.gap)} ketuk · −{c.penalty}
                   </div>
-                  {c.note && <div className="text-[11.5px] leading-snug mt-0.5 hidden sm:block" style={{ color: 'var(--xp-ink-3)' }}>{c.note}</div>}
+                  {c.note && <div className="text-[12px] leading-snug mt-0.5 hidden sm:block" style={{ color: 'var(--xp-ink-3)' }}>{c.note}</div>}
                 </div>
               </div>
             );
@@ -585,7 +585,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
         </div>
       )}
       {reduce && !summary && assist === 'none' && (
-        <p className="mt-3 px-1 xp-mono text-[10.5px]" style={{ color: 'var(--xp-info)' }}>
+        <p className="mt-3 px-1 xp-mono text-[12px]" style={{ color: 'var(--xp-info)' }}>
           Gerak dikurangi aktif. Denyut tetap bergerak karena ia isi tugasnya — pilih “Langkah” untuk memajukan waktu sendiri.
         </p>
       )}
@@ -643,10 +643,10 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
               <span className="flex items-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
                 {i < 9 && <span className="xp-kbd hidden sm:inline-grid">{i + 1}</span>}
                 <G className="h-4 w-4 flex-none hidden sm:block" aria-hidden />
-                <span className="truncate text-[11px] sm:text-[13px] font-semibold leading-tight">{lane.label}</span>
+                <span className="truncate text-[12px] sm:text-[13px] font-semibold leading-tight">{lane.label}</span>
               </span>
               {!r && <span className="plk-pad-led" aria-hidden />}
-              <span className="flex items-center gap-1 xp-mono text-[8.5px] sm:text-[9.5px] tracking-[0.1em] uppercase mt-0.5 leading-none" style={{ color: r ? TONE[q.tone] : hasConflict ? '#9a5b00' : 'var(--xp-paper-ink-3)' }}>
+              <span className="flex items-center gap-1 text-[12px] mt-0.5 leading-none" style={{ color: r ? TONE[q.tone] : hasConflict ? '#9a5b00' : 'var(--xp-paper-ink-3)' }}>
                 {r ? `${q.label}${r.missed ? '' : ` · ${r.score}`}` : hasConflict ? '≠ Kunci' : 'Kunci'}
               </span>
             </button>
@@ -678,18 +678,18 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
               ) : (
                 <Lock className="h-4 w-4 flex-none hidden sm:block" aria-hidden />
               )}
-              <span className="truncate text-[11px] sm:text-[13px] font-semibold leading-tight">
+              <span className="truncate text-[12px] sm:text-[13px] font-semibold leading-tight">
                 <span className="sm:hidden">Semua</span>
                 <span className="hidden sm:inline">Kunci semua</span>
               </span>
             </span>
-            <span className="xp-mono text-[8.5px] sm:text-[9.5px] tracking-[0.08em] uppercase mt-0.5 leading-none" style={{ color: hasConflictRisk ? '#ffc24b' : undefined, opacity: hasConflictRisk ? 1 : 0.72 }}>
+            <span className="text-[12px] mt-0.5 leading-none" style={{ color: hasConflictRisk ? '#ffc24b' : undefined, opacity: hasConflictRisk ? 1 : 0.72 }}>
               {hasConflictRisk ? `bentrok −${liveConflicts.maxPenalty}` : 'serentak'}
             </span>
           </button>
         )}
       </div>
-      <div className="mt-2 hidden sm:flex justify-center gap-4 xp-mono text-[10px]" style={{ color: 'var(--xp-ink-4)' }}>
+      <div className="mt-2 hidden sm:flex justify-center gap-4 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
         <span>1–{Math.min(9, m.lanes.length)} kunci lajur</span>
         {m.lockAll && <span>L kunci semua</span>}
         {assist === 'step' && <span>→ maju selangkah</span>}
@@ -754,13 +754,13 @@ function Lane({ m, lane, i, r, fx, conflictPartners = [], reff }) {
             <G className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
           </span>
           <span className="min-w-0 leading-tight flex-1">
-            <span className="hidden sm:flex min-w-0 xp-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <span className="hidden sm:flex min-w-0 text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               <span className="truncate">{lane.kicker}</span>
               {lane.weight !== 1 && <span className="flex-none whitespace-pre" title="bobot"> · ×{fmtNum(lane.weight)}</span>}
             </span>
             <span className="flex items-center gap-1 min-w-0">
               <span className="block xp-serif text-[13.5px] sm:text-[15px] truncate">{lane.label}</span>
-              {lane.weight !== 1 && <span className="sm:hidden xp-mono text-[8.5px] flex-none opacity-60">×{fmtNum(lane.weight)}</span>}
+              {lane.weight !== 1 && <span className="sm:hidden text-[12px] flex-none opacity-60">×{fmtNum(lane.weight)}</span>}
             </span>
           </span>
           {hasConflict && (
@@ -817,11 +817,11 @@ function Lane({ m, lane, i, r, fx, conflictPartners = [], reff }) {
         {r ? (
           <span className="plk-stamp wm-pop" data-tone={q.tone}>
             <span>{q.label}</span>
-            {!r.missed && <span className="xp-mono text-[15px] leading-none">{r.score}</span>}
+            {!r.missed && <span className="text-[15px] leading-none">{r.score}</span>}
             {!r.missed && r.timing !== 'centre' && <span className="plk-stamp-sub">{TIMING[r.timing]}</span>}
           </span>
         ) : (
-          <span className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-ink-4)' }}>
+          <span className="text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
             terbuka
           </span>
         )}
@@ -872,7 +872,7 @@ function VerdictCard({ m, summary, results, landed, reduce }) {
         <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-1">
           <ScoreRing score={summary.score} clean={m.clean} tone={tone} />
           <div className="leading-tight">
-            <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               sync_label · {summary.code}
             </div>
             <div className="xp-serif text-[20px]" style={{ color: 'var(--xp-paper-ink)' }}>
@@ -882,7 +882,7 @@ function VerdictCard({ m, summary, results, landed, reduce }) {
         </div>
         <div className="min-w-0">
           {summary.failure && (
-            <p className="xp-mono text-[11px] leading-snug" style={{ color: '#b8400f' }}>
+            <p className="text-[12px] leading-snug" style={{ color: '#b8400f' }}>
               {FAILURE_TEXT[summary.failure]}
             </p>
           )}
@@ -893,13 +893,13 @@ function VerdictCard({ m, summary, results, landed, reduce }) {
           )}
           {stake && to != null && (
             <div className="mt-3 inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg px-3 py-1.5" style={{ background: 'rgba(26,25,21,0.06)', border: '1px solid var(--xp-paper-line)' }}>
-              <span className="xp-mono text-[10px] tracking-[0.12em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 {landed ? 'Terjadi' : 'Akibat hilir'} · {stake.label}
               </span>
-              <span className="xp-mono text-[15px]" style={{ color: 'var(--xp-paper-ink)' }}>
+              <span className="text-[15px]" style={{ color: 'var(--xp-paper-ink)' }}>
                 {fmtNum(stake.value)} → {fmtNum(to, stake.unit)}
               </span>
-              <span className="xp-mono text-[12px]" style={{ color: summary.tone === 'good' ? '#167a4c' : summary.tone === 'warn' ? '#9a6a00' : '#b8400f' }}>
+              <span className="text-[12px]" style={{ color: summary.tone === 'good' ? '#167a4c' : summary.tone === 'warn' ? '#9a6a00' : '#b8400f' }}>
                 ({delta > 0 ? '+' : '−'}
                 {fmtNum(Math.abs(delta))})
               </span>

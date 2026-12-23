@@ -9,7 +9,7 @@ export default {
   kicker: 'Energi & infrastruktur',
   title: 'Grid Senja: tiga jam beban puncak',
   brief:
-    'Matahari terbenam, PLTS meredup, beban rumah tangga naik. Rumah sakit dan data center bank butuh daya yang bersih dan cepat; permukiman butuh banyak. Tiga jam sampai beban turun — jangan biarkan satu pun kelaparan.',
+    'Panel surya meredup dan beban rumah tangga naik. Rumah sakit dan data center butuh daya yang bersih, permukiman butuh banyak. Jaga semuanya menyala selama tiga jam.',
   seed: 9,
   motif: 'terrain',
   mission: 'Jaga Jawa–Bali menyala sampai 21.00.',
@@ -119,7 +119,7 @@ export default {
   ],
   objectives: [
     { id: 'o1', kind: 'service', value: 0.8, label: 'Terlayani ≥ 80%' },
-    { id: 'o2', kind: 'vital', label: 'RS tak pernah kelaparan daya' },
+    { id: 'o2', kind: 'vital', label: 'RS selalu cukup daya' },
     { id: 'o3', kind: 'budget', value: 0, label: 'Anggaran tidak minus' },
   ],
   variants: {

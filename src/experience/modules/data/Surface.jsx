@@ -65,7 +65,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
             aria-expanded={open === d.id}
           >
             <div className="relative" style={{ outline: open === d.id ? '1px solid var(--xp-line-3)' : 'none', borderRadius: 14 }}>
-              <span className="absolute right-3 top-2.5 z-[1] xp-mono text-[9.5px] uppercase tracking-[0.12em] flex items-center gap-1.5" style={{ color }}>
+              <span className="absolute right-3 top-2.5 z-[1] text-[12px] flex items-center gap-1.5" style={{ color }}>
                 <span className="h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: color }} /> {label}
               </span>
               <Readout module={{ payload: toReadout(d) }} />
@@ -73,7 +73,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
             {open === d.id && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="px-1 pt-2 text-[12px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
                 {d.note && <p className="xp-serif italic text-[13.5px]">{d.note}</p>}
-                <p className="xp-mono text-[10px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
+                <p className="xp-mono text-[12px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
                   sumber: {SOURCE[d.source] ?? d.source ?? '—'} · {d.freshness ?? 'baru saja'}
                 </p>
               </motion.div>
@@ -100,7 +100,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
       }
     >
       {grid}
-      <p className="mt-3 xp-mono text-[10px]" style={{ color: 'var(--xp-ink-4)' }}>
+      <p className="mt-3 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
         Ketuk instrumen untuk melihat sumber dan kesegarannya.
       </p>
     </ModuleStage>

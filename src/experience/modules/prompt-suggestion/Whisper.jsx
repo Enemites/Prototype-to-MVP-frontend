@@ -80,7 +80,7 @@ export const Whisper = forwardRef(function Whisper(
         <div className="ps-face">
           <span ref={pinRef} className="ps-pin" aria-hidden />
           <div className="flex items-center gap-2 pl-5">
-            <span className="xp-mono text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               Bisikan · {trigger.short}
             </span>
             {n > 1 && (
@@ -88,7 +88,7 @@ export const Whisper = forwardRef(function Whisper(
                 <button type="button" className="ps-mini" aria-label="Saran sebelumnya" onClick={() => onIndex((index - 1 + n) % n)}>
                   <ChevronLeft size={14} />
                 </button>
-                <span className="xp-mono text-[10px] tabular-nums" style={{ color: 'var(--xp-paper-ink-2)' }} aria-live="polite">
+                <span className="text-[12px] tabular-nums" style={{ color: 'var(--xp-paper-ink-2)' }} aria-live="polite">
                   {index + 1}/{n}
                 </span>
                 <button type="button" className="ps-mini" aria-label="Saran berikutnya" onClick={() => onIndex((index + 1) % n)}>
@@ -138,7 +138,7 @@ export const Whisper = forwardRef(function Whisper(
         {flipped && (
         <div className="ps-face ps-back">
           <span ref={pinRef} className="ps-pin" aria-hidden />
-          <div className="xp-mono text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             Kenapa bisikan ini muncul
           </div>
           <p className="mt-1.5 text-[13px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
@@ -150,7 +150,7 @@ export const Whisper = forwardRef(function Whisper(
               <span className="ps-cost-tag">yang kamu lepas</span> {s.cost}
             </p>
           )}
-          <p className="mt-2.5 xp-mono text-[10.5px] leading-relaxed" style={{ color: '#0f7a4d' }}>
+          <p className="mt-2.5 xp-mono text-[12px] leading-relaxed" style={{ color: '#0f7a4d' }}>
             ✓ Tetap keputusanmu: memakai bisikan tidak memutuskan apa pun — kamu yang menahan untuk berkomitmen.
           </p>
           <div className="ps-actions">

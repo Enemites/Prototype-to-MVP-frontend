@@ -988,7 +988,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
             >
               <div className="text-[12px] font-semibold leading-tight">{drag.ok === false ? `✕ ${drag.why}` : drag.label}</div>
               {ghost && (
-                <div className="xp-mono text-[10.5px] mt-0.5">
+                <div className="xp-mono text-[12px] mt-0.5">
                   skor {Math.round(evForecast.score * 100)}% → <b style={{ color: ghost.ev.score > evForecast.score + 1e-9 ? C.good : ghost.ev.score < evForecast.score - 1e-9 ? C.bad : 'inherit' }}>{Math.round(ghost.ev.score * 100)}%</b>
                   {' · '}sampai {E.fmt(a.totals.delivered)} → {E.fmt(ghost.a.totals.delivered)}
                 </div>
@@ -1009,7 +1009,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
               transition={{ type: 'spring', stiffness: 420, damping: 22 }}
               role="status"
             >
-              <span className="xp-mono text-[10px] tracking-[0.2em]">{verdict === 'pass' ? 'MESIN BEKERJA' : `BELUM BEKERJA · ${badCount} MASALAH`}</span>
+              <span className="text-[12px]">{verdict === 'pass' ? 'MESIN BEKERJA' : `BELUM BEKERJA · ${badCount} MASALAH`}</span>
               <span className="text-[12.5px] leading-snug">{verdict === 'pass' ? m.messages.pass ?? 'Semua sasaran terpenuhi.' : m.messages.fail ?? 'Lihat gelembung di atas stasiun.'}</span>
             </motion.div>
           )}
@@ -1089,7 +1089,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
         </span>
         <span className="leading-tight text-left">
           <span className="block text-[13px] font-semibold whitespace-nowrap">{running ? 'Berjalan…' : ran ? 'Uji lagi' : 'Uji jalan'}</span>
-          <span className="flow-run-sub block xp-mono text-[9.5px] opacity-70 whitespace-nowrap">{ran ? `skor ${Math.round(ev.score * 100)}%` : 'apakah strukturnya bekerja?'}</span>
+          <span className="flow-run-sub block xp-mono text-[12px] opacity-70 whitespace-nowrap">{ran ? `skor ${Math.round(ev.score * 100)}%` : 'apakah strukturnya bekerja?'}</span>
         </span>
       </button>
     </>

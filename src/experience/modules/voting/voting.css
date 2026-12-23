@@ -32,7 +32,7 @@
 
 .vot-zone {
   font-family: var(--xp-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(237, 232, 221, 0.36);
@@ -91,7 +91,7 @@
   left: 50%;
   transform: translateX(-50%);
   font-family: var(--xp-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;

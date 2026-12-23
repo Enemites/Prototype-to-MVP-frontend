@@ -66,7 +66,7 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
               style={{ outline: on ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3 }}
               aria-pressed={on}
             >
-              <span className="relative z-[1] block xp-mono text-[9px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <span className="relative z-[1] block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 {a.kicker ?? 'Opsi'}
               </span>
               <span className="relative z-[1] block text-[16px] font-extrabold leading-tight mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
@@ -87,12 +87,12 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
               ◆ {(SEV[cur.severity_hint] ?? SEV.warning)[0]}
             </span>
             {cur.scope?.length > 0 && (
-              <span className="xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+              <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
                 bisa menyentuh: {cur.scope.join(' · ')}
               </span>
             )}
             {cur.confidence != null && (
-              <span className="xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-4)' }}>
+              <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
                 keyakinan {Math.round(cur.confidence * 100)}%
               </span>
             )}

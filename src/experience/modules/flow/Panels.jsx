@@ -25,7 +25,7 @@ export function Lamps({ m, ev, ran, running, a, focus, setFocus, compact }) {
             {running ? '···' : known ? `${pct}%` : '—'}
           </div>
         </div>
-        <div className="text-right xp-mono text-[10px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
+        <div className="text-right xp-mono text-[12px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
           lulus ≥ {passAt}%
           <br />
           {known ? (ev.pass ? 'mesin bekerja' : 'belum bekerja') : 'belum diuji'}
@@ -36,12 +36,12 @@ export function Lamps({ m, ev, ran, running, a, focus, setFocus, compact }) {
         <i style={{ left: `${passAt}%` }} />
       </div>
       {known && (
-        <div className="grid grid-cols-3 gap-2 mt-3 xp-mono text-[10px]" style={{ color: 'var(--xp-ink-3)' }}>
+        <div className="grid grid-cols-3 gap-2 mt-3 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
           <div>
             sampai
             <div className="text-[13px]" style={{ color: 'var(--xp-ink)' }}>
               {fmt(a.totals.delivered)}
-              <span className="text-[9px]" style={{ color: 'var(--xp-ink-3)' }}>
+              <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
                 /{fmt(a.totals.need || a.totals.supply)}
               </span>
             </div>
@@ -86,8 +86,8 @@ export function Lamps({ m, ev, ran, running, a, focus, setFocus, compact }) {
                         {c.hard && <Lock className="inline h-3 w-3 mr-1 -mt-0.5 opacity-60" />}
                         {c.label}
                       </span>
-                      {c.value && c.known && <span className="xp-mono text-[10px] shrink-0 opacity-80">{c.value}</span>}
-                      {!c.known && <span className="xp-mono text-[10px] shrink-0 opacity-60">uji</span>}
+                      {c.value && c.known && <span className="xp-mono text-[12px] shrink-0 opacity-80">{c.value}</span>}
+                      {!c.known && <span className="xp-mono text-[12px] shrink-0 opacity-60">uji</span>}
                     </button>
                   </li>
                 );
@@ -126,7 +126,7 @@ export function Tray({ m, g, spent, armed, canAddPart, onDownPart, onKeyPart }) 
             </span>
             <span className="min-w-0 text-left">
               <span className="block text-[12px] font-semibold leading-tight truncate">{p.label}</span>
-              <span className="block xp-mono text-[9.5px] leading-tight mt-0.5 opacity-70">
+              <span className="block xp-mono text-[12px] leading-tight mt-0.5 opacity-70">
                 {p.capacity != null ? `kap ${fmt(p.capacity)} · ` : ''}
                 {p.cost != null ? `${fmt(p.cost)} ${m.budgetUnit}` : m.typeLabel(p.type)}
               </span>
@@ -194,7 +194,7 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
         <TypeIcon type={node.type} size={30} />
         <div className="min-w-0">
           <div className="text-[13.5px] font-semibold leading-tight truncate">{node.label}</div>
-          <div className="xp-mono text-[10px] opacity-70">
+          <div className="xp-mono text-[12px] opacity-70">
             {m.typeLabel(node.type)}
             {node.capacity != null ? ` · kapasitas ${fmt(Number(node.capacity))}` : ''}
             {node.type === 'source' ? ` · ${fmt(Number(node.rate ?? 10))} ${m.unit}` : ''}
@@ -213,13 +213,13 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
           ))}
         </ul>
       ) : (
-        <p className="text-[11.5px] mt-2 opacity-60">{ran ? 'Berjalan normal.' : 'Uji jalan untuk melihat beban di sini.'}</p>
+        <p className="text-[12px] mt-2 opacity-60">{ran ? 'Berjalan normal.' : 'Uji jalan untuk melihat beban di sini.'}</p>
       )}
       {editing && !node.locked && (
         <>
           {retypes.length > 0 && (
             <div className="mt-2.5">
-              <div className="xp-mono text-[9.5px] uppercase tracking-wider opacity-60 mb-1">Ganti jenis</div>
+              <div className="text-[12px] tracking-wider opacity-60 mb-1">Ganti jenis</div>
               <div className="flex flex-wrap gap-1.5">
                 {retypes.map((t) => (
                   <button key={t.key} type="button" className="flow-pill" onClick={() => onRetype(node.id, t.key)}>
@@ -247,7 +247,7 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
         </>
       )}
       {editing && node.locked && (
-        <p className="xp-mono text-[10px] mt-2 opacity-60">
+        <p className="text-[12px] mt-2 opacity-60">
           <Lock className="inline h-3 w-3 -mt-0.5" /> Batas realm dari AI — tidak bisa dipindah.
         </p>
       )}
@@ -262,11 +262,11 @@ function EdgeBody({ m, g, a, edge, editing, ran, onCut, onEdgeType }) {
   return (
     <>
       <div className="pr-6">
-        <div className="xp-mono text-[10px] uppercase tracking-wider opacity-60">{m.edgeLabel(edge.type)}</div>
+        <div className="text-[12px] tracking-wider opacity-60">{m.edgeLabel(edge.type)}</div>
         <div className="text-[13px] font-semibold leading-tight mt-0.5">
           {A?.label} → {B?.label}
         </div>
-        <div className="xp-mono text-[10.5px] mt-1 opacity-75">
+        <div className="text-[12px] mt-1 opacity-75">
           {edge.type === 'dependency' ? `${B?.label} menunggu ${A?.label} berjalan` : ran ? `${fmt(flow)} ${m.unit} mengalir` : 'Uji jalan untuk melihat aliran'}
         </div>
       </div>
@@ -287,7 +287,7 @@ function EdgeBody({ m, g, a, edge, editing, ran, onCut, onEdgeType }) {
         </>
       )}
       {editing && edge.locked && (
-        <p className="xp-mono text-[10px] mt-2 opacity-60">
+        <p className="xp-mono text-[12px] mt-2 opacity-60">
           <Lock className="inline h-3 w-3 -mt-0.5" /> Sambungan dikunci AI.
         </p>
       )}

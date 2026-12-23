@@ -135,6 +135,7 @@ export default {
       title: 'Lawan mengincar D1.',
       body: 'Dunia berhenti dan menanyakan satu hal. Setiap pilihan hanyalah gabungan perintah platform (actions) dan efek skrip (effects).',
       seconds: 25,
+      unhandled: { text: 'D1 melemah ke 25%', effects: [{ kind: 'site', site: 'd1', patch: { strength: 25 } }], after: 'Tidak ada jawaban. D1 melemah.' },
       options: [
         { id: 'jaga', kicker: 'Opsi A', label: 'Kirim P2 ke D1', description: 'Perintah biasa: P2 bergerak ke D1 dan merebutnya.', hint: 'actions: order P2 → D1', actions: [{ type: 'order', unit: 'p2', steps: [{ to: 'd1', op: 'rebut', target: 'd1' }] }], after: 'P2 menuju D1.' },
         { id: 'tahan', kicker: 'Opsi B', label: 'Bayar jeda', description: 'Efek skrip: sumber daya berkurang, lawan berhenti sejenak.', hint: 'effects: resource −80 · hold lawan 12', effects: [{ kind: 'resource', value: -80 }, { kind: 'hold', side: 'enemy', duration: 12 }], after: 'Lawan berhenti sejenak.', tone: 'good' },

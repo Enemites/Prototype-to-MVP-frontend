@@ -210,7 +210,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
             </span>
           )}
           {dirty && !locked && !dock && (
-            <button type="button" className="xp-btn h-7 px-2.5 text-[11px]" onClick={reset} title="Esc">
+            <button type="button" className="xp-btn h-7 px-2.5 text-[12px]" onClick={reset} title="Esc">
               <RotateCcw className="h-3 w-3" aria-hidden /> Posisi awal
             </button>
           )}
@@ -475,7 +475,7 @@ function Board({ m, ev, ghost, compact }) {
     <div className="cs-board" data-empty={ev.empty ? 'true' : 'false'} data-testid="feasible-board">
       <div className="flex items-center justify-between gap-2">
         <span className="cs-zone">Ruang layak</span>
-        <span className="xp-mono text-[11px] flex items-center gap-1.5" style={{ color: ev.empty ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
+        <span className="xp-mono text-[12px] flex items-center gap-1.5" style={{ color: ev.empty ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
           <motion.span key={ev.lit.length} initial={{ scale: 1.5 }} animate={{ scale: 1 }} className="inline-block text-[14px]" style={{ color: ev.empty ? 'var(--xp-signal)' : '#f1d8a0' }}>
             {ev.lit.length}
           </motion.span>
@@ -504,7 +504,7 @@ function Board({ m, ev, ghost, compact }) {
         })}
       </div>
       {ev.empty && (
-        <div className="mt-2.5 xp-mono text-[10.5px] wm-blink" style={{ color: 'var(--xp-signal)' }}>
+        <div className="mt-2.5 xp-mono text-[12px] wm-blink" style={{ color: 'var(--xp-signal)' }}>
           Semua lampu padam — tidak ada rencana yang memenuhi semua batasan.
         </div>
       )}
@@ -527,17 +527,17 @@ function Meter({ v, ev, ghost, m }) {
         </span>
         <span className="flex items-baseline gap-1.5">
           {g != null && g !== val && (
-            <span className="xp-mono text-[11px]" style={{ color: 'var(--xp-info)' }}>
+            <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-info)' }}>
               → {fmt(v, g)}
             </span>
           )}
           <span className="xp-mono text-[18px] leading-none" style={{ color: danger ? 'var(--xp-signal)' : 'var(--xp-ink)' }}>
             {fmt(v, val)}
           </span>
-          <span className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
             {v.unit}
           </span>
-          <motion.span key={d} initial={{ y: -4, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="xp-mono text-[10.5px] w-[38px] text-right" style={{ color: Math.abs(d) < 1e-9 ? 'var(--xp-ink-4)' : isGood(v, d) ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
+          <motion.span key={d} initial={{ y: -4, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="xp-mono text-[12px] w-[38px] text-right" style={{ color: Math.abs(d) < 1e-9 ? 'var(--xp-ink-4)' : isGood(v, d) ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
             {fmtDelta(v, d)}
           </motion.span>
         </span>
@@ -582,11 +582,11 @@ function Objective({ m, ev, ghost }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="cs-zone">Target misi</span>
-            <span className="xp-mono text-[9.5px] uppercase tracking-[0.14em]" style={{ color: ev.objectiveMet ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}>
+            <span className="text-[12px]" style={{ color: ev.objectiveMet ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}>
               {ev.objectiveMet ? 'tercapai' : 'belum'}
             </span>
             {flipTo != null && (
-              <span className="xp-mono text-[9.5px] ml-auto" style={{ color: 'var(--xp-info)' }}>
+              <span className="text-[12px] ml-auto" style={{ color: 'var(--xp-info)' }}>
                 → {flipTo ? 'tercapai' : 'meleset'}
               </span>
             )}
@@ -598,7 +598,7 @@ function Objective({ m, ev, ghost }) {
         {ev.targets.map((t) => {
           const v = m.metrics.find((x) => x.id === t.metric);
           return (
-            <li key={t.metric} className="flex items-center gap-2 xp-mono text-[11px]">
+            <li key={t.metric} className="flex items-center gap-2 text-[12px]">
               {t.met ? <Check className="h-3.5 w-3.5" style={{ color: 'var(--xp-stable)' }} aria-hidden /> : <X className="h-3.5 w-3.5" style={{ color: 'var(--xp-signal)' }} aria-hidden />}
               <span style={{ color: 'var(--xp-ink-2)' }}>{targetText(v, t)}</span>
               <span className="ml-auto" style={{ color: t.met ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}>
@@ -623,7 +623,7 @@ function Strip({ m, ev, ghost }) {
             {m.objective.label}
           </span>
         )}
-        <span className="ml-auto flex-none xp-mono text-[10.5px] flex items-center gap-2">
+        <span className="ml-auto flex-none text-[12px] flex items-center gap-2">
           <span style={{ color: ev.empty ? 'var(--xp-signal)' : '#f1d8a0' }}>
             {ev.lit.length}/{m.options.length} layak
           </span>
@@ -643,15 +643,15 @@ function Strip({ m, ev, ghost }) {
           return (
             <div key={v.id} className="min-w-0">
               <div className="flex items-baseline gap-1 min-w-0">
-                <span className="xp-mono text-[9px] uppercase tracking-[0.08em] truncate" style={{ color: 'var(--xp-ink-3)' }}>
+                <span className="text-[12px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
                   {v.short}
                 </span>
-                <span className="xp-mono text-[13px] ml-auto" style={{ color: inDanger(v, val) ? 'var(--xp-signal)' : met === false ? 'var(--xp-caution)' : 'var(--xp-ink)' }}>
+                <span className="text-[13px] ml-auto" style={{ color: inDanger(v, val) ? 'var(--xp-signal)' : met === false ? 'var(--xp-caution)' : 'var(--xp-ink)' }}>
                   {fmt(v, val)}
                 </span>
               </div>
               <Scale v={v} val={val} ghost={ghost ? ghost.values[v.id] : null} target={t} mini />
-              <div className="xp-mono text-[9px] mt-0.5" style={{ color: Math.abs(d) < 1e-9 ? 'var(--xp-ink-4)' : isGood(v, d) ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
+              <div className="text-[12px] mt-0.5" style={{ color: Math.abs(d) < 1e-9 ? 'var(--xp-ink-4)' : isGood(v, d) ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
                 {fmtDelta(v, d)}
                 {met != null && <span style={{ color: met ? 'var(--xp-stable)' : 'var(--xp-ink-4)' }}> · {met ? '✓' : targetText(v, t).replace(`${v.short} `, '')}</span>}
               </div>
@@ -669,7 +669,7 @@ function Conflicts({ m, ev, ghost, hoverC, compact }) {
     <div className="cs-panel" data-testid="conflicts" style={ev.conflicts.length ? { boxShadow: 'inset 0 0 0 1px rgba(255,91,31,0.4)' } : undefined}>
       <div className="flex items-center justify-between gap-2">
         <span className="cs-zone">Konflik</span>
-        <span className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+        <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
           {m.policy === 'block' ? 'memblokir kunci' : 'dicatat sebagai risiko'}
         </span>
       </div>
@@ -685,9 +685,9 @@ function Conflicts({ m, ev, ghost, hoverC, compact }) {
             <div className="min-w-0">
               <div className="text-[12.5px] font-semibold leading-snug" style={{ color: 'var(--xp-ink)' }}>
                 {conflictTitle(m, k)}
-                {k.kind === 'declared' && ev.declared.length > 1 && <span className="xp-mono text-[10px] ml-1.5" style={{ color: 'var(--xp-signal)' }}>#{ev.declared.indexOf(k) + 1}</span>}
+                {k.kind === 'declared' && ev.declared.length > 1 && <span className="xp-mono text-[12px] ml-1.5" style={{ color: 'var(--xp-signal)' }}>#{ev.declared.indexOf(k) + 1}</span>}
               </div>
-              <p className="text-[11.5px] leading-snug mt-0.5" style={{ color: 'var(--xp-ink-3)' }}>
+              <p className="text-[12px] leading-snug mt-0.5" style={{ color: 'var(--xp-ink-3)' }}>
                 {k.reason}
               </p>
             </div>
@@ -695,7 +695,7 @@ function Conflicts({ m, ev, ghost, hoverC, compact }) {
         ))}
         {hoverC &&
           fresh.map((k) => (
-            <li key={`g-${k.id}`} className="xp-mono text-[10.5px] leading-snug rounded-md px-2 py-1.5" style={{ color: 'var(--xp-info)', border: '1px dashed rgba(143,179,255,0.45)' }}>
+            <li key={`g-${k.id}`} className="xp-mono text-[12px] leading-snug rounded-md px-2 py-1.5" style={{ color: 'var(--xp-info)', border: '1px dashed rgba(143,179,255,0.45)' }}>
               Jika {hoverC.label} {ev.on.includes(hoverC.id) ? 'dimatikan' : 'dinyalakan'}: {conflictTitle(m, k)}
             </li>
           ))}
@@ -742,7 +742,7 @@ function Slip({ m, ev, hoverC, on, last, locked }) {
     <div className="min-h-[64px]">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={key} className="cs-slip xp-paper" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.16 }} data-testid="slip">
-          <div className="xp-mono text-[9.5px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {kicker}
           </div>
           <p className="xp-serif text-[14px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink)' }}>

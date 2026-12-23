@@ -62,7 +62,7 @@ export function Resource({ pack, s }) {
       <div className="mod-cap">{pack.vocab?.resource ?? 'Sumber daya'}</div>
       <div className="mod-mono text-[17px] mt-1">
         {Math.round(s.res.player)}
-        <span className="text-[11px] ml-1" style={{ color: 'var(--th-text-3)' }}>
+        <span className="text-[12px] ml-1" style={{ color: 'var(--th-text-3)' }}>
           {pack.vocab?.resourceUnit ?? ''}
         </span>
       </div>
@@ -96,7 +96,7 @@ export function LensRail({ pack, s, lens, setLens, counts, vertical = true }) {
       {list.map((l) => (
         <LensButton key={l.id} active={lens === l.type} onClick={() => setLens(lens === l.type ? null : l.type)} color={LINK_C[l.type]} label={l.label} question={l.question} count={counts[l.type] ?? 0} />
       ))}
-      <p className="mod-cap px-1 mt-1 normal-case tracking-normal text-[10.5px] leading-snug" style={{ letterSpacing: 0 }}>
+      <p className="mod-cap px-1 mt-1 normal-case tracking-normal text-[12px] leading-snug" style={{ letterSpacing: 0 }}>
         Klik sebuah titik atau unit untuk melihat hanya relasinya. L = ganti lensa.
       </p>
     </div>
@@ -112,12 +112,12 @@ function LensButton({ active, onClick, color, label, question, count }) {
           {label}
         </span>
         {count != null && (
-          <span className="ml-auto mod-mono text-[10.5px]" style={{ color: 'var(--th-text-3)' }}>
+          <span className="ml-auto mod-mono text-[12px]" style={{ color: 'var(--th-text-3)' }}>
             {count}
           </span>
         )}
       </div>
-      <div className="text-[11.5px] leading-snug mt-0.5 pl-6" style={{ color: 'var(--th-text-3)' }}>
+      <div className="text-[12px] leading-snug mt-0.5 pl-6" style={{ color: 'var(--th-text-3)' }}>
         {question}
       </div>
     </button>
@@ -157,7 +157,7 @@ export function Objectives({ s }) {
 export function Legend({ pack, types, roads }) {
   const sides = ['player', 'enemy', 'npc'];
   return (
-    <div className="rounded-lg px-3 py-2.5 text-[11px] max-w-[280px]" style={{ background: 'rgba(11,14,18,0.86)', border: '1px solid var(--th-edge)' }}>
+    <div className="rounded-lg px-3 py-2.5 text-[12px] max-w-[280px]" style={{ background: 'rgba(11,14,18,0.86)', border: '1px solid var(--th-edge)' }}>
       <div className="flex flex-wrap gap-x-3 gap-y-1">
         {sides.map((k) => (
           <span key={k} className="flex items-center gap-1.5" style={{ color: 'var(--th-text-2)' }}>
@@ -269,7 +269,7 @@ export function Inspector({ pack, s, sel, related, onClose, onOp, onDoctrine, on
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[16px] font-semibold leading-tight truncate">{ent.name}</div>
-          <div className="mod-cap mt-1 normal-case tracking-normal text-[11.5px]" style={{ letterSpacing: 0 }}>
+          <div className="mod-cap mt-1 normal-case tracking-normal text-[12px]" style={{ letterSpacing: 0 }}>
             {side === 'free' ? 'Belum dimiliki' : pack.sides?.[side]?.label ?? side}
             {region ? ` · ${region.name}` : ''}
             {unit?.mobility === 'air' ? ' · udara' : ''}
@@ -310,7 +310,7 @@ export function Inspector({ pack, s, sel, related, onClose, onOp, onDoctrine, on
               <div className="flex items-center gap-2 text-[12px]" style={{ color: LINK_C[t] }}>
                 <span className="h-[3px] w-3 rounded-full" style={{ background: LINK_C[t] }} />
                 {pack.linkNames?.[t] ?? t}
-                <span className="ml-auto mod-mono text-[10.5px]" style={{ color: 'var(--th-text-3)' }}>
+                <span className="ml-auto mod-mono text-[12px]" style={{ color: 'var(--th-text-3)' }}>
                   {ls.length}
                 </span>
               </div>
@@ -362,7 +362,7 @@ export function Inspector({ pack, s, sel, related, onClose, onOp, onDoctrine, on
 function Stat({ label, value, tone }) {
   return (
     <div className="rounded-md px-2 py-1.5" style={{ background: 'var(--th-panel-2)' }}>
-      <div className="mod-cap text-[9px]">{label}</div>
+      <div className="mod-cap text-[12px]">{label}</div>
       <div className="mod-mono text-[14px] mt-0.5" style={{ color: tone === 'bad' ? 'var(--bad)' : 'var(--th-text)' }}>
         {value}
       </div>
@@ -395,7 +395,7 @@ function Doctrine({ pack, unit, onChange }) {
         <RuleRow k="LAKUKAN" options={d.do} value={draft.do} onPick={(v) => set('do', v)} />
         <RuleRow k="PADA" options={d.on} value={draft.on} onPick={(v) => set('on', v)} />
       </div>
-      <p className="mt-2 text-[11px] leading-snug" style={{ color: 'var(--th-text-3)' }}>
+      <p className="mt-2 text-[12px] leading-snug" style={{ color: 'var(--th-text-3)' }}>
         Unit menjalankan aturan ini sendiri setiap langkah. Perintah langsungmu tetap didahulukan.
       </p>
     </div>
@@ -407,7 +407,7 @@ function RuleRow({ k, options, value, onPick }) {
   const cur = options.find((o) => o.id === value);
   return (
     <div className="relative flex items-center gap-2">
-      <span className="mod-mono text-[9.5px] w-[58px] flex-none" style={{ color: 'var(--th-text-3)' }}>
+      <span className="mod-mono text-[12px] w-[58px] flex-none" style={{ color: 'var(--th-text-3)' }}>
         {k}
       </span>
       <button className="flex-1 text-left rounded-md px-2 py-1 flex items-center justify-between" style={{ background: 'var(--th-panel-2)', border: '1px solid var(--th-edge)' }} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
@@ -453,7 +453,7 @@ export function IntelLog({ pack, items }) {
         <AnimatePresence initial={false}>
           {items.map((e) => (
             <motion.li key={e.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="text-[12.5px] leading-snug flex gap-2">
-              <span className="mod-mono text-[10px] flex-none mt-[2px] w-[44px]" style={{ color: 'var(--th-text-3)' }}>
+              <span className="mod-mono text-[12px] flex-none mt-[2px] w-[44px]" style={{ color: 'var(--th-text-3)' }}>
                 {clockLabel(pack.clock, e.t).replace(/^Langkah /, 'L')}
               </span>
               <span style={{ color: e.tone === 'bad' ? '#ff9a7a' : e.tone === 'good' ? 'var(--good)' : e.tone === 'caution' ? 'var(--warn)' : 'var(--th-text-2)' }}>{e.text}</span>
@@ -486,7 +486,7 @@ export function Reserve({ pack, s, onDragStart }) {
             >
               <I className="h-4 w-4" style={{ color: 'var(--side-player)' }} />
               <span className="text-[12px] whitespace-nowrap">{p.name}</span>
-              <span className="mod-mono text-[10.5px]" style={{ color: 'var(--th-text-3)' }}>
+              <span className="mod-mono text-[12px]" style={{ color: 'var(--th-text-3)' }}>
                 {p.cost}
               </span>
             </button>
@@ -524,7 +524,7 @@ export function TimeStrip({ pack, s }) {
         ))}
         <line x1={X(s.t)} x2={X(s.t)} y1="0" y2={H} stroke="var(--th-text)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="absolute left-0 right-0 bottom-0 flex justify-between mod-mono text-[9px]" style={{ color: 'var(--th-text-4)' }}>
+      <div className="absolute left-0 right-0 bottom-0 flex justify-between mod-mono text-[12px]" style={{ color: 'var(--th-text-4)' }}>
         {ticks.map((t, i) => (
           <span key={t} className={i === 0 || i === ticks.length - 1 ? '' : 'hidden md:inline'}>
             {clockLabel(pack.clock, t).replace('Langkah ', 'L')}
@@ -532,7 +532,7 @@ export function TimeStrip({ pack, s }) {
         ))}
       </div>
       {upcoming.slice(0, 1).map((e) => (
-        <div key={e.key} className="absolute -top-1 inline-flex items-center gap-1 mod-mono text-[9.5px] whitespace-nowrap px-1 rounded" style={{ left: `min(calc(${(e.t / dur) * 100}% + 4px), calc(100% - 180px))`, color: 'var(--warn)', background: 'var(--th-bg)' }}>
+        <div key={e.key} className="absolute -top-1 inline-flex items-center gap-1 mod-mono text-[12px] whitespace-nowrap px-1 rounded" style={{ left: `min(calc(${(e.t / dur) * 100}% + 4px), calc(100% - 180px))`, color: 'var(--warn)', background: 'var(--th-bg)' }}>
           <svg width="6" height="6" viewBox="0 0 8 8" aria-hidden>
             <path d="M4 0.5L7.5 7H0.5L4 0.5Z" fill="currentColor" />
           </svg>
@@ -552,7 +552,7 @@ export function OpRadial({ at, ops, eta, onPick, onMoveOnly, onClose, title }) {
         <div className="rounded-xl p-2 shadow-2xl" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge-2)' }}>
           <div className="flex items-center justify-between px-1.5 pb-1.5">
             <span className="text-[12.5px] font-medium truncate">{title}</span>
-            <span className="mod-mono text-[10.5px]" style={{ color: 'var(--th-text-3)' }}>
+            <span className="mod-mono text-[12px]" style={{ color: 'var(--th-text-3)' }}>
               ETA {eta}
             </span>
           </div>
@@ -571,13 +571,13 @@ export function OpRadial({ at, ops, eta, onPick, onMoveOnly, onClose, title }) {
                   <I className="h-4 w-4 flex-none" />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[13px] font-medium leading-tight">{o.label}</span>
-                    <span className="block mod-mono text-[10px] opacity-70">
+                    <span className="block mod-mono text-[12px] opacity-70">
                       {o.duration ?? 4} langkah · biaya {o.cost ?? 0}
                       {o.chance ? ` · peluang ${Math.round(o.chance * 100)}%` : ''}
                     </span>
                   </span>
                   {o.forecast?.share ? (
-                    <span className="mod-mono text-[11px] font-semibold" style={{ color: i === 0 ? (o.forecast.share > 0 ? '#0a7a4a' : '#b3261e') : o.forecast.share > 0 ? 'var(--good)' : 'var(--bad)' }}>
+                    <span className="mod-mono text-[12px] font-semibold" style={{ color: i === 0 ? (o.forecast.share > 0 ? '#0a7a4a' : '#b3261e') : o.forecast.share > 0 ? 'var(--good)' : 'var(--bad)' }}>
                       {o.forecast.share > 0 ? '+' : ''}
                       {Math.round(o.forecast.share * 100)}%
                     </span>
@@ -633,12 +633,12 @@ export function TugOfWarBar({ pack, s, deltaPop }) {
   const ahead = me >= them;
   return (
     <div className="min-w-0 flex-1 max-w-[460px] flex flex-col justify-center">
-      <div className="flex items-baseline justify-between gap-2 text-[11px] leading-none">
+      <div className="flex items-baseline justify-between gap-2 text-[12px] leading-none">
         <span className="flex items-center gap-1.5 min-w-0">
           <span className="hidden sm:inline font-semibold truncate" style={{ color: 'var(--side-player)' }}>
             {pack.sides?.player?.label ?? 'Kamu'}
           </span>
-          <b className="xp-mono text-[16px] sm:text-[18px] tabular-nums" style={{ color: 'var(--side-player)' }}>
+          <b className="text-[16px] sm:text-[18px] tabular-nums" style={{ color: 'var(--side-player)' }}>
             {pct(me)}
           </b>
           {deltaPop && (
@@ -647,7 +647,7 @@ export function TugOfWarBar({ pack, s, deltaPop }) {
               initial={{ opacity: 0, y: 6, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6 }}
-              className="xp-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded-full"
+              className="text-[12px] font-bold px-1.5 py-0.5 rounded-full"
               style={{ background: deltaPop.val >= 0 ? 'rgba(98,255,182,0.18)' : 'rgba(255,106,61,0.2)', color: deltaPop.val >= 0 ? '#62ffb6' : '#ff8a5c' }}
             >
               {deltaPop.val >= 0 ? '+' : ''}
@@ -655,11 +655,11 @@ export function TugOfWarBar({ pack, s, deltaPop }) {
             </motion.span>
           )}
         </span>
-        <span className="xp-mono text-[9.5px] uppercase tracking-[0.1em] hidden md:inline" style={{ color: ahead ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
+        <span className="text-[12px] hidden md:inline" style={{ color: ahead ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
           {pack.vocab?.score ?? 'Kendali'}
         </span>
         <span className="flex items-center gap-1.5 min-w-0">
-          <b className="xp-mono text-[16px] sm:text-[18px] tabular-nums" style={{ color: 'var(--side-enemy)' }}>
+          <b className="text-[16px] sm:text-[18px] tabular-nums" style={{ color: 'var(--side-enemy)' }}>
             {pct(them)}
           </b>
           <span className="hidden sm:inline truncate" style={{ color: 'var(--side-enemy)' }}>
@@ -753,7 +753,7 @@ export function TargetActionCard({
                 </span>
               )}
             </div>
-            <div className="text-[11px] sm:text-[11.5px] mt-0.5 truncate" style={{ color: side === 'free' ? 'var(--xp-ink-3)' : sideColor }}>
+            <div className="text-[12px] mt-0.5 truncate" style={{ color: side === 'free' ? 'var(--xp-ink-3)' : sideColor }}>
               {statusText}
               {region ? ` · ${region.name}` : ''}
             </div>
@@ -808,7 +808,7 @@ export function TargetActionCard({
                       <span className="flex items-center gap-1.5 justify-between">
                         <span className="text-[13px] sm:text-[13.5px] font-bold leading-tight truncate">{rec.op.label}</span>
                         <span
-                          className="xp-mono text-[9.5px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
+                          className="xp-mono text-[12px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
                           style={{
                             background: primary ? 'rgba(13,13,12,0.14)' : 'rgba(237,232,221,0.08)',
                             color: primary ? '#0d0d0c' : rec.archetype.accent,
@@ -817,16 +817,16 @@ export function TargetActionCard({
                           {rewardText}
                         </span>
                       </span>
-                      <span className="mt-0.5 flex items-center gap-1.5 text-[10.5px] sm:text-[11px] leading-tight" style={{ opacity: primary ? 0.8 : 0.72 }}>
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-tight" style={{ opacity: primary ? 0.8 : 0.72 }}>
                         <span className="truncate">
                           {active.unit.name} · {active.eta > 0 ? `±${active.eta} ${pack.clock?.format === 'day' ? 'hr' : 'lk'}` : 'di tempat'}
                         </span>
                         {active.redirect && (
-                          <span className="xp-mono text-[9px] px-1 rounded" style={{ background: primary ? 'rgba(13,13,12,0.12)' : 'rgba(255,194,75,0.16)', color: primary ? '#0d0d0c' : '#ffc24b' }}>
+                          <span className="xp-mono text-[12px] px-1 rounded" style={{ background: primary ? 'rgba(13,13,12,0.12)' : 'rgba(255,194,75,0.16)', color: primary ? '#0d0d0c' : '#ffc24b' }}>
                             alih
                           </span>
                         )}
-                        <span className="ml-auto xp-mono text-[10px] whitespace-nowrap">
+                        <span className="ml-auto xp-mono text-[12px] whitespace-nowrap">
                           {rec.op.cost ? `${rec.op.cost} ${resUnit}`.trim() : 'gratis'}
                         </span>
                       </span>
@@ -840,7 +840,7 @@ export function TargetActionCard({
                           e.stopPropagation();
                           onCycleUnit?.(rec.op.id, rec.altUnits.length);
                         }}
-                        className="inline-flex items-center gap-1 xp-mono text-[9.5px] rounded-full px-2 py-0.5 min-h-[24px]"
+                        className="inline-flex items-center gap-1 xp-mono text-[12px] rounded-full px-2 py-0.5 min-h-[24px]"
                         style={{
                           background: primary ? 'rgba(13,13,12,0.12)' : 'rgba(237,232,221,0.08)',
                           color: primary ? '#0d0d0c' : 'var(--xp-ink-2)',
@@ -876,7 +876,7 @@ export function TargetActionCard({
                   <DeployIcon className="h-3.5 w-3.5" strokeWidth={2} />
                 </span>
                 <span className="relative z-[1] text-[12.5px] font-bold flex-1 truncate">Turunkan {pool.name}</span>
-                <span className="relative z-[1] xp-mono text-[10.5px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <span className="relative z-[1] text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   {pool.cost ?? 0} {resUnit}
                 </span>
               </button>
@@ -888,7 +888,7 @@ export function TargetActionCard({
         {dispatch.moveFallback && dispatch.isSite && (
           <button
             type="button"
-            className="mod-btn justify-between h-8 text-[11.5px]"
+            className="mod-btn justify-between h-8 text-[12px]"
             onPointerEnter={() =>
               onHoverOrder?.({
                 unit: dispatch.moveFallback.unit,
@@ -908,8 +908,8 @@ export function TargetActionCard({
         )}
 
         {/* Collapsed details & relations */}
-        <details className="pt-1 border-t text-[11.5px]" style={{ borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-2)' }}>
-          <summary className="cursor-pointer xp-mono text-[10px] tracking-[0.08em] uppercase select-none inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
+        <details className="pt-1 border-t text-[12px]" style={{ borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-2)' }}>
+          <summary className="cursor-pointer text-[12px] select-none inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
             Detail & relasi <ChevronRightIcon className="h-3 w-3" />
           </summary>
           <div className="mt-2 grid gap-2">
@@ -928,21 +928,21 @@ export function TargetActionCard({
                     className="rounded-md px-2 py-1 transition-colors"
                     style={{ background: hoverType === t ? 'var(--th-panel-3)' : 'transparent' }}
                   >
-                    <div className="flex items-center gap-1.5 text-[11px]" style={{ color: LINK_C[t] }}>
+                    <div className="flex items-center gap-1.5 text-[12px]" style={{ color: LINK_C[t] }}>
                       <span className="h-[3px] w-3 rounded-full" style={{ background: LINK_C[t] }} />
                       {pack.linkNames?.[t] ?? t}
-                      <span className="ml-auto mod-mono text-[10px]" style={{ color: 'var(--th-text-3)' }}>
+                      <span className="ml-auto mod-mono text-[12px]" style={{ color: 'var(--th-text-3)' }}>
                         {ls.length}
                       </span>
                     </div>
-                    <div className="pl-4 text-[11px] leading-snug" style={{ color: 'var(--th-text-2)' }}>
+                    <div className="pl-4 text-[12px] leading-snug" style={{ color: 'var(--th-text-2)' }}>
                       {ls.slice(0, 4).map((l) => `${l.a === ent.id ? '→' : '←'} ${other(l)}`).join(' · ')}
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-[11px]" style={{ color: 'var(--th-text-3)' }}>
+              <p className="text-[12px]" style={{ color: 'var(--th-text-3)' }}>
                 Belum ada relasi yang terlihat.
               </p>
             )}
@@ -979,7 +979,7 @@ export function UnitControlCard({ pack, s, unit, related, at, size, onDoctrine, 
           </span>
           <div className="min-w-0 flex-1">
             <div className="text-[15px] font-bold leading-tight truncate">{unit.name}</div>
-            <div className="text-[11px] mt-0.5" style={{ color: busy ? '#ffd27d' : '#62ffb6' }}>
+            <div className="text-[12px] mt-0.5" style={{ color: busy ? '#ffd27d' : '#62ffb6' }}>
               {unit.task
                 ? `${pack.ops?.[unit.task.op]?.label ?? 'Bekerja'} → ${s.sites[unit.task.target]?.name ?? s.units[unit.task.target]?.name ?? ''}`
                 : unit.leg || unit.airTo
@@ -1024,11 +1024,11 @@ export function UnitControlCard({ pack, s, unit, related, at, size, onDoctrine, 
                 >
                   <div className="flex items-center justify-between gap-2 text-[12.5px] font-semibold">
                     <span>{pr.label}</span>
-                    <span className="xp-mono text-[9.5px] uppercase" style={{ color: active ? '#62ffb6' : 'var(--xp-ink-3)' }}>
+                    <span className="text-[12px]" style={{ color: active ? '#62ffb6' : 'var(--xp-ink-3)' }}>
                       {active ? 'aktif' : 'pasang'}
                     </span>
                   </div>
-                  <div className="text-[11px] mt-0.5" style={{ color: 'var(--xp-ink-3)' }}>
+                  <div className="text-[12px] mt-0.5" style={{ color: 'var(--xp-ink-3)' }}>
                     {pr.sub}
                   </div>
                 </button>
@@ -1038,7 +1038,7 @@ export function UnitControlCard({ pack, s, unit, related, at, size, onDoctrine, 
         )}
 
         <details className="pt-1 border-t" style={{ borderColor: 'var(--xp-line-2)' }}>
-          <summary className="cursor-pointer xp-mono text-[10px] tracking-[0.08em] uppercase select-none inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
+          <summary className="cursor-pointer text-[12px] select-none inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
             Aturan khusus <ChevronRightIcon className="h-3 w-3" />
           </summary>
           <div className="mt-2">
@@ -1047,8 +1047,8 @@ export function UnitControlCard({ pack, s, unit, related, at, size, onDoctrine, 
         </details>
 
         {related?.length > 0 && (
-          <details className="pt-1 border-t text-[11px]" style={{ borderColor: 'var(--xp-line-2)' }}>
-            <summary className="cursor-pointer xp-mono text-[10px] tracking-[0.08em] uppercase select-none inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
+          <details className="pt-1 border-t text-[12px]" style={{ borderColor: 'var(--xp-line-2)' }}>
+            <summary className="cursor-pointer text-[12px] select-none inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
               Relasi ({related.length}) <ChevronRightIcon className="h-3 w-3" />
             </summary>
             <div className="mt-1.5 flex flex-wrap gap-1">
@@ -1058,7 +1058,7 @@ export function UnitControlCard({ pack, s, unit, related, at, size, onDoctrine, 
                   type="button"
                   onPointerEnter={() => setHoverType?.(t)}
                   onPointerLeave={() => setHoverType?.(null)}
-                  className="mod-chip h-6 text-[10.5px]"
+                  className="mod-chip h-6 text-[12px]"
                   style={{ borderColor: hoverType === t ? LINK_C[t] : undefined, color: LINK_C[t] }}
                 >
                   {pack.linkNames?.[t] ?? t}
@@ -1092,10 +1092,10 @@ export function SquadDock({ pack, s, aimUnit, aimDeploy, onPickUnit, onDragUnit,
       >
         <ReserveIcon className="h-4 w-4 shrink-0" style={{ color: '#ffd27d' }} />
         <span className="leading-tight">
-          <span className="block xp-kicker text-[9px]">{pack.vocab?.resource ?? 'Kas'}</span>
-          <span className="flex items-baseline gap-1 xp-mono text-[14.5px] font-medium tabular-nums">
+          <span className="block xp-kicker text-[12px]">{pack.vocab?.resource ?? 'Kas'}</span>
+          <span className="flex items-baseline gap-1 text-[14.5px] font-medium tabular-nums">
             {res}
-            <span className="text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
               {resUnit}
             </span>
           </span>
@@ -1106,7 +1106,7 @@ export function SquadDock({ pack, s, aimUnit, aimDeploy, onPickUnit, onDragUnit,
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: -2 }}
             exit={{ opacity: 0 }}
-            className="absolute -top-2 right-1 xp-mono text-[9.5px] font-bold px-1 rounded-full"
+            className="absolute -top-2 right-1 text-[12px] font-bold px-1 rounded-full"
             style={{ background: '#0c121b', color: '#62ffb6', border: '1px solid rgba(98,255,182,0.5)' }}
           >
             +{resGain.val}
@@ -1156,10 +1156,10 @@ export function SquadDock({ pack, s, aimUnit, aimDeploy, onPickUnit, onDragUnit,
                 <Icon className="h-3.5 w-3.5" strokeWidth={1.85} />
               </span>
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block text-[11.5px] font-bold truncate">{u.name}</span>
+                <span className="block text-[12px] font-bold truncate">{u.name}</span>
                 {busy ? (
                   <span className="mt-0.5 block">
-                    <span className="block text-[9.5px] truncate" style={{ color: '#ffd27d' }}>
+                    <span className="block text-[12px] truncate" style={{ color: '#ffd27d' }}>
                       {u.task ? pack.ops?.[u.task.op]?.label ?? 'Proses' : `→ ${destName}`}
                     </span>
                     {prog != null && (
@@ -1169,7 +1169,7 @@ export function SquadDock({ pack, s, aimUnit, aimDeploy, onPickUnit, onDragUnit,
                     )}
                   </span>
                 ) : (
-                  <span className="mt-0.5 inline-flex items-center gap-1 text-[9.5px] font-medium" style={{ color: '#8fd3ff' }}>
+                  <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-medium" style={{ color: '#8fd3ff' }}>
                     <span className="h-1.5 w-1.5 rounded-full th-pulse" style={{ background: '#62ffb6' }} />
                     Siaga
                   </span>
@@ -1219,8 +1219,8 @@ export function SquadDock({ pack, s, aimUnit, aimDeploy, onPickUnit, onDragUnit,
               <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
             </span>
             <span className="relative z-[1] leading-tight">
-              <span className="block text-[11px] font-bold whitespace-nowrap">+ {p.name}</span>
-              <span className="block xp-mono text-[9.5px] whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <span className="block text-[12px] font-bold whitespace-nowrap">+ {p.name}</span>
+              <span className="block xp-mono text-[12px] whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 {p.used ? 'diturunkan' : `${p.cost ?? 0} ${resUnit}`}
               </span>
             </span>

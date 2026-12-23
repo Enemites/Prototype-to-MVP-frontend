@@ -88,11 +88,11 @@ function Bubbles({ items, x = 0, y, column }) {
 function Plate({ y, name, stat, tone, ghost, dim }) {
   return (
     <g pointerEvents="none" opacity={dim ? 0.55 : 1}>
-      <text y={y} textAnchor="middle" fontSize="14" fontWeight="600" fill="#ede8dd" fillOpacity="0.92" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3.5, fontFamily: 'var(--xp-sans)' }}>
+      <text y={y} textAnchor="middle" className="pl-name" fontWeight="600" fill="#ede8dd" fillOpacity="0.92" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3.5, fontFamily: 'var(--xp-sans)' }}>
         {name}
       </text>
       {stat && (
-        <text y={y + 16} textAnchor="middle" fontSize="11.5" className="mod-mono" fill={tone === 'bad' ? '#ff5b1f' : tone === 'warn' ? '#ffc24b' : tone === 'good' ? '#62ffb6' : 'rgba(237,232,221,0.62)'} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+        <text y={y} dy="1.25em" textAnchor="middle" className="pl-stat" fill={tone === 'bad' ? '#ff5b1f' : tone === 'warn' ? '#ffc24b' : tone === 'good' ? '#62ffb6' : 'rgba(237,232,221,0.62)'} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
           {stat}
           {ghost && <tspan fill="#8fb3ff"> {ghost}</tspan>}
         </text>

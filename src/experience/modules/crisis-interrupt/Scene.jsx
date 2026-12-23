@@ -61,7 +61,7 @@ function Meter({ v, now, ghost, final, done, bleedTick, bleed, compact }) {
   return (
     <div className="relative min-w-0" aria-label={`${v.label} ${fmtVal(v, shown)}${v.unit ? ` ${v.unit}` : ''}${has ? `, ${done ? 'berubah' : 'ramalan'} ${fmtDelta(v, d)}` : ''}`} role="img">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[11px] leading-tight truncate" style={{ color: 'var(--xp-ink-2)' }}>
+        <span className="text-[12px] leading-tight truncate" style={{ color: 'var(--xp-ink-2)' }}>
           {v.label}
         </span>
         {has && (
@@ -75,12 +75,12 @@ function Meter({ v, now, ghost, final, done, bleedTick, bleed, compact }) {
           {fmtVal(v, shown)}
         </span>
         {target != null && has && (
-          <span className="xp-mono text-[11px] leading-none" style={{ color: 'var(--xp-info)' }}>
+          <span className="xp-mono text-[12px] leading-none" style={{ color: 'var(--xp-info)' }}>
             → {fmtVal(v, target)}
           </span>
         )}
         {v.unit && (
-          <span className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-4)' }}>
+          <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
             {v.unit}
           </span>
         )}
@@ -121,7 +121,7 @@ function Coins({ r, cost, spent }) {
         <I className="h-3.5 w-3.5" />
       </span>
       <div className="min-w-0">
-        <div className="text-[10.5px] leading-tight truncate" style={{ color: 'var(--xp-ink-3)' }}>
+        <div className="text-[12px] leading-tight truncate" style={{ color: 'var(--xp-ink-3)' }}>
           {r.label}
         </div>
         <div className="flex items-center gap-[5px] mt-1">
@@ -131,7 +131,7 @@ function Coins({ r, cost, spent }) {
             return <span key={i} className="ci-coin" data-state={state} />;
           })}
           {cost > r.have && (
-            <span className="xp-mono text-[10px] ml-1" style={{ color: 'var(--xp-signal)' }}>
+            <span className="xp-mono text-[12px] ml-1" style={{ color: 'var(--xp-signal)' }}>
               butuh {cost}
             </span>
           )}
@@ -198,7 +198,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
           </span>
         )}
         {phase === 'calm' && (
-          <span className="ml-auto xp-mono text-[10px] flex items-center gap-1.5" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="ml-auto xp-mono text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-ink-3)' }}>
             menuju {m.mission.stations[at + 1]}
             <span className="relative h-1 w-14 rounded-full overflow-hidden" style={{ background: 'rgba(237,232,221,0.1)' }}>
               <motion.span className="absolute inset-y-0 left-0" style={{ background: 'var(--xp-stable)' }} initial={{ width: '0%' }} animate={{ width: '62%' }} transition={{ duration: calmFor, ease: 'linear' }} />
@@ -226,7 +226,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
                 <Block state={st} size={BS} />
               </div>
               <div
-                className="absolute xp-mono text-[9px] sm:text-[10px] whitespace-nowrap truncate text-center"
+                className="absolute xp-mono text-[12px] whitespace-nowrap truncate text-center"
                 style={{
                   left: `${X(i)}%`,
                   top: TY + 9,
@@ -279,7 +279,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
               exit={{ opacity: 0 }}
               transition={{ type: 'spring', stiffness: 320, damping: 20, delay: phase === 'interrupt' && !reduce ? 0.25 : 0 }}
             >
-              <span className="relative z-[1] flex items-center gap-1.5 text-[11px] sm:text-[12px] font-semibold leading-tight">
+              <span className="relative z-[1] flex items-center gap-1.5 text-[12px] font-semibold leading-tight">
                 <EvI className="h-3.5 w-3.5 flex-none" style={{ color: phase === 'done' ? 'var(--xp-paper-ink-2)' : '#d9430c' }} aria-hidden />
                 <span className={phase === 'done' ? 'xp-serif font-normal' : ''}>{hzLabel}</span>
               </span>
@@ -311,7 +311,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
               style={{ left: `${X(deferred.at_station)}%`, top: TY + (compact ? 26 : 30), transform: deferred.at_station >= n - 1 ? 'translateX(-90%)' : deferred.at_station <= 0 ? 'translateX(-10%)' : 'translateX(-50%)' }}
             >
             <motion.div
-              className="flex items-center gap-1.5 rounded-full px-2 py-[3px] xp-mono text-[9.5px] sm:text-[10px] whitespace-nowrap"
+              className="flex items-center gap-1.5 rounded-full px-2 py-[3px] xp-mono text-[12px] whitespace-nowrap"
               style={{
                 maxWidth: compact ? 150 : 230,
                 border: `1px ${phase === 'done' ? 'solid' : 'dashed'} ${TONE_HEX[deferred.tone] ?? '#8fb3ff'}`,

@@ -66,18 +66,18 @@ function Face({ c, orient, rank, detail, wobble }) {
     return (
       <div className="h-full flex flex-col">
         <div className="flex-1 min-h-0 px-3 pt-3 pb-2 flex flex-col">
-          <div className="xp-mono text-[9px] tracking-[0.16em] uppercase truncate" style={ink2}>
+          <div className="text-[12px] truncate" style={ink2}>
             {c.kicker}
           </div>
           <div className="xp-serif text-[15px] leading-[1.18] mt-1" style={{ display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {c.label}
           </div>
           {c.tag && (
-            <span className="mt-auto self-start xp-mono text-[9px] px-1.5 py-[1px] rounded" style={{ background: 'rgba(26,25,21,0.07)', color: 'var(--xp-paper-ink-2)' }}>
+            <span className="mt-auto self-start text-[12px] px-1.5 py-[1px] rounded" style={{ background: 'rgba(26,25,21,0.07)', color: 'var(--xp-paper-ink-2)' }}>
               {c.tag}
             </span>
           )}
-          {wobble && <span className="xp-mono text-[9px] mt-1" style={{ color: '#b23a0e' }}>goyah</span>}
+          {wobble && <span className="text-[12px] mt-1" style={{ color: '#b23a0e' }}>goyah</span>}
         </div>
         <div className="cd-split h-px mx-3" />
         <div className="h-[44%] grid place-items-center">
@@ -92,7 +92,7 @@ function Face({ c, orient, rank, detail, wobble }) {
       </div>
       <div className="cd-split w-px my-2.5" />
       <div className="flex-1 min-w-0 px-3 py-2 flex flex-col justify-center">
-        <div className="flex items-center gap-1.5 xp-mono text-[9px] tracking-[0.16em] uppercase" style={ink2}>
+        <div className="flex items-center gap-1.5 text-[12px]" style={ink2}>
           <span className="truncate">{c.kicker}</span>
           {c.tag && <span className="normal-case tracking-normal px-1 rounded" style={{ background: 'rgba(26,25,21,0.07)', color: 'var(--xp-paper-ink-2)' }}>{c.tag}</span>}
           {wobble && <span style={{ color: '#b23a0e' }}>· goyah</span>}
@@ -101,7 +101,7 @@ function Face({ c, orient, rank, detail, wobble }) {
           {c.label}
         </div>
         {detail && c.detail && (
-          <div className="text-[11px] leading-snug mt-0.5 truncate" style={{ color: 'var(--xp-paper-ink-2)' }}>
+          <div className="text-[12px] leading-snug mt-0.5 truncate" style={{ color: 'var(--xp-paper-ink-2)' }}>
             {c.detail}
           </div>
         )}
@@ -415,7 +415,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
       {wide ? (
         <div className="h-full flex flex-col">
           <div className="flex-1 min-h-0 px-3 pt-3 pb-2">
-            <div className="xp-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-signal)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-signal)' }}>
               {m.source.kicker}
             </div>
             <div className="xp-serif text-[15px] leading-[1.18] mt-1" style={{ display: '-webkit-box', WebkitLineClamp: 5, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
@@ -434,7 +434,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
           </div>
           <div className="cd-split w-px self-stretch my-2.5" />
           <div className="flex-1 min-w-0 px-3">
-            <div className="xp-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-signal)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-signal)' }}>
               {m.source.kicker} · domino pertama
             </div>
             <div className="xp-serif text-[14.5px] leading-[1.18] mt-0.5 line-clamp-2">{m.source.label}</div>
@@ -495,7 +495,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     const real = card(m.expected[i]);
     return (
       <motion.div
-        className={`xp-mono text-[10px] leading-snug ${wide ? 'mt-3 text-center' : 'mt-1 pl-[66px]'}`}
+        className={`xp-mono text-[12px] leading-snug ${wide ? 'mt-3 text-center' : 'mt-1 pl-[66px]'}`}
         initial={reduce ? false : { opacity: 0, y: -4 }}
         animate={{ opacity: 1, y: 0 }}
         style={{ color: p.verdict === 'hit' ? 'var(--xp-stable)' : 'var(--xp-info)' }}
@@ -577,18 +577,18 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     <div className={`cd-plate ${wide ? 'h-[204px]' : 'min-h-[86px]'} ${impactOpen ? '' : 'grid place-items-center'}`} data-open={impactOpen ? 'true' : 'false'} aria-live="polite">
       {impactOpen && m.impact ? (
         <motion.div className="h-full p-3 flex flex-col" initial={reduce ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
-          <div className="xp-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {m.impact.kicker ?? 'Akhir rantai'}
           </div>
           <div className="xp-serif text-[15px] leading-[1.18] mt-1">{m.impact.title}</div>
           {m.impact.text && (
-            <p className="text-[11px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)', display: '-webkit-box', WebkitLineClamp: wide ? 4 : 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+            <p className="text-[12px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)', display: '-webkit-box', WebkitLineClamp: wide ? 4 : 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
               {m.impact.text}
             </p>
           )}
           <div className="mt-auto pt-2 flex flex-wrap gap-1">
             {(m.impact.chips ?? []).map((ch, j) => (
-              <span key={ch.label} className="xp-mono text-[9.5px] px-1.5 py-[1px] rounded wm-pop" style={{ animationDelay: `${j * 90}ms`, background: ch.tone === 'good' ? 'rgba(20,120,80,0.14)' : ch.tone === 'bad' ? 'rgba(200,60,10,0.13)' : 'rgba(26,25,21,0.07)', color: ch.tone === 'good' ? '#0f6b45' : ch.tone === 'bad' ? '#a8360c' : 'var(--xp-paper-ink-2)' }}>
+              <span key={ch.label} className="text-[12px] px-1.5 py-[1px] rounded wm-pop" style={{ animationDelay: `${j * 90}ms`, background: ch.tone === 'good' ? 'rgba(20,120,80,0.14)' : ch.tone === 'bad' ? 'rgba(200,60,10,0.13)' : 'rgba(26,25,21,0.07)', color: ch.tone === 'good' ? '#0f6b45' : ch.tone === 'bad' ? '#a8360c' : 'var(--xp-paper-ink-2)' }}>
                 {ch.label} {ch.delta}
               </span>
             ))}
@@ -628,7 +628,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
       <AnimatePresence mode="wait">
         {focusCard && (
           <motion.div key={focusCard.id} className="cd-bubble px-4 py-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
-            <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {chain.includes(focusCard.id) ? `Posisi ${chain.indexOf(focusCard.id) + 1}` : 'Di meja'} · {focusCard.kicker}
             </div>
             <p className="xp-serif text-[14.5px] leading-snug mt-0.5 line-clamp-2" style={{ color: 'var(--xp-paper-ink)' }}>
@@ -658,7 +658,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
             <div key={`${c.id}-ph`} role="listitem" style={size}>
               <button
                 type="button"
-                className="cd-tray-ph w-full h-full grid place-items-center xp-mono text-[9.5px] tracking-[0.14em] uppercase px-2 text-center"
+                className="cd-tray-ph w-full h-full grid place-items-center text-[12px] px-2 text-center"
                 style={{ color: 'rgba(143,179,255,0.75)' }}
                 onClick={() => removeId(c.id)}
                 disabled={!building}
@@ -700,7 +700,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
   );
 
   const meter = (
-    <div className="flex items-center gap-2.5 xp-mono text-[10px]" style={{ color: 'var(--xp-ink-3)' }} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={conf} aria-label={`Keyakinan rantai, dibaca dari ${links.length} pin`}>
+    <div className="flex items-center gap-2.5 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={conf} aria-label={`Keyakinan rantai, dibaca dari ${links.length} pin`}>
       <span className="uppercase tracking-[0.16em]">Keyakinan</span>
       <span className="relative h-1.5 w-24 rounded-full overflow-hidden" style={{ background: 'rgba(237,232,221,0.1)' }}>
         <motion.span className="absolute inset-y-0 left-0 rounded-full" animate={{ width: `${conf}%` }} style={{ background: 'linear-gradient(90deg,#a8792f,#f6d48a)' }} />
@@ -716,7 +716,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     phase === 'done' && ev ? (
       <Landed ev={ev} n={m.n} onReplay={onReplay} />
     ) : phase === 'run' ? (
-      <div className="h-[52px] grid place-items-center xp-mono text-[11px] tracking-[0.18em] uppercase" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="h-[52px] grid place-items-center text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
         Rantai berjalan…
       </div>
     ) : (
@@ -796,7 +796,7 @@ function Report({ m, ev, chain, card, wide, reduce }) {
   return (
     <motion.div className="mt-7 grid gap-4" style={{ gridTemplateColumns: wide ? 'minmax(0,1fr) 260px' : '1fr' }} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.15 }}>
       <div className="cd-bubble p-4 min-w-0" data-testid="domino-report">
-        <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
           Rantai sebenarnya · {m.source.label}
         </div>
         <ol className="mt-2 grid gap-2.5">
@@ -806,7 +806,7 @@ function Report({ m, ev, chain, card, wide, reduce }) {
             const mine = card(chain[i]);
             return (
               <li key={id} className="grid gap-x-3" style={{ gridTemplateColumns: '22px minmax(0,1fr)' }}>
-                <span className="xp-mono text-[12px] mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <span className="text-[12px] mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   {i + 1}
                 </span>
                 <div className="min-w-0">
@@ -814,7 +814,7 @@ function Report({ m, ev, chain, card, wide, reduce }) {
                     <span className="xp-serif text-[15px]" style={{ color: 'var(--xp-paper-ink)' }}>
                       {real?.label}
                     </span>
-                    <span className="xp-mono text-[10px]" style={{ color: p.verdict === 'hit' ? '#0f6b45' : p.verdict === 'shift' ? '#8a5a00' : '#a8360c' }}>
+                    <span className="text-[12px]" style={{ color: p.verdict === 'hit' ? '#0f6b45' : p.verdict === 'shift' ? '#8a5a00' : '#a8360c' }}>
                       {p.verdict === 'hit' ? '✓ ramalanmu tepat' : `kamu: ${mine?.label} — ${POS_WORD[p.verdict]}${p.verdict === 'shift' ? ` (#${p.should + 1})` : ''}`}
                     </span>
                   </div>
@@ -839,12 +839,12 @@ function Report({ m, ev, chain, card, wide, reduce }) {
           <div className="cd-zone">Sambungan</div>
           <div className="mt-2 grid gap-1.5">
             {ev.joints.map((j) => (
-              <div key={j.i} className="flex items-center gap-2 text-[11.5px] leading-tight">
+              <div key={j.i} className="flex items-center gap-2 text-[12px] leading-tight">
                 <span className="h-2 w-2 rounded-full flex-none" style={{ background: TONE[j.verdict] }} />
                 <span className="truncate" style={{ color: 'var(--xp-ink-2)' }}>
                   {j.i === 0 ? m.source.label : card(j.from)?.label} → {card(j.to)?.label}
                 </span>
-                <span className="ml-auto xp-mono text-[9.5px] flex-none" style={{ color: TONE[j.verdict] }}>
+                <span className="ml-auto xp-mono text-[12px] flex-none" style={{ color: TONE[j.verdict] }}>
                   {JOINT_WORD[j.verdict]}
                   {j.pinned ? (j.verdict === 'strong' ? ' · pin ✓' : ' · pin patah') : ''}
                 </span>

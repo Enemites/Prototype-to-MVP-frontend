@@ -47,18 +47,10 @@ export function OpeningInvite({ pack, topOpportunity, onStart, onQuickPick }) {
       >
         <div className="flex items-start gap-2.5">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="xp-kicker" style={{ color: '#8fb3ff' }}>
-                Siap mulai
-              </span>
-              <span className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
-                · ketuk peta langsung atau tekan Mulai
-              </span>
-            </div>
             <p className="xp-serif text-[15px] sm:text-[16px] leading-snug mt-0.5">{pack.mission}</p>
             {topOpportunity && (
-              <p className="text-[11.5px] mt-1 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
-                Ketuk titik berkilau <b style={{ color: '#8fd3ff' }}>{topOpportunity.site.name}</b> untuk perintah pertama — waktu berjalan otomatis.
+              <p className="text-[13px] mt-1 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+                Ketuk titik berkilau <b style={{ color: '#8fd3ff' }}>{topOpportunity.site.name}</b> untuk memberi perintah pertama.
               </p>
             )}
           </div>
@@ -84,20 +76,20 @@ export function OpeningInvite({ pack, topOpportunity, onStart, onQuickPick }) {
             <button
               type="button"
               onClick={() => onQuickPick?.(topOpportunity.site.id)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-transform active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold transition-transform active:scale-95"
               style={{ background: 'rgba(90,168,255,0.14)', color: '#d5e6ff', border: '1px solid rgba(90,168,255,0.48)' }}
             >
               <TopOpIcon className="h-3 w-3" style={{ color: topOpportunity.isObj ? '#ffd27d' : '#8fb3ff' }} />
               Sorot {topOpportunity.site.name}
               {topOpportunity.gain >= 0.01 && (
-                <span className="xp-mono text-[10px]" style={{ color: '#62ffb6' }}>
+                <span className="xp-mono text-[12px]" style={{ color: '#62ffb6' }}>
                   +{Math.round(topOpportunity.gain * 100)}%
                 </span>
               )}
               <ArrowRightIcon className="h-3 w-3" />
             </button>
           )}
-          <span className="inline-flex items-center gap-2.5 ml-auto text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="inline-flex items-center gap-2.5 ml-auto text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
             <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-player)' }}>
               <FactionSwatch side="player" size={9} /> {me}
             </span>
@@ -113,7 +105,7 @@ export function OpeningInvite({ pack, topOpportunity, onStart, onQuickPick }) {
         {infoOpen && (
           <div className="mt-2 pt-2 border-t text-[12px] leading-relaxed space-y-1" style={{ borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-2)' }}>
             {pack.brief && <p>{pack.brief}</p>}
-            <p className="text-[11px]" style={{ color: 'var(--xp-ink-3)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
               Ketuk <b>titik</b> untuk memilih aksi (sistem memilihkan {pack.vocab?.unit?.toLowerCase() ?? 'unit'} terbaik), atau ketuk <b>kartu unit</b> di bawah untuk membidik manual. Waktu berhenti otomatis saat kamu memilih.
             </p>
           </div>
@@ -281,7 +273,7 @@ export function OffscreenPings({ items, view, size, onFocus }) {
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => onFocus?.(it.pos, it.siteId)}
-            className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[11px] font-bold shadow-xl border"
+            className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-bold shadow-xl border"
             style={{ left: sx, top: sy, background: 'rgba(34,16,18,0.95)', borderColor: '#ff5e4d', color: '#ffd5cd' }}
           >
             <DirectionArrow angle={angle} className="h-3.5 w-3.5" style={{ color: '#ff5e4d' }} />

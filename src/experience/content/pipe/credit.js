@@ -9,7 +9,7 @@ export default {
   kicker: 'Data engineering & fintech',
   title: 'Skor Kredit: kampanye 11.11',
   brief:
-    'Hari kampanye belanja. Aplikasi pinjaman harus menyetujui dalam hitungan detik, tapi regulator sedang mengaudit akurasi skor. Data mentahmu kotor. Seimbangkan kecepatan persetujuan dengan akurasi laporan — keduanya diawasi.',
+    'Hari kampanye belanja. Pinjaman harus disetujui dalam hitungan detik, dan regulator sedang memeriksa akurasi skornya. Data mentahmu kotor.',
   seed: 31,
   motif: 'circuit',
   mission: 'Setujui cepat tanpa mengorbankan akurasi sampai 19.00.',

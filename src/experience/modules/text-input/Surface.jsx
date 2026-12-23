@@ -58,7 +58,7 @@ function Lamp({ t, i, lit, onAdd, onFlash, row }) {
           <I className="h-3.5 w-3.5 flex-none" style={{ color: lit ? c : 'var(--xp-ink-3)' }} />
           <span className="truncate">{t.label}</span>
         </span>
-        <span className="block xp-mono text-[9.5px] mt-0.5 truncate" style={{ color: lit ? c : 'var(--xp-ink-3)' }}>
+        <span className="block xp-mono text-[12px] mt-0.5 truncate" style={{ color: lit ? c : 'var(--xp-ink-3)' }}>
           {lit ? '✓ terbaca' : t.hint || 'belum terbaca'}
         </span>
       </span>
@@ -79,7 +79,7 @@ function DepthMeter({ r, model }) {
         <span className="ti-depth-tick" style={{ left: '33.3%' }} />
         <span className="ti-depth-tick" style={{ left: '66.6%' }} />
       </div>
-      <div className="mt-1 grid grid-cols-3 xp-mono text-[9px] tracking-[0.06em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+      <div className="mt-1 grid grid-cols-3 text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
         {levels.map((l) => (
           <span key={l.label} className={l.i === 1 ? 'text-center' : l.i === 2 ? 'text-right' : ''} style={{ color: l.i === need.i ? (ok ? '#0f7a4d' : 'var(--xp-paper-ink)') : undefined, fontWeight: l.i === need.i ? 700 : 400 }}>
             {l.i === need.i ? '▲ ' : ''}
@@ -240,17 +240,17 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
   const slipFooter = (
     <div className="flex items-end gap-3">
       <div className="leading-none">
-        <div className="xp-mono text-[15px] font-semibold tabular-nums">{r.depth.words}</div>
-        <div className="xp-mono text-[9px] uppercase tracking-[0.08em] mt-1" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <div className="text-[15px] font-semibold tabular-nums">{r.depth.words}</div>
+        <div className="text-[12px] mt-1" style={{ color: 'var(--xp-paper-ink-3)' }}>
           kata
         </div>
       </div>
       <DepthMeter r={r} model={model} />
       <div className="leading-none text-right">
-        <div className="xp-mono text-[12px] tabular-nums" style={{ color: r.chars > model.maxChars ? '#b8432a' : 'var(--xp-paper-ink-2)' }}>
+        <div className="text-[12px] tabular-nums" style={{ color: r.chars > model.maxChars ? '#b8432a' : 'var(--xp-paper-ink-2)' }}>
           {model.maxChars - r.chars}
         </div>
-        <div className="xp-mono text-[9px] uppercase tracking-[0.08em] mt-1" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <div className="text-[12px] mt-1" style={{ color: 'var(--xp-paper-ink-3)' }}>
           sisa
         </div>
       </div>
@@ -282,12 +282,12 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       ariaLabel={model.prompt || 'Tulisanmu'}
     >
       {r.offType && stage === 0 && (
-        <div className="relative z-[1] mx-4 sm:mx-5 mt-1 xp-mono text-[10px]" style={{ color: '#9a6200' }}>
+        <div className="relative z-[1] mx-4 sm:mx-5 mt-1 text-[12px]" style={{ color: '#9a6200' }}>
           ◆ Terbaca sebagai {typeLabel.toLowerCase()} — yang diminta {TYPE_LABEL[model.expected].toLowerCase()}. {model.follow.allowed ? 'Penerima mungkin bertanya balik.' : ''}
         </div>
       )}
       {r.offTopic && stage === 0 && (
-        <div className="relative z-[1] mx-4 sm:mx-5 mt-1 xp-mono text-[10px]" style={{ color: '#9a6200' }}>
+        <div className="relative z-[1] mx-4 sm:mx-5 mt-1 text-[12px]" style={{ color: '#9a6200' }}>
           ◆ Belum menyinggung konteksnya ({model.relevance.terms.slice(0, 3).join(', ')}…)
         </div>
       )}
@@ -313,7 +313,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       <div ref={root} className="w-full max-w-[760px] mx-auto px-4 grid gap-3">
         {slip}
         {lamps(true)}
-        <p className="text-center xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+        <p className="text-center text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
           {forecast}
         </p>
       </div>
@@ -325,7 +325,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       <div className="relative z-[1] px-4 sm:px-5 pt-3 pb-4">
         <div className="flex items-start justify-between gap-3">
           <div className="leading-tight">
-            <div className="xp-mono text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               Tembusan · {model.slip.kind} No. {model.slip.number}
             </div>
             <div className="mt-1 text-[12.5px]">
@@ -335,7 +335,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
           <Stamp type={final.current?.action_data.response_type ?? r.type} size="lg" slam />
         </div>
         <p className="ti-carbon mt-3">{final.current?.action_data.text}</p>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 xp-mono text-[10.5px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
           <span>{final.current?.action_data.word_count} kata</span>
           <span>
             {r.covered}/{lampTargets.length} tanda terbaca
@@ -358,7 +358,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
         footer={
           sent ? (
             <div className="mx-auto w-full max-w-[560px] flex items-center justify-center gap-3">
-              <span className="xp-mono text-[11px] flex items-center gap-1.5" style={{ color: 'var(--xp-stable)' }}>
+              <span className="text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-stable)' }}>
                 <Check className="h-3.5 w-3.5" /> Terkirim ke {model.recipient.name}
               </span>
               {onReplay && (
@@ -369,7 +369,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
             </div>
           ) : (
             <div className="grid gap-2">
-              <p className="text-center xp-mono text-[10.5px] leading-snug max-w-[620px] mx-auto" style={{ color: r.block && text.trim() ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }} aria-live="polite">
+              <p className="text-center text-[12px] leading-snug max-w-[620px] mx-auto" style={{ color: r.block && text.trim() ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }} aria-live="polite">
                 {forecast}
               </p>
               <CommitBar ready={r.ready && stage === 0} hint={r.block?.text ?? 'Tulis jawabanmu dulu'} label={`Tahan untuk mengirim ${model.slip.kind.toLowerCase()}`} onCommit={commit} />
@@ -449,7 +449,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
                     </>
                   )}
                   {revisions > 0 && (
-                    <div className="xp-mono text-[10px] flex items-center gap-1.5" style={{ color: 'var(--xp-ink-3)' }}>
+                    <div className="xp-mono text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-ink-3)' }}>
                       <Undo2 className="h-3 w-3" /> {revisions} revisi sebelum kirim
                     </div>
                   )}
@@ -463,7 +463,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
                     <span className="h-2.5 w-2.5 rounded-full flex-none" style={{ background: r.hits[i] ? LAMP[i % LAMP.length] : '#3a332d', boxShadow: r.hits[i] ? `0 0 10px ${LAMP[i % LAMP.length]}` : 'none' }} />
                     {t.label}
                     {!r.hits[i] && model.follow.allowed && (
-                      <span className="ml-auto xp-mono text-[9.5px] flex items-center gap-1" style={{ color: 'var(--xp-info)' }}>
+                      <span className="ml-auto xp-mono text-[12px] flex items-center gap-1" style={{ color: 'var(--xp-info)' }}>
                         <HelpCircle className="h-3 w-3" /> ditanya
                       </span>
                     )}

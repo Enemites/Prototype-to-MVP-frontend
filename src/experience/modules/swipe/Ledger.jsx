@@ -30,7 +30,7 @@ export function Ledger({ meters, values, ghost, pulse }) {
                 <motion.span key={`${m.id}-${pulse?.[m.id] ?? 0}`} initial={pulse?.[m.id] ? { color: tone(gd) } : false} animate={{ color: 'var(--xp-ink)' }} transition={{ duration: 1.2 }}>
                   {fmt(v)}
                 </motion.span>
-                {m.unit && <span className="text-[9.5px] ml-0.5" style={{ color: 'var(--xp-ink-3)' }}>{m.unit}</span>}
+                {m.unit && <span className="text-[12px] ml-0.5" style={{ color: 'var(--xp-ink-3)' }}>{m.unit}</span>}
                 {d !== 0 && (
                   <span className="ml-1.5" style={{ color: tone(g) }}>
                     {signed(d)}
@@ -45,7 +45,7 @@ export function Ledger({ meters, values, ghost, pulse }) {
                 <span className="sw-start" style={{ left: `${pct(m.start)}%` }} />
               </div>
             ) : (
-              <div className="xp-mono text-[10px] mt-1" style={{ color: tone(gd) }} aria-hidden>
+              <div className="xp-mono text-[12px] mt-1" style={{ color: tone(gd) }} aria-hidden>
                 {drift ? `${signed(drift)} sejak awal` : 'belum berubah'}
               </div>
             )}

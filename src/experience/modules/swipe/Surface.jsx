@@ -486,7 +486,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
         <button type="button" className="sw-undo" onClick={undo} disabled={!reversible || locked || !processed.length || !!inflight.length} aria-label={reversible ? `Urungkan lemparan terakhir. ${undoCount} kali diurungkan.` : 'Lemparan bersifat final dan tidak bisa diurungkan'} title={reversible ? 'Urungkan (Z)' : 'Final'} data-testid="swipe-undo">
           {reversible ? <Undo2 className="h-4 w-4" /> : <Lock className="h-3.5 w-3.5" />}
           <span className="text-[12px] font-semibold">{reversible ? 'Urungkan' : 'Final'}</span>
-          {reversible && undoCount > 0 && <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-ink-3)' }}>×{undoCount}</span>}
+          {reversible && undoCount > 0 && <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>×{undoCount}</span>}
         </button>
         <div className="sw-receipt" role="img" aria-label={`${processed.length} dari ${items.length} kartu diproses`}>
           {items.map((it, i) => {
@@ -495,7 +495,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
             const isCur = current?.id === it.id;
             return <span key={it.id} title={a ? `${it.label}: ${a.label}` : it.label} style={{ background: a ? VERB[a.verb].tone : isCur ? 'var(--xp-ink-2)' : 'var(--xp-line-2)', opacity: a && flyingIds.has(it.id) ? 0.4 : 1 }} data-cur={isCur ? 'true' : undefined} />;
           })}
-          <span className="xp-mono text-[10.5px] ml-1.5 whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="xp-mono text-[12px] ml-1.5 whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>
             {queue.length ? `${queue.length} tersisa` : 'selesai'}
           </span>
         </div>
@@ -540,10 +540,10 @@ function CardFront({ item, position, stamp, canFlip }) {
   return (
     <div className="sw-face">
       <div className="flex items-center justify-between gap-2">
-        <span className="xp-mono text-[9.5px] tracking-[0.14em] uppercase truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <span className="text-[12px] truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
           {item.meta ?? 'Butir'}
         </span>
-        <span className="flex items-center gap-1.5 flex-none xp-mono text-[10px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <span className="flex items-center gap-1.5 flex-none text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
           {canFlip && (
             <span className="sw-info" aria-hidden>
               <Info className="h-2.5 w-2.5" />
@@ -557,7 +557,7 @@ function CardFront({ item, position, stamp, canFlip }) {
       {item.facts.length > 0 && (
         <div className="sw-facts">
           {item.facts.slice(0, 3).map((f, i) => (
-            <span key={i} className="xp-mono">
+            <span key={i} className="">
               {f.label && <span style={{ color: 'var(--xp-paper-ink-3)' }}>{f.label} </span>}
               {f.value}
             </span>
@@ -572,29 +572,29 @@ function CardFront({ item, position, stamp, canFlip }) {
 function CardBack({ item }) {
   return (
     <div className="sw-face sw-back">
-      <div className="xp-mono text-[9.5px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+      <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
         Detail · {item.label}
       </div>
       <dl className="mt-2 grid gap-1">
         {item.facts.map((f, i) => (
           <div key={i} className="flex items-baseline justify-between gap-3 border-b pb-1" style={{ borderColor: 'var(--xp-paper-line)' }}>
-            <dt className="text-[11.5px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
+            <dt className="text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
               {f.label ?? '•'}
             </dt>
-            <dd className="xp-mono text-[11.5px] font-medium text-right">{f.value}</dd>
+            <dd className="text-[12px] font-medium text-right">{f.value}</dd>
           </div>
         ))}
       </dl>
       {item.replacement && (
-        <div className="mt-2.5 text-[11.5px] leading-snug">
-          <span className="xp-mono text-[9.5px] uppercase tracking-[0.12em]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <div className="mt-2.5 text-[12px] leading-snug">
+          <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             Alternatif
           </span>
           <div className="font-semibold">{item.replacement.label}</div>
           {item.replacement.description && <div className="xp-serif" style={{ color: 'var(--xp-paper-ink-2)' }}>{item.replacement.description}</div>}
         </div>
       )}
-      <div className="mt-auto pt-2 xp-mono text-[9.5px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+      <div className="mt-auto pt-2 text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
         ketuk lagi untuk membalik
       </div>
     </div>

@@ -127,7 +127,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
             type="button"
             role="radio"
             aria-checked={reason === o.id}
-            className="xp-chip stk-reason h-auto min-h-[30px] py-1 text-left normal-case tracking-normal text-[11.5px]"
+            className="xp-chip stk-reason h-auto min-h-[30px] py-1 text-left normal-case tracking-normal text-[12px]"
             data-on={reason === o.id ? 'true' : 'false'}
             data-testid={`reason-${o.id}`}
             disabled={locked}
@@ -157,7 +157,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
 
   const decision = m.decision && (
     <motion.div className="stk-card px-4 py-3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+      <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
         {m.decision.kicker}
       </div>
       <div className="text-[17px] sm:text-[19px] font-extrabold leading-tight mt-0.5" style={{ fontVariationSettings: "'wdth' 82" }}>
@@ -186,12 +186,12 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[13px] font-semibold leading-snug">{e.label}</span>
-                <span className="xp-mono text-[10px] flex-none mt-0.5" style={{ color: s.color }} aria-label={`bukti ${s.word}`}>
+                <span className="xp-mono text-[12px] flex-none mt-0.5" style={{ color: s.color }} aria-label={`bukti ${s.word}`}>
                   {s.marks}
                 </span>
               </div>
               {e.detail && (
-                <p className="xp-mono text-[10px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <p className="xp-mono text-[12px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   {e.detail}
                 </p>
               )}
@@ -206,7 +206,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
     <motion.div className="mx-auto w-full max-w-[640px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
         <div className="xp-kicker">Taruhan dipasang · data kalibrasi tercatat</div>
-        <div className="xp-mono text-[11.5px] mt-1" style={{ color: 'var(--xp-ink-2)' }}>
+        <div className="xp-mono text-[12px] mt-1" style={{ color: 'var(--xp-ink-2)' }}>
           {w.tier.label} · {w.confidence}% · {fmt(m, w.risk)} {m.budget.unit} · <span style={{ color: 'var(--xp-stable)' }}>+{fmt(m, w.reward)}</span> / <span style={{ color: 'var(--xp-signal)' }}>−{fmt(m, w.penalty)}</span>
         </div>
       </div>
@@ -326,7 +326,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
   return (
     <div className="stk-felt" style={{ height: H }}>
       <div className="absolute inset-x-0 top-0 z-[1] flex justify-center pt-[18px] pointer-events-none">
-        <span className="stk-gold text-[9px]">{m.timing === 'after' ? 'Seberapa yakin kamu pada keputusan itu?' : 'Seberapa yakin kamu sebelum memutuskan?'}</span>
+        <span className="stk-gold text-[12px]">{m.timing === 'after' ? 'Seberapa yakin kamu pada keputusan itu?' : 'Seberapa yakin kamu sebelum memutuskan?'}</span>
       </div>
       <div
         ref={ref}
@@ -341,8 +341,8 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
         {/* bands */}
         {m.tiers.map((t) => (
           <div key={t.id} className="stk-band" data-on={t.id === w.tier.id ? 'true' : 'false'} style={{ bottom: `${pct(t.conf[0])}%`, height: `${pct(t.conf[1]) - pct(t.conf[0])}%` }} data-testid={`band-${t.id}`}>
-            <span className={`stk-gold absolute left-2 top-1.5 ${compact ? 'text-[9px]' : 'text-[10.5px]'}`}>{t.label}</span>
-            <span className={`absolute xp-mono ${compact ? 'left-2 top-[18px] text-[9px]' : 'right-2 top-1.5 text-[10px]'}`} style={{ color: t.id === w.tier.id ? '#f0cf86' : 'rgba(217,181,106,0.5)' }}>
+            <span className={`stk-gold absolute left-2 top-1.5 ${compact ? 'text-[12px]' : 'text-[12px]'}`}>{t.label}</span>
+            <span className={`absolute xp-mono ${compact ? 'left-2 top-[18px] text-[12px]' : 'right-2 top-1.5 text-[12px]'}`} style={{ color: t.id === w.tier.id ? '#f0cf86' : 'rgba(217,181,106,0.5)' }}>
               <span style={{ color: t.id === w.tier.id ? '#62ffb6' : undefined }}>{fmtX(t.reward_multiplier)}</span> / <span style={{ color: t.id === w.tier.id ? '#ff8a4c' : undefined }}>{fmtX(t.penalty_multiplier)}</span>
             </span>
           </div>
@@ -352,7 +352,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
           {[0, 25, 50, 75, 100]
             .filter((x) => x >= m.conf.min && x <= m.conf.max)
             .map((x) => (
-              <span key={x} className="absolute right-0 xp-mono text-[9.5px] translate-y-1/2" style={{ bottom: `${pct(x)}%`, color: 'rgba(237,232,221,0.4)' }}>
+              <span key={x} className="absolute right-0 xp-mono text-[12px] translate-y-1/2" style={{ bottom: `${pct(x)}%`, color: 'rgba(237,232,221,0.4)' }}>
                 {x}%
               </span>
             ))}
@@ -360,7 +360,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
         {/* break-even (forecast) */}
         {touched && w.breakEven >= m.conf.min && w.breakEven <= m.conf.max && (
           <motion.div className="stk-even" initial={false} animate={{ bottom: `${pct(w.breakEven)}%` }} transition={spring}>
-            <span className="absolute right-1 -top-[15px] xp-mono text-[9px] tracking-[0.12em] uppercase" style={{ color: '#8fb3ff' }}>
+            <span className="absolute right-1 -top-[15px] text-[12px]" style={{ color: '#8fb3ff' }}>
               impas {Math.round(w.breakEven)}%
             </span>
           </motion.div>
@@ -394,29 +394,29 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
             />
           ))}
           {!touched && !locked && (
-            <span className="absolute left-1/2 -translate-x-1/2 xp-mono text-[9px] tracking-[0.16em] uppercase whitespace-nowrap xp-breathe" style={{ top: chipH + 8, color: 'rgba(240,207,134,0.85)' }}>
+            <span className="absolute left-1/2 -translate-x-1/2 text-[12px] whitespace-nowrap xp-breathe" style={{ top: chipH + 8, color: 'rgba(240,207,134,0.85)' }}>
               ▲ dorong
             </span>
           )}
           <span className="stk-tab" style={{ left: chipW + 10, bottom: (n - 1) * off - 4 }}>
-            <span className="block xp-mono text-[9px] tracking-[0.14em] uppercase" style={{ color: losing ? '#c23a0c' : 'var(--xp-paper-ink-3)' }}>
+            <span className="block text-[12px]" style={{ color: losing ? '#c23a0c' : 'var(--xp-paper-ink-3)' }}>
               {w.tier.label}
             </span>
-            <span className="block xp-mono text-[15px] font-semibold leading-tight">
-              {w.confidence}%<span className="text-[10.5px] font-normal" style={{ color: 'var(--xp-paper-ink-2)' }}> · {fmt(m, w.risk)} {m.budget.unit}</span>
+            <span className="block text-[15px] font-semibold leading-tight">
+              {w.confidence}%<span className="text-[12px] font-normal" style={{ color: 'var(--xp-paper-ink-2)' }}> · {fmt(m, w.risk)} {m.budget.unit}</span>
             </span>
           </span>
         </motion.div>
       </div>
       <div className="absolute inset-x-0 bottom-0 z-[1] flex justify-center pb-[16px] pointer-events-none">
-        <span className="stk-gold text-[9px]">{compact ? '' : `Tepi pemain · ${m.budget.label} `}maks {fmt(m, m.budget.max)} {m.budget.unit}</span>
+        <span className="stk-gold text-[12px]">{compact ? '' : `Tepi pemain · ${m.budget.label} `}maks {fmt(m, m.budget.max)} {m.budget.unit}</span>
       </div>
       <AnimatePresence>
         {locked && (
           <motion.div className="absolute inset-0 z-[6] grid place-items-center pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <motion.div className="stk-stamp px-4 py-2 text-center" initial={reduce ? false : { scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.12 }}>
               <div className="text-[13px]">Dipasang</div>
-              <div className="text-[10px] tracking-[0.1em] mt-0.5">
+              <div className="text-[12px] mt-0.5">
                 {w.tier.label} · {w.confidence}%
               </div>
             </motion.div>
@@ -447,10 +447,10 @@ function Payoff({ m, w, locked, compact, touched }) {
         <div className="rounded-2xl px-3 py-2.5 flex items-end justify-between gap-2" style={{ background: 'rgba(98,255,182,0.06)', border: '1px solid rgba(98,255,182,0.25)' }} data-testid="if-right">
           <div className="min-w-0">
             <div className="xp-kicker">Jika benar</div>
-            <div className="xp-mono text-[19px] sm:text-[22px] leading-tight mt-1" style={{ color: 'var(--xp-stable)' }}>
+            <div className="text-[19px] sm:text-[22px] leading-tight mt-1" style={{ color: 'var(--xp-stable)' }}>
               +{fmt(m, w.reward)}
             </div>
-            <div className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
               {m.budget.unit} · {fmtX(w.tier.reward_multiplier)}
             </div>
           </div>
@@ -459,10 +459,10 @@ function Payoff({ m, w, locked, compact, touched }) {
         <div className="rounded-2xl px-3 py-2.5 flex items-end justify-between gap-2" style={{ background: 'rgba(255,91,31,0.06)', border: '1px solid rgba(255,91,31,0.28)' }} data-testid="if-wrong">
           <div className="min-w-0">
             <div className="xp-kicker">Jika salah</div>
-            <div className="xp-mono text-[19px] sm:text-[22px] leading-tight mt-1" style={{ color: 'var(--xp-signal)' }}>
+            <div className="text-[19px] sm:text-[22px] leading-tight mt-1" style={{ color: 'var(--xp-signal)' }}>
               −{fmt(m, w.penalty)}
             </div>
-            <div className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
               {m.budget.unit} · {fmtX(w.tier.penalty_multiplier)}
             </div>
           </div>
@@ -472,7 +472,7 @@ function Payoff({ m, w, locked, compact, touched }) {
       <div className="rounded-2xl px-3 py-2.5" style={{ background: 'rgba(143,179,255,0.05)', border: '1px dashed rgba(143,179,255,0.4)' }}>
         <div className="flex items-baseline justify-between gap-2">
           <span className="xp-kicker">Nilai harapan @ {w.confidence}%</span>
-          <span className="xp-mono text-[15px]" style={{ color: evGood ? '#8fb3ff' : 'var(--xp-signal)' }}>
+          <span className="text-[15px]" style={{ color: evGood ? '#8fb3ff' : 'var(--xp-signal)' }}>
             {evGood ? '+' : '−'}
             {fmt(m, Math.abs(w.ev))}
           </span>

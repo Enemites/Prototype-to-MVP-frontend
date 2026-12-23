@@ -316,7 +316,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
             }}
             aria-hidden
           >
-            <span className="absolute -top-[15px] right-0 xp-mono text-[9px] tracking-[0.14em] uppercase" style={{ color: 'rgba(255,194,75,0.85)' }}>
+            <span className="absolute -top-[15px] right-0 text-[12px]" style={{ color: 'rgba(255,194,75,0.85)' }}>
               mayoritas &gt; {fmtN(pool / 2)}
             </span>
           </div>
@@ -393,14 +393,14 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
         <AnimatePresence>
           {(phase === 'result' || phase === 'done') && (
             <motion.div className="vot-ribbon" style={{ top: compact ? '34%' : '36%', x: '-50%', y: '-50%', rotate: -3 }} initial={reduce ? false : { scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }} data-testid="vote-result">
-              <div className="xp-mono text-[9.5px] tracking-[0.2em] uppercase" style={{ color: '#c23a0c' }}>
+              <div className="text-[12px]" style={{ color: '#c23a0c' }}>
                 {final.result ? (final.tied ? `Seri · ${TIE_LABEL[m.tie.rule] ?? m.tie.rule}` : final.majority === false ? 'Diputuskan · tanpa mayoritas mutlak' : 'Diputuskan') : 'Tanpa keputusan'}
               </div>
               <div className={`xp-serif ${compact ? 'text-[19px]' : 'text-[24px]'} leading-tight mt-0.5`}>
                 {final.result ? opt(final.result)?.label : final.reason === 'quorum' ? 'Kuorum tidak tercapai' : final.reason === 'all_vetoed' ? 'Semua opsi diveto' : 'Putaran ulang'}
               </div>
               {final.result && (
-                <div className="xp-mono text-[10.5px] mt-0.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
+                <div className="xp-mono text-[12px] mt-0.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
                   {unitWord(m, final.score[final.result])} dari {fmtN(m.ballot === 'approval' ? total : poolOf(m, actual))}
                 </div>
               )}
@@ -416,7 +416,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
     <AnimatePresence mode="wait">
       <motion.div key={lookA.id} className="vot-bubble mt-3 px-4 py-3" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }} aria-live="polite" data-testid="stance">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {lookA.role || 'Aktor'} · {lookA.name}
           </span>
           {lookA.present ? (
@@ -424,13 +424,13 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
               const s = seatOpt(lookA, lookIdx - 1);
               const o = s.o;
               return (
-                <span className="xp-mono text-[10px] px-1.5 rounded" style={{ background: o ? `${colorOf(o)}33` : 'rgba(0,0,0,0.06)', color: 'var(--xp-paper-ink)' }}>
+                <span className="xp-mono text-[12px] px-1.5 rounded" style={{ background: o ? `${colorOf(o)}33` : 'rgba(0,0,0,0.06)', color: 'var(--xp-paper-ink)' }}>
                   {s.voted ? `memilih ${o?.label ?? '—'}${s.flipped ? ' · berbalik' : ''}` : o ? `${certWord(lookA.certainty)} ke ${o.label} · ${Math.round(lookA.certainty * 100)}%` : 'menyimpan sikap'}
                 </span>
               );
             })()
           ) : (
-            <span className="xp-mono text-[10px]" style={{ color: '#c23a0c' }}>
+            <span className="xp-mono text-[12px]" style={{ color: '#c23a0c' }}>
               tidak hadir
             </span>
           )}
@@ -448,7 +448,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
         {Object.keys(lookA.sway).length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {Object.entries(lookA.sway).map(([k, v]) => (
-              <span key={k} className="xp-mono text-[10px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
+              <span key={k} className="xp-mono text-[12px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
                 jika kamu → {opt(k)?.label}: ikut {opt(v)?.label}
               </span>
             ))}
@@ -477,7 +477,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
         </span>
         <span className="min-w-0 leading-tight">
           <span className="block text-[12.5px] font-semibold truncate">{m.user.name}</span>
-          <span className="block xp-mono text-[9.5px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="block xp-mono text-[12px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
             {m.user.role}
           </span>
         </span>
@@ -509,7 +509,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
   );
 
   const forecast = (
-    <div className="mt-2 text-center xp-mono text-[10.5px] leading-snug" style={{ color: counting ? 'var(--xp-ink-2)' : '#8fb3ff' }} aria-live="polite">
+    <div className="mt-2 text-center xp-mono text-[12px] leading-snug" style={{ color: counting ? 'var(--xp-ink-2)' : '#8fb3ff' }} aria-live="polite">
       {!counting &&
         (ghost.result
           ? `Ramalan dari ucapan dewan: ${opt(ghost.result)?.label} unggul · ${unitWord(m, ghost.score[ghost.result])}${ghost.tied ? ' · seri, ' + (TIE_LABEL[m.tie.rule] ?? '') : ''}${ghost.quorum_met ? '' : ' · kuorum belum'}`
@@ -543,7 +543,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
           </>
         ) : (
           <>
-            <span className="flex-1 xp-mono text-[11px]" style={{ color: 'var(--xp-ink-2)' }}>
+            <span className="flex-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
               Hasil sidang tercatat.
             </span>
             {onReplay && (

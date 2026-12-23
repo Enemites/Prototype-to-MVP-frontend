@@ -128,7 +128,7 @@ export default {
     { id: 'o2', kind: 'protect', site: 'elang', label: 'Pangkalan Elang utuh' },
     { id: 'o3', kind: 'share', value: 0.4, label: 'Kendali ≥ 40%' },
   ],
-  text: { deploy: '{unit} lepas landas dari {site}.', unitDown: '{target} kehilangan daya dan keluar dari papan.', siteDown: '{target} lumpuh — {side} kehilangan kendali.' },
+  text: { deploy: '{unit} lepas landas dari {site}.', unitDown: '{target} kehilangan daya dan jatuh dari peta.', siteDown: '{target} lumpuh — {side} kehilangan kendali.' },
   script: [
     {
       t: 40,
@@ -138,6 +138,7 @@ export default {
       title: 'Radar lawan mengunci Elang-2.',
       body: 'Pertahanan Udara Merah menyalakan radar penjejak. Elang-2 punya beberapa detik sebelum rudal diluncurkan.',
       seconds: 20,
+      unhandled: { text: 'Elang-2 terkena, tersisa 30%', effects: [{ kind: 'unit', unit: 'e2', patch: { strength: 30 } }], after: 'Elang-2 terkena serpihan rudal.' },
       options: [
         {
           id: 'turun',

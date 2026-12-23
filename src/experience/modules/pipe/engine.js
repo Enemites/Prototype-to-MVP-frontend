@@ -659,7 +659,7 @@ export function tick(prev, opts = {}) {
       n.starve = volF < 0.35 ? (n.starve ?? 0) + 1 : 0;
       if (!quiet && n.streak === 15) say(s, `${n.name} terkunci di target.`, 'good', { lock: n.id, node: n.id, sound: 'lights' });
       if (n.starve === 6 && n.vital && !opts.settle) s.flags.vitalStarved = true;
-      if (!quiet && n.starve === 6) say(s, `${n.name} kelaparan aliran.`, 'bad', { warn: true, critical: !!n.vital, node: n.id, sound: 'alarm' });
+      if (!quiet && n.starve === 6) say(s, `${n.name} kekurangan aliran.`, 'bad', { warn: true, critical: !!n.vital, node: n.id, sound: 'alarm' });
     }
   }
 

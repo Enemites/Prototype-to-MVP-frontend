@@ -77,15 +77,15 @@ export function Dial({ v, base, plan, compare, landed, compact }) {
         <circle cx={CX} cy={CY} r="6" fill="#2a2119" stroke="#b08d57" strokeWidth="2" />
       </svg>
       <div className="-mt-0.5 w-full text-center leading-tight">
-        <div className={`${compact ? 'text-[10.5px]' : 'text-[11.5px]'} sm:text-[12px] font-semibold truncate`} style={{ color: 'var(--xp-ink)' }} title={v.label}>
+        <div className={`${compact ? 'text-[12px]' : 'text-[12px]'} font-semibold truncate`} style={{ color: 'var(--xp-ink)' }} title={v.label}>
           {v.label}
         </div>
-        <div className={`xp-mono ${compact ? 'text-[10px]' : 'text-[11px]'} whitespace-nowrap`} style={{ color: bad ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
+        <div className={`xp-mono ${compact ? 'text-[12px]' : 'text-[12px]'} whitespace-nowrap`} style={{ color: bad ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
           {fmt(v, now)}
           <span style={{ color: 'var(--xp-ink-4)' }}>{unit}</span>
           {hasPlan && !landed && <span style={{ color: '#8fb3ff' }}> → {fmt(v, plan)}</span>}
         </div>
-        <div className="xp-mono text-[10.5px] h-[15px] whitespace-nowrap">
+        <div className="xp-mono text-[12px] h-[15px] whitespace-nowrap">
           {hasPlan && <span style={{ color: tone }}>{fmtDelta(v, dPlan)}</span>}
           {dCmp != null && Math.abs(compare - plan) > 1e-9 && !landed && (
             <span style={{ color: 'var(--xp-ink-3)' }}>

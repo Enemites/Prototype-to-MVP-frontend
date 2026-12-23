@@ -17,10 +17,10 @@ export default {
   module: 'spatial',
   label: 'Contoh · Perang wilayah pasar',
   kicker: 'Ekspansi cabang & pasar regional',
-  title: 'Perang Wilayah: Kirimin × Gudangku',
-  mission: 'Pertahankan pangsa pasar sampai Hari 90.',
+  title: 'Kirimin lawan Gudangku',
+  mission: 'Pertahankan pangsa pasar sampai Hari 30.',
   brief:
-    'Gudangku baru mengumpulkan dana tiga kali lipat dan masuk dari timur. Kamu punya 90 hari untuk mempertahankan pangsa pasar: buka cabang, akuisisi jaringan lokal, kunci kontrak, dan pilih di mana perang harga layak dibayar.',
+    'Gudangku punya dana tiga kali lipat dan masuk dari timur. Kamu punya 30 hari: buka cabang, beli jaringan lokal, kunci kontrak, dan pilih kota mana yang layak diperangi harganya.',
   seed: 23,
   // a place described in strokes — the platform draws the land from this
   world: {
@@ -42,7 +42,7 @@ export default {
     forests: [{ at: [250, 250], r: 170 }, { at: [1330, 310], r: 150 }],
   },
   light: 0.06,
-  clock: { format: 'day', label: 'Hari' },
+  clock: { format: 'day', label: 'Hari', per: 1 / 3, max: 30 },
   duration: 90,
   fog: true,
   resources: { player: 380, enemy: 600 },
@@ -150,15 +150,16 @@ export default {
       focus: 'kotaraya',
       kicker: 'Darurat · perang harga',
       title: 'Gudangku banting harga 40% di Kota Raya.',
-      body: 'Pelanggan terbesarmu mulai pindah. Jika dibiarkan, Kota Raya lepas dalam beberapa hari — dan pasar paling bernilai di papan ikut goyah.',
+      body: 'Pelanggan terbesarmu mulai pindah. Kalau dibiarkan, Kota Raya lepas dalam beberapa hari.',
       seconds: 25,
+      unhandled: { text: 'Kota Raya turun ke 25%', effects: [{ kind: 'site', site: 'kotaraya', patch: { strength: 25 } }], after: 'Tidak ada jawaban. Pelanggan Kota Raya mulai pindah.' },
       options: [
         {
           id: 'balas',
           kicker: 'Tahan pangsa',
           label: 'Balas perang harga',
           description: 'Tim Promo mengunci kontrak di Kota Raya. Pangsa terjaga, kas terbakar.',
-          hint: '−80 jt sekarang · Gudangku tertahan ±8 hari',
+          hint: '−80 jt sekarang · Gudangku tertahan sekitar 3 hari',
           effects: [{ kind: 'resource', value: -80 }, { kind: 'site', site: 'kotaraya', patch: { strength: 100 } }, { kind: 'hold', side: 'enemy', duration: 8 }],
           actions: [{ type: 'order', unit: 'promo', steps: [{ to: 'kotaraya', op: 'kontrak', target: 'kotaraya' }] }],
           after: 'Kirimin membalas: kontrak Kota Raya dikunci.',

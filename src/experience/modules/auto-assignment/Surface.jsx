@@ -271,7 +271,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block xp-serif text-[15px] leading-tight truncate">{a.name}</span>
-                <span className="block xp-mono text-[9px] tracking-[0.08em] uppercase truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <span className="block text-[12px] truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   {a.role}
                 </span>
               </span>
@@ -296,7 +296,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
           Belum ter-cover {open.length ? `· ${open.length}` : ''}
         </span>
         {done && open.length === 0 && (
-          <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-stable)' }}>
+          <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
             semua item terbagi
           </span>
         )}
@@ -308,7 +308,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
               <div className="w-[52%] flex-none sm:w-[220px]">
                 <Token t={item(s.item)} s={s} open selected={sel?.t === 'item' && sel.id === s.item} landed={landed} reduce={reduce} onClick={() => pick('item', s.item)} />
               </div>
-              <span className="xp-mono text-[10px] leading-snug min-w-0" style={{ color: 'rgba(255,140,100,0.85)' }}>
+              <span className="xp-mono text-[12px] leading-snug min-w-0" style={{ color: 'rgba(255,140,100,0.85)' }}>
                 {reasonLabel(m, s.reason)}
               </span>
             </div>
@@ -412,12 +412,12 @@ function Machine({ m, steps, dealt, done, live, ghost, landed, nContest, onSkip,
         </span>
         <span className="ml-auto flex gap-1.5">
           {!done && (
-            <button type="button" className="xp-btn h-8 px-3 text-[11.5px]" onClick={onSkip} data-testid="skip" aria-keyshortcuts="S">
+            <button type="button" className="xp-btn h-8 px-3 text-[12px]" onClick={onSkip} data-testid="skip" aria-keyshortcuts="S">
               <FastForward className="h-3.5 w-3.5" aria-hidden /> Lewati
             </button>
           )}
           {done && !landed && !reduce && (
-            <button type="button" className="xp-btn h-8 px-3 text-[11.5px]" onClick={onRewatch} aria-label="Putar ulang pembagian">
+            <button type="button" className="xp-btn h-8 px-3 text-[12px]" onClick={onRewatch} aria-label="Putar ulang pembagian">
               <RotateCcw className="h-3.5 w-3.5" aria-hidden /> {compact ? '' : 'Putar ulang'}
             </button>
           )}
@@ -457,7 +457,7 @@ function Machine({ m, steps, dealt, done, live, ghost, landed, nContest, onSkip,
               </motion.span>
             );
           })}
-          {left.length > (compact ? 8 : 9) && <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-ink-3)' }}>+{left.length - (compact ? 8 : 9)}</span>}
+          {left.length > (compact ? 8 : 9) && <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>+{left.length - (compact ? 8 : 9)}</span>}
         </div>
       </div>
       <Meters m={m} live={live} ghost={ghost} compact={compact} />
@@ -475,7 +475,7 @@ function Meters({ m, live, ghost, compact }) {
       </div>
       <div className={`xp-mono ${compact ? 'text-[14px]' : 'text-[18px]'} mt-0.5 leading-none`} style={{ color: tone ?? 'var(--xp-ink)' }}>
         {value}
-        {extra && <span className="text-[10px]">{extra}</span>}
+        {extra && <span className="text-[12px]">{extra}</span>}
       </div>
     </div>
   );
@@ -491,8 +491,8 @@ function Meters({ m, live, ghost, compact }) {
           </div>
           <div className={`xp-mono ${compact ? 'text-[14px]' : 'text-[18px]'} mt-0.5 leading-none`} style={{ color: live.spread > 0.45 ? 'var(--xp-signal)' : live.spread > 0.3 ? 'var(--xp-caution)' : 'var(--xp-stable)' }}>
             {pct(live.spread)}
-            {ghost && Math.round(ghost.spread * 100) !== Math.round(live.spread * 100) && <span className="text-[10px]" style={{ color: 'var(--xp-info)' }}> → {pct(ghost.spread)}</span>}
-            <span className="text-[10px] ml-1.5" style={{ color: 'var(--xp-ink-4)' }}>
+            {ghost && Math.round(ghost.spread * 100) !== Math.round(live.spread * 100) && <span className="text-[12px]" style={{ color: 'var(--xp-info)' }}> → {pct(ghost.spread)}</span>}
+            <span className="text-[12px] ml-1.5" style={{ color: 'var(--xp-ink-4)' }}>
               indeks {live.fairness.toFixed(2).replace('.', ',')}
             </span>
           </div>
@@ -547,7 +547,7 @@ function LoadBar({ m, a, load, drop, scale, lvl }) {
         ))}
         <span className="aa-cap" style={{ left: w(a.capacity) }} />
       </div>
-      <div className="mt-1 flex justify-between xp-mono text-[10px]" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="mt-1 flex justify-between xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
         <span>
           <span style={{ color: LEVEL[lvl].c }}>{fmt(load)}</span>
           {drop > 0 && <span style={{ color: 'var(--xp-info)' }}> → {fmt(load - drop)}</span>}/{fmt(a.capacity)} {m.cap.unit}
@@ -582,7 +582,7 @@ function Token({ t, s, contested, selected, open, landed, reduce, onClick }) {
         <Glyph k={t.glyph} size={12} />
       </span>
       <span className="aa-label">{t.label}</span>
-      <span className="xp-mono text-[10px] flex-none" style={{ color: 'var(--xp-paper-ink-3)' }}>
+      <span className="xp-mono text-[12px] flex-none" style={{ color: 'var(--xp-paper-ink-3)' }}>
         {fmt(t.load)}
       </span>
       {contested && (
@@ -609,12 +609,12 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
       const lvl = levelOf(m, r);
       return (
         <div key={`a-${a.id}`}>
-          <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             Aktor · {a.role}
           </div>
           <div className="mt-0.5 flex items-baseline gap-2">
             <span className="xp-serif text-[19px] leading-tight">{a.name}</span>
-            <span className="xp-mono text-[11px]" style={{ color: lvl === 'over' ? '#c23a0c' : lvl === 'risk' ? TONE.warn : TONE.good }}>
+            <span className="text-[12px]" style={{ color: lvl === 'over' ? '#c23a0c' : lvl === 'risk' ? TONE.warn : TONE.good }}>
               {fmt(live.load[a.id])}/{fmt(a.capacity)} {m.cap.unit} · {LEVEL[lvl].t.toLowerCase()}
             </span>
           </div>
@@ -642,7 +642,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
             {a.perf != null && <span className="aa-pill">performa {pct(a.perf)}</span>}
           </div>
           {!compact && (
-            <div className="mt-2 xp-mono text-[10.5px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
+            <div className="mt-2 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
               Memegang: {mine.length ? mine.map((s) => item(s.item).label).join(' · ') : '—'}
             </div>
           )}
@@ -654,14 +654,14 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
       if (!step.actor)
         return (
           <div key={`u-${t.id}`}>
-            <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: '#c23a0c' }}>
+            <div className="text-[12px]" style={{ color: '#c23a0c' }}>
               Belum ter-cover · {fmt(t.load)} {m.cap.unit}
             </div>
             <div className="xp-serif text-[18px] leading-tight mt-0.5">{t.label}</div>
             <p className="xp-serif text-[14px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
               {UNCOVERED[step.reason] ?? reasonLabel(m, step.reason)}.{step.note ? ` ${step.note}` : ''}
             </p>
-            <p className="xp-mono text-[10px] mt-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <p className="xp-mono text-[12px] mt-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
               Dicatat di unassigned_items · tutup lewat Penugasan Manual
             </p>
           </div>
@@ -676,7 +676,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
         </span>
       );
       const manual = c && (
-        <p className="xp-mono text-[10px] truncate" style={{ color: TONE.info }}>
+        <p className="xp-mono text-[12px] truncate" style={{ color: TONE.info }}>
           → Penugasan Manual · beban {a.name} {fmt(live.load[a.id])} → {fmt(live.load[a.id] - t.load)} {m.cap.unit}
         </p>
       );
@@ -692,7 +692,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
       return (
         <div key={`i-${t.id}`}>
           <div className="flex items-center gap-2">
-            <span className="xp-mono text-[9.5px] tracking-[0.16em] uppercase truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <span className="text-[12px] truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
               Kenapa {a.name}?
             </span>
             <span className="aa-pill ml-auto" style={{ color: tone }}>
@@ -702,7 +702,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
           <div className="mt-0.5 flex items-center gap-2 min-w-0">
             <span className={`xp-serif ${compact ? 'text-[16px]' : 'text-[18px]'} leading-tight truncate`}>{t.label}</span>
             {!compact && (
-              <span className="xp-mono text-[11px] flex-none" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <span className="xp-mono text-[12px] flex-none" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 → {a.name}
               </span>
             )}
@@ -711,17 +711,17 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
             {step.note || defaultWhy(m, step, a, t)}
           </p>
           {step.violation && (
-            <p className="mt-1 xp-mono text-[10.5px] flex items-center gap-1.5" style={{ color: '#c23a0c' }}>
+            <p className="mt-1 xp-mono text-[12px] flex items-center gap-1.5" style={{ color: '#c23a0c' }}>
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Platform: pembagian ini melanggar aturan
             </p>
           )}
           {compact ? (
             <div className="mt-1">
               {manual || (
-                <div className="flex items-center gap-1.5 text-[11.5px] min-w-0" style={{ color: 'var(--xp-paper-ink-2)' }}>
+                <div className="flex items-center gap-1.5 text-[12px] min-w-0" style={{ color: 'var(--xp-paper-ink-2)' }}>
                   {worst && mark(worst)}
                   <span className="truncate">{worst?.text}</span>
-                  <span className="xp-mono text-[10.5px] ml-auto flex-none" style={{ color: (step.confidence ?? 0) < 0.65 ? TONE.warn : 'var(--xp-paper-ink-3)' }}>
+                  <span className="xp-mono text-[12px] ml-auto flex-none" style={{ color: (step.confidence ?? 0) < 0.65 ? TONE.warn : 'var(--xp-paper-ink-3)' }}>
                     yakin {pct(step.confidence ?? 0)}
                   </span>
                 </div>
@@ -738,15 +738,15 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
                 ))}
               </ul>
               <div className="mt-2 flex items-center gap-2">
-                <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   yakin
                 </span>
                 <span className="relative h-1.5 flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(26,25,21,0.12)', maxWidth: 120 }}>
                   <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(step.confidence ?? 0), background: (step.confidence ?? 0) < 0.65 ? TONE.warn : '#1a1915' }} />
                 </span>
-                <span className="xp-mono text-[10.5px]">{pct(step.confidence ?? 0)}</span>
+                <span className="xp-mono text-[12px]">{pct(step.confidence ?? 0)}</span>
                 {step.alt && (
-                  <span className="xp-mono text-[10px] ml-auto truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                  <span className="xp-mono text-[12px] ml-auto truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
                     kandidat ke-2: {actor(step.alt)?.name}
                   </span>
                 )}
@@ -787,12 +787,12 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
     // nothing selected: the system's own summary
     return (
       <div key="sum">
-        <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
           {done ? 'Ringkasan sistem' : 'Sistem sedang membagi'}
         </div>
         <p className={`xp-serif ${compact ? 'text-[13.5px] line-clamp-2' : 'text-[15px]'} leading-snug mt-0.5`}>{m.explanation.summary || `Tujuan: ${m.objective.label}.`}</p>
         {!compact && m.objective.note && (
-          <p className="xp-mono text-[10.5px] mt-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <p className="xp-mono text-[12px] mt-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
             Tujuan · {m.objective.label}: {m.objective.note}
           </p>
         )}

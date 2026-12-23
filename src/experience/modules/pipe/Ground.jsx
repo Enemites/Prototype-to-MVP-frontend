@@ -119,7 +119,7 @@ function YardGround({ W, H, layers, motif = 'blueprint', night, pack, seed = 7, 
         return (
           <g key={i}>
             <rect x={x0} y={40} width={x1 - x0} height={H - 98} rx="22" fill={last ? 'rgba(255,210,125,0.025)' : 'rgba(237,232,221,0.028)'} stroke="rgba(237,232,221,0.06)" strokeDasharray="5 6" />
-            <text x={(x0 + x1) / 2} y={30} textAnchor="middle" className="mod-mono" fontSize="10" letterSpacing="3" fill="rgba(237,232,221,0.32)">
+            <text x={(x0 + x1) / 2} y={30} textAnchor="middle" className="pl-zone" fill="rgba(237,232,221,0.6)">
               {zoneName(pack, i, layers).toUpperCase()}
             </text>
           </g>
@@ -278,7 +278,7 @@ function BoardGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }
               </>
             )}
             <rect x={cx - tw / 2} y={20} width={tw} height={15} rx="2" fill={last ? board : silicon} stroke={silk} strokeOpacity="0.55" strokeWidth="0.8" />
-            <text x={cx} y={31} textAnchor="middle" className="mod-mono" fontSize="10" letterSpacing="3" fill={silk}>
+            <text x={cx} y={31} textAnchor="middle" className="pl-zone" fill={silk}>
               {`${ref} · ${label}`}
             </text>
             {/* courtyard corner marks */}

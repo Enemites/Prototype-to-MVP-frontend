@@ -71,3 +71,10 @@
   .pl-nudge-card { animation: none !important; }
   .pl-crew { transition: none !important; }
 }
+
+/* labels hold 12 px on screen whatever the map scale (--pl-k = screen px per map unit) */
+.pl-name { font-size: clamp(14px, calc(12.5px / var(--pl-k, 1)), 22px); }
+.pl-stat { font-size: clamp(12.5px, calc(12px / var(--pl-k, 1)), 20px); font-family: var(--xp-sans); font-variant-numeric: tabular-nums; }
+.pl-zone { font-size: clamp(12px, calc(12px / var(--pl-k, 1)), 20px); font-family: var(--xp-sans); }
+.pl-tools > div { gap: 6px; }
+.pl-tools button { width: 100%; padding-block: 4px; }

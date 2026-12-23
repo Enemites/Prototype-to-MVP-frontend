@@ -50,7 +50,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
       </motion.div>
       {pack.follow_up_pressure && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8 + (pack.causal_chain?.length ?? 0) * 0.28 }} className="xp-paper mt-4 px-4 py-3 max-w-[640px]">
-          <span className="relative z-[1] block xp-mono text-[9.5px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <span className="relative z-[1] block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             Tekanan berikutnya
           </span>
           <span className="relative z-[1] block xp-serif text-[15px] mt-1">{pack.follow_up_pressure}</span>

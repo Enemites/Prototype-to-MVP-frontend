@@ -24,7 +24,7 @@ export function Severity({ level, compact }) {
           <span key={l.id} className={i === li && li === 3 ? 'wm-blink' : ''} style={{ width: 4, height: 5 + i * 3, borderRadius: 1, background: i <= li ? LEVEL_C[li] : 'rgba(237,232,221,0.14)', transition: 'background 0.3s' }} />
         ))}
       </span>
-      <span className="xp-mono text-[10px] uppercase tracking-[0.12em]" style={{ color: LEVEL_C[li] }}>
+      <span className="text-[12px]" style={{ color: LEVEL_C[li] }}>
         {compact ? levelLabel(level) : `Urgensi ${levelLabel(level).toLowerCase()}`}
       </span>
     </span>
@@ -35,7 +35,7 @@ function CostChips({ m, o }) {
   const entries = Object.entries(o.cost);
   if (!entries.length)
     return (
-      <span className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+      <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
         tanpa biaya
       </span>
     );
@@ -44,7 +44,7 @@ function CostChips({ m, o }) {
     const I = glyph(r?.glyph);
     const short = r && n > r.have;
     return (
-      <span key={rid} title={r?.label ?? rid} className="inline-flex items-center gap-1 rounded-full px-1.5 h-[20px] xp-mono text-[10px]" style={{ background: short ? 'rgba(217,67,12,0.14)' : 'rgba(26,25,21,0.07)', color: short ? '#b8380a' : 'var(--xp-paper-ink-2)' }}>
+      <span key={rid} title={r?.label ?? rid} className="inline-flex items-center gap-1 rounded-full px-1.5 h-[20px] xp-mono text-[12px]" style={{ background: short ? 'rgba(217,67,12,0.14)' : 'rgba(26,25,21,0.07)', color: short ? '#b8380a' : 'var(--xp-paper-ink-2)' }}>
         <I className="h-3 w-3" aria-hidden />−{n}
       </span>
     );
@@ -143,9 +143,9 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
                   style={{ outline: on ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3, cursor: o.disabled ? 'not-allowed' : 'pointer' }}
                 >
                   <span className="relative z-[1] flex items-center justify-between gap-2">
-                    <span className="xp-mono text-[9px] tracking-[0.14em] uppercase flex items-center gap-1.5 min-w-0" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                    <span className="text-[12px] flex items-center gap-1.5 min-w-0" style={{ color: 'var(--xp-paper-ink-3)' }}>
                       {canHover && (
-                        <span className="grid place-items-center h-4 min-w-4 px-1 rounded border text-[9px]" style={{ borderColor: 'var(--xp-paper-line)' }} aria-hidden>
+                        <span className="grid place-items-center h-4 min-w-4 px-1 rounded border text-[12px]" style={{ borderColor: 'var(--xp-paper-line)' }} aria-hidden>
                           {i + 1}
                         </span>
                       )}
@@ -164,7 +164,7 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
                   <span className="relative z-[1] block text-[15px] font-extrabold leading-tight mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
                     {o.label}
                   </span>
-                  <span className={`relative z-[1] block xp-serif leading-snug mt-1 ${compact && !on ? 'text-[11.5px] ci-clamp2' : 'text-[12.5px] ci-clamp3'}`} style={{ color: o.disabled ? '#9a3a12' : 'var(--xp-paper-ink-2)' }}>
+                  <span className={`relative z-[1] block xp-serif leading-snug mt-1 ${compact && !on ? 'text-[12px] ci-clamp2' : 'text-[12.5px] ci-clamp3'}`} style={{ color: o.disabled ? '#9a3a12' : 'var(--xp-paper-ink-2)' }}>
                     {o.disabled ? o.disabled : on && o.hint ? `◆ ${o.hint}` : o.description}
                   </span>
                   <span className="relative z-[1] mt-auto pt-2 flex flex-wrap items-center gap-1">
@@ -197,7 +197,7 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
                     </span>
                   )}
                   {preview.risk && (
-                    <span className="text-[11.5px]" style={{ color: 'var(--xp-caution)' }}>
+                    <span className="text-[12px]" style={{ color: 'var(--xp-caution)' }}>
                       Risiko: {preview.risk}
                     </span>
                   )}
@@ -236,7 +236,7 @@ export function Ticket({ m, result, reduce }) {
       aria-live="polite"
     >
       <motion.span
-        className="absolute right-3 top-3 z-[2] xp-mono text-[11px] font-bold tracking-[0.18em] uppercase px-2 py-1 rounded border-2"
+        className="absolute right-3 top-3 z-[2] text-[12px] font-bold px-2 py-1 rounded border-2"
         style={{ color: result.timedOut ? '#b8380a' : 'var(--xp-paper-ink)', borderColor: 'currentColor', rotate: -6 }}
         initial={reduce ? false : { scale: 2.2, opacity: 0 }}
         animate={{ scale: 1, opacity: 0.9 }}
@@ -244,7 +244,7 @@ export function Ticket({ m, result, reduce }) {
       >
         {result.timedOut ? 'Waktu habis' : 'Terkunci'}
       </motion.span>
-      <div className="relative z-[1] xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+      <div className="relative z-[1] text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
         Reaksi tercatat di realm · {m.event.tag}
       </div>
       <div className="relative z-[1] mt-1 flex items-baseline gap-2 flex-wrap pr-24">
@@ -256,7 +256,7 @@ export function Ticket({ m, result, reduce }) {
           {o.outcome.text}
         </p>
       )}
-      <div className="relative z-[1] mt-2 flex flex-wrap gap-x-4 gap-y-1 xp-mono text-[10.5px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
+      <div className="relative z-[1] mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
         <span>urgensi {levelLabel(level).toLowerCase()}</span>
         <span>
           {result.elapsed.toFixed(1).replace('.', ',')} / {m.seconds} dtk

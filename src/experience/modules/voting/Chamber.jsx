@@ -120,7 +120,7 @@ export function Seat({ a, pos, opt, certainty, phase, badge, badgeTone, on, comp
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 500, damping: 18 }}
           >
-            {C ? <C className={compact ? 'h-2.5 w-2.5' : 'h-3 w-3'} strokeWidth={2.6} /> : <span className="xp-mono text-[10px] font-bold">?</span>}
+            {C ? <C className={compact ? 'h-2.5 w-2.5' : 'h-3 w-3'} strokeWidth={2.6} /> : <span className="xp-mono text-[12px] font-bold">?</span>}
           </motion.span>
         )}
         {badge && (
@@ -129,14 +129,14 @@ export function Seat({ a, pos, opt, certainty, phase, badge, badgeTone, on, comp
           </span>
         )}
       </span>
-      <span className={`vot-label ${compact ? 'text-[11px] max-w-[78px]' : 'text-[13px] max-w-[120px]'} truncate leading-tight`}>{a.name}</span>
+      <span className={`vot-label ${compact ? 'text-[12px] max-w-[78px]' : 'text-[13px] max-w-[120px]'} truncate leading-tight`}>{a.name}</span>
       {!compact && (
-        <span className="xp-mono text-[9.5px] leading-none -mt-0.5 max-w-[124px] truncate" style={{ color: 'rgba(237,232,221,0.55)' }}>
+        <span className="xp-mono text-[12px] leading-none -mt-0.5 max-w-[124px] truncate" style={{ color: 'rgba(237,232,221,0.55)' }}>
           {a.present ? a.role : 'tidak hadir'}
         </span>
       )}
       {a.weight !== 1 && (
-        <span className="xp-mono text-[9px] leading-none px-1.5 py-[2px] rounded" style={{ background: 'rgba(176,141,87,0.25)', color: '#e6c690' }}>
+        <span className="xp-mono text-[12px] leading-none px-1.5 py-[2px] rounded" style={{ background: 'rgba(176,141,87,0.25)', color: '#e6c690' }}>
           bobot ×{a.weight}
         </span>
       )}
@@ -180,7 +180,7 @@ export function Urn({ o, pos, w, score, ghost, unit, label, mine, vetoMine, veto
           transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 20 }}
         />
         <motion.span
-          className="absolute left-1/2 -translate-x-1/2 xp-mono whitespace-nowrap text-center"
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center"
           style={{ bottom: 6, color: ghost != null && !score ? '#8fb3ff' : '#f3ecdf', fontSize: compact ? 11 : 13, fontWeight: 600 }}
           initial={false}
           animate={{ y: -top }}
@@ -224,10 +224,10 @@ export function Urn({ o, pos, w, score, ghost, unit, label, mine, vetoMine, veto
         </svg>
       )}
       <span className="vot-tag" style={{ width: compact ? w + 8 : w + 14 }}>
-        <span className="block xp-mono text-[8.5px] tracking-[0.14em] uppercase truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <span className="block text-[12px] truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
           {o.kicker}
         </span>
-        <span className={`block font-extrabold leading-[1.05] ${compact ? 'text-[11.5px]' : 'text-[13.5px]'} line-clamp-2`} style={{ fontVariationSettings: "'wdth' 82" }}>
+        <span className={`block font-extrabold leading-[1.05] ${compact ? 'text-[12px]' : 'text-[13.5px]'} line-clamp-2`} style={{ fontVariationSettings: "'wdth' 82" }}>
           {o.label}
         </span>
       </span>

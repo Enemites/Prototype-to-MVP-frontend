@@ -35,7 +35,7 @@ export function Arrows({ o, vitals, max = 3, dense }) {
   return (
     <ul className={`${dense ? 'mt-1.5 pt-1.5' : 'mt-3 pt-2.5'} border-t space-y-0.5`} style={{ borderColor: 'var(--xp-paper-line)' }} aria-label="Arah dampak">
       {items.map((s) => (
-        <li key={s.id} className="flex items-center justify-between gap-2 xp-mono text-[10.5px]">
+        <li key={s.id} className="flex items-center justify-between gap-2 xp-mono text-[12px]">
           <span className="truncate" style={{ color: 'var(--xp-paper-ink-2)' }}>
             {s.label}
           </span>
@@ -54,7 +54,7 @@ export function CardFace({ o, vitals, badge, onTable, compact }) {
   return (
     <div className={`relative z-[1] flex h-full flex-col ${compact ? 'p-3' : 'p-3.5 sm:p-4'} ${onTable ? 'opacity-50' : ''}`}>
       <div className="flex items-start justify-between gap-2">
-        <span className="xp-mono text-[10px] tracking-[0.14em] uppercase leading-tight" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <span className="text-[12px] leading-tight" style={{ color: 'var(--xp-paper-ink-3)' }}>
           {o.kicker}
         </span>
         {badge != null && (
@@ -87,19 +87,19 @@ export function CardFace({ o, vitals, badge, onTable, compact }) {
       {o.tags.length > 0 && !compact && (
         <div className="mt-2.5 flex flex-wrap gap-1">
           {o.tags.map((t) => (
-            <span key={t} className="xp-mono text-[9.5px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
+            <span key={t} className="xp-mono text-[12px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
               {t}
             </span>
           ))}
         </div>
       )}
       {o.disabled && (
-        <p className={`mt-2 xp-mono text-[10px] leading-snug flex gap-1.5 ${compact ? 'sel-clamp2' : ''}`} style={{ color: '#8a5a00' }}>
+        <p className={`mt-2 xp-mono text-[12px] leading-snug flex gap-1.5 ${compact ? 'sel-clamp2' : ''}`} style={{ color: '#8a5a00' }}>
           <Lock className="h-3 w-3 flex-none mt-[1px]" aria-hidden /> {o.disabled}
         </p>
       )}
       {onTable && (
-        <span className="absolute inset-x-3 bottom-3 text-center xp-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: 'var(--xp-paper-ink-2)' }}>
+        <span className="absolute inset-x-3 bottom-3 text-center text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
           di meja
         </span>
       )}
@@ -117,7 +117,7 @@ export function SlotFace({ o, vitals, rank, played, row }) {
           <G className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <span className="min-w-0">
-          <span className="block xp-mono text-[9.5px] tracking-[0.14em] uppercase truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <span className="block text-[12px] truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {rank != null ? `#${rank} · ` : ''}
             {o.kicker}
           </span>

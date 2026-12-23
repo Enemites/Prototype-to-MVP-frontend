@@ -319,7 +319,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
                 Dunia lain · <b className="font-semibold">{alt?.label ?? '—'}</b>
               </span>
             </span>
-            <span className="hidden sm:inline ml-auto xp-mono text-[10px]" style={{ color: 'var(--xp-ink-4)' }}>
+            <span className="hidden sm:inline ml-auto xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
               geser rel · <span className="xp-kbd">←</span> <span className="xp-kbd">→</span>
             </span>
           </div>

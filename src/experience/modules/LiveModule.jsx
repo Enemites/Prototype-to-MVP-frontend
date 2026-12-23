@@ -5,7 +5,7 @@
 // and an optional declarative `live` map that turns the module's generic
 // metrics into the scenario's vitals while it runs:
 //   live: { freq: { from: 'service', base: 49.45, scale: 0.6 },
-//           cost: { from: 'budget', ref: 1000, scale: -0.003, rel: true } }
+//           cost: { from: 'budget', ref: 1000, scale: -0.003, rel: true, over: 1 } }
 // The module never knows which scenario it is in.
 
 import { lazy, Suspense, useCallback, useMemo } from 'react';
@@ -34,6 +34,8 @@ export function LiveModule({ module, prev, onLive, onFeed, onExperience, onCompl
         const x = m[rule.from];
         if (x == null) continue;
         out[vital] = rule.rel ? (prev?.[vital] ?? 0) + (x - (rule.ref ?? 0)) * (rule.scale ?? 1) : (rule.base ?? 0) + x * (rule.scale ?? 1);
+        // what the passing time itself costs, spread over the module's run
+        if (rule.over) out[vital] += rule.over * (m.progress ?? 0);
       }
       onLive(out);
     },
@@ -41,14 +43,14 @@ export function LiveModule({ module, prev, onLive, onFeed, onExperience, onCompl
   );
   if (!pack)
     return (
-      <div className="h-full grid place-items-center text-[13px]" style={{ color: 'var(--xp-ink-3)' }}>
-        Paket konten modul ini tidak ditemukan.
+      <div className="h-full grid place-items-center text-[15px]" style={{ color: 'var(--xp-ink-2)' }}>
+        Bagian ini tidak bisa dimuat.
       </div>
     );
   const props = { pack, mode: 'arena', onLive: handleLive, onFeed, onExperience, onComplete };
   return (
     <div className="h-full">
-      <Suspense fallback={<div className="h-full grid place-items-center xp-mono text-[11px] uppercase tracking-[0.14em]">Menyiapkan modul…</div>}>
+      <Suspense fallback={<div className="h-full grid place-items-center text-[15px]">Memuat…</div>}>
         {(() => {
           const mod = moduleForType(type) ?? moduleForType(SPATIAL_TYPES.has(type) ? 'spatial_interaction' : 'tech_pipe_operation');
           const Comp = componentOf(mod);

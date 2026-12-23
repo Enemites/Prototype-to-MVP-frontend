@@ -19,6 +19,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Scissors, X, GitBranch, Cable, TrendingUp, TrendingDown, CloudLightning, Siren, Droplet, Gauge as GaugeIcon } from 'lucide-react';
 import { useRuntime } from '../kit/useRuntime';
+import { useMedia } from '../kit/fit';
 import { Notice, StampToast, SoundToggle, clockLabel } from '../kit/Hud';
 import { LiveTitle, SunClock, Gauge, Missions, Horizon, Toolbox, Crisis, Coach, Verdict, PausedBadge } from '../kit/Shell';
 import { optionView } from '../kit/crisis';
@@ -868,6 +869,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         color: band?.[2] ?? '#62ffb6',
         label: g.label,
         sub,
+        supply: { have: now.b, need: now.a },
       };
     }
     const tone = svc >= target ? '#62ffb6' : svc >= 0.5 ? '#ffc24b' : '#ff5b1f';
@@ -885,6 +887,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       color: tone,
       label: vocab.service ?? 'Layanan',
       sub,
+      supply: { have: now.b, need: now.a },
     };
   }, [s, pack, vocab, svc, target]);
 
@@ -911,7 +914,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       req: r,
       icon: glyph(r.glyph),
       title: r.name,
-      sub: r.status === 'available' ? `ketuk untuk ajukan · ${Math.round((r.odds ?? 0.6) * 100)}%` : r.status === 'pending' ? `menunggu jawaban · ${Math.max(0, (r.until ?? s.t) - s.t)}` : r.status === 'approved' ? 'disetujui — sambungkan' : 'ditolak',
+      sub: r.status === 'available' ? `ketuk untuk ajukan · ${Math.round((r.odds ?? 0.6) * 100)}%` : r.status === 'pending' ? `menunggu jawaban · ${Math.max(0, (r.until ?? s.t) - s.t)}` : r.status === 'approved' ? 'disetujui, tinggal disambung' : 'ditolak',
       kind: 'tap',
       disabled: r.status !== 'available',
       accent: r.status === 'approved' ? '#2f8f5f' : undefined,
@@ -943,15 +946,33 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const fromPos = cable && L.pos[cable.from];
   const crisis = rt.interrupt;
   const focus = crisis?.focus && L.pos[crisis.focus];
-  const coachTips = pack.coach ?? [
-    { k: gauge.label ? `Jarum ${gauge.label.toLowerCase()}` : 'Jarum', v: 'Pasokan harus memenuhi kebutuhan. Jaga jarum di hijau.' },
-    { k: 'Lampu & gelembung', v: 'Bangunan yang menyala = aliran sampai. Gelembung di atasnya memberi tahu apa yang kurang: pasokan, kecepatan, atau kebersihan.' },
-    { k: 'Cakrawala', v: `Di bawah peta: ramalan sampai ${endLabel}. Arsir merah adalah celah yang akan datang — tutup sebelum tiba.` },
-    { k: 'Tangan', v: 'Tarik kabel dari kopling kanan, tahan pipa atau mesin untuk mendorong, sayat untuk memutus, seret kartu ke pipa untuk menyisipkan.' },
+  const coachTips = pack.coach?.slice(0, 2) ?? [
+    { k: 'Yang kamu lihat', v: `Bangunan menyala kalau alirannya cukup. Arsir merah di grafik bawah adalah kekurangan yang akan datang sampai ${endLabel}.` },
+    { k: 'Yang kamu lakukan', v: 'Tarik garis dari titik di kanan sebuah mesin untuk menyambung. Seret kartu alat ke pipa untuk memasangnya.' },
   ];
   const coachWide = fieldBox.h > 0 && fieldBox.h < 420;
+  const wide = useMedia('(min-width: 1024px)');
+  // screen px per map unit: labels grow in map units so they never drop under 12 px on screen
+  const minW = fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / (L.H + sky)) : 0;
+  const mapK = fieldBox.h ? Math.round(Math.min(Math.max(fieldBox.w, minW) / L.W, fieldBox.h / (L.H + sky)) * 100) / 100 : 1;
   const coachEl = (
-    <Coach key="coach" dispatch={pack.brief} line={pack.mission} tips={coachTips} note="Ketuk apa pun di pabrik untuk mengatur. Jaga tiap tujuan di targetnya sampai terkunci ★. Dunia berhenti sendiri saat ada keputusan besar, dan saran muncul di peta bila kamu diam saat celah datang." onStart={rt.start} startLabel="Mulai operasi" />
+    <Coach key="coach" dispatch={pack.brief} line={pack.mission} tips={coachTips} note="Ketuk mesin atau pipa untuk pengaturan lain. Waktu berhenti sendiri saat ada keputusan besar." onStart={rt.start} startLabel="Mulai operasi" />
+  );
+  const toolbox = (
+    <Toolbox
+      items={tools}
+      onDragStart={(e, item) => {
+        e.preventDefault();
+        const bx = wrap.current.getBoundingClientRect();
+        setToken({ spec: item.spec, screen: { x: e.clientX - bx.left, y: e.clientY - bx.top }, pipe: null });
+        sfx.lift();
+      }}
+      onTap={(item) => {
+        rt.act({ type: 'request', id: item.req.id });
+        lastAct.current = { t: rt.state.t };
+        sfx.commit();
+      }}
+    />
   );
   const good = summary && summary.serviceAvg >= target && !s.flags.vitalStarved;
   const bad = summary && (summary.serviceAvg < 0.5 || (s.flags.vitalStarved && summary.serviceAvg < target));
@@ -961,6 +982,30 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     <div className="mod-root th-warm relative h-full w-full flex min-h-0" style={{ background: 'var(--xp-bg, #0d0d0c)' }}>
       {/* a short field (small laptop screens) cannot hold the briefing card: it then covers the whole module */}
       <AnimatePresence>{!rt.started && coachWide && coachEl}</AnimatePresence>
+      {wide && (
+        <aside className="flex-none w-[244px] flex flex-col gap-3 min-h-0 pl-3 pr-1 pt-3 pb-3 overflow-y-auto xp-noscroll">
+          <div className="grid gap-2">
+            <p className="xp-serif text-[17px] leading-snug">{pack.mission ?? pack.title}</p>
+            <SunClock cfg={pack.clock} t={s.t} duration={s.duration} night={night} paused={rt.paused} started={rt.started} speed={rt.speed} onToggle={rt.togglePause} onSpeed={rt.setSpeed} />
+          </div>
+          <Gauge pos={gauge.pos} value={gauge.value} unit={gauge.unit} left={gauge.left} right={gauge.right} bands={gauge.bands} color={gauge.color} label={gauge.label} />
+          <dl className="grid grid-cols-2 gap-x-3 text-[13px] -mt-1" style={{ color: 'var(--xp-ink-2)' }}>
+            {[
+              ['Pasokan', gauge.supply.have],
+              ['Kebutuhan', gauge.supply.need],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd className="text-[15px] font-semibold tabular-nums" style={{ color: k === 'Pasokan' && gauge.supply.have < gauge.supply.need * 0.99 ? '#ff8a5c' : 'var(--xp-ink)' }}>
+                  {fmtU(v, vocab)} <small className="text-[12px] font-normal">{vocab.unit ?? ''}</small>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <Missions items={missions} side />
+          <div className="mt-auto pl-tools">{toolbox}</div>
+        </aside>
+      )}
       <div className="flex-1 min-w-0 flex flex-col min-h-0 gap-2 px-2 sm:px-3 pt-2 overflow-y-auto overflow-x-hidden xp-noscroll">
         {/* ── instruments ── (phone: clock and a smaller needle side by side, the world starts higher) */}
         <div className="flex-none sm:hidden">
@@ -976,12 +1021,12 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
             </div>
           </div>
           {gauge.sub && (
-            <div className="mt-0.5 flex items-center justify-end gap-1.5 xp-mono text-[10px] whitespace-nowrap overflow-hidden" style={{ color: 'var(--xp-ink-3)' }}>
+            <div className="mt-0.5 flex items-center justify-end gap-1.5 xp-mono text-[12px] whitespace-nowrap overflow-hidden" style={{ color: 'var(--xp-ink-3)' }}>
               {gauge.sub}
             </div>
           )}
         </div>
-        <div className="flex-none hidden sm:grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+        <div className="flex-none hidden sm:grid lg:hidden grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
           <div className="min-w-0">
             <div className="mb-1.5">
               <LiveTitle title={pack.mission ?? pack.title} kicker={pack.kicker} />
@@ -991,19 +1036,16 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
           <div className="flex justify-center">
             <Gauge pos={gauge.pos} value={gauge.value} unit={gauge.unit} left={gauge.left} right={gauge.right} bands={gauge.bands} color={gauge.color} sub={gauge.sub} label={gauge.label} />
           </div>
-          <div className="hidden lg:flex items-start justify-end gap-2">
-            <Missions items={missions} />
-            {mode === 'lab' && <SoundToggle />}
-          </div>
         </div>
 
         {/* ── the world ── */}
         <div ref={field} className={`relative flex-1 ${crisis || s.ended ? 'min-h-[660px] md:min-h-[230px]' : 'min-h-[380px] md:min-h-[230px]'} rounded-[18px] border overflow-hidden ${rt.paused ? 'mod-paused' : ''}`} style={{ borderColor: rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : crisis ? 'rgba(255,91,31,0.5)' : 'var(--xp-line-2, #2a2824)' }}>
           <div ref={scroller} onScroll={onScroll} className="absolute inset-0 overflow-x-auto overflow-y-hidden xp-noscroll">
-            <div ref={wrap} className="relative h-full" style={{ minWidth: fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / (L.H + sky)) : 0 }}>
+            <div ref={wrap} className="relative h-full" style={{ minWidth: minW }}>
               <svg
                 ref={svg}
                 className="pl-map absolute inset-0 w-full h-full"
+                style={{ '--pl-k': mapK }}
                 viewBox={`0 ${-sky} ${L.W} ${L.H + sky}`}
                 preserveAspectRatio="xMidYMid meet"
                 onPointerDown={onBgDown}
@@ -1181,7 +1223,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                   <div className="xp-paper px-3 py-1.5 text-[12px] font-bold shadow-xl">
                     <span className="relative z-[1]">
                       {token.pipe ? `Sisipkan ${token.spec.name} di pipa ini` : `${token.spec.name} → jatuhkan di atas pipa`}
-                      {token.pipe && ghostSat?.__service != null && <span className="xp-mono ml-2" style={{ color: '#3b63c4' }}>→ {Math.round(ghostSat.__service * 100)}%</span>}
+                      {token.pipe && ghostSat?.__service != null && <span className="ml-2" style={{ color: '#3b63c4' }}>→ {Math.round(ghostSat.__service * 100)}%</span>}
                     </span>
                   </div>
                 </div>
@@ -1195,7 +1237,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               onPointerDown={(e) => e.stopPropagation()}
               onClick={returnToCircuit}
               data-testid="pipe-return-circuit"
-              className="absolute right-2 top-1.5 z-20 xp-mono text-[10px] tracking-[0.06em] rounded-full px-2.5 py-1 border min-h-[28px] hover:bg-white/10 transition-colors"
+              className="absolute right-2 top-1.5 z-20 text-[12px] rounded-full px-2.5 py-1 border min-h-[28px] hover:bg-white/10 transition-colors"
               style={{ background: 'rgba(13,13,12,0.92)', borderColor: 'rgba(143,179,255,0.55)', color: '#8fb3ff', backdropFilter: 'blur(6px)' }}
             >
               ← Kembali ke rangkaian
@@ -1206,7 +1248,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               onPointerDown={(e) => e.stopPropagation()}
               onClick={jumpToSinks}
               data-testid="pipe-jump-targets"
-              className="absolute right-2 top-1.5 z-20 xp-mono text-[10px] tracking-[0.06em] rounded-full px-2.5 py-1 border min-h-[28px] hover:bg-white/10 transition-colors"
+              className="absolute right-2 top-1.5 z-20 text-[12px] rounded-full px-2.5 py-1 border min-h-[28px] hover:bg-white/10 transition-colors"
               style={{ background: 'rgba(13,13,12,0.92)', borderColor: 'rgba(240,195,90,0.55)', color: '#f0c35a', backdropFilter: 'blur(6px)' }}
             >
               {pack.zones?.sink ?? 'Tujuan'} ({offscreenRightSinks}) →
@@ -1270,7 +1312,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               tone={good ? 'good' : bad ? 'bad' : null}
               line={good ? verdicts.good : bad ? verdicts.bad : verdicts.mixed}
               rows={[
-                { label: `${vocab.service ?? 'Layanan'} rata²`, value: `${Math.round(summary.serviceAvg * 100)}%`, tone: summary.serviceAvg >= target ? 'good' : 'bad' },
+                { label: `Rata-rata ${(vocab.service ?? 'layanan').toLowerCase()}`, value: `${Math.round(summary.serviceAvg * 100)}%`, tone: summary.serviceAvg >= target ? 'good' : 'bad' },
                 { label: 'Tujuan terkunci', value: `★ ${tally.current.ever.size}/${Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending').length}`, tone: tally.current.ever.size ? 'good' : null },
                 { label: 'Perintah', value: s.log.length },
                 { label: 'Guncangan · panas', value: `${summary.shocks} · ${summary.overheats}` },
@@ -1286,23 +1328,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         </div>
 
         {/* ── tools + horizon ── */}
-        <div className="flex-none grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 items-end pb-6">
-          <div className="min-w-0 max-w-full md:max-w-[52vw] xl:max-w-[640px]">
-            <Toolbox
-              items={tools}
-              onDragStart={(e, item) => {
-                e.preventDefault();
-                const bx = wrap.current.getBoundingClientRect();
-                setToken({ spec: item.spec, screen: { x: e.clientX - bx.left, y: e.clientY - bx.top }, pipe: null });
-                sfx.lift();
-              }}
-              onTap={(item) => {
-                rt.act({ type: 'request', id: item.req.id });
-                lastAct.current = { t: rt.state.t };
-                sfx.commit();
-              }}
-            />
-          </div>
+        <div className={`flex-none grid grid-cols-1 gap-x-4 gap-y-2 items-end pb-6 ${wide ? '' : 'md:grid-cols-[auto_minmax(0,1fr)]'}`}>
+          {!wide && <div className="min-w-0 max-w-full md:max-w-[52vw]">{toolbox}</div>}
           <div className="h-[78px] min-w-0">
             <Horizon t={s.t} duration={s.duration} past={s.hist.map((h) => ({ t: h.t, a: h.need, b: h.have }))} future={future} ghost={ghostSeries} ticks={ticks} marks={marks} legend={{ a: 'butuh', b: 'sampai' }} status={status} statusTone={fg ? 'bad' : 'good'} ghostStatus={ghostStatus} />
           </div>
@@ -1317,7 +1344,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
           <ul className="flex-1 min-h-0 overflow-y-auto xp-noscroll grid gap-2.5 content-start">
             {log.slice(0, 24).map((e) => (
               <li key={e.id} className="text-[12.5px] leading-snug">
-                <div className="xp-mono text-[9.5px] tracking-[0.1em] uppercase flex items-center gap-1.5" style={{ color: 'var(--xp-ink-4)' }}>
+                <div className="text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-ink-4)' }}>
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: e.tone === 'bad' ? '#ff5b1f' : e.tone === 'good' ? '#62ffb6' : e.tone === 'caution' ? '#ffc24b' : '#8fb3ff' }} />
                   {clockLabel(pack.clock, e.t)}
                 </div>
@@ -1453,7 +1480,7 @@ function RevDial({ rev, level, sweet }) {
           ×{Math.min(3, Math.round(rev.prog * 3))}
         </text>
       </svg>
-      <div className="text-center xp-mono text-[9.5px]" style={{ color: sweet ? '#f0c35a' : 'var(--xp-ink-3)' }}>
+      <div className="text-center xp-mono text-[12px]" style={{ color: sweet ? '#f0c35a' : 'var(--xp-ink-3)' }}>
         {sweet ? 'LEPAS SEKARANG' : 'tahan…'}
       </div>
     </div>
@@ -1464,7 +1491,7 @@ function Seg({ value, options, onPick, onHover }) {
   return (
     <div className="flex rounded-full overflow-hidden border" style={{ borderColor: 'var(--xp-line-2)' }} onPointerLeave={() => onHover?.(null)}>
       {options.map((o) => (
-        <button key={o.v} onClick={() => onPick(o.v)} onPointerEnter={() => onHover?.(o.v)} className="flex-1 h-7 xp-mono text-[11px]" style={{ background: value === o.v ? 'var(--xp-ink)' : 'transparent', color: value === o.v ? 'var(--xp-bg)' : 'var(--xp-ink-2)' }}>
+        <button key={o.v} onClick={() => onPick(o.v)} onPointerEnter={() => onHover?.(o.v)} className="flex-1 h-7 xp-mono text-[12px]" style={{ background: value === o.v ? 'var(--xp-ink)' : 'transparent', color: value === o.v ? 'var(--xp-bg)' : 'var(--xp-ink-2)' }}>
           {o.label}
         </button>
       ))}
@@ -1515,7 +1542,7 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, onReturnCircuit, se
         <>
           <div className="flex gap-3 items-start">
             <NeedWindow n={n} future={s.future[n.id]} ghost={ghost?.[n.id]} vocab={vocab} />
-            <p className="text-[11.5px] leading-snug flex-1" style={{ color: 'var(--xp-ink-3)' }}>
+            <p className="text-[12px] leading-snug flex-1" style={{ color: 'var(--xp-ink-3)' }}>
               Kotak = yang dibutuhkan. Titik = yang benar-benar tiba. Masukkan titik ke kotak.
             </p>
           </div>
@@ -1573,7 +1600,7 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, onReturnCircuit, se
                       → {N(p.to)}
                     </span>
                     <input type="range" min="0" max="100" value={Math.round(p.weight * 100)} onChange={(e) => act({ type: 'valve', pipe: p.id, weight: Number(e.target.value) / 100 })} className="flex-1 accent-[#ede8dd]" />
-                    <span className="xp-mono text-[10.5px] w-8 text-right">{Math.round(p.weight * 100)}</span>
+                    <span className="xp-mono text-[12px] w-8 text-right">{Math.round(p.weight * 100)}</span>
                   </label>
                 ))}
               </div>
@@ -1581,7 +1608,7 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, onReturnCircuit, se
           )}
         </>
       )}
-      <p className="text-[11.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+      <p className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
         <GitBranch className="inline h-3 w-3 mr-1" />
         Tarik dari kopling kanan untuk menambah pipa.
       </p>
@@ -1596,7 +1623,7 @@ function Head({ title, sub, onClose }) {
         <div className="text-[15px] font-bold leading-tight truncate" style={{ fontVariationSettings: "'wdth' 85" }}>
           {title}
         </div>
-        <div className="xp-mono text-[10.5px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
+        <div className="xp-mono text-[12px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
           {sub}
         </div>
       </div>
@@ -1610,7 +1637,7 @@ function Head({ title, sub, onClose }) {
 function Stat({ label, value, tone }) {
   return (
     <div className="rounded-md px-2 py-1.5" style={{ background: 'rgba(237,232,221,0.05)' }}>
-      <div className="xp-mono text-[9px] uppercase tracking-[0.08em] truncate" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="text-[12px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
         {label}
       </div>
       <div className="xp-mono text-[14px] mt-0.5" style={{ color: tone === 'bad' ? '#ff5b1f' : tone === 'warn' ? '#ffc24b' : 'var(--xp-ink)' }}>
@@ -1623,12 +1650,12 @@ function Stat({ label, value, tone }) {
 function Field({ label, hint, children }) {
   return (
     <div>
-      <div className="xp-mono text-[10px] uppercase tracking-[0.1em] mb-1.5" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="text-[12px] mb-1.5" style={{ color: 'var(--xp-ink-3)' }}>
         {label}
       </div>
       {children}
       {hint && (
-        <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
+        <p className="mt-1 text-[12px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
           {hint}
         </p>
       )}

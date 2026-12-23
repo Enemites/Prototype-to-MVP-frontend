@@ -267,7 +267,7 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
       <div className="flex-1 min-w-0">
         <Decree model={model} st={st} done onRejectAll={rejectAll} onDefer={defer} />
       </div>
-      <span className="xp-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-stable)' }}>
+      <span className="text-[12px]" style={{ color: 'var(--xp-stable)' }}>
         tercatat
       </span>
       {onReplay && (

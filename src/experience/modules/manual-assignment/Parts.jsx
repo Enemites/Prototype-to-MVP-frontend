@@ -140,7 +140,7 @@ export function Hud({ m, d, pv, counts, compact }) {
               → {Math.round(pf * 100)}%
             </span>
           )}
-          <span className="text-[11.5px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="text-[12px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
             {fairnessWord(showPf ? pf : f)}
           </span>
         </div>

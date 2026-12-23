@@ -437,7 +437,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
           <Dial key={v.id} v={v} base={v.value} plan={v.value + (plan[v.id] ?? 0)} compare={cmp ? v.value + (cmp[v.id] ?? 0) : null} landed={landed} compact={!desktop} />
         ))}
       </div>
-      <div className="mt-2 flex items-center justify-center gap-4 xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-4)' }}>
+      <div className="mt-2 flex items-center justify-center gap-4 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
         <span className="inline-flex items-center gap-1.5">
           <svg width="16" height="6" aria-hidden>
             <line x1="0" y1="3" x2="16" y2="3" stroke="#8fb3ff" strokeWidth="2" strokeDasharray="3 3" />
@@ -465,7 +465,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9 }}
               data-testid="selection-pending-chip"
-              className="inline-flex items-center gap-1.5 rounded-full pl-2 pr-1 py-0.5 border normal-case tracking-normal text-[11px] font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-full pl-2 pr-1 py-0.5 border normal-case tracking-normal text-[12px] font-semibold"
               style={{ borderColor: '#ffc24b', background: 'rgba(255,194,75,0.16)', color: '#ffd27d' }}
             >
               <ArrowLeftRight className="h-3 w-3 shrink-0" aria-hidden />
@@ -568,7 +568,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
         <AnimatePresence mode="wait">
           {storyOpt && (storyOpt.hint || storyOpt.disabled) && (
             <motion.div key={`${storyOpt.id}-${looking ? 'l' : 't'}-${landed}`} className="sel-bubble px-4 py-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }} aria-live="polite">
-              <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 {landed ? 'Terjadi' : pending === storyOpt.id ? 'Dipertimbangkan' : looking ? 'Sedang dilihat' : 'Di meja'} · {storyOpt.label}
               </div>
               <p className="xp-serif text-[14px] sm:text-[15px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink)' }}>
@@ -693,7 +693,7 @@ function Hand({ m, ids, focus, pending, setFocus, landed, dragId, shake, canHove
               onFocus={() => setFocus(o.id)}
               disabled={landed}
             >
-              <span className="xp-mono text-[10px] tracking-[0.18em] uppercase text-center px-3" style={{ color: 'rgba(143,179,255,0.8)' }}>
+              <span className="text-[12px] text-center px-3" style={{ color: 'rgba(143,179,255,0.8)' }}>
                 {o.label}
                 <br />
                 <span style={{ color: 'var(--xp-ink-4)' }}>di meja</span>

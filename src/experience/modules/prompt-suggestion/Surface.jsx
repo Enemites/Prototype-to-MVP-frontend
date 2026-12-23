@@ -606,7 +606,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
           minRows={3}
           ariaLabel={textModel.prompt || 'Tulisanmu'}
           footer={
-            <div className="flex items-center gap-3 xp-mono text-[10.5px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
+            <div className="flex items-center gap-3 xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
               <span>{r.depth.words} kata</span>
               {textModel.targets.map((t, i) => (
                 <span key={t.id} style={{ color: r.hits[i] ? '#0f7a4d' : 'var(--xp-paper-ink-3)' }}>
@@ -664,7 +664,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
   const footer =
     phase === 2 ? (
       <div className="flex items-center justify-center gap-3 flex-wrap">
-        <span className="xp-mono text-[11px]" style={{ color: 'var(--xp-stable)' }}>
+        <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
           <Check size={13} className="inline -mt-0.5 mr-1" />
           {model.kind === 'decision' ? 'Diputuskan olehmu' : 'Terkirim olehmu'} · bisikan: {labelOf(final.current?.action_data.user_response)}
         </span>
@@ -676,7 +676,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
       </div>
     ) : (
       <div className="grid gap-2">
-        <p className="text-center xp-mono text-[10.5px] leading-relaxed max-w-[640px] mx-auto" style={{ color: 'var(--xp-ink-3)' }}>
+        <p className="text-center xp-mono text-[12px] leading-relaxed max-w-[640px] mx-auto" style={{ color: 'var(--xp-ink-3)' }}>
           {forecast}
         </p>
         <CommitBar ready={ready} hint={model.kind === 'decision' ? 'Pilih satu cabang dulu' : r?.block?.text ?? 'Tulis dulu'} label={model.commitLabel} onCommit={commit} />

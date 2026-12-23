@@ -169,7 +169,7 @@
   padding: 1px 5px;
   border-radius: 999px;
   font-family: var(--xp-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
   color: #1a1204;
@@ -316,7 +316,7 @@
   gap: 8px;
   margin-top: 4px;
   padding: 0 6px;
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--xp-ink-4);
   min-height: 14px;
@@ -333,7 +333,7 @@
   border: 1.5px solid currentColor;
   border-radius: 6px;
   font-family: var(--xp-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transform: rotate(-3deg);
@@ -343,7 +343,7 @@
 .plk-stamp[data-tone='good'] { color: var(--xp-stable); }
 .plk-stamp[data-tone='warn'] { color: var(--xp-caution); }
 .plk-stamp[data-tone='bad'] { color: var(--xp-signal); }
-.plk-stamp-sub { flex-basis: 100%; font-size: 8.5px; letter-spacing: 0.08em; opacity: 0.8; }
+.plk-stamp-sub { flex-basis: 100%; font-size: 12px; letter-spacing: 0.08em; opacity: 0.8; }
 @media (max-width: 639px) { .plk-stamp-sub { flex-basis: auto; } }
 
 /* rules */
@@ -375,7 +375,7 @@
   padding: 0 10px;
   border-radius: 999px;
   font-family: var(--xp-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--xp-ink-3);
   transition: background-color 0.15s, color 0.15s;
@@ -532,7 +532,7 @@
   padding: 0 8px;
   border-radius: 999px;
   font-family: var(--xp-mono);
-  font-size: 10px;
+  font-size: 12px;
   border: 1px solid var(--xp-paper-line);
   color: var(--xp-paper-ink-2);
 }

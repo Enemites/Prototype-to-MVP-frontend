@@ -41,7 +41,7 @@ export function AskNote({ ask, target, zone, answered, onShow, compact }) {
         <Pin className="h-3 w-3" style={{ color: '#ece6d8' }} />
       </span>
       <div className="relative z-[1] flex items-center gap-2">
-        <span className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: answered ? '#2f8f5f' : '#b5431b' }}>
+        <span className="text-[12px]" style={{ color: answered ? '#2f8f5f' : '#b5431b' }}>
           {answered ? '✓ Sudah dijawab' : 'Yang diminta sekarang'}
         </span>
       </div>
@@ -54,9 +54,9 @@ export function AskNote({ ask, target, zone, answered, onShow, compact }) {
         </p>
       )}
       {target && (
-        <button type="button" onClick={onShow} className="relative z-[1] mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-[11.5px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
+        <button type="button" onClick={onShow} className="relative z-[1] mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-[12px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
           <Crosshair className="h-3.5 w-3.5" /> {target.label}
-          {zone && <span className="xp-mono text-[10px] opacity-70">· {zone.label}</span>}
+          {zone && <span className="xp-mono text-[12px] opacity-70">· {zone.label}</span>}
         </button>
       )}
     </motion.div>
@@ -129,24 +129,24 @@ export function BoardGauge({ def, value, ghost, end, compact }) {
           <path d="M118,108 L120,26 L122,108 Z" fill={color} />
         </motion.g>
         <circle cx="120" cy="108" r="7" fill="#0d0d0c" stroke={color} strokeWidth="2" />
-        <text x="20" y="116" fontSize="9" fill="rgba(237,232,221,0.45)" fontFamily="var(--xp-mono)">
+        <text x="20" y="116" fontSize="9" fill="rgba(237,232,221,0.45)" fontFamily="var(--)">
           0
         </text>
-        <text x="220" y="116" fontSize="9" textAnchor="end" fill="rgba(237,232,221,0.45)" fontFamily="var(--xp-mono)">
+        <text x="220" y="116" fontSize="9" textAnchor="end" fill="rgba(237,232,221,0.45)" fontFamily="var(--)">
           {max}
         </text>
       </svg>
       <div className="-mt-1 text-center leading-none flex items-baseline gap-1.5">
-        <span className="xp-mono text-[22px] font-medium" style={{ color }}>
+        <span className="text-[22px] font-medium" style={{ color }}>
           {Math.round(value)}
         </span>
         {showGhost && (
-          <span className="xp-mono text-[13px]" style={{ color: TONE.info }}>
+          <span className="text-[13px]" style={{ color: TONE.info }}>
             → {Math.round(ghost)}
           </span>
         )}
       </div>
-      <div className="mt-1 xp-mono text-[9.5px] tracking-[0.12em] uppercase whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="mt-1 text-[12px] whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>
         {def.label}
         {def.limit != null && <span> · batas {def.limit}</span>}
       </div>
@@ -163,10 +163,10 @@ export function Meter({ def, value, ghost, end }) {
   return (
     <div className="min-w-[150px]" aria-label={`${def.label} ${value}`}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="xp-mono text-[9.5px] tracking-[0.12em] uppercase" style={{ color: 'var(--xp-ink-3)' }}>
+        <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
           {def.label}
         </span>
-        <span className="xp-mono text-[13px]" style={{ color }}>
+        <span className="text-[13px]" style={{ color }}>
           {Math.round(value)}
           {showGhost && <span style={{ color: TONE.info }}> → {Math.round(ghost)}</span>}
         </span>
@@ -177,7 +177,7 @@ export function Meter({ def, value, ghost, end }) {
         {def.limit != null && <div className="absolute -top-[4px] -bottom-[4px] w-[2px]" style={{ left: P(def.limit), background: '#ede8dd' }} />}
         {end != null && Math.round(end) !== Math.round(value) && <div className="absolute -top-[9px] h-0 w-0" style={{ left: P(end), transform: 'translateX(-4px)', borderLeft: '4px solid transparent', borderRight: '4px solid transparent', borderTop: `6px solid ${toneAt(def, end)}` }} />}
       </div>
-      <div className="mt-1 xp-mono text-[9px]" style={{ color: 'var(--xp-ink-4)' }}>
+      <div className="mt-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
         {def.better === 'high' ? `min ${def.limit ?? '—'}` : `maks ${def.limit ?? '—'}`}
         {end != null && Math.round(end) !== Math.round(value) && <span style={{ color: toneAt(def, end) }}> · akhir {Math.round(end)}</span>}
       </div>
@@ -205,7 +205,7 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
       <div className="flex items-center justify-between">
         <span className="xp-kicker">Giliran · {Math.min(s.moves.length, max)}/{max} langkah</span>
         {s.moves.length > 0 && !committed && (
-          <button type="button" onClick={onUndo} className="xp-btn xp-btn-ghost h-7 px-2 text-[11.5px]" aria-label="Batalkan langkah terakhir">
+          <button type="button" onClick={onUndo} className="xp-btn xp-btn-ghost h-7 px-2 text-[12px]" aria-label="Batalkan langkah terakhir">
             <Undo2 className="h-3.5 w-3.5" /> Batalkan
           </button>
         )}
@@ -220,10 +220,10 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
             <div className="h-[9px] w-[9px] rounded-full border" style={{ background: b <= s.beat ? '#ede8dd' : '#0d0d0c', borderColor: 'var(--xp-line-3)' }} />
           </div>
         ))}
-        <span className="absolute top-[52px] -translate-x-1/2 xp-mono text-[9px] uppercase tracking-[0.1em]" style={{ left: col(0), color: 'var(--xp-ink-4)' }}>
+        <span className="absolute top-[52px] -translate-x-1/2 text-[12px]" style={{ left: col(0), color: 'var(--xp-ink-4)' }}>
           kini
         </span>
-        <span className="absolute top-[52px] right-0 xp-mono text-[9px] uppercase tracking-[0.1em]" style={{ color: 'var(--xp-ink-4)' }}>
+        <span className="absolute top-[52px] right-0 text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
           berikut ›
         </span>
         {/* moves above the line */}
@@ -238,15 +238,15 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
                   <span className="relative z-[1] grid place-items-center h-[22px] w-[22px] rounded-md flex-none" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
                     <I className="h-3 w-3" />
                   </span>
-                  <span className="relative z-[1] text-[10.5px] font-bold leading-[1.05] truncate">{m.label}</span>
+                  <span className="relative z-[1] text-[12px] font-bold leading-[1.05] truncate">{m.label}</span>
                 </motion.div>
               ) : isGhost ? (
                 <div className="flex items-center gap-1 pl-1 pr-2 h-[30px] max-w-[112px] rounded-[10px] border border-dashed" style={{ borderColor: TONE.info, color: TONE.info, background: 'rgba(143,179,255,0.1)' }}>
                   <I className="h-3.5 w-3.5 flex-none" />
-                  <span className="text-[10.5px] font-semibold truncate">{ghostAction.label}</span>
+                  <span className="text-[12px] font-semibold truncate">{ghostAction.label}</span>
                 </div>
               ) : (
-                <div className="grid place-items-center h-[30px] w-[54px] rounded-[10px] border border-dashed xp-mono text-[9.5px]" style={{ borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-4)' }}>
+                <div className="grid place-items-center h-[30px] w-[54px] rounded-[10px] border border-dashed xp-mono text-[12px]" style={{ borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-4)' }}>
                   {b}
                 </div>
               )}
@@ -265,7 +265,7 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
                 <span className="grid place-items-center h-[20px] w-[20px] rounded-full" style={{ background: done ? (st.status === 'landed' ? TONE.bad : '#3a3631') : '#ece6d8', border: `1.5px solid ${tone}` }}>
                   <I className="h-3 w-3" style={{ color: done ? '#1a1915' : tone === TONE.warn ? '#b07800' : tone === TONE.gold ? '#a8781a' : tone }} />
                 </span>
-                <span className="xp-mono text-[9px] mt-0.5 whitespace-nowrap max-w-[96px] truncate" style={{ color: st.status === 'landed' ? TONE.bad : 'var(--xp-ink-3)', textDecoration: ghostGone ? 'line-through' : 'none' }}>
+                <span className="xp-mono text-[12px] mt-0.5 whitespace-nowrap max-w-[96px] truncate" style={{ color: st.status === 'landed' ? TONE.bad : 'var(--xp-ink-3)', textDecoration: ghostGone ? 'line-through' : 'none' }}>
                   {st.status === 'landed' ? 'mendarat' : st.status === 'missed' ? 'lewat' : st.hidden ? '?' : g.label}
                 </span>
               </div>
@@ -274,7 +274,7 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
                   <span className="grid place-items-center h-[20px] w-[20px] rounded-full border border-dashed" style={{ borderColor: TONE.info, background: 'rgba(143,179,255,0.15)' }}>
                     <I className="h-3 w-3" style={{ color: TONE.info }} />
                   </span>
-                  <span className="xp-mono text-[9px] mt-0.5 whitespace-nowrap" style={{ color: TONE.info }}>
+                  <span className="xp-mono text-[12px] mt-0.5 whitespace-nowrap" style={{ color: TONE.info }}>
                     {ghostEta > max ? 'tertunda' : `ketukan ${ghostEta}`}
                   </span>
                 </div>
@@ -294,7 +294,7 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
   const tokens = pack.content.tokens;
   if (!tokens.length)
     return (
-      <div className="xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
         Tidak ada token — sentuh benda di papan untuk bertindak.
       </div>
     );
@@ -328,9 +328,9 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
               </span>
               <span className="relative z-[1] leading-tight">
                 <span className="block text-[12px] font-bold whitespace-nowrap">
-                  {t.label} <span className="xp-mono text-[10.5px] font-medium" style={{ color: 'var(--xp-paper-ink-3)' }}>×{n}</span>
+                  {t.label} <span className="xp-mono text-[12px] font-medium" style={{ color: 'var(--xp-paper-ink-3)' }}>×{n}</span>
                 </span>
-                <span className="block xp-mono text-[9.5px] whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <span className="block xp-mono text-[12px] whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   {n <= 0 ? 'habis' : targets === 0 ? 'tak ada sasaran' : isArmed ? 'pilih sasaran yang menyala' : `${targets} sasaran · ${t.hint ?? 'seret'}`}
                 </span>
               </span>
@@ -427,7 +427,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
           <div className="text-[16px] font-bold leading-tight" style={{ fontVariationSettings: "'wdth' 85" }}>
             {s.signals[id]?.hidden ? 'Belum terbaca' : def.label}
           </div>
-          <div className="xp-mono text-[10.5px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
+          <div className="xp-mono text-[12px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
             {sub}
           </div>
         </div>
@@ -444,7 +444,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
         </div>
       )}
       {used.length > 0 && (
-        <div className="xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+        <div className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
           Sudah dilakukan: {used.map((a) => a.label).join(' · ')}
         </div>
       )}
@@ -466,7 +466,7 @@ function ObjList({ pack, s, ids, onSelect }) {
         const st = s.signals[oid];
         const tone = st ? TONE[signalTone(d, st)] : 'var(--xp-ink-2)';
         return (
-          <button key={oid} type="button" onClick={() => onSelect(oid)} className="xp-chip h-7 normal-case tracking-normal text-[11px]" style={{ color: tone, borderColor: 'var(--xp-line-2)', fontFamily: 'var(--xp-sans)' }}>
+          <button key={oid} type="button" onClick={() => onSelect(oid)} className="xp-chip h-7 normal-case tracking-normal text-[12px]" style={{ color: tone, borderColor: 'var(--xp-line-2)', fontFamily: 'var(--xp-sans)' }}>
             {st ? (st.hidden ? '?' : d.label) : d.label} <ArrowRight className="h-3 w-3" />
           </button>
         );
@@ -519,7 +519,7 @@ export function ActionCard({ pack, s, a, onPlay, onGhost, mobile, armed }) {
         <I className="h-4 w-4" />
       </span>
       <span className="relative z-[1] min-w-0 flex-1">
-        <span className="block xp-mono text-[9px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+        <span className="block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
           {VERBS[a.verb]?.word ?? a.verb} · 1 langkah
         </span>
         <span className="block text-[14.5px] font-extrabold leading-tight mt-0.5" style={{ fontVariationSettings: "'wdth' 82" }}>
@@ -528,7 +528,7 @@ export function ActionCard({ pack, s, a, onPlay, onGhost, mobile, armed }) {
         {chips.length > 0 && (
           <span className="mt-1.5 flex flex-wrap gap-1">
             {chips.map((d) => (
-              <span key={d.id} className="xp-mono text-[10.5px] font-semibold rounded px-1.5 py-[1px]" style={{ background: d.good ? 'rgba(47,143,95,0.14)' : 'rgba(181,67,27,0.12)', color: d.good ? '#1f7a4f' : '#b5431b' }}>
+              <span key={d.id} className="xp-mono text-[12px] font-semibold rounded px-1.5 py-[1px]" style={{ background: d.good ? 'rgba(47,143,95,0.14)' : 'rgba(181,67,27,0.12)', color: d.good ? '#1f7a4f' : '#b5431b' }}>
                 {d.text}
               </span>
             ))}
@@ -540,7 +540,7 @@ export function ActionCard({ pack, s, a, onPlay, onGhost, mobile, armed }) {
           </span>
         )}
         {armed && (
-          <span className="block xp-mono text-[10px] font-semibold mt-1.5" style={{ color: '#3b63c4' }}>
+          <span className="block xp-mono text-[12px] font-semibold mt-1.5" style={{ color: '#3b63c4' }}>
             Ramalan tampil di papan · ketuk lagi untuk memainkan
           </span>
         )}

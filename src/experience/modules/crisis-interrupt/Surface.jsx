@@ -358,13 +358,13 @@ function Calm({ m, reduce, onSkip }) {
         <div className="xp-kicker">Rencana berjalan</div>
         <p className="xp-serif text-[15px] leading-snug mt-0.5">{m.mission.objective || m.mission.label}</p>
       </div>
-      <span className="flex items-center gap-1.5 xp-mono text-[10px]" style={{ color: 'var(--xp-stable)' }}>
+      <span className="flex items-center gap-1.5 xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: 'var(--xp-stable)', animationDelay: `${i * 0.3}s` }} />
         ))}
         semua normal
       </span>
-      <button type="button" className="xp-btn xp-btn-ghost h-8 text-[11.5px]" onClick={onSkip}>
+      <button type="button" className="xp-btn xp-btn-ghost h-8 text-[12px]" onClick={onSkip}>
         Picu sekarang
       </button>
     </motion.section>

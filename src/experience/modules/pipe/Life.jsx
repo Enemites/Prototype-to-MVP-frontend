@@ -550,8 +550,8 @@ export function NudgeCard({ nudge, s, pack, at, below, onClose }) {
           <Lightbulb className="h-3.5 w-3.5" />
         </span>
         <span className="relative z-[1] leading-tight min-w-0">
-          <span className="block text-[11.5px] font-bold">{t.title}</span>
-          <span className="block xp-mono text-[9.5px] mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <span className="block text-[12px] font-bold">{t.title}</span>
+          <span className="block xp-mono text-[12px] mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {t.sub} · <b style={{ color: '#3b63c4' }}>+{gain} poin {(pack.vocab?.service ?? 'layanan').toLowerCase()}</b>
           </span>
         </span>
@@ -618,7 +618,7 @@ export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscree
         className="flex items-center gap-0.5 rounded-full pl-2.5 pr-1 py-0.5 border"
         style={{ background: 'rgba(13,13,12,0.9)', borderColor: locked ? 'rgba(240,195,90,0.55)' : offscreenCount > 0 ? 'rgba(143,179,255,0.55)' : 'var(--xp-line-2)', backdropFilter: 'blur(6px)' }}
       >
-        <span className="xp-mono text-[9px] tracking-[0.14em] uppercase mr-1 hidden sm:inline" style={{ color: 'var(--xp-ink-3)' }}>
+        <span className="text-[12px] mr-1 hidden sm:inline" style={{ color: 'var(--xp-ink-3)' }}>
           {label}
         </span>
         {sinks.map((n) => {
@@ -652,7 +652,7 @@ export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscree
           aria-expanded={open}
           aria-haspopup="listbox"
           data-testid="pipe-targets-toggle"
-          className={`xp-mono text-[10px] ml-0.5 mr-0.5 px-1.5 h-6 rounded-full flex items-center gap-0.5 hover:bg-white/10 transition-colors ${pop ? 'wm-pop' : ''}`}
+          className={`xp-mono text-[12px] ml-0.5 mr-0.5 px-1.5 h-6 rounded-full flex items-center gap-0.5 hover:bg-white/10 transition-colors ${pop ? 'wm-pop' : ''}`}
           style={{ color: locked ? '#f0c35a' : offscreenCount > 0 ? '#8fb3ff' : 'var(--xp-ink-2)', background: open ? 'rgba(237,232,221,0.1)' : 'transparent' }}
           title={`Daftar ${label.toLowerCase()} (${locked}/${sinks.length})`}
         >
@@ -671,7 +671,7 @@ export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscree
           style={{ background: 'rgba(13,13,12,0.97)', borderColor: 'var(--xp-line-2)', backdropFilter: 'blur(8px)' }}
         >
           <div className="flex items-center justify-between px-2 py-0.5">
-            <span className="xp-mono text-[9.5px] tracking-[0.12em] uppercase" style={{ color: 'var(--xp-ink-3)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
               {label} · {locked}/{sinks.length}
             </span>
             {canReturn && onReturn && (
@@ -681,7 +681,7 @@ export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscree
                   setOpen(false);
                   onReturn();
                 }}
-                className="inline-flex items-center gap-1 xp-mono text-[9.5px] px-1.5 py-0.5 rounded hover:bg-white/10"
+                className="inline-flex items-center gap-1 text-[12px] px-1.5 py-0.5 rounded hover:bg-white/10"
                 style={{ color: '#8fb3ff' }}
               >
                 <CornerUpLeft className="h-3 w-3" /> Rangkaian
@@ -715,11 +715,11 @@ export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscree
                 </span>
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block text-[12px] font-semibold truncate">{n.name}</span>
-                  <span className="block xp-mono text-[9.5px] mt-0.5" style={{ color: info.color }}>
+                  <span className="block xp-mono text-[12px] mt-0.5" style={{ color: info.color }}>
                     {info.text}
                   </span>
                 </span>
-                <span className="xp-mono text-[11px] tabular-nums shrink-0" style={{ color: 'var(--xp-ink-2)' }}>
+                <span className="xp-mono text-[12px] tabular-nums shrink-0" style={{ color: 'var(--xp-ink-2)' }}>
                   {satPct}%
                 </span>
               </button>

@@ -494,7 +494,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
         </div>
       </div>
       {armedTok && (
-        <div className="absolute left-1/2 -translate-x-1/2 top-3 z-10 flex items-center gap-2 rounded-full pl-3 pr-1 h-8 border xp-mono text-[10.5px] whitespace-nowrap" style={{ background: 'rgba(14,14,13,0.94)', borderColor: TONE.gold, color: TONE.gold }}>
+        <div className="absolute left-1/2 -translate-x-1/2 top-3 z-10 flex items-center gap-2 rounded-full pl-3 pr-1 h-8 border xp-mono text-[12px] whitespace-nowrap" style={{ background: 'rgba(14,14,13,0.94)', borderColor: TONE.gold, color: TONE.gold }}>
           <Hand className="h-3.5 w-3.5" /> {defOf(pack, armedTok)?.label} · pilih sasaran yang menyala
           <button type="button" className="grid place-items-center h-6 w-6 rounded-full" style={{ background: 'rgba(240,195,90,0.15)' }} onClick={() => setArmedTok(null)} aria-label="Batal">
             <X className="h-3 w-3" />
@@ -532,7 +532,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   );
 
   const legend = (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-4)' }}>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
       <span className="inline-flex items-center gap-1.5">
         <svg width="16" height="6" aria-hidden>
           <line x1="0" y1="3" x2="16" y2="3" stroke="#8fb3ff" strokeWidth="2" strokeDasharray="3 3" />
@@ -546,7 +546,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
         akhir giliran
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="grid place-items-center h-3.5 w-3.5 rounded-full border xp-mono text-[8px]" style={{ borderColor: TONE.warn, color: TONE.warn }}>
+        <span className="grid place-items-center h-3.5 w-3.5 rounded-full border xp-mono text-[12px]" style={{ borderColor: TONE.warn, color: TONE.warn }}>
           2
         </span>
         ketukan sampai mendarat
@@ -938,7 +938,7 @@ function DragChip({ token, x, y, hot }) {
       <div className="grid place-items-center h-12 w-12 rounded-full" style={{ background: '#ece6d8', color: '#1a1915', boxShadow: `0 18px 30px -8px rgba(0,0,0,0.75), inset 0 0 0 3px ${hot ? '#f0c35a' : 'rgba(26,25,21,0.18)'}`, transition: 'box-shadow 0.15s' }}>
         <I className="h-5 w-5" />
       </div>
-      <div className="mt-1 text-center xp-mono text-[10px] font-semibold whitespace-nowrap" style={{ color: hot ? '#f0c35a' : 'var(--xp-ink-2)', textShadow: '0 1px 3px #000' }}>
+      <div className="mt-1 text-center xp-mono text-[12px] font-semibold whitespace-nowrap" style={{ color: hot ? '#f0c35a' : 'var(--xp-ink-2)', textShadow: '0 1px 3px #000' }}>
         {token?.label}
       </div>
     </div>
@@ -972,13 +972,13 @@ function Overview({ pack, s, onPick, focusId }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12.5px] font-semibold leading-tight truncate">{st.hidden ? 'Belum terbaca' : g.label}</span>
-                  <span className="block xp-mono text-[9.5px] mt-0.5 truncate" style={{ color: 'var(--xp-ink-3)' }}>
+                  <span className="block xp-mono text-[12px] mt-0.5 truncate" style={{ color: 'var(--xp-ink-3)' }}>
                     {zone?.label}
                     {g.id === focusId ? ' · diminta' : ''}
                   </span>
                 </span>
                 {left != null && (
-                  <span className="xp-mono text-[10px] flex-none" style={{ color: left <= 1 ? TONE.bad : TONE.warn }}>
+                  <span className="xp-mono text-[12px] flex-none" style={{ color: left <= 1 ? TONE.bad : TONE.warn }}>
                     {left} ktk
                   </span>
                 )}
@@ -1001,7 +1001,7 @@ function Chronicle({ view, phase }) {
       <ol className="mt-2 grid gap-1.5">
         {view.events.map((e, i) => (
           <motion.li key={i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="flex gap-2 text-[12.5px] leading-snug">
-            <span className="xp-mono text-[10px] mt-0.5 w-5 flex-none" style={{ color: 'var(--xp-ink-4)' }}>
+            <span className="xp-mono text-[12px] mt-0.5 w-5 flex-none" style={{ color: 'var(--xp-ink-4)' }}>
               {e.beat}
             </span>
             <span style={{ color: e.kind === 'land' ? TONE.bad : e.kind === 'missed' ? 'var(--xp-ink-3)' : 'var(--xp-ink)' }}>{e.text}</span>

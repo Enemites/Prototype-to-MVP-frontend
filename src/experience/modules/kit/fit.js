@@ -6,7 +6,7 @@
 // pushed below the fold. Below the floor it scrolls as before. Fixed-position
 // drag ghosts inside a zoomed box undo the zoom via `--fit` (see modules.css).
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const DESKTOP = '(min-width: 1024px) and (hover: hover) and (pointer: fine)';
 
@@ -90,3 +90,17 @@ export function kOf(el) {
 
 /** Layout (unzoomed) width of an element. */
 export const layoutWidth = (el) => (el ? el.offsetWidth ?? el.clientWidth ?? el.getBoundingClientRect().width : 0);
+
+/** true while the media query matches; follows the window. */
+export function useMedia(q) {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(q);
+    if (!mq) return undefined;
+    const f = () => setOn(mq.matches);
+    f();
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, [q]);
+  return on;
+}

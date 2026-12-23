@@ -33,7 +33,7 @@
 
 .at-zone {
   font-family: var(--xp-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(237, 232, 221, 0.36);
@@ -52,7 +52,7 @@
   color: #c23a0c;
   font-family: var(--xp-mono);
   font-weight: 600;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   transform: rotate(-8deg);
@@ -119,7 +119,7 @@
   background: #ffc24b;
   box-shadow: 0 0 14px rgba(255, 194, 75, 0.5);
 }
-.at-diamond > span { transform: rotate(-45deg); font-family: var(--xp-mono); font-size: 10px; font-weight: 600; color: #1a1915; }
+.at-diamond > span { transform: rotate(-45deg); font-family: var(--xp-mono); font-size: 12px; font-weight: 600; color: #1a1915; }
 
 /* lesson markers */
 .at-lesson { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -147,12 +147,12 @@
 .at-rails[data-scrub='on'] svg { touch-action: pan-y; cursor: ew-resize; }
 .at-rails:focus-visible { outline: 2px solid var(--xp-info); outline-offset: 4px; }
 .at-rails text { font-family: var(--xp-mono); }
-.at-svg-tick { font-size: 10px; fill: rgba(237, 232, 221, 0.4); letter-spacing: 0.04em; }
+.at-svg-tick { font-size: 12px; fill: rgba(237, 232, 221, 0.4); letter-spacing: 0.04em; }
 .at-svg-tick[data-on='true'] { fill: #ede8dd; }
-.at-svg-zone { font-size: 8.5px; fill: rgba(237, 232, 221, 0.32); letter-spacing: 0.22em; text-transform: uppercase; }
-.at-svg-hint { font-size: 10.5px; fill: rgba(143, 179, 255, 0.6); letter-spacing: 0.04em; }
-.at-svg-num { font-size: 9.5px; font-weight: 600; }
-.at-svg-pill { font-size: 10.5px; font-weight: 600; fill: #1a1915; letter-spacing: 0.04em; }
+.at-svg-zone { font-size: 12px; fill: rgba(237, 232, 221, 0.32); letter-spacing: 0.22em; text-transform: uppercase; }
+.at-svg-hint { font-size: 12px; fill: rgba(143, 179, 255, 0.6); letter-spacing: 0.04em; }
+.at-svg-num { font-size: 12px; font-weight: 600; }
+.at-svg-pill { font-size: 12px; font-weight: 600; fill: #1a1915; letter-spacing: 0.04em; }
 
 @keyframes at-fog { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .at-fog { animation: at-fog 3.2s ease-in-out infinite; }

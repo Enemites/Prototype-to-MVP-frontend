@@ -346,6 +346,7 @@ export const SiteMark = memo(function SiteMark({
   label,
   dim,
   zoomK,
+  labelK = zoomK,
   night,
   uid,
   pack,
@@ -357,6 +358,7 @@ export const SiteMark = memo(function SiteMark({
   const color = SIDE_C[side] ?? 'var(--side-free)';
   const R = padOf(site);
   const k = zoomK;
+  const n = labelK;
   const str = Math.max(0, Math.min(1, site.strength / (site.maxStrength ?? 100)));
   const lit = site.owner ? 0.35 + str * 0.65 : 0.25;
   const issues = [];
@@ -468,44 +470,44 @@ export const SiteMark = memo(function SiteMark({
 
       {/* Crisp nameplate pill with left faction accent bar + SVG tier pips */}
       {label && (
-        <g transform={`translate(0,${R + 16 * k})`} pointerEvents="none">
+        <g transform={`translate(0,${R + 16 * n})`} pointerEvents="none">
           {(() => {
-            const textW = site.name.length * 6.55 * k;
-            const pipsW = tierCount > 0 ? (tierCount * 7.2 + 3) * k : 0;
-            const accentPad = site.owner ? 6 * k : 0;
+            const textW = site.name.length * 6.55 * n;
+            const pipsW = tierCount > 0 ? (tierCount * 7.2 + 3) * n : 0;
+            const accentPad = site.owner ? 6 * n : 0;
             const innerW = textW + pipsW;
-            const pillW = Math.max(46 * k, innerW + accentPad + 14 * k);
-            const pillH = (showDetail ? 30 : 18.5) * k;
+            const pillW = Math.max(46 * n, innerW + accentPad + 14 * n, showDetail ? (String(stat).length * 6.1 + 16) * n : 0);
+            const pillH = (showDetail ? 33 : 18.5) * n;
             const contentStart = -innerW / 2 + accentPad * 0.35;
             const barCol = site.owner ? color : 'transparent';
             return (
               <>
                 <rect
                   x={-pillW / 2}
-                  y={-11.5 * k}
+                  y={-11.5 * n}
                   width={pillW}
                   height={pillH}
-                  rx={5.5 * k}
+                  rx={5.5 * n}
                   fill="rgba(10,14,20,0.88)"
                   stroke={selected ? 'rgba(238,242,247,0.58)' : site.owner ? color : 'rgba(218,228,242,0.2)'}
                   strokeOpacity={selected ? 0.9 : site.owner ? 0.42 : 0.9}
-                  strokeWidth={0.9 * k}
+                  strokeWidth={0.9 * n}
                 />
                 {site.owner && (
                   <rect
-                    x={-pillW / 2 + 1.4 * k}
-                    y={-10.1 * k}
-                    width={3.2 * k}
-                    height={pillH - 2.8 * k}
-                    rx={1.5 * k}
+                    x={-pillW / 2 + 1.4 * n}
+                    y={-10.1 * n}
+                    width={3.2 * n}
+                    height={pillH - 2.8 * n}
+                    rx={1.5 * n}
                     fill={barCol}
                   />
                 )}
                 <text
                   x={contentStart}
-                  y={1 * k}
+                  y={1 * n}
                   textAnchor="start"
-                  fontSize={11 * k}
+                  fontSize={11 * n}
                   fontWeight="600"
                   fill="#eef2f7"
                 >
@@ -513,9 +515,9 @@ export const SiteMark = memo(function SiteMark({
                 </text>
                 {tierCount > 0 &&
                   Array.from({ length: tierCount }, (_, idx) => {
-                    const dx = contentStart + textW + (6.2 + idx * 7.2) * k;
-                    const dy = -2.6 * k;
-                    const pr = 2.4 * k;
+                    const dx = contentStart + textW + (6.2 + idx * 7.2) * n;
+                    const dy = -2.6 * n;
+                    const pr = 2.4 * n;
                     return (
                       <path
                         key={idx}
@@ -526,10 +528,9 @@ export const SiteMark = memo(function SiteMark({
                   })}
                 {showDetail && (
                   <text
-                    y={13 * k}
+                    y={14.5 * n}
                     textAnchor="middle"
-                    fontSize={9.2 * k}
-                    className="mod-mono"
+                    fontSize={11 * n}
                     fill={threatened && site.owner === 'player' ? '#ff9a7a' : site.owner ? color : 'rgba(218,228,242,0.72)'}
                   >
                     {stat}
@@ -544,7 +545,7 @@ export const SiteMark = memo(function SiteMark({
       {/* Chamfered aim option pill */}
       {aimOption && (
         <g
-          transform={`translate(0,${-R - 20 * k})`}
+          transform={`translate(0,${-R - 20 * n})`}
           style={{ cursor: aimAfford ? 'pointer' : 'default' }}
           onPointerDown={onDown}
           onPointerEnter={onEnter}
@@ -552,16 +553,16 @@ export const SiteMark = memo(function SiteMark({
         >
           <rect
             x={-aimW / 2}
-            y={-10.5 * k}
+            y={-10.5 * n}
             width={aimW}
-            height={20.5 * k}
-            rx={6 * k}
+            height={20.5 * n}
+            rx={6 * n}
             fill={aimAfford ? '#0c121b' : '#151b25'}
             stroke={aimColor}
-            strokeWidth={1.5 * k}
+            strokeWidth={1.5 * n}
             opacity={aimAfford ? 0.96 : 0.72}
           />
-          <text y={3.4 * k} textAnchor="middle" fontSize={10.2 * k} fontWeight="700" className="mod-mono" fill={aimAfford ? '#eef2f7' : 'rgba(218,228,242,0.55)'}>
+          <text y={3.4 * n} textAnchor="middle" fontSize={11 * n} fontWeight="700" className="mod-mono" fill={aimAfford ? '#eef2f7' : 'rgba(218,228,242,0.55)'}>
             {aimOption.label}
           </text>
         </g>
@@ -573,7 +574,7 @@ export const SiteMark = memo(function SiteMark({
 });
 
 /** Single-piece machined tactical counters: ground medallions & elevated delta air units. */
-export const UnitMark = memo(function UnitMark({ u, t, night = 0, selected, hovered, target, idle = false, dim, label, zoomK, draggable, onDown, onEnter, onLeave }) {
+export const UnitMark = memo(function UnitMark({ u, t, night = 0, selected, hovered, target, idle = false, dim, label, zoomK, labelK = zoomK, draggable, onDown, onEnter, onLeave }) {
   const r = 12 * zoomK;
   const Icon = spatialGlyph(u.glyph);
   const color = SIDE_C[u.side] ?? 'var(--side-free)';
@@ -689,9 +690,9 @@ export const UnitMark = memo(function UnitMark({ u, t, night = 0, selected, hove
 
       {/* Crisp obsidian pill label matching SiteMark */}
       {label && (
-        <g transform={`translate(0,${r + 15 * zoomK - lift * 0.25})`} pointerEvents="none">
+        <g transform={`translate(0,${r + 6 * zoomK + 9 * labelK - lift * 0.25})`} pointerEvents="none">
           {(() => {
-            const lk = Math.min(1.15, zoomK);
+            const lk = Math.max(Math.min(1.15, zoomK), (labelK * 11) / 9.2);
             const pw = Math.max(40 * lk, u.name.length * 6 * lk + 12 * lk);
             const ph = 15 * lk;
             return (
@@ -819,8 +820,8 @@ export function Links({ pack, s, links, uid, names, focus, preview }) {
             {body}
             {focus && (
               <g transform={`translate(${mx},${my})`}>
-                <rect x={-((names[l.type] ?? l.type).length * 3.2 + 8)} y="-8" width={(names[l.type] ?? l.type).length * 6.4 + 16} height="16" rx="8" fill="var(--th-bg)" stroke={c} strokeOpacity="0.6" />
-                <text textAnchor="middle" y="3.5" fontSize="9.5" className="mod-mono" fill={c}>
+                <rect x={-((names[l.type] ?? l.type).length * 3.7 + 8)} y="-8" width={(names[l.type] ?? l.type).length * 7.4 + 16} height="16" rx="8" fill="var(--th-bg)" stroke={c} strokeOpacity="0.6" />
+                <text textAnchor="middle" y="4" fontSize="12" fill={c}>
                   {l.label ?? names[l.type] ?? l.type}
                 </text>
               </g>
@@ -850,11 +851,11 @@ export function Intents({ pack, s, items, uid }) {
             <g transform={`translate(${mx},${my + 4})`}>
               {(() => {
                 const txt = `→ ${verb.slice(0, 12)}`;
-                const w = Math.max(48, txt.length * 5.6 + 14);
+                const w = Math.max(48, txt.length * 6.4 + 14);
                 return (
                   <>
                     <rect x={-w / 2} y="-8" width={w} height="15" rx="7.5" fill="rgba(13,13,12,0.9)" stroke="var(--ln-threat)" strokeOpacity="0.6" />
-                    <text textAnchor="middle" y="2.8" fontSize="8.8" className="mod-mono" fill="var(--ln-threat)">
+                    <text textAnchor="middle" y="3.6" fontSize="11.5" fill="var(--ln-threat)">
                       {txt}
                     </text>
                   </>

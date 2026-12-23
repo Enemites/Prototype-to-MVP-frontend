@@ -871,7 +871,7 @@ function refresh(pack, s, { quiet, cheap } = {}) {
   const lostAll = !Object.values(s.sites).some((x) => x.owner === 'player') && !Object.values(s.units).some((u) => u.side === 'player' && !u.dead);
   if (!quiet && !s.flags.critical && c.enemyShare > c.share * 1.6 && s.t > 4) {
     s.flags.critical = true;
-    say(s, `${sideName(pack, 'enemy')} menguasai papan.`, 'bad', { stamp: 'CRITICAL', warn: true });
+    say(s, `${sideName(pack, 'enemy')} menguasai wilayah.`, 'bad', { stamp: 'CRITICAL', warn: true });
   }
   if (!quiet && s.flags.critical && !s.flags.comeback && c.share > c.enemyShare * 1.2) {
     s.flags.comeback = true;

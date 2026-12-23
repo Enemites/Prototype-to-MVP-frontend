@@ -164,7 +164,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     onEvent,
     hush: () => hands.current,
     hold: tacticalHold,
-    onState: (s) => onLive?.({ share: s.share, enemyShare: s.enemyShare, resource: s.res.player, clock: clockLabel(pack.clock, s.t) }),
+    onState: (s) => onLive?.({ share: s.share, enemyShare: s.enemyShare, resource: s.res.player, progress: s.t / (s.duration || 1), clock: clockLabel(pack.clock, s.t) }),
   });
   const s = rt.state;
 
@@ -300,6 +300,9 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
 
   const zoom = view ? 1400 / Math.max(view.w, (view.h * 1600) / 1000) : 1;
   const zoomK = Math.max(0.8, Math.min(1.3, 1 / Math.sqrt(Math.max(0.6, zoom))));
+  // map units per screen px: names on the map are sized in screen px, so they stay readable on a phone
+  const px = view ? Math.round((1 / Math.max(0.05, Math.min(size.w / view.w, size.h / view.h))) * 50) / 50 : 1;
+  const labelK = Math.max(zoomK, Math.min(2.4, (12 * px) / 11));
   const tf = useMemo(() => {
     if (!view) return 'none';
     const sc = Math.min(size.w / view.w, size.h / view.h);
@@ -1017,7 +1020,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                   role="radio"
                   aria-checked={rt.speed === v}
                   onClick={() => rt.setSpeed(v)}
-                  className="xp-mono text-[9.5px] h-5 w-6"
+                  className="xp-mono text-[12px] h-5 w-6"
                   style={{ background: rt.speed === v ? 'var(--xp-ink)' : 'transparent', color: rt.speed === v ? 'var(--xp-bg)' : 'var(--xp-ink-2)' }}
                   title={`Tombol ${i + 1}`}
                 >
@@ -1026,7 +1029,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               ))}
             </div>
             {rt.held && (
-              <span className="xp-mono text-[9.5px] uppercase tracking-[0.08em] px-1.5 py-0.5 rounded-full border whitespace-nowrap" style={{ color: '#ffc24b', borderColor: 'rgba(255,194,75,0.55)', background: 'rgba(255,194,75,0.12)' }}>
+              <span className="text-[12px] px-1.5 py-0.5 rounded-full border whitespace-nowrap" style={{ color: '#ffc24b', borderColor: 'rgba(255,194,75,0.55)', background: 'rgba(255,194,75,0.12)' }}>
                 Membidik
               </span>
             )}
@@ -1039,7 +1042,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
 
         <div className="hidden lg:flex items-center gap-2 shrink-0" data-testid="spatial-situation">
           <div
-            className="flex items-center gap-2.5 rounded-full px-2.5 h-8 border xp-mono text-[11px] tabular-nums"
+            className="flex items-center gap-2.5 rounded-full px-2.5 h-8 border text-[12px] tabular-nums"
             style={{ background: 'rgba(13,17,24,0.82)', borderColor: 'var(--xp-line-2)' }}
             title={`Kepemilikan ${pack.vocab?.site?.toLowerCase() ?? 'titik'} saat ini`}
           >
@@ -1057,7 +1060,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
             <button
               type="button"
               onClick={() => panTo(threatenedList[0].pos)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 h-8 border xp-mono text-[10.5px] font-semibold whitespace-nowrap hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 h-8 border xp-mono text-[12px] font-semibold whitespace-nowrap hover:brightness-110 transition-all"
               style={{ background: 'rgba(255,94,77,0.16)', borderColor: 'rgba(255,94,77,0.6)', color: '#ffd5cd' }}
               title={`Sorot ${threatenedList[0].name}`}
             >
@@ -1066,7 +1069,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
             </button>
           ) : movingEnemies > 0 ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 h-8 border xp-mono text-[10.5px] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 h-8 border xp-mono text-[12px] whitespace-nowrap"
               style={{ background: 'rgba(13,17,24,0.72)', borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-2)' }}
             >
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: '#ff8a5c' }} />
@@ -1106,8 +1109,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           {view && (
             <Sheet geo={geo} tf={tf}>
               <Bridges geo={geo} />
-              <LandLabels geo={geo} pack={pack} uid={uid} />
-              <RegionLabels pack={pack} geo={geo} control={s.control} zoom={zoom} sideLabel={sideLabel} />
+              {px < 1.35 && <LandLabels geo={geo} pack={pack} uid={uid} px={px} />}
+              <RegionLabels pack={pack} geo={geo} control={s.control} zoom={zoom} px={px} sideLabel={sideLabel} />
               {pack.fog !== false && <Fog geo={geo} views={views} uid={uid} night={s.night} />}
             </Sheet>
           )}
@@ -1159,6 +1162,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                       uid={uid}
                       night={s.night}
                       zoomK={zoomK}
+                      labelK={labelK}
                       capture={captures[x.id]}
                       threatened={threatened.has(x.id)}
                       pack={pack}
@@ -1194,6 +1198,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                     t={s.t}
                     night={s.night}
                     zoomK={zoomK}
+                    labelK={labelK}
                     selected={isSel}
                     hovered={hover === u.id}
                     target={(drag?.live && drag.target?.id === u.id) || aimEnemy}
@@ -1214,7 +1219,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                   hotspots={hotspots}
                   started={rt.started}
                   shownUnits={shown}
-                  k={1 / Math.max(0.7, Math.min(1.55, zoom))}
+                  k={Math.max(1 / Math.max(0.7, Math.min(1.55, zoom)), Math.min(2.4, (12 * px) / 10.2))}
                   onPickSite={handleSiteTap}
                 />
               )}
@@ -1286,7 +1291,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                     <button
                       type="button"
                       onClick={() => handleOpenUnitSettings(aimUnit)}
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold"
                       style={{ background: 'rgba(255,210,125,0.16)', color: '#ffd27d' }}
                     >
                       <AutoLoopIcon className="h-3 w-3" /> Otomasi
@@ -1442,7 +1447,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               <Verdict
                 key="end"
                 kicker={`${clockLabel(pack.clock, s.t)} · ${pack.vocab?.score ?? 'Kendali'} akhir`}
-                title={summary.share >= summary.enemyShare ? `${sideLabel('player')} memegang papan.` : `${sideLabel('enemy')} memegang papan.`}
+                title={summary.share >= summary.enemyShare ? `${sideLabel('player')} menguasai wilayah.` : `${sideLabel('enemy')} menguasai wilayah.`}
                 tone={summary.share >= summary.enemyShare ? 'good' : 'bad'}
                 rows={[
                   { label: pack.vocab?.score ?? 'Kendali', value: pct(summary.share), tone: summary.share >= summary.enemyShare ? 'good' : 'bad' },
@@ -1508,29 +1513,29 @@ function LensBar({ pack, lens, setLens, counts, siteCounts, showKey = true }) {
   return (
     <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-16px)]" onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-1 rounded-full p-1 overflow-x-auto mod-scroll" role="toolbar" aria-label="Lensa relasi" style={{ background: 'rgba(13,17,24,0.84)', border: '1px solid var(--xp-line-2)', backdropFilter: 'blur(4px)' }}>
-        <button type="button" className="mod-chip h-6 text-[11px]" aria-pressed={!lens} onClick={() => setLens(null)} title="Peta bersih: wilayah, jalan, unit">
+        <button type="button" className="mod-chip h-6 text-[12px]" aria-pressed={!lens} onClick={() => setLens(null)} title="Peta bersih: wilayah, jalan, unit">
           <LayersIcon className="h-3 w-3" /> Peta
         </button>
         {list.length > 0 && !open && !lens && (
-          <button type="button" className="mod-chip h-6 text-[11px]" onClick={() => setOpen(true)} title="Lihat hubungan antar tempat">
+          <button type="button" className="mod-chip h-6 text-[12px]" onClick={() => setOpen(true)} title="Lihat hubungan antar tempat">
             Lensa <ChevronRightIcon className="h-2.5 w-2.5" />
           </button>
         )}
         {shownList.map((l) => (
-          <button key={l.id} type="button" className="mod-chip h-6 text-[11px]" aria-pressed={lens === l.type} onClick={() => setLens(lens === l.type ? null : l.type)} title={l.question}>
+          <button key={l.id} type="button" className="mod-chip h-6 text-[12px]" aria-pressed={lens === l.type} onClick={() => setLens(lens === l.type ? null : l.type)} title={l.question}>
             <span className="h-2 w-2 rounded-full" style={{ background: LINK_C[l.type] }} />
             {l.label}
-            {counts[l.type] ? <span className="mod-mono text-[9.5px] opacity-70">{counts[l.type]}</span> : null}
+            {counts[l.type] ? <span className="mod-mono text-[12px] opacity-70">{counts[l.type]}</span> : null}
           </button>
         ))}
       </div>
       {cur ? (
-        <div className="mt-1 ml-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10.5px]" style={{ background: 'rgba(13,17,24,0.84)', color: LINK_C[cur.type] }}>
+        <div className="mt-1 ml-1.5 inline-block rounded-full px-2.5 py-0.5 text-[12px]" style={{ background: 'rgba(13,17,24,0.84)', color: LINK_C[cur.type] }}>
           {cur.question}
         </div>
       ) : (
         showKey && (
-          <div className="mt-1 ml-1 inline-flex items-center gap-2.5 rounded-full px-2.5 py-0.5 text-[10px]" style={{ background: 'rgba(13,17,24,0.78)' }}>
+          <div className="mt-1 ml-1 inline-flex items-center gap-2.5 rounded-full px-2.5 py-0.5 text-[12px]" style={{ background: 'rgba(13,17,24,0.78)' }}>
             <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-player)' }}>
               <FactionSwatch side="player" size={8} /> {pack.sides?.player?.label ?? 'Kamu'}
               {siteCounts && <b className="xp-mono tabular-nums ml-0.5">{siteCounts.player}</b>}
@@ -1571,12 +1576,12 @@ function DragChip({ drag, s, pack, box }) {
         {drag.target ? (
           <>
             <div className="font-semibold truncate">{name}</div>
-            <div className="mod-mono text-[10.5px] mt-0.5" style={{ color: 'var(--th-text-2)' }}>
+            <div className="mod-mono text-[12px] mt-0.5" style={{ color: 'var(--th-text-2)' }}>
               {drag.preview ? `tiba ±${drag.preview.ticks} langkah` : 'tidak ada jalur'}
               {drag.preview?.segments?.some((g) => g.risky.some(Boolean)) && <span style={{ color: 'var(--ln-threat)' }}> · lewat zona lawan</span>}
             </div>
             {def && (
-              <div className="mod-mono text-[10.5px] mt-0.5" style={{ color: 'var(--target)' }}>
+              <div className="mod-mono text-[12px] mt-0.5" style={{ color: 'var(--target)' }}>
                 lepas → {def.label}
                 {def.forecast?.share ? ` (${def.forecast.share > 0 ? '+' : ''}${Math.round(def.forecast.share * 100)}% ${pack.vocab?.score?.toLowerCase() ?? ''})` : ''}
               </div>

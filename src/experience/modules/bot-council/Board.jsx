@@ -53,7 +53,7 @@ export function ClaimBoard({ model, st, ghostId, onHover }) {
     <section className="bc-panel" aria-label="Peta klaim para penasihat">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="xp-kicker">Peta klaim</h3>
-        <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-ink-4)' }}>
+        <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
           klaim mereka, bukan kepastian
         </span>
       </div>
@@ -62,7 +62,7 @@ export function ClaimBoard({ model, st, ghostId, onHover }) {
           <ClaimRow key={m.id} m={m} model={model} st={st} focus={focus} dValue={dClaims?.[m.id]} ghost={ghostA ? { a: ghostA, v: ghostA.claims[m.id] } : null} syn={syn} onHover={onHover} />
         ))}
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
         <span className="flex items-center gap-1.5">
           <span className="bc-legend-tok" /> cincin = keyakinan
         </span>
@@ -100,18 +100,18 @@ function ClaimRow({ m, model, st, focus, dValue, ghost, syn, onHover }) {
         <span className="text-[12.5px] font-semibold" style={{ color: 'var(--xp-ink)' }}>
           {m.label}
           {m.unit && (
-            <span className="xp-mono text-[9.5px] ml-1" style={{ color: 'var(--xp-ink-4)' }}>
+            <span className="xp-mono text-[12px] ml-1" style={{ color: 'var(--xp-ink-4)' }}>
               {m.unit}
             </span>
           )}
         </span>
         <AnimatePresence mode="wait">
           {dValue != null ? (
-            <motion.span key={`d${dValue}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="xp-mono text-[11px]" style={{ color: goodOf(m, dValue) > 0 ? 'var(--xp-stable)' : goodOf(m, dValue) < 0 ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
+            <motion.span key={`d${dValue}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="xp-mono text-[12px]" style={{ color: goodOf(m, dValue) > 0 ? 'var(--xp-stable)' : goodOf(m, dValue) < 0 ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
               {syn ? 'gabungan' : 'putusan'} {sign(dValue)}
             </motion.span>
           ) : ghost && Number.isFinite(ghost.v) ? (
-            <motion.span key={`g${ghost.a.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="xp-mono text-[11px]" style={{ color: 'var(--xp-info)' }}>
+            <motion.span key={`g${ghost.a.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="xp-mono text-[12px]" style={{ color: 'var(--xp-info)' }}>
               jika {ghost.a.name}: {sign(ghost.v)}
             </motion.span>
           ) : null}
@@ -166,7 +166,7 @@ export function Roster({ model, st, onSelect, onHover }) {
     <section className="bc-panel" aria-label="Anggota dewan">
       <div className="flex items-baseline justify-between">
         <h3 className="xp-kicker">Di meja dewan</h3>
-        <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-ink-4)' }}>
+        <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
           {st.inspected.length}/{model.advisors.length} didengar
         </span>
       </div>
@@ -203,7 +203,7 @@ function ConfidenceLamp({ v }) {
   return (
     <span className="flex flex-col items-center gap-0.5 flex-none" title={`keyakinan ${Math.round(v * 100)}%`}>
       <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#ffd27d', opacity: 0.2 + v * 0.8, boxShadow: `0 0 ${4 + v * 10}px rgba(255,210,125,${v * 0.7})` }} />
-      <span className="xp-mono text-[9px]" style={{ color: 'var(--xp-ink-3)' }}>
+      <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
         {Math.round(v * 100)}%
       </span>
     </span>
@@ -230,7 +230,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
             <div className="text-[18px] font-extrabold" style={{ fontVariationSettings: "'wdth' 82" }}>
               {a.name}
             </div>
-            <div className="xp-mono text-[10px] tracking-[0.1em] uppercase mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <div className="text-[12px] mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {a.role}
               {a.priority && ` · mengutamakan ${a.priority}`}
             </div>
@@ -251,7 +251,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
 
         {a.evidence.length > 0 && (
           <div className="mt-3">
-            <div className="xp-mono text-[9.5px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               Bukti · sematkan sebagai alasan
             </div>
             <ul className="mt-1.5 grid gap-1">
@@ -286,7 +286,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
             if (!Number.isFinite(v)) return null;
             const g = goodOf(m, v);
             return (
-              <span key={m.id} className="xp-mono text-[11px] rounded-md px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: g > 0 ? '#1f7a55' : g < 0 ? '#b23f14' : 'var(--xp-paper-ink-2)' }}>
+              <span key={m.id} className="text-[12px] rounded-md px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: g > 0 ? '#1f7a55' : g < 0 ? '#b23f14' : 'var(--xp-paper-ink-2)' }}>
                 {m.label} {sign(v)}
               </span>
             );
@@ -295,13 +295,13 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
         <div className="mt-3 grid grid-cols-2 gap-3">
           {model.params.show_confidence && (
             <div>
-              <div className="xp-mono text-[9.5px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 Keyakinan
               </div>
               <div className="mt-1 h-2 rounded-full overflow-hidden" style={{ background: 'var(--xp-paper-line)' }}>
                 <motion.div className="h-full rounded-full" style={{ background: '#c99a3e' }} initial={false} animate={{ width: `${conf * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} />
               </div>
-              <div className="xp-mono text-[11px] mt-0.5">
+              <div className="text-[12px] mt-0.5">
                 {Math.round(conf * 100)}%
                 {challenged && a.challenge && conf !== a.confidence && (
                   <span style={{ color: 'var(--xp-paper-ink-3)' }}> (tadinya {Math.round(a.confidence * 100)}%)</span>
@@ -311,7 +311,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
           )}
           {model.params.show_track_record && t && (
             <div>
-              <div className="xp-mono text-[9.5px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 Rekam jejak
               </div>
               <div className="mt-1 flex gap-1">
@@ -319,7 +319,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
                   <span key={k} className="h-2 w-2 rounded-full" style={{ background: k < t.right ? '#1f9b6a' : '#d2552a' }} />
                 ))}
               </div>
-              <div className="xp-mono text-[11px] mt-0.5">
+              <div className="text-[12px] mt-0.5">
                 {t.right}/{t.total} tepat
               </div>
             </div>
@@ -327,7 +327,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
         </div>
 
         {a.action && (
-          <div className="mt-3 xp-mono text-[11px] flex items-start gap-1.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
+          <div className="mt-3 text-[12px] flex items-start gap-1.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
             <CornerDownRight className="h-3.5 w-3.5 flex-none" /> usul: {a.action}
           </div>
         )}
@@ -337,7 +337,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
           <AnimatePresence mode="wait">
             {challenged ? (
               <motion.div key="ans" className="mt-3 rounded-lg p-2.5 text-[13px] leading-snug" style={{ background: 'rgba(26,25,21,0.06)', border: '1px dashed var(--xp-paper-line)' }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-                <div className="xp-mono text-[9.5px] tracking-[0.12em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                   Kamu: {a.challenge.question}
                 </div>
                 <div className="mt-1 xp-serif">↩ {a.challenge.response}</div>
@@ -346,7 +346,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
               <motion.button key="ask" type="button" className="bc-challenge" onClick={() => onChallenge(a.id)} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <Swords className="h-3.5 w-3.5 flex-none" />
                 <span className="text-left">
-                  <span className="block xp-mono text-[9.5px] tracking-[0.12em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                  <span className="block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                     Tantang
                   </span>
                   <span className="block text-[13px] font-semibold leading-snug">{a.challenge.question}</span>
@@ -401,7 +401,7 @@ export function Reasons({ model, st, done, onPin, onCustom }) {
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="xp-kicker">Alasanmu</h3>
         {need && !pinned.length && !st.custom.trim() && (
-          <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-caution)' }}>
+          <span className="text-[12px]" style={{ color: 'var(--xp-caution)' }}>
             wajib · sematkan bukti
           </span>
         )}
@@ -479,7 +479,7 @@ export function Decree({ model, st, done, onRejectAll, onDefer }) {
         {d === 'defer' ? <Hourglass className="h-3.5 w-3.5" /> : d === 'reject_all' ? <Ban className="h-3.5 w-3.5" /> : <Stamp className="h-3.5 w-3.5" />}
       </span>
       <div className="min-w-0 flex-1 leading-tight">
-        <div className="xp-kicker !text-[9px]">Putusanmu</div>
+        <div className="xp-kicker !text-[12px]">Putusanmu</div>
         <AnimatePresence mode="wait">
           <motion.div key={text} className="text-[13px] font-semibold truncate" style={{ color: d ? 'var(--xp-ink)' : 'var(--xp-ink-3)' }} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.16 }}>
             {text}

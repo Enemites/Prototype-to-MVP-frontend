@@ -62,7 +62,7 @@ export function CommitBar({ ready, hint, label = 'Tahan untuk memutuskan', onCom
     <div className="mx-auto w-full max-w-[560px] flex flex-col items-center gap-1.5">
       <HoldToCommit ready={ready} hint={hint} label={label} onCommit={onCommit} global={global} />
       {note && (
-        <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-caution)' }}>
+        <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-caution)' }}>
           {note}
         </span>
       )}
@@ -79,7 +79,7 @@ export function Stat({ label, value, tone, unit }) {
       <div className="xp-mono text-[18px] mt-0.5" style={{ color: c }}>
         {value}
         {unit && (
-          <span className="text-[10px] ml-1" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="text-[12px] ml-1" style={{ color: 'var(--xp-ink-3)' }}>
             {unit}
           </span>
         )}

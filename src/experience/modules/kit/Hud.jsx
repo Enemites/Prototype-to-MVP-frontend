@@ -8,7 +8,7 @@ import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { sfx } from '../../sound';
 
 export function clockLabel(cfg = {}, t = 0) {
-  if (cfg.format === 'day') return `${cfg.label ?? 'Hari'} ${t + 1}`;
+  if (cfg.format === 'day') return `${cfg.label ?? 'Hari'} ${Math.min(cfg.max ?? Infinity, Math.floor(t * (cfg.per ?? 1) + 1e-6) + 1)}`;
   if (cfg.format === 'time') {
     const m = Math.round((cfg.start ?? 0) + t * (cfg.per ?? 1));
     return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}.${String(m % 60).padStart(2, '0')}`;
@@ -34,7 +34,7 @@ export function Clock({ cfg, t, duration, paused, started, speed, onToggle, onSp
       {!compact && (
         <div className="flex rounded-md border overflow-hidden" style={{ borderColor: 'var(--th-edge-2)' }} role="radiogroup" aria-label="Kecepatan waktu">
           {[1, 2, 4].map((v, i) => (
-            <button key={v} role="radio" aria-checked={speed === v} onClick={() => onSpeed(v)} className="mod-mono text-[10.5px] h-7 w-8" style={{ background: speed === v ? 'var(--th-text)' : 'transparent', color: speed === v ? 'var(--th-bg)' : 'var(--th-text-2)' }} title={`Tombol ${i + 1}`}>
+            <button key={v} role="radio" aria-checked={speed === v} onClick={() => onSpeed(v)} className="mod-mono text-[12px] h-7 w-8" style={{ background: speed === v ? 'var(--th-text)' : 'transparent', color: speed === v ? 'var(--th-bg)' : 'var(--th-text-2)' }} title={`Tombol ${i + 1}`}>
               {v}×
             </button>
           ))}
@@ -94,7 +94,7 @@ export function StampToast({ stamp }) {
         <motion.div key={stamp.id} initial={{ opacity: 0, scale: 1.3, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: -3 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 18 }} className="absolute right-4 bottom-24 z-30 pointer-events-none">
           <div className="px-3 py-1.5 border-2 rounded" style={{ borderColor: stamp.tone === 'good' ? 'var(--good)' : 'var(--bad)', color: stamp.tone === 'good' ? 'var(--good)' : 'var(--bad)', background: 'rgba(11,14,18,0.85)' }}>
             <div className="mod-mono text-[15px] font-semibold tracking-[0.2em]">{stamp.tier}</div>
-            <div className="text-[11.5px]" style={{ color: 'var(--th-text-2)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--th-text-2)' }}>
               {stamp.message}
             </div>
           </div>
@@ -119,7 +119,7 @@ export function Briefing({ kicker, title, brief, gestures, onStart, startLabel =
         <ol className="mt-4 grid gap-2">
           {gestures.map((g, i) => (
             <li key={i} className="flex gap-3 items-start rounded-lg px-3 py-2" style={{ background: 'var(--th-panel-2)' }}>
-              <span className="mod-mono text-[11px] mt-0.5 h-5 w-5 grid place-items-center rounded-full flex-none" style={{ border: '1px solid var(--th-edge-2)', color: 'var(--th-text-2)' }}>
+              <span className="mod-mono text-[12px] mt-0.5 h-5 w-5 grid place-items-center rounded-full flex-none" style={{ border: '1px solid var(--th-edge-2)', color: 'var(--th-text-2)' }}>
                 {i + 1}
               </span>
               <span className="text-[13px] leading-snug">

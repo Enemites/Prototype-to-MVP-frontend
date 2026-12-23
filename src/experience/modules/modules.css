@@ -62,7 +62,7 @@
 
 .mod-cap {
   font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--th-text-3);
@@ -113,7 +113,7 @@
   border-radius: 999px;
   border: 1px solid var(--th-edge-2);
   color: var(--th-text-2);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
   background: transparent;
 }

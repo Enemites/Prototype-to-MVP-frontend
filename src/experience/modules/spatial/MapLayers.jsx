@@ -203,9 +203,10 @@ export const WaterLife = memo(function WaterLife({ geo, night = 0 }) {
 });
 
 /** Editorial land labels kept subordinate to clickable settlements. */
-export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
+export const LandLabels = memo(function LandLabels({ geo, pack, uid, px = 1 }) {
   const { land } = geo;
-  const water = { fill: 'rgba(154,198,226,0.44)', stroke: 'rgba(8,12,18,0.55)', strokeWidth: 2.4, paintOrder: 'stroke', fontStyle: 'italic', style: { fontFamily: 'var(--xp-serif)' } };
+  const fs = Math.max(12, 12 * px);
+  const water = { fill: 'rgba(154,198,226,0.62)', stroke: 'rgba(8,12,18,0.55)', strokeWidth: 2.4, paintOrder: 'stroke', fontStyle: 'italic', style: { fontFamily: 'var(--xp-serif)' } };
   const sea = land.sea;
   const seaName = pack.world?.seaName ?? sea?.name;
   const seaPos = sea && (sea.edge === 'south' ? { x: land.W * 0.3, y: land.H - 24, r: 0 } : sea.edge === 'north' ? { x: land.W * 0.5, y: 30, r: 0 } : sea.edge === 'west' ? { x: 30, y: land.H * 0.5, r: -90 } : { x: land.W - 30, y: land.H * 0.5, r: 90 });
@@ -215,7 +216,7 @@ export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
         r.name ? (
           <g key={`r${i}`}>
             <path id={`${uid}-river-${i}`} d={pathOf(r.pts, false)} fill="none" stroke="none" />
-            <text fontSize="11.5" letterSpacing="1.6" dy="-8" {...water}>
+            <text fontSize={fs} letterSpacing="1.2" dy="-8" {...water}>
               <textPath href={`#${uid}-river-${i}`} startOffset="24%">
                 {r.name}
               </textPath>
@@ -225,7 +226,7 @@ export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
       )}
       {land.lakes.map((l, i) =>
         l.name ? (
-          <text key={`l${i}`} x={l.x} y={l.y + 4} textAnchor="middle" fontSize="11.5" {...water}>
+          <text key={`l${i}`} x={l.x} y={l.y + 4} textAnchor="middle" fontSize={fs} {...water}>
             {l.name}
           </text>
         ) : null
@@ -239,11 +240,8 @@ export const LandLabels = memo(function LandLabels({ geo, pack, uid }) {
         .filter((p) => p.name)
         .map((p, i) => (
           <g key={`p${i}`} transform={`translate(${p.x},${p.y})`}>
-            <text y="24" textAnchor="middle" fontSize="11" fontWeight="500" letterSpacing="1.2" fill="rgba(218,228,242,0.44)" stroke="rgba(8,12,18,0.6)" strokeWidth="2.6" paintOrder="stroke" fontStyle="italic" style={{ fontFamily: 'var(--xp-serif)' }}>
+            <text y="26" textAnchor="middle" fontSize={fs} fontWeight="500" fill="rgba(218,228,242,0.55)" stroke="rgba(8,12,18,0.6)" strokeWidth="2.6" paintOrder="stroke" fontStyle="italic" style={{ fontFamily: 'var(--xp-serif)' }}>
               {p.name}
-            </text>
-            <text y="36" textAnchor="middle" className="mod-mono" fontSize="9" fill="rgba(218,228,242,0.32)" stroke="rgba(8,12,18,0.6)" strokeWidth="2.2" paintOrder="stroke">
-              {p.m.toLocaleString('id-ID')} m
             </text>
           </g>
         ))}
@@ -297,8 +295,8 @@ export function Zones({ geo, control, uid, night = 0, hoverRegion }) {
 }
 
 /** Region names: quiet spaced mono caps. */
-export function RegionLabels({ pack, geo, control, zoom, sideLabel }) {
-  const k = clamp(1.2 / Math.sqrt(Math.max(0.5, zoom)), 0.8, 1.25);
+export function RegionLabels({ pack, geo, control, zoom, px = 1, sideLabel }) {
+  const k = Math.max(clamp(1.2 / Math.sqrt(Math.max(0.5, zoom)), 0.8, 1.25), Math.min(2.2, px));
   return (
     <g pointerEvents="none">
       {pack.regions.map((g) => {
@@ -308,12 +306,12 @@ export function RegionLabels({ pack, geo, control, zoom, sideLabel }) {
         const holder = o === 'contested' ? 'diperebutkan' : o ? sideLabel(o) : 'belum dikuasai';
         const col = o === 'contested' ? '#ffe08a' : o ? SIDE[o] : 'rgba(218,228,242,0.38)';
         return (
-          <g key={g.id} transform={`translate(${p.x},${p.y}) scale(${k})`} opacity={zoom > 2.2 ? 0.45 : zoom > 1.25 ? 0.82 : 0.32}>
-            <text textAnchor="middle" className="mod-mono" fontSize="10.5" letterSpacing="3.4" fill="rgba(226,234,244,0.6)" style={{ paintOrder: 'stroke', stroke: 'rgba(8,12,18,0.65)', strokeWidth: 2.6 }}>
-              {g.name.toUpperCase()}
+          <g key={g.id} transform={`translate(${p.x},${p.y}) scale(${k})`} opacity={zoom > 2.2 ? 0.6 : 0.85}>
+            <text textAnchor="middle" fontSize="12" letterSpacing="1.2" fill="rgba(226,234,244,0.72)" style={{ paintOrder: 'stroke', stroke: 'rgba(8,12,18,0.65)', strokeWidth: 2.6 }}>
+              {g.name}
             </text>
             {zoom > 1.25 && (
-              <text y="14" textAnchor="middle" className="mod-mono" fontSize="9.5" letterSpacing="1" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(8,12,18,0.65)', strokeWidth: 2.6 }}>
+              <text y="15" textAnchor="middle" fontSize="12" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(8,12,18,0.65)', strokeWidth: 2.6 }}>
                 {o ? '● ' : '○ '}
                 {holder} · nilai {String(g.value ?? 1).replace('.', ',')}
               </text>

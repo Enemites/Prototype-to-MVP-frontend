@@ -175,7 +175,7 @@ export const Slip = forwardRef(function Slip(
       <div className="ti-perf" aria-hidden />
       <header className="relative z-[1] flex items-start justify-between gap-3 px-4 sm:px-5 pt-3">
         <div className="min-w-0 leading-tight">
-          <div className="xp-mono text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {kind} · No. {number}
           </div>
           <div className="mt-1 text-[12.5px] flex flex-wrap gap-x-3 gap-y-0.5">
@@ -191,7 +191,7 @@ export const Slip = forwardRef(function Slip(
             )}
           </div>
           {ask && (
-            <div className="mt-1 xp-mono text-[10px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <div className="mt-1 xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {ask}
             </div>
           )}

@@ -17,7 +17,7 @@ export function Pips({ c, light }) {
           <span key={i} className="at-pip" data-on={i <= c.pips ? 'true' : 'false'} data-light={light ? 'true' : 'false'} />
         ))}
       </span>
-      <span className="xp-mono text-[9.5px] tracking-[0.12em] uppercase">{c.label}</span>
+      <span className="text-[12px]">{c.label}</span>
     </span>
   );
 }
@@ -29,7 +29,7 @@ export function Bench({ m, alt, viewed, onPick, landed, copy }) {
       <div className="at-zone">Persimpangan</div>
       <div className="mt-3 flex gap-3 overflow-x-auto xp-noscroll -mx-1 px-1 pb-2 sm:pb-0 sm:overflow-visible sm:flex-wrap md:flex-nowrap items-stretch">
         <div className="xp-paper at-choice relative flex-none w-[228px] sm:w-[250px] px-4 py-3" aria-label={`${copy.mine}: ${m.committed.label}`}>
-          <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {copy.mine}
             {m.committed.kicker ? ` · ${m.committed.kicker}` : ''}
           </div>
@@ -65,7 +65,7 @@ export function Bench({ m, alt, viewed, onPick, landed, copy }) {
                 aria-label={`Jalan lain: ${a.label}. ${a.summary} Kepastian ${a.certainty.label}.`}
               >
                 <div className="flex items-center justify-between gap-2" style={{ color: 'var(--xp-info)' }}>
-                  <span className="xp-mono text-[9.5px] tracking-[0.16em] uppercase truncate">
+                  <span className="text-[12px] truncate">
                     {a.kicker || 'Jalan lain'}
                   </span>
                   <Pips c={a.certainty} />
@@ -78,7 +78,7 @@ export function Bench({ m, alt, viewed, onPick, landed, copy }) {
                     {a.summary}
                   </p>
                 )}
-                <div className="xp-mono text-[9.5px] tracking-[0.14em] uppercase mt-2" style={{ color: on ? 'var(--xp-info)' : 'var(--xp-ink-4)' }}>
+                <div className="text-[12px] mt-2" style={{ color: on ? 'var(--xp-info)' : 'var(--xp-ink-4)' }}>
                   {on ? '● sedang diputar · ketuk untuk ulang' : seen ? '✓ sudah dilihat · putar lagi' : '○ ketuk untuk memutar'}
                 </div>
               </motion.button>
@@ -101,7 +101,7 @@ export function Readout({ m, alt, k, className = '', copy }) {
       <div className="at-zone">Dua dunia · {tick?.label}</div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="xp-paper relative px-4 py-3 min-h-[104px]">
-          <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase flex items-center gap-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <div className="text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
             <span className="h-2 w-2 rounded-[2px]" style={{ background: '#e0a640' }} /> {copy.real} · {tick?.label}
           </div>
           <AnimatePresence mode="wait" initial={false}>
@@ -114,7 +114,7 @@ export function Readout({ m, alt, k, className = '', copy }) {
           </AnimatePresence>
         </div>
         <div className="at-ghost relative px-4 py-3 min-h-[104px]" data-fog={alt?.certainty.key ?? 'none'}>
-          <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase flex items-center justify-between gap-2" style={{ color: '#3c5a9e' }}>
+          <div className="text-[12px] flex items-center justify-between gap-2" style={{ color: '#3c5a9e' }}>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-[2px] border border-dashed" style={{ borderColor: '#3c5a9e' }} /> Dunia lain · {tick?.label}
             </span>
@@ -145,7 +145,7 @@ export function Readout({ m, alt, k, className = '', copy }) {
               <span>{split.n}</span>
             </span>
             <div className="min-w-0">
-              <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-caution)' }}>
+              <div className="text-[12px]" style={{ color: 'var(--xp-caution)' }}>
                 Titik pisah {split.n}
               </div>
               <p className="xp-serif text-[14px] leading-snug mt-0.5" style={{ color: 'var(--xp-ink)' }}>
@@ -192,7 +192,7 @@ export function Board({ m, alt, t, className = '', landed }) {
                 <div className="absolute -top-[4px] w-[3px] h-[18px] rounded-sm -ml-[1.5px]" style={{ left: pct(k, a), background: '#ede8dd' }} />
                 {alt && <div className="absolute -top-[4px] h-[18px] -ml-[1px]" style={{ left: pct(k, b), borderLeft: '2px dashed #8fb3ff' }} />}
               </div>
-              <div className="mt-1 xp-mono text-[10px] flex gap-2" style={{ color: 'var(--xp-ink-4)' }}>
+              <div className="mt-1 text-[12px] flex gap-2" style={{ color: 'var(--xp-ink-4)' }}>
                 <span style={{ color: 'var(--xp-ink-2)' }}>{fmt(k, a)}</span>
                 {alt && <span style={{ color: 'var(--xp-info)' }}>{fmt(k, b)}</span>}
                 <span>{k.unit}</span>
@@ -213,7 +213,7 @@ export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, land
     <div className={className}>
       <div className="flex items-center justify-between gap-2">
         <div className="at-zone">Penanda pelajaran</div>
-        <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-ink-4)' }}>
+        <span className="text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
           {open}/{alt.lessons.length} terbuka
         </span>
       </div>
@@ -225,7 +225,7 @@ export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, land
             return (
               <div key={l.id} className="at-locked px-3.5 py-3 flex items-center gap-2.5" aria-disabled>
                 <Lock className="h-3.5 w-3.5 flex-none" aria-hidden />
-                <span className="xp-mono text-[10px] tracking-[0.12em] uppercase">Terbuka di {m.ticks[l.at]?.label}</span>
+                <span className="text-[12px]">Terbuka di {m.ticks[l.at]?.label}</span>
               </div>
             );
           return (
@@ -243,7 +243,7 @@ export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, land
               onClick={() => onPick(l.id)}
               disabled={landed}
             >
-              <div className="xp-mono text-[9px] tracking-[0.16em] uppercase flex items-center justify-between" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              <div className="text-[12px] flex items-center justify-between" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 <span>{m.ticks[l.at]?.label}</span>
                 {sel && <Pin className="h-3.5 w-3.5" style={{ color: '#c23a0c' }} aria-hidden />}
               </div>
@@ -255,7 +255,7 @@ export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, land
           <div className={`at-own ${pick === 'custom' ? 'sm:col-span-2' : ''}`} data-on={pick === 'custom' ? 'true' : 'false'}>
             <button type="button" role="radio" aria-checked={pick === 'custom'} className="w-full px-3.5 py-3 flex items-center gap-2.5 text-left" onClick={() => onPick('custom')} disabled={landed}>
               <PenLine className="h-3.5 w-3.5 flex-none" aria-hidden />
-              <span className="xp-mono text-[10px] tracking-[0.12em] uppercase">Tulis pelajaranmu sendiri</span>
+              <span className="text-[12px]">Tulis pelajaranmu sendiri</span>
             </button>
             {pick === 'custom' && (
               <textarea

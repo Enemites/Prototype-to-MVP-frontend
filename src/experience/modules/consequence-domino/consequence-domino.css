@@ -32,7 +32,7 @@
 
 .cd-zone {
   font-family: var(--xp-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(237, 232, 221, 0.34);
