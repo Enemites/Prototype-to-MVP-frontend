@@ -24,7 +24,16 @@ export function toBars(p) {
     mode: p.budget_rule?.type === 'sum' && limit ? 'linked' : 'free',
     total: limit,
     unit: p.unit,
-    bars: vars.map((v) => ({ id: v.id, label: v.label, hint: v.hint, min: v.min ?? 0, max: v.max ?? limit ?? 100, step: v.step ?? 1, default: v.default ?? v.min ?? 0 })),
+    bars: vars.map((v) => ({
+      id: v.id,
+      label: v.label,
+      hint: v.hint,
+      min: v.min ?? 0,
+      max: v.max ?? limit ?? 100,
+      step: v.step ?? 1,
+      default: v.default ?? v.min ?? 0,
+      thresholds: v.thresholds ?? p.thresholds?.[v.id] ?? null,
+    })),
   };
 }
 

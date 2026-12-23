@@ -396,59 +396,61 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
       aria-label={it.title}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="rounded-[16px] border p-3 sm:p-4 max-h-full min-h-0 overflow-y-auto xp-noscroll" style={{ background: 'rgba(14,14,13,0.97)', borderColor: 'rgba(255,91,31,0.55)', boxShadow: '0 -20px 60px rgba(0,0,0,0.55)' }}>
-        <div className="flex items-center gap-3">
+      <div className="rounded-[16px] border flex flex-col max-h-full min-h-0 overflow-hidden" style={{ background: 'rgba(14,14,13,0.97)', borderColor: 'rgba(255,91,31,0.55)', boxShadow: '0 -20px 60px rgba(0,0,0,0.55)' }}>
+        <div className="flex-none flex items-center gap-3 px-3 pt-3 pb-1.5 sm:px-4 sm:pt-4 sm:pb-2">
           <span className="xp-chip flex-none" style={{ color: 'var(--xp-signal)', borderColor: 'var(--xp-signal)' }}>
             {it.kicker}
           </span>
           <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'var(--xp-line-2)' }}>
             <div className="h-full" style={{ width: `${(left / total) * 100}%`, background: left < 8 ? 'var(--xp-signal)' : 'var(--xp-ink-2)', transition: 'width 0.1s linear' }} />
           </div>
-          <span className="xp-mono text-[11px]" style={{ color: 'var(--xp-ink-2)' }}>
+          <span className="xp-mono text-[11px] tabular-nums flex-none" data-testid="crisis-timer" style={{ color: left < 8 ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
             {Math.ceil(left)} dtk
           </span>
         </div>
-        <div className="mt-2 grid gap-3 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] items-start">
-          <div>
-            <h3 className="xp-serif text-[20px] sm:text-[22px] leading-tight">{it.title}</h3>
-            <p className="xp-serif text-[13.5px] mt-1 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
-              {it.body}
-            </p>
+        <div className="flex-1 min-h-0 overflow-y-auto xp-noscroll px-3 pb-3 pt-1 sm:px-4 sm:pb-4">
+          <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] items-start">
+            <div>
+              <h3 className="xp-serif text-[18px] sm:text-[22px] leading-tight">{it.title}</h3>
+              <p className="xp-serif text-[13px] sm:text-[13.5px] mt-1 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+                {it.body}
+              </p>
+            </div>
+            <div className={`grid gap-1.5 sm:gap-2 ${it.options.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+              {it.options.map((o) => (
+                <motion.button
+                  key={o.id}
+                  type="button"
+                  onClick={() => {
+                    sfx.lift();
+                    setPick(pick === o.id ? null : o.id);
+                  }}
+                  className="xp-paper relative text-left px-3 py-2 sm:py-2.5"
+                  animate={{ y: pick === o.id ? -5 : 0, opacity: pick && pick !== o.id ? 0.6 : 1 }}
+                  whileHover={{ y: pick === o.id ? -5 : -2 }}
+                  style={{ outline: pick === o.id ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3 }}
+                >
+                  <span className="relative z-[1] block xp-mono text-[9px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                    {o.kicker}
+                  </span>
+                  <span className="relative z-[1] block text-[14.5px] sm:text-[15px] font-extrabold leading-tight mt-0.5 sm:mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
+                    {o.label}
+                  </span>
+                  <span className="relative z-[1] block xp-serif text-[12px] sm:text-[12.5px] leading-snug mt-0.5 sm:mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
+                    {pick === o.id && o.hint ? `◆ ${o.hint}` : o.description}
+                  </span>
+                </motion.button>
+              ))}
+            </div>
           </div>
-          <div className={`grid gap-2 ${it.options.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-            {it.options.map((o) => (
-              <motion.button
-                key={o.id}
-                type="button"
-                onClick={() => {
-                  sfx.lift();
-                  setPick(pick === o.id ? null : o.id);
-                }}
-                className="xp-paper relative text-left px-3 py-2.5"
-                animate={{ y: pick === o.id ? -5 : 0, opacity: pick && pick !== o.id ? 0.6 : 1 }}
-                whileHover={{ y: pick === o.id ? -5 : -2 }}
-                style={{ outline: pick === o.id ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3 }}
-              >
-                <span className="relative z-[1] block xp-mono text-[9px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                  {o.kicker}
-                </span>
-                <span className="relative z-[1] block text-[15px] font-extrabold leading-tight mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
-                  {o.label}
-                </span>
-                <span className="relative z-[1] block xp-serif text-[12.5px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
-                  {pick === o.id && o.hint ? `◆ ${o.hint}` : o.description}
-                </span>
-              </motion.button>
-            ))}
+          <div className="mt-2.5 flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
+            <div className="flex-1 w-full">
+              <HoldToCommit ready={!!pick} label="Tahan untuk memerintahkan" hint="Pilih satu perintah — dampaknya tampil di cakrawala" onCommit={() => choose(pick)} global={false} />
+            </div>
+            <button className="xp-btn xp-btn-ghost h-11 text-[12.5px]" onClick={() => choose(null)}>
+              {selfLabel}
+            </button>
           </div>
-        </div>
-        <div className="mt-2.5 flex flex-col sm:flex-row items-center gap-3">
-          <div className="flex-1 w-full">
-            <HoldToCommit ready={!!pick} label="Tahan untuk memerintahkan" hint="Pilih satu perintah — dampaknya tampil di cakrawala" onCommit={() => choose(pick)} global={false} />
-          </div>
-          <button className="xp-btn xp-btn-ghost h-11 text-[12.5px]" onClick={() => choose(null)}>
-            {selfLabel}
-          </button>
         </div>
       </div>
     </motion.div>

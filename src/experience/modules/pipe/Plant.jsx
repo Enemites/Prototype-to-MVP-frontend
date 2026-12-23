@@ -786,13 +786,44 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     return best;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nudge, L, routes, topoKey, scrollX, view, box.w, box.h, sky, !!rt.notice, fieldBox.w]);
+  const returnScrollRef = useRef(0);
   const pickSink = (id) => {
     setSel({ kind: 'node', id });
     sfx.tick();
     const el = scroller.current;
     const at = L.pos[id];
-    if (el && at && el.scrollWidth > el.clientWidth + 4) el.scrollTo({ left: Math.max(0, view.ox + at.x * view.k - el.clientWidth / 2 + 40), behavior: 'smooth' });
+    if (el && at && el.scrollWidth > el.clientWidth + 4) {
+      const target = Math.max(0, view.ox + at.x * view.k - el.clientWidth / 2 + 40);
+      if (Math.abs(target - el.scrollLeft) > 40) returnScrollRef.current = el.scrollLeft;
+      el.scrollTo({ left: target, behavior: 'smooth' });
+    }
   };
+  const jumpToSinks = () => {
+    const activeSinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending');
+    if (!activeSinks.length) return;
+    const el = scroller.current;
+    if (el && el.scrollWidth > el.clientWidth + 4) {
+      returnScrollRef.current = el.scrollLeft;
+      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+      sfx.tick();
+    }
+  };
+  const returnToCircuit = () => {
+    const el = scroller.current;
+    if (el) el.scrollTo({ left: returnScrollRef.current ?? 0, behavior: 'smooth' });
+    setSel(null);
+    sfx.tick();
+  };
+  const activeSinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending');
+  const viewClientW = scroller.current?.clientWidth || fieldBox.w;
+  const isHScrollable = (scroller.current?.scrollWidth || 0) > viewClientW + 12;
+  const offscreenRightSinks = isHScrollable
+    ? activeSinks.filter((n) => {
+        const at = L.pos[n.id];
+        return at && view.ox + at.x * view.k > scrollX + viewClientW - 24;
+      }).length
+    : 0;
+  const scrolledRight = isHScrollable && scrollX > 80;
 
   // phone needle: scaled to the room the clock leaves
   const gaugeSlot = useRef(null);
@@ -1158,10 +1189,40 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
             </div>
           </div>
 
-          <span className="md:hidden absolute right-3 top-3 xp-mono text-[9.5px] tracking-[0.12em] uppercase rounded-full px-2.5 py-1 border pointer-events-none" style={{ background: 'rgba(13,13,12,0.85)', borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-3)' }}>
-            ⟷ geser
-          </span>
-          {rt.started && !crisis && <SinkStrip s={s} label={pack.zones?.sink ?? 'Tujuan'} onPick={pickSink} pop={stripPop} />}
+          {isHScrollable && (scrolledRight ? (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={returnToCircuit}
+              data-testid="pipe-return-circuit"
+              className="absolute right-2 top-1.5 z-20 xp-mono text-[10px] tracking-[0.06em] rounded-full px-2.5 py-1 border min-h-[28px] hover:bg-white/10 transition-colors"
+              style={{ background: 'rgba(13,13,12,0.92)', borderColor: 'rgba(143,179,255,0.55)', color: '#8fb3ff', backdropFilter: 'blur(6px)' }}
+            >
+              ← Kembali ke rangkaian
+            </button>
+          ) : offscreenRightSinks > 0 ? (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={jumpToSinks}
+              data-testid="pipe-jump-targets"
+              className="absolute right-2 top-1.5 z-20 xp-mono text-[10px] tracking-[0.06em] rounded-full px-2.5 py-1 border min-h-[28px] hover:bg-white/10 transition-colors"
+              style={{ background: 'rgba(13,13,12,0.92)', borderColor: 'rgba(240,195,90,0.55)', color: '#f0c35a', backdropFilter: 'blur(6px)' }}
+            >
+              {pack.zones?.sink ?? 'Tujuan'} ({offscreenRightSinks}) →
+            </button>
+          ) : null)}
+          {rt.started && !crisis && (
+            <SinkStrip
+              s={s}
+              label={pack.zones?.sink ?? 'Tujuan'}
+              onPick={pickSink}
+              pop={stripPop}
+              onReturn={returnToCircuit}
+              canReturn={scrolledRight}
+              offscreenCount={offscreenRightSinks}
+            />
+          )}
           {/* below lg the centred notice / paused badge would meet the strip: drop them under it */}
           <div className={`absolute inset-x-0 h-0 z-30 ${rt.started && !crisis ? 'top-9 lg:top-0' : 'top-0'}`}>
             {rt.started && rt.paused && !rt.notice && !crisis && !s.ended && <PausedBadge />}
@@ -1176,7 +1237,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               style={{ background: 'rgba(14,14,13,0.96)', borderColor: 'var(--xp-line-2)', boxShadow: '0 16px 36px rgba(0,0,0,0.55)' }}
               onPointerDown={(e) => e.stopPropagation()}
             >
-              <PlantInspector pack={pack} s={s} node={selNode} pipe={selPipe} act={act} onClose={() => setSel(null)} setGhost={setGhostAction} ghost={ghostSat} />
+              <PlantInspector pack={pack} s={s} node={selNode} pipe={selPipe} act={act} onClose={() => setSel(null)} onReturnCircuit={scrolledRight ? returnToCircuit : null} setGhost={setGhostAction} ghost={ghostSat} />
             </div>
           )}
 
@@ -1411,7 +1472,7 @@ function Seg({ value, options, onPick, onHover }) {
   );
 }
 
-function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost, ghost }) {
+function PlantInspector({ pack, s, node, pipe, act, onClose, onReturnCircuit, setGhost, ghost }) {
   const vocab = pack.vocab ?? {};
   const N = (id) => s.nodes[id]?.name ?? id;
   if (pipe) {
@@ -1476,6 +1537,16 @@ function PlantInspector({ pack, s, node, pipe, act, onClose, setGhost, ghost }) 
             <p className="text-[12px] rounded-md px-2.5 py-2" style={{ background: 'rgba(255,194,75,0.08)', color: '#ffc24b' }}>
               Kotak akan bergeser pada {clockLabel(pack.clock, s.future[n.id].at)}.
             </p>
+          )}
+          {onReturnCircuit && (
+            <button
+              type="button"
+              onClick={onReturnCircuit}
+              className="lg:hidden xp-btn h-9 text-[12px] justify-center"
+              style={{ borderColor: 'rgba(143,179,255,0.55)', color: '#8fb3ff' }}
+            >
+              ← Kembali ke rangkaian
+            </button>
           )}
         </>
       ) : (

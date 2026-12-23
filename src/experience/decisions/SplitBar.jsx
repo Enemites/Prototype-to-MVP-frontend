@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Minus, Plus } from 'lucide-react';
+import { AlertTriangle, Minus, Plus } from 'lucide-react';
 import { payloadOf } from '../model';
 import { sfx } from '../sound';
 
-const SHADES = ['#ece6d8', '#bdb6a6', '#8e8878', '#5f5b51', '#45423b', '#d8cfb8'];
-const INK_ON = ['#1a1915', '#1a1915', '#0d0d0c', '#ede8dd', '#ede8dd', '#1a1915'];
+// Distinct identity palette deliberately avoiding vermilion (#ff5b1f) so danger markers never collide.
+const PALETTE = ['#58a6ff', '#38c994', '#d8a34a', '#b48cff', '#4ecdc4', '#e086b6'];
+const INK_ON = ['#08131f', '#071b14', '#1a1204', '#140b24', '#071a19', '#200a16'];
+const HATCH_CRIT = 'repeating-linear-gradient(-45deg, rgba(255,91,31,0.42) 0 5px, transparent 5px 10px)';
 
 const fmt = (n) => Number(n).toLocaleString('id-ID');
+
+function zoneOf(th, v) {
+  if (!th) return null;
+  if (th.critical && (v <= th.critical[0] || v >= th.critical[1])) return 'critical';
+  if (th.tense && (v <= th.tense[0] || v >= th.tense[1])) return 'tense';
+  return 'safe';
+}
 
 /**
  * Adjustable bar.
@@ -48,7 +57,7 @@ export function SplitBar({ module, onChange, onPreview }) {
   }, []);
 
   return (
-    <div className="w-full max-w-[760px] mx-auto px-4">
+    <div className="w-full max-w-[760px] mx-auto px-0.5 sm:px-4">
       {p.prompt && <p className="xp-kicker text-center mb-3">{p.prompt}</p>}
       {linked ? <Linked bars={bars} values={values} total={p.total} unit={p.unit} onChange={publish} touched={touched} /> : <Faders bars={bars} values={values} unit={p.unit} onChange={publish} />}
     </div>
@@ -59,7 +68,59 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
   const track = useRef(null);
   const [drag, setDrag] = useState(null);
   const [hover, setHover] = useState(null);
+  const [activeIds, setActiveIds] = useState([]);
+  const [liveDir, setLiveDir] = useState({});
+  const [critFlash, setCritFlash] = useState({});
+  const prevZonesRef = useRef({});
+  const dragTrackRef = useRef({ lastX: 0, dir: 0 });
+  const clearTimerRef = useRef(0);
+  const flashTimersRef = useRef({});
   const step = bars[0]?.step ?? 1;
+
+  const zones = {};
+  for (const b of bars) zones[b.id] = zoneOf(b.thresholds, values[b.id] ?? 0);
+
+  useEffect(() => {
+    const prev = prevZonesRef.current;
+    const nextFlash = {};
+    for (const b of bars) {
+      const z = zoneOf(b.thresholds, values[b.id] ?? 0);
+      if (z === 'critical' && prev[b.id] !== 'critical') {
+        nextFlash[b.id] = Date.now();
+        clearTimeout(flashTimersRef.current[b.id]);
+        flashTimersRef.current[b.id] = setTimeout(() => {
+          setCritFlash((cur) => {
+            if (!cur[b.id]) return cur;
+            const copy = { ...cur };
+            delete copy[b.id];
+            return copy;
+          });
+        }, 700);
+      }
+      prev[b.id] = z;
+    }
+    if (Object.keys(nextFlash).length) setCritFlash((cur) => ({ ...cur, ...nextFlash }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bars.map((b) => `${b.id}:${values[b.id] ?? 0}`).join('|')]);
+
+  useEffect(() => {
+    const timers = flashTimersRef.current;
+    return () => {
+      clearTimeout(clearTimerRef.current);
+      Object.values(timers).forEach(clearTimeout);
+    };
+  }, []);
+
+  const pulsePair = (idA, dirA, idB, ms = 650) => {
+    clearTimeout(clearTimerRef.current);
+    setActiveIds([idA, idB]);
+    setLiveDir({ [idA]: dirA, [idB]: -dirA });
+    clearTimerRef.current = setTimeout(() => {
+      setActiveIds([]);
+      setLiveDir({});
+    }, ms);
+  };
+
   const bounds = [];
   let acc = 0;
   for (const b of bars) {
@@ -67,7 +128,7 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
     bounds.push(acc);
   }
 
-  function moveDivider(i, clientX) {
+  function moveDivider(i, clientX, viaKey = false) {
     const r = track.current.getBoundingClientRect();
     const raw = ((clientX - r.left) / r.width) * total;
     const prev = i === 0 ? 0 : bounds[i - 1];
@@ -76,9 +137,12 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
     const minB = bars[i + 1].min ?? 0;
     const snapped = Math.round(raw / step) * step;
     const b = Math.max(prev + minA, Math.min(next - minB, snapped));
-    const nv = { ...values, [bars[i].id]: b - prev, [bars[i + 1].id]: next - b };
-    if (nv[bars[i].id] !== values[bars[i].id]) {
+    const leftId = bars[i].id;
+    const rightId = bars[i + 1].id;
+    const nv = { ...values, [leftId]: b - prev, [rightId]: next - b };
+    if (nv[leftId] !== values[leftId]) {
       sfx.tick();
+      if (viaKey) pulsePair(leftId, nv[leftId] > values[leftId] ? 1 : -1, rightId, 650);
       onChange(nv);
     }
   }
@@ -89,18 +153,28 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
     if (dir > 0) {
       const donor = [...others].sort((a, b) => values[b.id] - values[a.id])[0];
       if (!donor || values[donor.id] - step < (donor.min ?? 0)) return;
+      pulsePair(id, 1, donor.id, 650);
       onChange({ ...values, [id]: values[id] + step, [donor.id]: values[donor.id] - step });
     } else {
       if (values[id] - step < (bars[i].min ?? 0)) return;
       const taker = [...others].sort((a, b) => values[a.id] - values[b.id])[0];
+      if (!taker) return;
+      pulsePair(id, -1, taker.id, 650);
       onChange({ ...values, [id]: values[id] - step, [taker.id]: values[taker.id] + step });
     }
     sfx.tick();
   }
 
+  const endDrag = () => {
+    setDrag(null);
+    setActiveIds([]);
+    setLiveDir({});
+    dragTrackRef.current = { lastX: 0, dir: 0 };
+  };
+
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-2">
+      <div className="flex items-baseline justify-between mb-6">
         <span className="xp-mono text-[11px]" style={{ color: 'var(--xp-ink-3)' }}>
           0
         </span>
@@ -108,31 +182,96 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
           total {fmt(total)} {unit} · terbagi habis
         </span>
       </div>
-      <div ref={track} className="relative h-[68px] rounded-[12px] flex overflow-visible select-none" style={{ background: 'var(--xp-bg-3)' }}>
+      <div ref={track} className="relative h-[66px] sm:h-[70px] rounded-[12px] flex overflow-visible select-none" style={{ background: 'var(--xp-bg-3)' }}>
         {bars.map((b, i) => {
           const w = ((values[b.id] ?? 0) / total) * 100;
+          const color = PALETTE[i % PALETTE.length];
+          const ink = INK_ON[i % INK_ON.length];
+          const z = zones[b.id];
+          const isCrit = z === 'critical';
+          const isTense = z === 'tense';
+          const dir = liveDir[b.id] ?? 0;
+          const isActive = activeIds.includes(b.id);
+          const flashing = !!critFlash[b.id];
+          const radius = i === 0 ? '12px 0 0 12px' : i === bars.length - 1 ? '0 12px 12px 0' : 0;
           return (
             <motion.div
               key={b.id}
               onPointerEnter={() => setHover(i)}
               onPointerLeave={() => setHover(null)}
-              className="relative h-full overflow-hidden flex flex-col justify-center px-3"
+              data-seg={b.id}
+              data-zone={z ?? 'none'}
+              data-moving={dir > 0 ? 'up' : dir < 0 ? 'down' : undefined}
+              className="relative h-full flex flex-col justify-center overflow-visible"
               style={{
-                background: SHADES[i % SHADES.length],
-                color: INK_ON[i % INK_ON.length],
-                borderRadius: i === 0 ? '12px 0 0 12px' : i === bars.length - 1 ? '0 12px 12px 0' : 0,
-                boxShadow: i ? 'inset 2px 0 0 var(--xp-bg)' : 'none',
+                background: color,
+                color: ink,
+                borderRadius: radius,
+                zIndex: isActive ? 3 : isCrit ? 2 : 1,
+                filter: isActive ? 'brightness(1.08)' : undefined,
+                boxShadow: flashing
+                  ? 'inset 0 0 0 2.5px #ff5b1f, 0 0 0 3px rgba(255,91,31,0.45)'
+                  : isCrit
+                  ? 'inset 0 0 0 2px #ff5b1f'
+                  : isActive
+                  ? 'inset 0 0 0 2px rgba(255,255,255,0.65), 0 0 14px rgba(255,255,255,0.16)'
+                  : isTense
+                  ? 'inset 0 0 0 1.5px rgba(255,194,75,0.9)'
+                  : i
+                  ? 'inset 2px 0 0 rgba(13,13,12,0.55)'
+                  : 'none',
               }}
               animate={{ width: `${w}%` }}
-              transition={drag != null ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30 }}
+              transition={drag != null ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 32 }}
             >
-              {w > 11 && (
-                <>
-                  <span className="text-[12px] font-semibold truncate" style={{ fontVariationSettings: "'wdth' 85" }}>
+              {/* Clipped inner surface: diagonal hatch for critical + legible label/value */}
+              <div className="relative w-full h-full overflow-hidden flex flex-col justify-center px-2 sm:px-3" style={{ borderRadius: radius }}>
+                {isCrit && <span aria-hidden className="absolute inset-0 pointer-events-none" style={{ backgroundImage: HATCH_CRIT }} />}
+                {isCrit && (
+                  <span
+                    aria-hidden
+                    className="absolute top-1.5 right-1.5 h-4 w-4 rounded-[4px] grid place-items-center"
+                    style={{ background: '#170d0a', color: '#ff6a3d', border: '1px solid #ff5b1f' }}
+                  >
+                    <AlertTriangle className="h-2.5 w-2.5" strokeWidth={2.6} />
+                  </span>
+                )}
+                {isTense && !isCrit && (
+                  <span aria-hidden className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full" style={{ background: '#ffc24b', boxShadow: '0 0 0 1.5px rgba(13,13,12,0.7)' }} />
+                )}
+                {w >= 26 && (
+                  <span className="relative z-[1] text-[11.5px] sm:text-[12px] font-bold truncate sm:hidden" style={{ fontVariationSettings: "'wdth' 85" }}>
                     {b.label}
                   </span>
-                  <span className="xp-mono text-[13px] font-medium">{fmt(values[b.id])}</span>
-                </>
+                )}
+                {w >= 14 && (
+                  <span className="relative z-[1] hidden sm:block text-[12px] font-bold truncate" style={{ fontVariationSettings: "'wdth' 85" }}>
+                    {b.label}
+                  </span>
+                )}
+                {w >= 9 && (
+                  <span className="relative z-[1] xp-mono text-[12.5px] sm:text-[13px] font-bold tabular-nums leading-tight">
+                    {fmt(values[b.id])}
+                  </span>
+                )}
+              </div>
+
+              {/* Floating pure-symbol ↑ / ↓ indicator above the segment while moving */}
+              {dir !== 0 && (
+                <motion.span
+                  key={`${b.id}-${dir}`}
+                  aria-hidden
+                  initial={{ opacity: 0, y: dir > 0 ? 4 : -4, scale: 0.85 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 h-5 min-w-[22px] px-1 rounded-full grid place-items-center xp-mono text-[13px] font-black leading-none shadow-lg"
+                  style={{
+                    background: '#111110',
+                    color: dir > 0 ? '#62ffb6' : '#ff8a5c',
+                    border: `1.5px solid ${dir > 0 ? '#62ffb6' : '#ff8a5c'}`,
+                  }}
+                >
+                  {dir > 0 ? '↑' : '↓'}
+                </motion.span>
               )}
             </motion.div>
           );
@@ -146,22 +285,42 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={bounds[i]}
-            className="absolute top-[-8px] bottom-[-8px] w-[28px] -ml-[14px] cursor-ew-resize grid place-items-center touch-none z-[2] group"
+            data-testid={`divider-${i}`}
+            className="absolute top-[-8px] bottom-[-8px] w-[30px] -ml-[15px] cursor-ew-resize grid place-items-center touch-none z-[4] group"
             style={{ left: `${(bounds[i] / total) * 100}%` }}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
+              clearTimeout(clearTimerRef.current);
               setDrag(i);
               setHover(i);
+              setActiveIds([bars[i].id, bars[i + 1].id]);
+              setLiveDir({});
+              dragTrackRef.current = { lastX: e.clientX, dir: 0 };
             }}
-            onPointerMove={(e) => drag === i && moveDivider(i, e.clientX)}
-            onPointerUp={() => setDrag(null)}
-            onPointerCancel={() => setDrag(null)}
+            onPointerMove={(e) => {
+              if (drag !== i) return;
+              const dt = dragTrackRef.current;
+              const dx = e.clientX - dt.lastX;
+              if (Math.abs(dx) >= (dt.dir === 0 ? 2 : 3)) {
+                const nextDir = dx > 0 ? 1 : -1;
+                if (nextDir !== dt.dir) {
+                  dt.dir = nextDir;
+                  setLiveDir({ [bars[i].id]: nextDir, [bars[i + 1].id]: -nextDir });
+                }
+                dt.lastX = e.clientX;
+              } else if ((dx > 0 && dt.dir === 1) || (dx < 0 && dt.dir === -1)) {
+                dt.lastX = e.clientX;
+              }
+              moveDivider(i, e.clientX);
+            }}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
             onKeyDown={(e) => {
               if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 e.preventDefault();
                 const r = track.current.getBoundingClientRect();
                 const pos = ((bounds[i] + (e.key === 'ArrowRight' ? step : -step)) / total) * r.width + r.left;
-                moveDivider(i, pos);
+                moveDivider(i, pos, true);
               }
             }}
           >
@@ -193,34 +352,94 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
           </span>
         )}
       </div>
-      <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {bars.map((b, i) => (
-          <li
-            key={b.id}
-            className="flex items-center gap-1 rounded-lg px-1 py-1.5 border"
-            style={{ borderColor: hover === i ? 'var(--xp-line-3)' : 'var(--xp-line)' }}
-            onPointerEnter={() => setHover(i)}
-            onPointerLeave={() => setHover(null)}
-            title={b.hint}
-          >
-            <button type="button" className="h-7 w-7 shrink-0 grid place-items-center rounded hover:bg-white/5" onClick={() => nudge(i, -1)} aria-label={`Kurangi ${b.label}`}>
-              <Minus className="h-3 w-3" />
-            </button>
-            <div className="min-w-0 flex-1 text-center leading-tight">
-              <div className="flex items-center justify-center gap-1.5">
-                <span className="h-2 w-2 rounded-[2px] shrink-0" style={{ background: SHADES[i % SHADES.length] }} />
-                <span className="text-[11.5px] font-semibold truncate">{b.label}</span>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="splitbar-rows">
+        {bars.map((b, i) => {
+          const color = PALETTE[i % PALETTE.length];
+          const z = zones[b.id];
+          const isCrit = z === 'critical';
+          const isTense = z === 'tense';
+          const dir = liveDir[b.id] ?? 0;
+          const isActive = activeIds.includes(b.id);
+          const flashing = !!critFlash[b.id];
+          return (
+            <li
+              key={b.id}
+              data-row={b.id}
+              data-zone={z ?? 'none'}
+              data-moving={dir > 0 ? 'up' : dir < 0 ? 'down' : undefined}
+              className="relative flex items-center gap-2 rounded-[10px] pl-3 pr-1.5 py-2 border overflow-hidden transition-colors"
+              style={{
+                borderColor: flashing
+                  ? '#ff5b1f'
+                  : isCrit
+                  ? 'rgba(255,91,31,0.68)'
+                  : dir > 0
+                  ? 'rgba(98,255,182,0.7)'
+                  : dir < 0
+                  ? 'rgba(255,138,92,0.7)'
+                  : isActive || hover === i
+                  ? 'var(--xp-line-3)'
+                  : isTense
+                  ? 'rgba(255,194,75,0.4)'
+                  : 'var(--xp-line)',
+                background: flashing
+                  ? 'rgba(255,91,31,0.16)'
+                  : isActive
+                  ? 'rgba(237,232,221,0.06)'
+                  : isCrit
+                  ? 'rgba(255,91,31,0.06)'
+                  : 'rgba(237,232,221,0.02)',
+                boxShadow: flashing ? '0 0 0 2px rgba(255,91,31,0.35)' : undefined,
+              }}
+              onPointerEnter={() => setHover(i)}
+              onPointerLeave={() => setHover(null)}
+              title={b.hint}
+            >
+              {/* Shared diagonal danger hatch edge for critical rows */}
+              {isCrit && (
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-0 bottom-0 w-1.5 pointer-events-none"
+                  style={{ backgroundImage: HATCH_CRIT, backgroundColor: 'rgba(255,91,31,0.28)' }}
+                />
+              )}
+              <span className="h-3 w-3 rounded-full shrink-0" style={{ background: color, boxShadow: '0 0 0 1px rgba(0,0,0,0.4)' }} aria-hidden />
+              <div className="min-w-0 flex-1 flex items-center gap-1.5 text-left">
+                <span className="text-[13px] font-semibold leading-snug break-words">{b.label}</span>
+                {isCrit && <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: '#ff6a3d' }} aria-label="Zona kritis" />}
+                {isTense && !isCrit && <span className="h-2 w-2 rounded-full shrink-0" style={{ background: '#ffc24b' }} aria-label="Zona tegang" />}
               </div>
-              <div className="xp-mono text-[12px] mt-0.5">
-                {fmt(values[b.id])}
-                <span style={{ color: 'var(--xp-ink-3)' }}> {unit}</span>
+              <span className="w-4 flex items-center justify-center shrink-0 xp-mono text-[13px] font-black leading-none" aria-hidden>
+                {dir > 0 && <span style={{ color: '#62ffb6' }}>↑</span>}
+                {dir < 0 && <span style={{ color: '#ff8a5c' }}>↓</span>}
+              </span>
+              <div className="flex items-center gap-0.5 shrink-0">
+                <button
+                  type="button"
+                  className="h-9 w-9 shrink-0 grid place-items-center rounded-md hover:bg-white/10 active:scale-95"
+                  onClick={() => nudge(i, -1)}
+                  aria-label={`Kurangi ${b.label}`}
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span
+                  className="xp-mono text-[13px] font-semibold tabular-nums min-w-[34px] text-center transition-colors"
+                  style={{ color: dir > 0 ? '#62ffb6' : dir < 0 ? '#ff8a5c' : 'var(--xp-ink)' }}
+                >
+                  {fmt(values[b.id])}
+                </span>
+                <button
+                  type="button"
+                  className="h-9 w-9 shrink-0 grid place-items-center rounded-md hover:bg-white/10 active:scale-95"
+                  onClick={() => nudge(i, 1)}
+                  aria-label={`Tambah ${b.label}`}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
               </div>
-            </div>
-            <button type="button" className="h-7 w-7 shrink-0 grid place-items-center rounded hover:bg-white/5" onClick={() => nudge(i, 1)} aria-label={`Tambah ${b.label}`}>
-              <Plus className="h-3 w-3" />
-            </button>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -229,14 +448,20 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
 function Faders({ bars, values, unit, onChange }) {
   return (
     <div className="flex justify-center gap-4 sm:gap-8">
-      {bars.map((b) => {
+      {bars.map((b, i) => {
         const v = values[b.id] ?? 0;
         const frac = (v - b.min) / (b.max - b.min || 1);
+        const color = PALETTE[i % PALETTE.length];
+        const z = zoneOf(b.thresholds, v);
+        const isCrit = z === 'critical';
         return (
           <label key={b.id} className="flex flex-col items-center gap-2 w-[72px]">
-            <span className="xp-mono text-[14px]">{fmt(v)}</span>
-            <div className="relative h-[120px] w-[38px] rounded-[10px] overflow-hidden" style={{ background: 'var(--xp-bg-3)' }}>
-              <motion.div className="absolute bottom-0 left-0 right-0" style={{ background: 'var(--xp-paper)' }} animate={{ height: `${frac * 100}%` }} transition={{ duration: 0.12 }} />
+            <span className="xp-mono text-[14px] flex items-center gap-1">
+              {fmt(v)}
+              {isCrit && <AlertTriangle className="h-3 w-3" style={{ color: '#ff6a3d' }} aria-label="Zona kritis" />}
+            </span>
+            <div className="relative h-[120px] w-[38px] rounded-[10px] overflow-hidden" style={{ background: 'var(--xp-bg-3)', boxShadow: isCrit ? 'inset 0 0 0 2px #ff5b1f' : undefined }}>
+              <motion.div className="absolute bottom-0 left-0 right-0" style={{ background: color, backgroundImage: isCrit ? HATCH_CRIT : undefined }} animate={{ height: `${frac * 100}%` }} transition={{ duration: 0.12 }} />
               <input
                 type="range"
                 min={b.min}

@@ -54,10 +54,11 @@ import '../modules.css';
 let UID = 0;
 /** Keep the board on screen: never pan more than `slack` past the sheet's edge. */
 function clampView(v, geo, slack = 0) {
+  const s = typeof slack === 'number' ? { left: slack, right: slack, top: slack, bottom: slack } : slack;
   let { x, y } = v;
-  if (v.w <= geo.W + slack * 2) x = Math.max(-slack, Math.min(geo.W + slack - v.w, x));
+  if (v.w <= geo.W + s.left + s.right) x = Math.max(-s.left, Math.min(geo.W + s.right - v.w, x));
   else x = (geo.W - v.w) / 2;
-  if (v.h <= geo.H + slack * 2) y = Math.max(-slack, Math.min(geo.H + slack - v.h, y));
+  if (v.h <= geo.H + s.top + s.bottom) y = Math.max(-s.top, Math.min(geo.H + s.bottom - v.h, y));
   else y = (geo.H - v.h) / 2;
   return { ...v, x, y };
 }
@@ -73,10 +74,17 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   const [stamp, setStamp] = useState(null);
   const [deltaPop, setDeltaPop] = useState(null);
   const [resGain, setResGain] = useState(null);
-  const [objFlash, setObjFlash] = useState(null);
   const logId = useRef(0);
   const popSeq = useRef(0);
   const didDragRef = useRef(false);
+  const panAnimRef = useRef(0);
+  const cancelPan = useCallback(() => {
+    if (panAnimRef.current) {
+      cancelAnimationFrame(panAnimRef.current);
+      panAnimRef.current = 0;
+    }
+  }, []);
+  useEffect(() => () => cancelPan(), [cancelPan]);
   const sideLabel = useCallback((k) => pack.sides?.[k]?.label ?? k, [pack]);
   // the player's hands are busy (a unit in hand, choosing an action): framing voice lines wait
   const hands = useRef(false);
@@ -175,10 +183,9 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     setUnitChoiceMap({});
   }, [focusTarget?.id]);
 
-  // ── micro-reward deltas (share %, resource income, objectives) ─────────
+  // ── micro-reward deltas (share %, resource income) ─────────────────────
   const prevShareRef = useRef(s.share);
   const prevResRef = useRef(s.res.player);
-  const prevObjDoneRef = useRef(new Set((s.objectives ?? []).filter((o) => o.done).map((o) => o.id)));
 
   useEffect(() => {
     const diff = Math.round((s.share - prevShareRef.current) * 100);
@@ -200,26 +207,13 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     prevResRef.current = s.res.player;
   }, [s.res.player, rt.started]);
 
-  useEffect(() => {
-    for (const o of s.objectives ?? []) {
-      if (o.done && !prevObjDoneRef.current.has(o.id)) {
-        prevObjDoneRef.current.add(o.id);
-        if (rt.started) {
-          sfx.lights();
-          setObjFlash(o.id);
-          setTimeout(() => setObjFlash((cur) => (cur === o.id ? null : cur)), 1800);
-        }
-      } else if (!o.done && prevObjDoneRef.current.has(o.id)) {
-        prevObjDoneRef.current.delete(o.id);
-      }
-    }
-  }, [s.objectives, rt.started]);
-
   // ── view (pan / zoom) ──────────────────────────────────────────────────
   const wrap = useRef(null);
   const svg = useRef(null);
   const [size, setSize] = useState({ w: 1000, h: 640 });
   const [view, setView] = useState(null);
+  const viewRef = useRef(null);
+  viewRef.current = view;
   useEffect(() => {
     const el = wrap.current;
     if (!el) return undefined;
@@ -229,6 +223,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   }, []);
   const fit = useCallback(
     (full) => {
+      cancelPan();
       const bw = geo.W + 24;
       const bh = geo.H + 24;
       const A = size.w / Math.max(1, size.h);
@@ -251,19 +246,57 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       setView(clampView({ x: cx - w / 2, y: cy - h / 2, w, h }, geo));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [size.w, size.h, geo]
+    [size.w, size.h, geo, cancelPan]
   );
   useEffect(() => {
     fit();
   }, [fit]);
 
-  const panTo = useCallback(
-    (pos) => {
-      if (!pos) return;
-      setView((v) => (v ? clampView({ ...v, x: pos.x - v.w / 2, y: pos.y - v.h * 0.44 }, geo, 40) : v));
+  // Smooth pan preserving view.w / view.h (no auto-zoom) and placing target above mobile bottom sheet.
+  const panToPos = useCallback(
+    (pos, { mobileSheet = false } = {}) => {
+      const cur = viewRef.current;
+      if (!pos || !cur) return;
+      const narrow = size.w < 640;
+      let target;
+      if (narrow && mobileSheet) {
+        target = clampView(
+          { ...cur, x: pos.x - cur.w * 0.5, y: pos.y - cur.h * 0.28 },
+          geo,
+          { left: 80, right: 80, top: 80, bottom: Math.round(cur.h * 0.58) }
+        );
+      } else if (narrow) {
+        target = clampView({ ...cur, x: pos.x - cur.w * 0.5, y: pos.y - cur.h * 0.44 }, geo, 40);
+      } else {
+        const mx = cur.w * 0.16;
+        const my = cur.h * 0.16;
+        const inside = pos.x >= cur.x + mx && pos.x <= cur.x + cur.w - mx && pos.y >= cur.y + my && pos.y <= cur.y + cur.h - my;
+        if (inside) return;
+        target = clampView({ ...cur, x: pos.x - cur.w * 0.5, y: pos.y - cur.h * 0.45 }, geo, 40);
+      }
+      if (Math.hypot(target.x - cur.x, target.y - cur.y) < 4) return;
+      cancelPan();
+      const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        setView(target);
+        return;
+      }
+      const startX = cur.x;
+      const startY = cur.y;
+      const startT = performance.now();
+      const dur = 200;
+      const step = (now) => {
+        const p = Math.min(1, (now - startT) / dur);
+        const e = 1 - (1 - p) ** 3;
+        setView((v) => (v ? { ...v, x: startX + (target.x - startX) * e, y: startY + (target.y - startY) * e } : v));
+        if (p < 1) panAnimRef.current = requestAnimationFrame(step);
+        else panAnimRef.current = 0;
+      };
+      panAnimRef.current = requestAnimationFrame(step);
     },
-    [geo]
+    [geo, size.w, cancelPan]
   );
+  const panTo = useCallback((pos) => panToPos(pos, { mobileSheet: false }), [panToPos]);
 
   const zoom = view ? 1400 / Math.max(view.w, (view.h * 1600) / 1000) : 1;
   const zoomK = Math.max(0.8, Math.min(1.3, 1 / Math.sqrt(Math.max(0.6, zoom))));
@@ -300,6 +333,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   }, []);
   const zoomBy = useCallback(
     (k, cx, cy) => {
+      cancelPan();
       setView((v) => {
         if (!v) return v;
         const nw = Math.max(380, Math.min(2600, v.w * k));
@@ -308,7 +342,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         return { x: c.x - (c.x - v.x) * r, y: c.y - (c.y - v.y) * r, w: nw, h: v.h * r };
       });
     },
-    [toWorld]
+    [toWorld, cancelPan]
   );
   useEffect(() => {
     const el = wrap.current;
@@ -484,13 +518,18 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         if (tgtInfo?.ops?.length) {
           setFocusTarget({ id: unitId, kind: 'unit', preferredUnitId: aimUnit });
           setAimUnit(null);
+          panToPos(u.pos, { mobileSheet: true });
           return;
         }
       }
       setAimUnit(null);
       setAimDeploy(null);
       setUnitDetail(null);
-      setFocusTarget((cur) => (cur?.id === unitId ? null : { id: unitId, kind: 'unit' }));
+      setFocusTarget((cur) => {
+        const next = cur?.id === unitId ? null : { id: unitId, kind: 'unit' };
+        if (next) panToPos(u.pos, { mobileSheet: true });
+        return next;
+      });
       sfx.tick();
       return;
     }
@@ -546,6 +585,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     const p = pan.current;
     if (!p) return;
     if (p.pinch && pointers.current.size === 2) {
+      cancelPan();
       const [a, b] = [...pointers.current.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       const k = p.pinch / Math.max(1, d);
@@ -556,11 +596,13 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     }
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
-    if (!p.moved && Math.hypot(dx, dy) < 4) return;
+    if (!p.moved && Math.hypot(dx, dy) < 6) return;
+    cancelPan();
     p.moved = true;
     const k = p.view.w / Math.max(1, size.w);
     const kk = Math.max(k, p.view.h / Math.max(1, size.h));
-    setView(clampView({ ...p.view, x: p.view.x - dx * kk, y: p.view.y - dy * kk }, geo, 40));
+    const sheetSlack = size.w < 640 && (focusTarget || unitDetail) ? { left: 80, right: 80, top: 80, bottom: Math.round(p.view.h * 0.58) } : 40;
+    setView(clampView({ ...p.view, x: p.view.x - dx * kk, y: p.view.y - dy * kk }, geo, sheetSlack));
   };
 
   const onUp = (e) => {
@@ -613,7 +655,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     }
     const p = pan.current;
     pan.current = null;
-    if (p && !p.moved && !p.pinch && e.target === e.currentTarget) clearModes();
+    // interactive entities call stopPropagation() on pointerdown, so any non-moved tap here hit empty map space
+    if (p && !p.moved && !p.pinch) clearModes();
   };
 
   useEffect(() => {
@@ -655,6 +698,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           if (tgtInfo.ops.length > 0) {
             setAimUnit(null);
             setFocusTarget({ id: siteId, kind: 'site', preferredUnitId: aimUnit });
+            panToPos(site.pos, { mobileSheet: true });
             sfx.tick();
             return;
           }
@@ -662,15 +706,20 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         // no ops for this unit here → pivot smoothly to Target-First Smart Dispatch
         setAimUnit(null);
         setFocusTarget({ id: siteId, kind: 'site' });
+        panToPos(site.pos, { mobileSheet: true });
         sfx.tick();
         return;
       }
       setUnitDetail(null);
       setHoverOrder(null);
-      setFocusTarget((cur) => (cur?.id === siteId ? null : { id: siteId, kind: 'site' }));
+      setFocusTarget((cur) => {
+        const next = cur?.id === siteId ? null : { id: siteId, kind: 'site' };
+        if (next) panToPos(site.pos, { mobileSheet: true });
+        return next;
+      });
       sfx.tick();
     },
-    [s.sites, aimDeploy, aimUnit, unitTargets, doDeploy, issue, spawnPop]
+    [s.sites, aimDeploy, aimUnit, unitTargets, doDeploy, issue, spawnPop, panToPos]
   );
 
   const handleDockPickUnit = (unitId) => {
@@ -692,11 +741,16 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   };
 
   const handleOpenUnitSettings = (unitId) => {
+    const u = s.units[unitId];
     setFocusTarget(null);
     setAimUnit(null);
     setAimDeploy(null);
     setHoverOrder(null);
-    setUnitDetail((cur) => (cur === unitId ? null : unitId));
+    setUnitDetail((cur) => {
+      const next = cur === unitId ? null : unitId;
+      if (next && u?.pos) panToPos(u.pos, { mobileSheet: true });
+      return next;
+    });
     sfx.tick();
   };
 
@@ -903,17 +957,24 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return null;
   };
 
-  // ── slim header helpers ────────────────────────────────────────────────
+  // ── slim header helpers (live situational state, no fixed win checklist) ──
   const ahead = s.share >= s.enemyShare;
-  const missionValue = (o) => {
-    if (o.kind === 'share') return pct(s.share);
-    if (o.kind === 'regions') return `${Object.values(s.control).filter((c) => c.owner === 'player').length}/${o.value}`;
-    if (o.kind === 'protect') return o.failed ? 'lepas' : 'aman';
-    if (o.kind === 'hold') return `${Math.round((o.progress ?? 0) * o.sites.length)}/${o.sites.length}`;
-    if (o.kind === 'resource') return `${Math.round(s.res.player)}`;
-    return o.done ? '✓' : '…';
-  };
-  const missions = (s.objectives ?? []).map((o) => ({ id: o.id, label: o.label, ok: !!o.done, failed: !!o.failed, value: missionValue(o) }));
+  const siteCounts = useMemo(() => {
+    let player = 0;
+    let enemy = 0;
+    let free = 0;
+    for (const x of Object.values(s.sites)) {
+      if (x.owner === 'player') player += 1;
+      else if (x.owner === 'enemy') enemy += 1;
+      else free += 1;
+    }
+    return { player, enemy, free };
+  }, [s.sites]);
+  const movingEnemies = useMemo(
+    () => Object.values(s.units).filter((u) => u.side === 'enemy' && visibleUnit(u) && (u.leg || u.airTo || u.route?.length || u.task)).length,
+    [s.units, visibleUnit]
+  );
+  const threatenedList = useMemo(() => [...threatened].map((id) => s.sites[id]).filter(Boolean), [threatened, s.sites]);
   const ticks = [0, 1 / 3, 2 / 3, 1].map((f) => ({ t: Math.round(f * s.duration), label: clockLabel(pack.clock, Math.round(f * s.duration)) }));
   const dayLight = (s.night ?? 0) < 0.5;
   const showBeacons = guideOn && !drag?.live && !radial && !crisis && !aimUnit && !aimDeploy && !focusTarget && !unitDetail;
@@ -976,28 +1037,42 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           <TugOfWarBar pack={pack} s={s} deltaPop={deltaPop} />
         </div>
 
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          <ul className="flex flex-col gap-0.5 items-end">
-            {missions.map((o) => {
-              const flash = objFlash === o.id;
-              const tone = o.failed ? 'var(--xp-signal)' : o.ok ? 'var(--xp-stable)' : 'var(--xp-caution)';
-              return (
-                <li
-                  key={o.id}
-                  className={`flex items-center gap-1.5 text-[10.5px] leading-tight whitespace-nowrap ${flash ? 'wm-pop' : ''}`}
-                  title={o.label}
-                >
-                  <span className="max-w-[155px] truncate" style={{ color: o.ok ? 'var(--xp-ink-3)' : 'var(--xp-ink)', textDecoration: o.failed ? 'line-through' : 'none' }}>
-                    {o.label}
-                  </span>
-                  <span className="xp-mono text-[10px] min-w-[34px] text-right" style={{ color: o.ok ? 'var(--xp-ink-2)' : tone }}>
-                    {o.value}
-                  </span>
-                  <span className="h-1.5 w-1.5 rounded-full flex-none" style={{ background: tone }} />
-                </li>
-              );
-            })}
-          </ul>
+        <div className="hidden lg:flex items-center gap-2 shrink-0" data-testid="spatial-situation">
+          <div
+            className="flex items-center gap-2.5 rounded-full px-2.5 h-8 border xp-mono text-[11px] tabular-nums"
+            style={{ background: 'rgba(13,17,24,0.82)', borderColor: 'var(--xp-line-2)' }}
+            title={`Kepemilikan ${pack.vocab?.site?.toLowerCase() ?? 'titik'} saat ini`}
+          >
+            <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-player)' }}>
+              <FactionSwatch side="player" size={8} /> {siteCounts.player}
+            </span>
+            <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-enemy)' }}>
+              <FactionSwatch side="enemy" size={8} /> {siteCounts.enemy}
+            </span>
+            <span className="inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
+              <FactionSwatch side="free" size={8} /> {siteCounts.free}
+            </span>
+          </div>
+          {threatenedList.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => panTo(threatenedList[0].pos)}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 h-8 border xp-mono text-[10.5px] font-semibold whitespace-nowrap hover:brightness-110 transition-all"
+              style={{ background: 'rgba(255,94,77,0.16)', borderColor: 'rgba(255,94,77,0.6)', color: '#ffd5cd' }}
+              title={`Sorot ${threatenedList[0].name}`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full th-pulse" style={{ background: '#ff5e4d' }} />
+              {threatenedList.length} terancam
+            </button>
+          ) : movingEnemies > 0 ? (
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 h-8 border xp-mono text-[10.5px] whitespace-nowrap"
+              style={{ background: 'rgba(13,17,24,0.72)', borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-2)' }}
+            >
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: '#ff8a5c' }} />
+              {movingEnemies} gerak lawan
+            </span>
+          ) : null}
           {mode === 'lab' && <SoundToggle />}
         </div>
       </div>
@@ -1087,13 +1162,13 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                       capture={captures[x.id]}
                       threatened={threatened.has(x.id)}
                       pack={pack}
-                      isObjective={objIds.has(x.id)}
+                      isObjective={false}
                       aimOption={aimOpt}
                       selected={isSel}
                       hovered={hover === x.id}
                       target={dragTarget}
                       dim={dim}
-                      label={isSel || hover === x.id || (x.size ?? 0) >= 2 || !!x.owner || zoom > 1.2 || dragTarget || x.kind === 'slot' || !!aimOpt || objIds.has(x.id)}
+                      label={isSel || hover === x.id || (x.size ?? 0) >= 2 || !!x.owner || zoom > 1.2 || dragTarget || x.kind === 'slot' || !!aimOpt}
                       onDown={(e) => {
                         e.stopPropagation();
                         handleSiteTap(x.id);
@@ -1178,7 +1253,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
           />
 
           {/* lens bar: compact by default */}
-          <LensBar pack={pack} lens={lens} setLens={setLens} counts={counts} showKey={rt.started} />
+          <LensBar pack={pack} lens={lens} setLens={setLens} counts={counts} siteCounts={siteCounts} showKey={rt.started} />
 
           {/* Aiming banner (Unit-Aiming or Deploy-Aiming) */}
           <AnimatePresence>
@@ -1425,7 +1500,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
 }
 
 /** The lens bar: one question per chip; the map stays clean until you ask. */
-function LensBar({ pack, lens, setLens, counts, showKey = true }) {
+function LensBar({ pack, lens, setLens, counts, siteCounts, showKey = true }) {
   const list = pack.lenses ?? [];
   const cur = list.find((l) => l.type === lens);
   const [open, setOpen] = useState(false);
@@ -1458,12 +1533,15 @@ function LensBar({ pack, lens, setLens, counts, showKey = true }) {
           <div className="mt-1 ml-1 inline-flex items-center gap-2.5 rounded-full px-2.5 py-0.5 text-[10px]" style={{ background: 'rgba(13,17,24,0.78)' }}>
             <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-player)' }}>
               <FactionSwatch side="player" size={8} /> {pack.sides?.player?.label ?? 'Kamu'}
+              {siteCounts && <b className="xp-mono tabular-nums ml-0.5">{siteCounts.player}</b>}
             </span>
             <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-enemy)' }}>
               <FactionSwatch side="enemy" size={8} /> {pack.sides?.enemy?.label ?? 'Lawan'}
+              {siteCounts && <b className="xp-mono tabular-nums ml-0.5">{siteCounts.enemy}</b>}
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
+            <span className="inline-flex items-center gap-1" style={{ color: 'var(--xp-ink-3)' }}>
               <FactionSwatch side="free" size={8} /> bebas
+              {siteCounts && <b className="xp-mono tabular-nums ml-0.5">{siteCounts.free}</b>}
             </span>
           </div>
         )

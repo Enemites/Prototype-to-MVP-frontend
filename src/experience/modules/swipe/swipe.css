@@ -190,8 +190,17 @@
   .sw-cell-up .sw-bin-art, .sw-cell-down .sw-bin-art { width: 94px; }
   .sw-cell-up .sw-bin-label, .sw-cell-down .sw-bin-label { align-items: flex-start; margin-top: 0; }
 }
+/* vertical destinations act as explicit tactile buttons (card drag is horizontal-only) */
+.sw-bin[data-axis='y'] { min-height: 48px; }
+.sw-bin[data-axis='y'] .sw-bin-pad {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--tone) 30%, rgba(237, 232, 221, 0.14));
+  background: rgba(237, 232, 221, 0.045);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.36);
+}
+.sw-bin[data-axis='y']:active:not([aria-disabled='true']) { transform: translateY(2px); }
 .sw-top { position: absolute; inset: 0; z-index: 5; }
-.sw-card { position: absolute; inset: 0; cursor: grab; border-radius: 14px; perspective: 1100px; outline: none; }
+.sw-card { position: absolute; inset: 0; cursor: grab; border-radius: 14px; perspective: 1100px; outline: none; touch-action: pan-y; }
 .sw-card:focus-visible { box-shadow: 0 0 0 2px #0d0d0c, 0 0 0 4px var(--xp-ink); }
 .sw-flip { position: absolute; inset: 0; transform-style: preserve-3d; }
 .sw-side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }

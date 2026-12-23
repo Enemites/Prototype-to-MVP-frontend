@@ -28,11 +28,10 @@ const AXIS = { left: 'x', right: 'x', up: 'y', down: 'y' };
 const KEY = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 const ARROW = { right: '→', left: '←', up: '↑', down: '↓' };
 
-const dirOf = (dx, dy) => {
+const horizDirOf = (dx, dy) => {
   const ax = Math.abs(dx);
   const ay = Math.abs(dy);
-  if (Math.max(ax, ay) < 26) return null;
-  if (ay > ax * 1.08) return dy < 0 ? 'up' : 'down';
+  if (ax < 28 || ax <= ay * 1.25) return null;
   return dx > 0 ? 'right' : 'left';
 };
 
@@ -239,7 +238,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
 
   const onDragLean = useCallback(
     (off) => {
-      const d = dirOf(off.x, off.y);
+      const d = horizDirOf(off.x, off.y);
       const a = d ? byDir[d] : null;
       setLeanState(a ? { action: a, armed: along(d, off) > threshold(), src: 'drag' } : null);
     },
@@ -250,12 +249,13 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
     (off, vel, from) => {
       const ex = off.x + vel.x * 0.12;
       const ey = off.y + vel.y * 0.12;
-      const d = dirOf(ex, ey);
+      const d = horizDirOf(ex, ey);
       const a = d ? byDir[d] : null;
       leanRef.current = null;
       setLean(null);
       setArc(null);
-      if (a && (along(d, { x: ex, y: ey }) > threshold() || along(d, vel) > 650)) return throwCard(a, from);
+      const horizDominant = Math.abs(off.x) > Math.abs(off.y) * 1.2;
+      if (a && horizDominant && (along(d, { x: ex, y: ey }) > threshold() || along(d, vel) > 650)) return throwCard(a, from);
       preview(null);
       return false;
     },
@@ -500,7 +500,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
           </span>
         </div>
         <span className="sw-keys xp-mono" aria-hidden>
-          {actions.map((a) => ARROW[a.dir]).join(' ')} lempar · I detail{reversible ? ' · Z urungkan' : ''}
+          ← → geser{byDir.up || byDir.down ? ' · ↑ ↓ klik/panah' : ''} · I detail{reversible ? ' · Z urungkan' : ''}
         </span>
       </div>
     </div>
@@ -661,9 +661,9 @@ function TopCard({ item, position, lean, full, sealed, flipped, onFlip, onLean, 
     >
       <motion.div
         ref={cardRef}
-        className="sw-card touch-none"
+        className="sw-card touch-pan-y"
         style={{ x, y, rotate, scale: s }}
-        drag
+        drag="x"
         dragMomentum={false}
         dragElastic={0}
         whileDrag={{ cursor: 'grabbing' }}
@@ -681,8 +681,8 @@ function TopCard({ item, position, lean, full, sealed, flipped, onFlip, onLean, 
         onTap={() => !dragging.current && performance.now() - endedAt.current > 250 && onFlip()}
         tabIndex={0}
         role="button"
-        aria-roledescription="kartu yang bisa digeser"
-        aria-label={`${item.label}. ${item.meta ?? ''}. ${item.description}. Geser ke laci, atau tekan panah. Enter untuk detail.`}
+        aria-roledescription="kartu yang bisa digeser ke kiri atau kanan"
+        aria-label={`${item.label}. ${item.meta ?? ''}. ${item.description}. Geser kiri atau kanan, atau pilih laci. Enter untuk detail.`}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

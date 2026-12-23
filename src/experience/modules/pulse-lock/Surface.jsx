@@ -45,6 +45,32 @@ import './pulse-lock.css';
 const TONE = { good: 'var(--xp-stable)', warn: 'var(--xp-caution)', bad: 'var(--xp-signal)', off: 'var(--xp-ink-4)' };
 const RANK = { perfect: 0, clean: 1, near: 2, miss: 3 };
 
+function computeLiveConflicts(m, s) {
+  const activeRules = [];
+  const lanePartners = new Map();
+  let maxPenalty = 0;
+  for (const c of m.conflicts) {
+    const [ida, idb] = c.lanes;
+    const ia = m.lanes.findIndex((l) => l.id === ida);
+    const ib = m.lanes.findIndex((l) => l.id === idb);
+    const La = s.lanes[ia];
+    const Lb = s.lanes[ib];
+    if (!La || !Lb) continue;
+    const bothOpen = !La.locked && !Lb.locked;
+    const aCool = La.locked && !La.missed && !Lb.locked && c.gap - (s.t - La.beat) > 0;
+    const bCool = Lb.locked && !Lb.missed && !La.locked && c.gap - (s.t - Lb.beat) > 0;
+    if (bothOpen || aCool || bCool) {
+      activeRules.push({ ...c, reason: bothOpen ? 'both' : 'cool' });
+      maxPenalty = Math.max(maxPenalty, c.penalty ?? 0);
+      const labelA = m.lanes[ia]?.label ?? ida;
+      const labelB = m.lanes[ib]?.label ?? idb;
+      if (!La.locked) lanePartners.set(ida, [...(lanePartners.get(ida) ?? []), labelB]);
+      if (!Lb.locked) lanePartners.set(idb, [...(lanePartners.get(idb) ?? []), labelA]);
+    }
+  }
+  return { activeRules, lanePartners, maxPenalty };
+}
+
 export default function PulseLockSurface({ pack, onComplete, onReplay, onChange }) {
   const m = useMemo(() => normalize(pack), [pack]);
   const reduce = useReducedMotion();
@@ -55,6 +81,8 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
   const [summary, setSummary] = useState(null);
   const [fx, setFx] = useState({});
   const [lockAllUsed, setLockAllUsed] = useState(false);
+  const [coolKey, setCoolKey] = useState('');
+  const [lockAllShake, setLockAllShake] = useState(0);
   const [landed, setLanded] = useState(false);
   const [say, setSay] = useState('');
 
@@ -64,6 +92,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
   assistRef.current = assist;
   const landedRef = useRef(landed);
   landedRef.current = landed;
+  const coolKeyRef = useRef('');
   const dom = useRef({ track: [], bead: [], win: [], pad: [] });
   const meterRef = useRef(null);
   const meterNumRef = useRef(null);
@@ -77,8 +106,8 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
   const consoleRef = useRef(null);
   const verdictRef = useRef(null);
   const narrow = () => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches;
-  // on phones the lanes sit above the thumb-zone pads: bring them into view once play starts
-  const showConsole = () => narrow() && consoleRef.current?.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' });
+  // on phones keep the top instrument strip pinned at the start of the viewport when play begins
+  const showConsole = () => narrow() && consoleRef.current?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
 
   const bpsNow = () => m.bps * (ASSIST[assistRef.current]?.tempo || 1);
   const ref = (kind, i) => (el) => (dom.current[kind][i] = el);
@@ -122,17 +151,28 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
     // conflict partners cool down after one side is locked
     if (m.conflicts.length) {
       const cool = {};
-      m.conflicts.forEach((c) => {
+      const liveBits = [];
+      m.conflicts.forEach((c, ci) => {
         const [ia, ib] = c.lanes.map(laneIndex);
+        let cooling = false;
         [
           [ia, ib],
           [ib, ia],
         ].forEach(([lk, open]) => {
           const A = s.lanes[lk];
           const left = A.locked && !A.missed && !s.lanes[open].locked ? c.gap - (s.t - A.beat) : 0;
-          if (left > 0) cool[open] = Math.max(cool[open] ?? 0, Math.min(1, left / c.gap));
+          if (left > 0) {
+            cool[open] = Math.max(cool[open] ?? 0, Math.min(1, left / c.gap));
+            cooling = true;
+          }
         });
+        if (cooling) liveBits.push(ci);
       });
+      const nextKey = liveBits.join(',');
+      if (nextKey !== coolKeyRef.current) {
+        coolKeyRef.current = nextKey;
+        setCoolKey(nextKey);
+      }
       D.pad.forEach((pad, i) => {
         if (!pad) return;
         const on = cool[i] ? 'true' : 'false';
@@ -285,6 +325,19 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
 
   const lockAll = () => {
     if (!m.lockAll) return;
+    const s = sim.current;
+    if (s.done || landedRef.current) return;
+    const live = computeLiveConflicts(m, s);
+    if (live.activeRules.length > 0) {
+      sfx.down();
+      haptic([14, 24, 14]);
+      setLockAllShake(Date.now());
+      const names = live.activeRules
+        .map((c) => c.lanes.map((id) => m.lanes[laneIndex(id)]?.label ?? id).join(' × '))
+        .join(', ');
+      setSay(`Kunci semua ditahan: konflik aktif pada ${names} (−${live.maxPenalty}).`);
+      return;
+    }
     lockLanes(
       m.lanes.map((_, i) => i),
       'all'
@@ -304,6 +357,9 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
     told.current = 0;
     sim.current = freshSim(m);
     frame.current = 0;
+    coolKeyRef.current = '';
+    setCoolKey('');
+    setLockAllShake(0);
     setResults({});
     setFuseOn(false);
     setSummary(null);
@@ -408,6 +464,10 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
 
   /* ── render ────────────────────────────────────────────────────── */
   const left = m.maxAttempts - attempt;
+  const liveConflicts = computeLiveConflicts(m, sim.current);
+  const hasConflictRisk = liveConflicts.activeRules.length > 0 && !summary;
+  // coolKey triggers re-renders exactly when a conflict cooldown starts/ends
+  void coolKey;
   const status = summary
     ? summary.missed.length
       ? 'Jendela misi tertutup'
@@ -419,57 +479,68 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
     : 'Amati ritmenya · jendela misi mulai saat kunci pertama';
 
   const console_ = (
-    <div ref={consoleRef} className="plk-console px-3 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6" data-assist={assist} data-reduce={reduce ? 'true' : 'false'}>
-      <span className="plk-screw" style={{ left: 12, top: 12 }} />
-      <span className="plk-screw" style={{ right: 12, top: 12 }} />
-      <span className="plk-screw" style={{ left: 12, bottom: 12 }} />
-      <span className="plk-screw" style={{ right: 12, bottom: 12 }} />
+    <div ref={consoleRef} className="plk-console px-2.5 pt-2.5 pb-3 sm:px-7 sm:pt-5 sm:pb-6" data-assist={assist} data-reduce={reduce ? 'true' : 'false'}>
+      <span className="plk-screw hidden sm:block" style={{ left: 12, top: 12 }} />
+      <span className="plk-screw hidden sm:block" style={{ right: 12, top: 12 }} />
+      <span className="plk-screw hidden sm:block" style={{ left: 12, bottom: 12 }} />
+      <span className="plk-screw hidden sm:block" style={{ right: 12, bottom: 12 }} />
 
-      {/* instrument strip: metronome · mission fuse · live sync meter */}
-      <div className="grid gap-3 sm:gap-5 items-center sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_180px] px-1 sm:px-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="plk-lamp" ref={lampRef} aria-hidden />
-          <span className="xp-mono text-[10.5px] tracking-[0.06em] leading-tight" style={{ color: 'var(--xp-ink-2)' }}>
-            {status}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-0 sm:contents">
-          <div className="min-w-0">
-            <div className="flex items-baseline justify-between">
-              <span className="xp-kicker">Jendela misi</span>
-              <span className="xp-mono text-[11px]" style={{ color: fuseOn && !summary ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }}>
-                <span ref={fuseNumRef}>{m.missionBeats}</span> ketuk
-              </span>
-            </div>
-            <div className="plk-fuse mt-1.5" data-on={fuseOn && !summary ? 'true' : 'false'}>
-              <div className="plk-fuse-fill" ref={fuseRef} />
-            </div>
+      {/* sticky instrument strip: metronome · mission fuse · live sync meter */}
+      <div className="plk-hud" data-testid="pulse-hud">
+        <div className="grid gap-1.5 sm:gap-5 items-center sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_180px] px-1 sm:px-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="plk-lamp" ref={lampRef} aria-hidden />
+            <span className="xp-mono text-[10px] sm:text-[10.5px] tracking-[0.04em] leading-tight truncate" style={{ color: 'var(--xp-ink-2)' }}>
+              {status}
+            </span>
           </div>
-          <div className="min-w-0">
-            <div className="flex items-baseline justify-between">
-              <span className="xp-kicker">Sinkron sekarang</span>
-              <span className="xp-mono text-[13px]" style={{ color: 'var(--xp-ink)' }} ref={meterNumRef}>
-                0
-              </span>
+          <div className="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-0 sm:contents">
+            <div className="min-w-0">
+              <div className="flex items-baseline justify-between">
+                <span className="xp-kicker">Jendela misi</span>
+                <span className="xp-mono text-[11px] tabular-nums" data-testid="pulse-fuse-readout" style={{ color: fuseOn && !summary ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }}>
+                  <span ref={fuseNumRef}>{m.missionBeats}</span> ketuk
+                </span>
+              </div>
+              <div className="plk-fuse mt-1" data-on={fuseOn && !summary ? 'true' : 'false'}>
+                <div className="plk-fuse-fill" ref={fuseRef} />
+              </div>
             </div>
-            <div className="plk-meter mt-1.5">
-              <div className="plk-meter-fill" ref={meterRef} data-tone="bad" />
-              <span className="plk-meter-mark" style={{ left: `${m.clean}%` }} />
+            <div className="min-w-0">
+              <div className="flex items-baseline justify-between">
+                <span className="xp-kicker">Sinkron sekarang</span>
+                <span className="xp-mono text-[12px] sm:text-[13px] tabular-nums" style={{ color: 'var(--xp-ink)' }} ref={meterNumRef}>
+                  0
+                </span>
+              </div>
+              <div className="plk-meter mt-1">
+                <div className="plk-meter-fill" ref={meterRef} data-tone="bad" />
+                <span className="plk-meter-mark" style={{ left: `${m.clean}%` }} />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* the lanes */}
-      <div className="mt-4 sm:mt-6 grid gap-3 sm:gap-4" role="list" aria-label="Lajur denyut">
+      <div className="mt-2.5 sm:mt-5 grid gap-2 sm:gap-4" role="list" aria-label="Lajur denyut">
         {m.lanes.map((lane, i) => (
-          <Lane key={lane.id} m={m} lane={lane} i={i} r={results[lane.id]} fx={fx[lane.id]} reff={ref} />
+          <Lane
+            key={lane.id}
+            m={m}
+            lane={lane}
+            i={i}
+            r={results[lane.id]}
+            fx={fx[lane.id]}
+            conflictPartners={liveConflicts.lanePartners.get(lane.id) ?? []}
+            reff={ref}
+          />
         ))}
       </div>
 
       {/* rules from content, visible before they bite */}
       {(m.couplings.length > 0 || m.conflicts.length > 0) && (
-        <div className="mt-4 sm:mt-5 flex flex-wrap gap-2 px-1">
+        <div className="mt-3 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-2 px-1">
           {m.couplings.map((c, k) => {
             const from = m.lanes[laneIndex(c.when)];
             const to = m.lanes[laneIndex(c.lane)];
@@ -479,7 +550,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
               <div key={`c${k}`} className="plk-rule" data-kind="couple" data-on={on ? 'true' : 'false'} title={c.note}>
                 <Link2 className="h-3.5 w-3.5 flex-none mt-[1px]" aria-hidden />
                 <div className="min-w-0">
-                  <div className="xp-mono text-[10.5px]">
+                  <div className="xp-mono text-[10px] sm:text-[10.5px]">
                     Kunci {from.label} → {to.label}: {what}
                   </div>
                   {c.note && <div className="text-[11.5px] leading-snug mt-0.5 hidden sm:block" style={{ color: 'var(--xp-ink-3)' }}>{c.note}</div>}
@@ -490,11 +561,20 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
           {m.conflicts.map((c, k) => {
             const [a, b] = c.lanes.map((id) => m.lanes[laneIndex(id)]);
             const hit = Object.values(results).some((r) => r.conflict === a.id || r.conflict === b.id);
+            const active = liveConflicts.activeRules.some((r) => r.lanes[0] === a.id && r.lanes[1] === b.id);
             return (
-              <div key={`x${k}`} className="plk-rule" data-kind="conflict" data-on={hit ? 'true' : 'false'} title={c.note}>
+              <div
+                key={`x${k}-${hit ? 'hit' : lockAllShake && active ? lockAllShake : 'ok'}`}
+                className={`plk-rule ${lockAllShake && active ? 'plk-shake' : ''}`}
+                data-kind="conflict"
+                data-on={hit || active ? 'true' : 'false'}
+                title={c.note}
+                data-testid={`pulse-conflict-rule-${k}`}
+                style={{ opacity: !hit && !active ? 0.55 : 1 }}
+              >
                 <AlertTriangle className="h-3.5 w-3.5 flex-none mt-[1px]" aria-hidden />
                 <div className="min-w-0">
-                  <div className="xp-mono text-[10.5px]">
+                  <div className="xp-mono text-[10px] sm:text-[10.5px]">
                     {a.label} × {b.label}: jeda ≥ {fmtNum(c.gap)} ketuk · −{c.penalty}
                   </div>
                   {c.note && <div className="text-[11.5px] leading-snug mt-0.5 hidden sm:block" style={{ color: 'var(--xp-ink-3)' }}>{c.note}</div>}
@@ -534,11 +614,12 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
           <ChevronsRight className="h-4 w-4" aria-hidden /> Tahan untuk memajukan waktu <span className="xp-kbd">→</span>
         </button>
       )}
-      <div className="grid gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${m.lanes.length}, minmax(0,1fr))${m.lockAll ? ' minmax(0,1.2fr)' : ''}` }}>
+      <div className="grid gap-1.5 sm:gap-3" style={{ gridTemplateColumns: `repeat(${m.lanes.length}, minmax(0,1fr))${m.lockAll ? ' minmax(0,1.25fr)' : ''}` }}>
         {m.lanes.map((lane, i) => {
           const r = results[lane.id];
           const G = glyph(lane.glyph);
           const q = r ? QUALITY[r.quality] : null;
+          const hasConflict = !r && (liveConflicts.lanePartners.get(lane.id)?.length ?? 0) > 0;
           return (
             <button
               key={lane.id}
@@ -549,6 +630,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
               data-tone={q?.tone}
               data-cool="false"
               data-in="false"
+              data-conflict={hasConflict ? 'true' : undefined}
               data-testid={`pulse-pad-${i}`}
               disabled={!!r}
               onPointerDown={(e) => {
@@ -556,41 +638,54 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
                 api.current.lockLanes([i], 'pad');
               }}
               onClick={() => api.current.lockLanes([i], 'pad')}
-              aria-label={r ? `${lane.label}: ${q.label}${r.missed ? '' : `, skor ${r.score}`}` : `Kunci ${lane.label} (tombol ${i + 1})`}
+              aria-label={r ? `${lane.label}: ${q.label}${r.missed ? '' : `, skor ${r.score}`}` : `Kunci ${lane.label} (tombol ${i + 1})${hasConflict ? '. Berkonflik dengan pasangan lajurnya.' : ''}`}
             >
-              <span className="flex items-center gap-1.5 min-w-0">
+              <span className="flex items-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
                 {i < 9 && <span className="xp-kbd hidden sm:inline-grid">{i + 1}</span>}
                 <G className="h-4 w-4 flex-none hidden sm:block" aria-hidden />
-                <span className="truncate text-[11.5px] sm:text-[13px] font-semibold">{lane.label}</span>
+                <span className="truncate text-[11px] sm:text-[13px] font-semibold leading-tight">{lane.label}</span>
               </span>
               {!r && <span className="plk-pad-led" aria-hidden />}
-              <span className="xp-mono text-[9.5px] tracking-[0.14em] uppercase mt-1" style={{ color: r ? TONE[q.tone] : 'var(--xp-paper-ink-3)' }}>
-                {r ? `${q.label}${r.missed ? '' : ` · ${r.score}`}` : 'Kunci'}
+              <span className="flex items-center gap-1 xp-mono text-[8.5px] sm:text-[9.5px] tracking-[0.1em] uppercase mt-0.5 leading-none" style={{ color: r ? TONE[q.tone] : hasConflict ? '#9a5b00' : 'var(--xp-paper-ink-3)' }}>
+                {r ? `${q.label}${r.missed ? '' : ` · ${r.score}`}` : hasConflict ? '≠ Kunci' : 'Kunci'}
               </span>
             </button>
           );
         })}
         {m.lockAll && (
           <button
+            key={`all-${hasConflictRisk ? lockAllShake : 'ok'}`}
             type="button"
-            className="plk-pad plk-pad-all"
+            className={`plk-pad plk-pad-all ${hasConflictRisk && lockAllShake ? 'plk-shake' : ''}`}
             data-testid="pulse-lockall"
+            data-risk={hasConflictRisk ? 'conflict' : undefined}
+            aria-disabled={hasConflictRisk || undefined}
             onPointerDown={(e) => {
               if (e.pointerType === 'mouse' && e.button !== 0) return;
               api.current.lockAll();
             }}
             onClick={() => api.current.lockAll()}
-            aria-label="Kunci semua lajur yang masih terbuka sekaligus (tombol L)"
+            aria-label={
+              hasConflictRisk
+                ? `Kunci semua ditahan karena bentrok −${liveConflicts.maxPenalty}. Beri jeda antar lajur berkonflik.`
+                : 'Kunci semua lajur yang masih terbuka sekaligus (tombol L)'
+            }
           >
-            <span className="flex items-center gap-1.5 min-w-0 max-w-full">
+            <span className="flex items-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
               <span className="xp-kbd hidden sm:inline-grid">L</span>
-              <Lock className="h-4 w-4 flex-none hidden sm:block" aria-hidden />
-              <span className="truncate text-[12px] sm:text-[13px] font-semibold">
+              {hasConflictRisk ? (
+                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-none" style={{ color: '#ffc24b' }} aria-hidden />
+              ) : (
+                <Lock className="h-4 w-4 flex-none hidden sm:block" aria-hidden />
+              )}
+              <span className="truncate text-[11px] sm:text-[13px] font-semibold leading-tight">
                 <span className="sm:hidden">Semua</span>
                 <span className="hidden sm:inline">Kunci semua</span>
               </span>
             </span>
-            <span className="xp-mono text-[9.5px] tracking-[0.14em] uppercase mt-1 opacity-70">serentak</span>
+            <span className="xp-mono text-[8.5px] sm:text-[9.5px] tracking-[0.08em] uppercase mt-0.5 leading-none" style={{ color: hasConflictRisk ? '#ffc24b' : undefined, opacity: hasConflictRisk ? 1 : 0.72 }}>
+              {hasConflictRisk ? `bentrok −${liveConflicts.maxPenalty}` : 'serentak'}
+            </span>
           </button>
         )}
       </div>
@@ -645,26 +740,36 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
 }
 
 /* ── one lane: tag · groove with window and bead · result stamp ─────── */
-function Lane({ m, lane, i, r, fx, reff }) {
+function Lane({ m, lane, i, r, fx, conflictPartners = [], reff }) {
   const G = glyph(lane.glyph);
   const q = r ? QUALITY[r.quality] : null;
   const pct = (v) => `${Math.round(v * 100)}%`;
   const winText = `jendela sekitar ${pct(lane.at - lane.width / 2)}–${pct(lane.at + lane.width / 2)}`;
+  const hasConflict = !r && conflictPartners.length > 0;
   return (
-    <div className="plk-lane" role="listitem" aria-label={`${lane.kicker}: ${lane.label}, ${winText}${lane.hint ? `. ${lane.hint}` : ''}`}>
+    <div className="plk-lane" role="listitem" aria-label={`${lane.kicker}: ${lane.label}, ${winText}${hasConflict ? `. Berkonflik dengan ${conflictPartners.join(', ')}.` : ''}${lane.hint ? `. ${lane.hint}` : ''}`}>
       <div className="plk-tagwrap min-w-0">
-        <div className="xp-paper plk-tag">
+        <div className="xp-paper plk-tag" data-conflict={hasConflict ? 'true' : undefined}>
           <span className="plk-medal" aria-hidden>
-            <G className="h-3.5 w-3.5" />
+            <G className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
           </span>
-          <span className="min-w-0 leading-tight">
-            <span className="flex min-w-0 xp-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+          <span className="min-w-0 leading-tight flex-1">
+            <span className="hidden sm:flex min-w-0 xp-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
               <span className="truncate">{lane.kicker}</span>
               {lane.weight !== 1 && <span className="flex-none whitespace-pre" title="bobot"> · ×{fmtNum(lane.weight)}</span>}
             </span>
-            <span className="block xp-serif text-[14px] sm:text-[15px] truncate">{lane.label}</span>
+            <span className="flex items-center gap-1 min-w-0">
+              <span className="block xp-serif text-[13.5px] sm:text-[15px] truncate">{lane.label}</span>
+              {lane.weight !== 1 && <span className="sm:hidden xp-mono text-[8.5px] flex-none opacity-60">×{fmtNum(lane.weight)}</span>}
+            </span>
           </span>
-          {i < 9 && <span className="xp-kbd ml-auto flex-none" style={{ opacity: 0.45 }}>{i + 1}</span>}
+          {hasConflict && (
+            <span className="plk-conflict-pill" title={`Bentrok dengan ${conflictPartners.join(', ')}`} data-testid={`pulse-lane-conflict-${i}`}>
+              <AlertTriangle className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden />
+              <span className="hidden sm:inline">≠</span>
+            </span>
+          )}
+          {i < 9 && <span className="xp-kbd ml-auto flex-none hidden sm:inline-grid" style={{ opacity: 0.45 }}>{i + 1}</span>}
         </div>
       </div>
 

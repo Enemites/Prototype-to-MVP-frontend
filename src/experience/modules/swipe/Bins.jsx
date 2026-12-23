@@ -190,6 +190,7 @@ export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, lo
       type="button"
       className="sw-bin"
       data-pos={pos}
+      data-axis={pos === 'up' || pos === 'down' ? 'y' : 'x'}
       data-lit={lit ? 'true' : undefined}
       data-full={full ? 'true' : undefined}
       onClick={() => !disabled && onThrow(action)}
@@ -250,7 +251,7 @@ export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, lo
             {ARROW[pos]}
           </span>
           <span className="sw-bin-text">{action.label}</span>
-          {sealed && count > 0 && <Lock className="h-3 w-3 flex-none" style={{ color: 'var(--xp-ink-3)' }} aria-hidden />}
+          {sealed && (count > 0 || pos === 'up' || pos === 'down') && <Lock className="h-3 w-3 flex-none" style={{ color: 'var(--xp-ink-3)' }} aria-hidden />}
         </span>
         <span className="sw-bin-count xp-mono">
           {cap ? (

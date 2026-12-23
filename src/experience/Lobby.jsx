@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Lock, Shuffle, SlidersHorizontal, X, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Lock, Menu, Shuffle, SlidersHorizontal, X, Volume2, VolumeX } from 'lucide-react';
 import './xp.css';
 import { DOSSIERS, scenarioById } from './sim/scenarios';
 import { sfx } from './sound';
@@ -36,6 +36,8 @@ export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
   const [dealing, setDealing] = useState(false);
   const [custom, setCustom] = useState(false);
   const [sound, setSound] = useState(sfx.enabled);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const progress = readProgress();
   const played = Object.keys(progress).length;
 
@@ -59,43 +61,106 @@ export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
 
   useEffect(() => {
     const k = (e) => {
-      if (e.key === 'Escape') setFocus(null);
+      if (e.key === 'Escape') {
+        setFocus(null);
+        setMenuOpen(false);
+      }
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onDown = (e) => {
+      if (!menuRef.current?.contains(e.target)) setMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown);
+    return () => window.removeEventListener('pointerdown', onDown);
+  }, [menuOpen]);
 
   const open = dossiers.find((d) => d.id === focus && !dealing);
 
   return (
     <div className="xp-root" style={{ overflow: 'auto', '--p': 0.25 }}>
       <div className="xp-layer min-h-screen flex flex-col">
-        <header className="flex items-center justify-between px-5 sm:px-8 h-[64px]">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src="/favicon.png" alt="" className="h-7 w-7 rounded-[6px] border" style={{ borderColor: 'var(--xp-line-2)' }} />
+        <header className="relative z-30 flex items-center justify-between gap-2 px-3.5 sm:px-8 h-[64px]">
+          <Link to="/" className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+            <img src="/favicon.png" alt="" className="h-7 w-7 rounded-[6px] border shrink-0" style={{ borderColor: 'var(--xp-line-2)' }} />
             <span className="text-[14px] font-extrabold tracking-[0.02em]" style={{ fontVariationSettings: "'wdth' 80" }}>
               ENEMITES
             </span>
             <span className="xp-kicker hidden sm:inline">Realms</span>
           </Link>
-          <nav className="flex items-center gap-1">
-            <Link to="/lab" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]" title="Modul interaksi tanpa konten dan dengan contoh konten">
+          <nav ref={menuRef} className="relative flex items-center gap-1 shrink-0" aria-label="Navigasi utama">
+            <Link to="/lab" className="xp-btn xp-btn-ghost h-9 px-2.5 sm:px-3 text-[12px] sm:text-[12.5px] whitespace-nowrap shrink-0" title="Modul interaksi tanpa konten dan dengan contoh konten">
               Lab modul
             </Link>
-            <Link to="/leaderboard" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]">
+            <Link to="/leaderboard" className="hidden sm:inline-flex xp-btn xp-btn-ghost h-9 px-3 text-[12.5px] whitespace-nowrap">
               Peringkat
             </Link>
-            <Link to="/profile" className="xp-btn xp-btn-ghost h-9 px-3 text-[12.5px]">
+            <Link to="/profile" className="hidden sm:inline-flex xp-btn xp-btn-ghost h-9 px-3 text-[12.5px] whitespace-nowrap">
               Profil
             </Link>
-            <button className="xp-btn xp-btn-ghost xp-icon-btn" onClick={() => (sfx.setEnabled(!sound), setSound(!sound))} aria-label={sound ? 'Matikan suara' : 'Nyalakan suara'}>
+            <button
+              type="button"
+              className="xp-btn xp-btn-ghost xp-icon-btn h-9 w-9 shrink-0"
+              onClick={() => (sfx.setEnabled(!sound), setSound(!sound))}
+              aria-label={sound ? 'Matikan suara' : 'Nyalakan suara'}
+            >
               {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
-            {/* voice level; on phones this header is already full, the arena's top bar carries it there */}
+            <button
+              type="button"
+              className="sm:hidden xp-btn xp-btn-ghost xp-icon-btn h-9 w-9 shrink-0"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              aria-label={menuOpen ? 'Tutup menu navigasi' : 'Menu navigasi'}
+              data-testid="lobby-menu-toggle"
+            >
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+            {/* voice level; on phones this lives in the overflow menu or arena top bar */}
             <span className="hidden sm:inline-flex">
               <ReadButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
               <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn" size="h-4 w-4" />
             </span>
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  role="menu"
+                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                  transition={{ duration: 0.14 }}
+                  className="sm:hidden absolute right-0 top-[calc(100%+6px)] min-w-[176px] rounded-[12px] border p-1.5 shadow-2xl grid gap-0.5"
+                  style={{ background: 'rgba(18,17,15,0.98)', borderColor: 'var(--xp-line-2)' }}
+                  data-testid="lobby-mobile-menu"
+                >
+                  <Link
+                    to="/leaderboard"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="xp-btn xp-btn-ghost justify-start h-10 px-3 text-[13px] w-full"
+                  >
+                    Peringkat
+                  </Link>
+                  <Link
+                    to="/profile"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="xp-btn xp-btn-ghost justify-start h-10 px-3 text-[13px] w-full"
+                  >
+                    Profil
+                  </Link>
+                  <div className="mt-1 pt-1 border-t flex items-center justify-end gap-1 px-1" style={{ borderColor: 'var(--xp-line)' }}>
+                    <ReadButton className="xp-btn xp-btn-ghost xp-icon-btn h-9 w-9" size="h-4 w-4" />
+                    <VoiceButton className="xp-btn xp-btn-ghost xp-icon-btn h-9 w-9" size="h-4 w-4" />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </nav>
         </header>
 

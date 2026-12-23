@@ -14,8 +14,8 @@
 //             of the world and shows the best one as a ghost gesture
 //   SinkStrip one dot per destination (its state, its lock), tap to go there
 
-import { memo, useEffect, useMemo, useState } from 'react';
-import { Lightbulb, X, Star } from 'lucide-react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, CornerUpLeft, Lightbulb, X, Star } from 'lucide-react';
 import { mix, LIGHT, FOOT, skinOf } from './Skins';
 import { NODE_R, pointAt } from './layout';
 import { canConnect, canBend, applyPipe } from './engine';
@@ -577,32 +577,156 @@ export function sinkState(n) {
 
 const DOT = { locked: '#f0c35a', box: '#62ffb6', short: '#ffc24b', dark: '#ff5b1f', idle: '#5d5952' };
 
-export function SinkStrip({ s, label, onPick, pop }) {
+export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscreenCount = 0 }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
   const sinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending');
   const locked = sinks.filter((n) => sinkState(n) === 'locked').length;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (!rootRef.current?.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const reasonOf = (n, st) => {
+    if (st === 'locked') return { text: 'Terkunci', color: '#f0c35a' };
+    if (st === 'box') return { text: 'Di target', color: '#62ffb6' };
+    const parts = [];
+    const need = n.need ?? {};
+    const got = n.got ?? {};
+    if ((got.vol ?? 0) < (need.rate ?? 0) * 0.85) parts.push('pasokan');
+    if (need.speed != null && (got.vel ?? 0) < need.speed - 0.004) parts.push('lambat');
+    if (need.purity != null && (got.pur ?? 1) < need.purity - 0.004) parts.push('derau');
+    if (st === 'dark') return { text: parts[0] ? `Kurang · ${parts[0]}` : 'Kosong', color: '#ff7a4a' };
+    return { text: parts[0] ? `Kurang · ${parts[0]}` : 'Kurang', color: '#ffc24b' };
+  };
+
   return (
-    <div className="absolute left-2 top-1.5 z-10 flex items-center gap-0.5 rounded-full pl-2.5 pr-1 py-0.5 border" style={{ background: 'rgba(13,13,12,0.86)', borderColor: locked ? 'rgba(240,195,90,0.55)' : 'var(--xp-line-2)' }} onPointerDown={(e) => e.stopPropagation()}>
-      <span className="xp-mono text-[9px] tracking-[0.14em] uppercase mr-1 hidden sm:inline" style={{ color: 'var(--xp-ink-3)' }}>
-        {label}
-      </span>
-      {sinks.map((n) => {
-        const st = sinkState(n);
-        const prog = st === 'box' ? clamp((n.streak ?? 0) / LOCK) : st === 'locked' ? 1 : 0;
-        return (
-          <button key={n.id} type="button" onClick={() => onPick(n.id)} className="grid place-items-center h-6 w-6 rounded-full" aria-label={`${n.name}: ${st === 'locked' ? 'terkunci di target' : st === 'box' ? 'di dalam target' : st === 'dark' ? 'kelaparan' : 'belum cukup'}`} title={n.name}>
-            <svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden>
-              <circle r="7.5" fill="none" stroke="rgba(237,232,221,0.14)" strokeWidth="2" />
-              {prog > 0 && <circle r="7.5" fill="none" stroke="#f0c35a" strokeWidth="2" strokeDasharray={`${prog * 47.1} 47.1`} transform="rotate(-90)" strokeLinecap="round" />}
-              {st === 'locked' ? <path d="M0,-4.6 L1.35,-1.5 L4.6,-1.4 L2.1,0.7 L2.9,4 L0,2.2 L-2.9,4 L-2.1,0.7 L-4.6,-1.4 L-1.35,-1.5 Z" fill="#f0c35a" /> : <circle r={st === 'dark' ? 3.6 : 3.2} fill={DOT[st]} className={st === 'dark' ? 'pl-starve-dot' : undefined} />}
-              {n.vital && <circle cx="6" cy="-6" r="1.8" fill="#ff5b1f" />}
-            </svg>
-          </button>
-        );
-      })}
-      <span key={pop} className={`xp-mono text-[10px] ml-0.5 mr-1 flex items-center gap-0.5 ${pop ? 'wm-pop' : ''}`} style={{ color: locked ? '#f0c35a' : 'var(--xp-ink-3)' }}>
-        <Star className="h-3 w-3" style={{ fill: locked ? '#f0c35a' : 'none' }} />
-        {locked}/{sinks.length}
-      </span>
+    <div ref={rootRef} className={`absolute left-2 top-1.5 ${open ? 'z-[35]' : 'z-20'} flex flex-col items-start gap-1`} onPointerDown={(e) => e.stopPropagation()}>
+      <div
+        className="flex items-center gap-0.5 rounded-full pl-2.5 pr-1 py-0.5 border"
+        style={{ background: 'rgba(13,13,12,0.9)', borderColor: locked ? 'rgba(240,195,90,0.55)' : offscreenCount > 0 ? 'rgba(143,179,255,0.55)' : 'var(--xp-line-2)', backdropFilter: 'blur(6px)' }}
+      >
+        <span className="xp-mono text-[9px] tracking-[0.14em] uppercase mr-1 hidden sm:inline" style={{ color: 'var(--xp-ink-3)' }}>
+          {label}
+        </span>
+        {sinks.map((n) => {
+          const st = sinkState(n);
+          const prog = st === 'box' ? clamp((n.streak ?? 0) / LOCK) : st === 'locked' ? 1 : 0;
+          return (
+            <button
+              key={n.id}
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onPick(n.id);
+              }}
+              className="grid place-items-center h-6 w-6 rounded-full hover:bg-white/10"
+              aria-label={`${n.name}: ${st === 'locked' ? 'terkunci di target' : st === 'box' ? 'di dalam target' : st === 'dark' ? 'kelaparan' : 'belum cukup'}`}
+              title={n.name}
+            >
+              <svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden>
+                <circle r="7.5" fill="none" stroke="rgba(237,232,221,0.14)" strokeWidth="2" />
+                {prog > 0 && <circle r="7.5" fill="none" stroke="#f0c35a" strokeWidth="2" strokeDasharray={`${prog * 47.1} 47.1`} transform="rotate(-90)" strokeLinecap="round" />}
+                {st === 'locked' ? <path d="M0,-4.6 L1.35,-1.5 L4.6,-1.4 L2.1,0.7 L2.9,4 L0,2.2 L-2.9,4 L-2.1,0.7 L-4.6,-1.4 L-1.35,-1.5 Z" fill="#f0c35a" /> : <circle r={st === 'dark' ? 3.6 : 3.2} fill={DOT[st]} className={st === 'dark' ? 'pl-starve-dot' : undefined} />}
+                {n.vital && <circle cx="6" cy="-6" r="1.8" fill="#ff5b1f" />}
+              </svg>
+            </button>
+          );
+        })}
+        <button
+          key={pop}
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          data-testid="pipe-targets-toggle"
+          className={`xp-mono text-[10px] ml-0.5 mr-0.5 px-1.5 h-6 rounded-full flex items-center gap-0.5 hover:bg-white/10 transition-colors ${pop ? 'wm-pop' : ''}`}
+          style={{ color: locked ? '#f0c35a' : offscreenCount > 0 ? '#8fb3ff' : 'var(--xp-ink-2)', background: open ? 'rgba(237,232,221,0.1)' : 'transparent' }}
+          title={`Daftar ${label.toLowerCase()} (${locked}/${sinks.length})`}
+        >
+          <Star className="h-3 w-3" style={{ fill: locked ? '#f0c35a' : 'none' }} />
+          {locked}/{sinks.length}
+          <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+        </button>
+      </div>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label={`Daftar ${label}`}
+          data-testid="pipe-targets-popover"
+          className="w-[min(290px,calc(100vw-32px))] max-h-[260px] overflow-y-auto xp-noscroll rounded-[12px] border p-1.5 shadow-2xl grid gap-1"
+          style={{ background: 'rgba(13,13,12,0.97)', borderColor: 'var(--xp-line-2)', backdropFilter: 'blur(8px)' }}
+        >
+          <div className="flex items-center justify-between px-2 py-0.5">
+            <span className="xp-mono text-[9.5px] tracking-[0.12em] uppercase" style={{ color: 'var(--xp-ink-3)' }}>
+              {label} · {locked}/{sinks.length}
+            </span>
+            {canReturn && onReturn && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onReturn();
+                }}
+                className="inline-flex items-center gap-1 xp-mono text-[9.5px] px-1.5 py-0.5 rounded hover:bg-white/10"
+                style={{ color: '#8fb3ff' }}
+              >
+                <CornerUpLeft className="h-3 w-3" /> Rangkaian
+              </button>
+            )}
+          </div>
+          {sinks.map((n) => {
+            const st = sinkState(n);
+            const info = reasonOf(n, st);
+            const satPct = Math.round((n.sat ?? 0) * 100);
+            return (
+              <button
+                key={n.id}
+                type="button"
+                role="option"
+                aria-selected={false}
+                data-testid={`pipe-target-${n.id}`}
+                onClick={() => {
+                  setOpen(false);
+                  onPick(n.id);
+                }}
+                className="w-full text-left flex items-center gap-2 rounded-[8px] px-2 py-2 hover:bg-white/10 transition-colors min-h-[44px]"
+                style={{ background: 'rgba(237,232,221,0.03)' }}
+              >
+                <span className="relative h-5 w-5 grid place-items-center shrink-0" aria-hidden>
+                  <svg width="16" height="16" viewBox="-9 -9 18 18">
+                    <circle r="7.5" fill="none" stroke="rgba(237,232,221,0.18)" strokeWidth="2" />
+                    {st === 'locked' ? <path d="M0,-4.6 L1.35,-1.5 L4.6,-1.4 L2.1,0.7 L2.9,4 L0,2.2 L-2.9,4 L-2.1,0.7 L-4.6,-1.4 L-1.35,-1.5 Z" fill="#f0c35a" /> : <circle r="3.4" fill={DOT[st]} />}
+                    {n.vital && <circle cx="6" cy="-6" r="1.9" fill="#ff5b1f" />}
+                  </svg>
+                </span>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block text-[12px] font-semibold truncate">{n.name}</span>
+                  <span className="block xp-mono text-[9.5px] mt-0.5" style={{ color: info.color }}>
+                    {info.text}
+                  </span>
+                </span>
+                <span className="xp-mono text-[11px] tabular-nums shrink-0" style={{ color: 'var(--xp-ink-2)' }}>
+                  {satPct}%
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

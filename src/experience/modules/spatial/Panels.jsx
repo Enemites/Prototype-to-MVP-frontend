@@ -628,7 +628,6 @@ function smartPopoverStyle(at, size, width = 316, maxH = 440) {
 export function TugOfWarBar({ pack, s, deltaPop }) {
   const me = s.share;
   const them = s.enemyShare;
-  const target = pack.objectives?.find((o) => o.kind === 'share')?.value;
   const meW = Math.max(0, Math.min(100, me * 100));
   const themW = Math.max(0, Math.min(100 - meW, them * 100));
   const ahead = me >= them;
@@ -658,7 +657,6 @@ export function TugOfWarBar({ pack, s, deltaPop }) {
         </span>
         <span className="xp-mono text-[9.5px] uppercase tracking-[0.1em] hidden md:inline" style={{ color: ahead ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
           {pack.vocab?.score ?? 'Kendali'}
-          {target ? ` · target ${pct(target)}` : ''}
         </span>
         <span className="flex items-center gap-1.5 min-w-0">
           <b className="xp-mono text-[16px] sm:text-[18px] tabular-nums" style={{ color: 'var(--side-enemy)' }}>
@@ -673,13 +671,6 @@ export function TugOfWarBar({ pack, s, deltaPop }) {
         <div style={{ width: `${meW}%`, background: 'var(--side-player)', transition: 'width 0.55s cubic-bezier(.2,.9,.3,1)' }} />
         <div className="flex-1" />
         <div style={{ width: `${themW}%`, background: 'var(--side-enemy)', transition: 'width 0.55s cubic-bezier(.2,.9,.3,1)' }} />
-        {target != null && (
-          <div
-            className="absolute top-[-2px] bottom-[-2px] w-[2px]"
-            style={{ left: `${Math.max(2, Math.min(98, target * 100))}%`, background: '#f4f0e6', boxShadow: '0 0 4px rgba(0,0,0,0.8)' }}
-            title={`Target ${pct(target)}`}
-          />
-        )}
       </div>
     </div>
   );
@@ -739,7 +730,7 @@ export function TargetActionCard({
 
   return (
     <motion.div
-      className={`absolute z-30 rounded-[16px] border shadow-2xl overflow-y-auto mod-scroll ${pos.narrow ? 'left-2 right-2 bottom-2 max-h-[60%]' : 'max-h-[min(460px,82%)]'}`}
+      className={`absolute z-30 rounded-[16px] border shadow-2xl overflow-y-auto mod-scroll ${pos.narrow ? 'left-2 right-2 bottom-2 max-h-[49%]' : 'max-h-[min(460px,82%)]'}`}
       style={{ ...pos.style, background: 'rgba(13,17,24,0.97)', borderColor: 'var(--xp-line-2)', backdropFilter: 'blur(8px)' }}
       initial={{ opacity: 0, y: 10, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -747,27 +738,27 @@ export function TargetActionCard({
       onPointerDown={(e) => e.stopPropagation()}
       onPointerLeave={() => onHoverOrder?.(null)}
     >
-      <div className="p-3 grid gap-2.5">
+      <div className="p-2.5 sm:p-3 grid gap-2 sm:gap-2.5">
         {/* Header */}
-        <div className="flex items-start gap-2.5">
-          <span className="h-9 w-9 rounded-[8px] grid place-items-center flex-none" style={{ background: '#0d131d', border: `1.5px solid ${sideColor}` }}>
+        <div className="flex items-start gap-2 sm:gap-2.5">
+          <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-[8px] grid place-items-center flex-none" style={{ background: '#0d131d', border: `1.5px solid ${sideColor}` }}>
             <Icon className="h-4 w-4" style={{ color: sideColor }} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-[15.5px] font-bold leading-tight truncate">{ent.name}</span>
+              <span className="text-[15px] sm:text-[15.5px] font-bold leading-tight truncate">{ent.name}</span>
               {(ent.value ?? 1) >= 2 && (
                 <span className="inline-flex items-center" title={`Nilai ×${ent.value}`}>
                   <TierPips count={(ent.value ?? 1) >= 3 ? 2 : 1} size={7} color="#ffd27d" />
                 </span>
               )}
             </div>
-            <div className="text-[11.5px] mt-0.5 truncate" style={{ color: side === 'free' ? 'var(--xp-ink-3)' : sideColor }}>
+            <div className="text-[11px] sm:text-[11.5px] mt-0.5 truncate" style={{ color: side === 'free' ? 'var(--xp-ink-3)' : sideColor }}>
               {statusText}
               {region ? ` · ${region.name}` : ''}
             </div>
           </div>
-          <button type="button" className="mod-icon h-7 w-7 flex-none" onClick={onClose} aria-label="Tutup">
+          <button type="button" className="mod-icon h-8 w-8 sm:h-7 sm:w-7 flex-none" onClick={onClose} aria-label="Tutup">
             <CloseIcon className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -801,23 +792,23 @@ export function TargetActionCard({
                     autoFocus={primary}
                     disabled={!afford}
                     onClick={() => onExecute?.(payloadRec)}
-                    className="w-full text-left px-3 py-2.5 flex items-center gap-2.5"
+                    className="w-full text-left px-2.5 sm:px-3 py-2 sm:py-2.5 min-h-[44px] flex items-center gap-2 sm:gap-2.5"
                   >
                     <span
-                      className="h-8 w-8 rounded-[8px] border grid place-items-center flex-none"
+                      className="h-7 w-7 sm:h-8 sm:w-8 rounded-[8px] border grid place-items-center flex-none"
                       style={{
                         background: primary ? 'rgba(13,13,12,0.1)' : 'rgba(10,15,24,0.75)',
                         borderColor: primary ? 'rgba(13,13,12,0.22)' : 'rgba(218,228,242,0.14)',
                         color: primary ? '#0d0d0c' : rec.archetype.color,
                       }}
                     >
-                      <OpI className="h-4 w-4" strokeWidth={1.85} />
+                      <OpI className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.85} />
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-1.5 justify-between">
-                        <span className="text-[13.5px] font-bold leading-tight truncate">{rec.op.label}</span>
+                        <span className="text-[13px] sm:text-[13.5px] font-bold leading-tight truncate">{rec.op.label}</span>
                         <span
-                          className="xp-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
+                          className="xp-mono text-[9.5px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
                           style={{
                             background: primary ? 'rgba(13,13,12,0.14)' : 'rgba(237,232,221,0.08)',
                             color: primary ? '#0d0d0c' : rec.archetype.accent,
@@ -826,12 +817,12 @@ export function TargetActionCard({
                           {rewardText}
                         </span>
                       </span>
-                      <span className="mt-1 flex items-center gap-1.5 text-[11px] leading-tight" style={{ opacity: primary ? 0.8 : 0.72 }}>
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[10.5px] sm:text-[11px] leading-tight" style={{ opacity: primary ? 0.8 : 0.72 }}>
                         <span className="truncate">
                           {active.unit.name} · {active.eta > 0 ? `±${active.eta} ${pack.clock?.format === 'day' ? 'hr' : 'lk'}` : 'di tempat'}
                         </span>
                         {active.redirect && (
-                          <span className="xp-mono text-[9.5px] px-1 rounded" style={{ background: primary ? 'rgba(13,13,12,0.12)' : 'rgba(255,194,75,0.16)', color: primary ? '#0d0d0c' : '#ffc24b' }}>
+                          <span className="xp-mono text-[9px] px-1 rounded" style={{ background: primary ? 'rgba(13,13,12,0.12)' : 'rgba(255,194,75,0.16)', color: primary ? '#0d0d0c' : '#ffc24b' }}>
                             alih
                           </span>
                         )}
@@ -842,14 +833,14 @@ export function TargetActionCard({
                     </span>
                   </button>
                   {rec.altUnits.length > 1 && (
-                    <div className="px-3 pb-1.5 -mt-1 flex justify-end">
+                    <div className="px-2.5 sm:px-3 pb-1 -mt-0.5 flex justify-end">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           onCycleUnit?.(rec.op.id, rec.altUnits.length);
                         }}
-                        className="inline-flex items-center gap-1 xp-mono text-[9.5px] rounded-full px-2 py-0.5"
+                        className="inline-flex items-center gap-1 xp-mono text-[9.5px] rounded-full px-2 py-0.5 min-h-[24px]"
                         style={{
                           background: primary ? 'rgba(13,13,12,0.12)' : 'rgba(237,232,221,0.08)',
                           color: primary ? '#0d0d0c' : 'var(--xp-ink-2)',
@@ -974,14 +965,14 @@ export function UnitControlCard({ pack, s, unit, related, at, size, onDoctrine, 
 
   return (
     <motion.div
-      className={`absolute z-30 rounded-[16px] border shadow-2xl overflow-y-auto mod-scroll ${pos.narrow ? 'left-2 right-2 bottom-2 max-h-[60%]' : 'max-h-[min(440px,80%)]'}`}
+      className={`absolute z-30 rounded-[16px] border shadow-2xl overflow-y-auto mod-scroll ${pos.narrow ? 'left-2 right-2 bottom-2 max-h-[49%]' : 'max-h-[min(440px,80%)]'}`}
       style={{ ...pos.style, background: 'rgba(13,17,24,0.97)', borderColor: 'var(--xp-line-2)', backdropFilter: 'blur(8px)' }}
       initial={{ opacity: 0, y: 10, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 6 }}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="p-3 grid gap-2.5">
+      <div className="p-2.5 sm:p-3 grid gap-2 sm:gap-2.5">
         <div className="flex items-start gap-2.5">
           <span className="h-9 w-9 rounded-[8px] grid place-items-center flex-none" style={{ background: '#0d131d', border: '1.5px solid var(--side-player)' }}>
             <Icon className="h-4 w-4" style={{ color: 'var(--side-player)' }} />

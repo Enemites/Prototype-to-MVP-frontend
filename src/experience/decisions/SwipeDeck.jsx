@@ -171,8 +171,9 @@ function TopCard({ item, actions, fly, onDecide, onTentative, position }) {
   const leanRef = useRef(null);
 
   const dirOf = (dx, dy) => {
-    if (Math.abs(dx) < 40 && Math.abs(dy) < 40) return null;
-    if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? 'up' : 'down';
+    const ax = Math.abs(dx);
+    const ay = Math.abs(dy);
+    if (ax < 40 || ax <= ay * 1.25) return null;
     return dx > 0 ? 'right' : 'left';
   };
 
@@ -187,12 +188,12 @@ function TopCard({ item, actions, fly, onDecide, onTentative, position }) {
 
   return (
     <motion.div
-      className="xp-paper absolute inset-0 cursor-grab active:cursor-grabbing touch-none"
+      className="xp-paper absolute inset-0 cursor-grab active:cursor-grabbing touch-pan-y"
       style={{ x, y, rotate, zIndex: 5 }}
       initial={{ scale: 0.95, opacity: 0, y: 12 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
-      drag
+      drag="x"
       dragSnapToOrigin
       dragElastic={0.9}
       onDrag={(e, info) => {
@@ -206,9 +207,9 @@ function TopCard({ item, actions, fly, onDecide, onTentative, position }) {
         }
       }}
       onDragEnd={(e, info) => {
-        const d = dirOf(info.offset.x * 1 + info.velocity.x * 0.15, info.offset.y + info.velocity.y * 0.15);
+        const d = dirOf(info.offset.x + info.velocity.x * 0.15, info.offset.y + info.velocity.y * 0.15);
         const a = d && actions.find((x) => x.dir === d);
-        const far = Math.abs(info.offset.x) > 110 || Math.abs(info.offset.y) > 100 || Math.hypot(info.velocity.x, info.velocity.y) > 800;
+        const far = (Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 800) && Math.abs(info.offset.x) > Math.abs(info.offset.y) * 1.2;
         leanRef.current = null;
         setLean(null);
         if (a && far) onDecide(a);

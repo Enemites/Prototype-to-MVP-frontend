@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Braces, X, LayoutGrid, ExternalLink } from 'lucide-react';
 import { MODULES, moduleById, KIND_LABEL } from '../experience/modules/registry';
@@ -49,6 +49,19 @@ export default function Lab() {
     voice.stop();
   }, [scene]);
 
+  const packRailRef = useRef(null);
+  const activePackRef = useRef(null);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      const rail = packRailRef.current;
+      const btn = activePackRef.current;
+      if (!rail || !btn) return;
+      const targetLeft = btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2;
+      rail.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [mod.id, pack.id]);
+
   return (
     <div className="xp-root" style={{ height: '100dvh', overflow: 'hidden' }}>
       <div className="mod-root h-full flex flex-col">
@@ -69,21 +82,26 @@ export default function Lab() {
               </span>
             </span>
           </button>
-          <div className="flex items-center gap-1.5 overflow-x-auto mod-scroll min-w-0 flex-1 basis-[180px]" role="radiogroup" aria-label="Paket konten">
+          <div ref={packRailRef} className="relative flex items-center gap-1.5 overflow-x-auto mod-scroll min-w-0 flex-1 basis-[180px]" role="radiogroup" aria-label="Paket konten">
             <span className="mod-cap mr-1 hidden md:inline">Konten</span>
-            {packs.map((p) => (
-              <button
-                key={p.id}
-                role="radio"
-                aria-checked={p.id === pack.id}
-                aria-pressed={p.id === pack.id}
-                className="mod-chip flex-none whitespace-nowrap"
-                onClick={() => go(mod.id, p.id)}
-                style={p.id.endsWith('platform') && p.id !== pack.id ? { borderStyle: 'dashed' } : undefined}
-              >
-                {p.label}
-              </button>
-            ))}
+            {packs.map((p) => {
+              const active = p.id === pack.id;
+              return (
+                <button
+                  key={p.id}
+                  ref={active ? activePackRef : null}
+                  role="radio"
+                  aria-checked={active}
+                  aria-pressed={active}
+                  data-active={active ? 'true' : undefined}
+                  className="mod-chip flex-none whitespace-nowrap"
+                  onClick={() => go(mod.id, p.id)}
+                  style={p.id.endsWith('platform') && !active ? { borderStyle: 'dashed' } : undefined}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
           </div>
           <div className="ml-auto flex-none flex items-center gap-2">
             <button className="mod-btn" onClick={() => setDrawer(true)} aria-label="Platform vs konten">

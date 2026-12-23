@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Lock, RotateCcw } from 'lucide-react';
+import { ArrowLeftRight, Lock, RotateCcw, X } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { normalize, effectsFor, withOption, actionData, ready as isReady, fmtDelta, isGood } from './model';
@@ -21,6 +21,25 @@ import { CardFace, SlotFace } from './Card';
 import './selection.css';
 
 const fine = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
+
+function useWide() {
+  const [wide, setWide] = useState(() =>
+    typeof window === 'undefined' || !window.matchMedia ? true : window.matchMedia('(min-width: 1024px)').matches
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setWide(mq.matches);
+    sync();
+    if (mq.addEventListener) {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    mq.addListener?.(sync);
+    return () => mq.removeListener?.(sync);
+  }, []);
+  return wide;
+}
 
 function modeChip(m) {
   if (m.mode === 'single') return 'Satu kartu';
@@ -53,17 +72,26 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
   const [story, setStory] = useState(null);
   const [drag, setDrag] = useState(null);
   const [shake, setShake] = useState(null);
+  const [pending, setPending] = useState(null);
+  const [replaceHover, setReplaceHover] = useState(null);
   const [landed, setLanded] = useState(false);
   const [say, setSay] = useState('');
   const canHover = useMemo(fine, []);
+  const wide = useWide();
+  const desktop = canHover && wide;
   const slotRefs = useRef([]);
   const tableRef = useRef(null);
   const handRef = useRef(null);
   const press = useRef(null);
   const suppress = useRef(false);
   const viaDrag = useRef(null);
-  const state = useRef({ ids, landed });
-  state.current = { ids, landed };
+  const state = useRef({ ids, landed, pending });
+  state.current = { ids, landed, pending };
+
+  useEffect(() => {
+    setPending(null);
+    setReplaceHover(null);
+  }, [m, landed]);
 
   const opt = useCallback((id) => m.options.find((o) => o.id === id), [m]);
   const nSlots = m.mode === 'single' ? 1 : m.max;
@@ -107,7 +135,29 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       const cur = state.current.ids;
       let next;
       if (m.mode === 'single') next = [id];
-      else if (m.mode === 'ranked') {
+      else if (cur.length >= m.max && !cur.includes(id)) {
+        if (at != null && cur[at]) {
+          // replace in-place so existing slot order stays intact (both multi & ranked)
+          next = cur.map((x, i) => (i === at ? id : x));
+          setPending(null);
+          setReplaceHover(null);
+        } else if (state.current.pending === id) {
+          setPending(null);
+          setReplaceHover(null);
+          sfx.drop();
+          setSay(`${o.label} batal ditukar.`);
+          return;
+        } else {
+          setPending(id);
+          setReplaceHover(null);
+          setFocus(id);
+          setStory(id);
+          sfx.lift();
+          haptic(6);
+          setSay(`Pilih slot untuk ditukar dengan ${o.label}.`);
+          return;
+        }
+      } else if (m.mode === 'ranked') {
         const rest = cur.filter((x) => x !== id);
         const k = at == null ? (cur.includes(id) ? cur.indexOf(id) : rest.length) : Math.min(at, rest.length);
         next = [...rest.slice(0, k), id, ...rest.slice(k)].slice(0, m.max);
@@ -115,7 +165,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
         if (cur.includes(id)) return;
         if (cur.length < m.max) next = [...cur, id];
         else if (at != null && cur[at]) next = cur.map((x, i) => (i === at ? id : x));
-        else return reject('slots', `Meja penuh: paling banyak ${m.max} kartu. Ambil satu kartu dulu.`);
+        else return;
       }
       apply(next, 'play', id);
     },
@@ -125,6 +175,8 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
   const remove = useCallback(
     (id) => {
       if (state.current.landed) return;
+      setPending(null);
+      setReplaceHover(null);
       apply(
         state.current.ids.filter((x) => x !== id),
         'remove',
@@ -226,11 +278,20 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
         e.preventDefault();
         toggle(m.options[n - 1].id);
       }
-      if (e.key === 'Escape' && state.current.ids.length) {
-        setIds([]);
-        setChanges((c) => c + 1);
-        sfx.drop();
-        setSay('Meja dikosongkan.');
+      if (e.key === 'Escape') {
+        if (state.current.pending) {
+          setPending(null);
+          setReplaceHover(null);
+          sfx.drop();
+          setSay('Pertukaran dibatalkan.');
+          return;
+        }
+        if (state.current.ids.length) {
+          setIds([]);
+          setChanges((c) => c + 1);
+          sfx.drop();
+          setSay('Meja dikosongkan.');
+        }
       }
     };
     window.addEventListener('keydown', key);
@@ -239,7 +300,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
 
   /* ── phones: the card centred in the hand is the one you are looking at ── */
   const onHandScroll = () => {
-    if (canHover || !handRef.current) return;
+    if (desktop || !handRef.current) return;
     const box = handRef.current.getBoundingClientRect();
     const mid = box.left + box.width / 2;
     let best = null;
@@ -274,6 +335,8 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
     if (landed || !ok) return;
     setLanded(true);
     setFocus(null);
+    setPending(null);
+    setReplaceHover(null);
     setTimeout(() => sfx.stamp?.(), 140);
     haptic([14, 50, 24]);
     setSay(ids.length ? `Diputuskan: ${ids.map((id) => opt(id)?.label).join(', ')}.` : 'Diputuskan tanpa kartu.');
@@ -288,8 +351,14 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
 
   /* ── forecast for the dials ───────────────────────────────────── */
   const plan = useMemo(() => effectsFor(m, ids), [m, ids]);
-  const looking = focus && !ids.includes(focus) && !opt(focus)?.disabled && !landed ? focus : null;
-  const cmp = useMemo(() => (looking ? effectsFor(m, withOption(m, ids, looking)) : null), [m, ids, looking]);
+  const looking = !landed && (pending ?? (focus && !ids.includes(focus) && !opt(focus)?.disabled ? focus : null));
+  const cmp = useMemo(() => {
+    if (!looking) return null;
+    if (pending && replaceHover != null && ids[replaceHover]) {
+      return effectsFor(m, ids.map((x, i) => (i === replaceHover ? pending : x)));
+    }
+    return effectsFor(m, withOption(m, ids, looking));
+  }, [m, ids, looking, pending, replaceHover]);
   const storyOpt = opt(looking ?? story ?? ids.at(-1));
 
   /* ── render ───────────────────────────────────────────────────── */
@@ -298,11 +367,13 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       m={m}
       ids={ids}
       focus={focus}
+      pending={pending}
       setFocus={setFocus}
       landed={landed}
       dragId={drag?.id}
       shake={shake}
       canHover={canHover}
+      desktop={desktop}
       handRef={handRef}
       onScroll={onHandScroll}
       onDown={onDown}
@@ -354,16 +425,16 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       note={!ok && ids.length > 0 && m.mode !== 'single' ? `${ids.length}/${m.min} terisi` : null}
     />
   );
-  const row = !canHover && nSlots !== 2;
+  const row = !desktop && nSlots !== 2;
   const dials = (
     <div className="min-w-0">
       <div className="sel-zone text-center">Papan akibat {ghostTotal && !landed ? '· ramalan' : landed ? '· terjadi' : ''}</div>
       <div
         className="mt-3 grid gap-x-1 gap-y-2 sm:gap-x-4 sm:gap-y-3 justify-items-center mx-auto"
-        style={{ gridTemplateColumns: `repeat(${canHover ? Math.min(2, m.vitals.length) : Math.min(4, m.vitals.length > 4 ? 3 : m.vitals.length)}, minmax(0, 1fr))`, maxWidth: canHover ? 300 : undefined }}
+        style={{ gridTemplateColumns: `repeat(${desktop ? Math.min(2, m.vitals.length) : Math.min(4, m.vitals.length > 4 ? 3 : m.vitals.length)}, minmax(0, 1fr))`, maxWidth: desktop ? 300 : undefined }}
       >
         {m.vitals.map((v) => (
-          <Dial key={v.id} v={v} base={v.value} plan={v.value + (plan[v.id] ?? 0)} compare={cmp ? v.value + (cmp[v.id] ?? 0) : null} landed={landed} compact={!canHover} />
+          <Dial key={v.id} v={v} base={v.value} plan={v.value + (plan[v.id] ?? 0)} compare={cmp ? v.value + (cmp[v.id] ?? 0) : null} landed={landed} compact={!desktop} />
         ))}
       </div>
       <div className="mt-2 flex items-center justify-center gap-4 xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-4)' }}>
@@ -384,14 +455,46 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
   );
   const slots = (
     <div className="min-w-0">
-      <div className="sel-zone text-center">{m.mode === 'ranked' ? 'Urutan di meja' : 'Meja'}</div>
+      <div className="sel-zone text-center flex flex-wrap items-center justify-center gap-2 min-h-[22px]">
+        <span>{m.mode === 'ranked' ? 'Urutan di meja' : 'Meja'}</span>
+        <AnimatePresence>
+          {pending && opt(pending) && (
+            <motion.span
+              key={pending}
+              initial={{ opacity: 0, scale: 0.9, y: -2 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              data-testid="selection-pending-chip"
+              className="inline-flex items-center gap-1.5 rounded-full pl-2 pr-1 py-0.5 border normal-case tracking-normal text-[11px] font-semibold"
+              style={{ borderColor: '#ffc24b', background: 'rgba(255,194,75,0.16)', color: '#ffd27d' }}
+            >
+              <ArrowLeftRight className="h-3 w-3 shrink-0" aria-hidden />
+              <span className="truncate max-w-[140px]">{opt(pending).label}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPending(null);
+                  setReplaceHover(null);
+                  sfx.drop();
+                }}
+                aria-label={`Batal menukar ${opt(pending).label}`}
+                className="h-5 w-5 rounded-full grid place-items-center hover:bg-white/15"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </div>
       <div
         className={`mt-3 mx-auto grid gap-3 ${nSlots > 1 ? 'max-w-[820px]' : 'max-w-[340px]'} ${shake === 'slots' ? 'sel-shake' : ''}`}
-        style={{ gridTemplateColumns: canHover ? `repeat(${Math.min(nSlots, 4)}, minmax(0, 1fr))` : nSlots === 2 ? 'repeat(2, minmax(0,1fr))' : '1fr' }}
+        style={{ gridTemplateColumns: desktop ? `repeat(${Math.min(nSlots, 4)}, minmax(0, 1fr))` : nSlots === 2 ? 'repeat(2, minmax(0,1fr))' : '1fr' }}
       >
         {Array.from({ length: nSlots }, (_, i) => {
           const id = ids[i];
           const o = id ? opt(id) : null;
+          const replaceable = Boolean(pending && o && !landed);
           return (
             <div
               key={i}
@@ -399,6 +502,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
               className={`sel-slot ${row ? 'min-h-[58px]' : 'min-h-[112px]'}`}
               data-hot={drag && drag.over === i ? 'true' : 'false'}
               data-filled={o ? 'true' : 'false'}
+              data-replace={replaceable ? 'true' : 'false'}
               data-optional={i >= m.min && m.mode !== 'single' ? 'true' : 'false'}
               data-testid={`slot-${i}`}
             >
@@ -422,16 +526,38 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
                   className="xp-paper sel-card absolute"
                   style={{ touchAction: 'none', borderRadius: 12, left: 4, top: 4, width: 'calc(100% - 8px)', height: 'calc(100% - 8px)' }}
                   initial={reduce ? false : viaDrag.current === o.id ? { scale: 1.08, opacity: 0.6 } : false}
-                  animate={{ scale: landed ? [1.06, 1] : 1, opacity: drag?.id === o.id ? 0.25 : 1 }}
+                  animate={{ scale: landed ? [1.06, 1] : replaceable && replaceHover === i ? 0.97 : 1, opacity: drag?.id === o.id ? 0.25 : 1 }}
                   transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                   onPointerDown={(e) => onDown(e, o.id, 'slot')}
-                  onClick={() => !suppress.current && !landed && remove(o.id)}
-                  onMouseEnter={() => canHover && setStory(o.id)}
-                  aria-label={`${o.label} di meja${m.mode === 'ranked' ? `, prioritas ${i + 1}` : ''}. Ketuk untuk mengembalikan.`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (suppress.current || landed) return;
+                    if (pending) play(pending, i);
+                    else remove(o.id);
+                  }}
+                  onMouseEnter={() => {
+                    if (canHover) setStory(o.id);
+                    if (pending) setReplaceHover(i);
+                  }}
+                  onMouseLeave={() => {
+                    if (pending) setReplaceHover((h) => (h === i ? null : h));
+                  }}
+                  onFocus={() => pending && setReplaceHover(i)}
+                  onBlur={() => pending && setReplaceHover((h) => (h === i ? null : h))}
+                  aria-label={
+                    replaceable
+                      ? `Tukar ${o.label} dengan ${opt(pending)?.label ?? 'kartu terpilih'}${m.mode === 'ranked' ? ` pada prioritas ${i + 1}` : ''}`
+                      : `${o.label} di meja${m.mode === 'ranked' ? `, prioritas ${i + 1}` : ''}. Ketuk untuk mengembalikan.`
+                  }
                   disabled={landed}
                 >
                   <SlotFace o={o} vitals={m.vitals} rank={m.mode === 'ranked' ? i + 1 : null} played={landed} row={row} />
                 </motion.button>
+              )}
+              {replaceable && (
+                <span className="sel-swap-badge" aria-hidden>
+                  <ArrowLeftRight className="h-3 w-3" />
+                </span>
               )}
             </div>
           );
@@ -443,7 +569,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
           {storyOpt && (storyOpt.hint || storyOpt.disabled) && (
             <motion.div key={`${storyOpt.id}-${looking ? 'l' : 't'}-${landed}`} className="sel-bubble px-4 py-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }} aria-live="polite">
               <div className="xp-mono text-[9.5px] tracking-[0.16em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                {landed ? 'Terjadi' : looking ? 'Sedang dilihat' : 'Di meja'} · {storyOpt.label}
+                {landed ? 'Terjadi' : pending === storyOpt.id ? 'Dipertimbangkan' : looking ? 'Sedang dilihat' : 'Di meja'} · {storyOpt.label}
               </div>
               <p className="xp-serif text-[14px] sm:text-[15px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink)' }}>
                 {storyOpt.disabled ? (
@@ -469,7 +595,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       meta={<span className="xp-chip">{modeChip(m)}</span>}
       wide
       footer={
-        canHover ? (
+        desktop ? (
           commitBar
         ) : (
           <div className="-mx-3 -mt-3">
@@ -479,8 +605,18 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
         )
       }
     >
-      <div className={`sel-felt px-3 pt-5 sm:px-8 sm:pt-7 ${canHover ? 'pb-[84px]' : 'pb-5'}`} ref={tableRef}>
-        {canHover ? (
+      <div
+        className={`sel-felt px-3 pt-5 sm:px-8 sm:pt-7 ${desktop ? 'pb-[84px]' : 'pb-5'}`}
+        ref={tableRef}
+        onClick={(e) => {
+          if (pending && e.target === e.currentTarget) {
+            setPending(null);
+            setReplaceHover(null);
+            sfx.drop();
+          }
+        }}
+      >
+        {desktop ? (
           <div className="grid gap-8 items-start" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
             {slots}
             <div className="pl-8 border-l" style={{ borderColor: 'rgba(237,232,221,0.06)' }}>
@@ -496,7 +632,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       </div>
 
       {/* the hand, held over the near edge of the table (on phones it lives in the thumb zone) */}
-      {canHover && (
+      {desktop && (
         <motion.div className="-mt-[72px]" animate={landed ? { y: 40, opacity: 0.35 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
           {hand}
         </motion.div>
@@ -517,27 +653,28 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
 }
 
 /* ── the hand ──────────────────────────────────────────────────────── */
-function Hand({ m, ids, focus, setFocus, landed, dragId, shake, canHover, handRef, onScroll, onDown, onTap, reduce, dock }) {
+function Hand({ m, ids, focus, pending, setFocus, landed, dragId, shake, canHover, desktop, handRef, onScroll, onDown, onTap, reduce, dock }) {
   const n = m.options.length;
   const W = n >= 6 ? 190 : 206;
-  const overlap = canHover ? Math.max(14, (n * W - 1100) / Math.max(1, n - 1)) : 0;
+  const overlap = desktop ? Math.max(14, (n * W - 1100) / Math.max(1, n - 1)) : 0;
   return (
     <div
       ref={handRef}
       onScroll={onScroll}
-      className={`sel-hand flex ${canHover ? 'justify-center overflow-visible px-2 pt-4 pb-2' : 'gap-2.5 overflow-x-auto xp-noscroll px-[22vw] pt-4 pb-1'}`}
+      className={`sel-hand flex ${desktop ? 'justify-center overflow-visible px-2 pt-4 pb-2' : 'gap-2.5 overflow-x-auto xp-noscroll px-[22vw] pt-5 pb-1'}`}
       role="listbox"
       aria-multiselectable={m.mode !== 'single'}
       aria-label={m.prompt ?? 'Kartu di tangan'}
     >
       {m.options.map((o, i) => {
         const on = ids.includes(o.id);
+        const isPending = pending === o.id;
         const mid = (n - 1) / 2;
-        const rot = canHover ? (i - mid) * 2.4 : 0;
-        const arcY = canHover ? Math.abs(i - mid) ** 1.6 * 5 : 0;
-        const looked = focus === o.id;
-        const dim = ids.length > 0 && !on && !looked;
-        const size = { width: canHover ? W : undefined, marginLeft: canHover && i > 0 ? -overlap : undefined, minHeight: canHover ? (dock ? 210 : 246) : 138 };
+        const rot = desktop ? (i - mid) * 2.4 : 0;
+        const arcY = desktop ? Math.abs(i - mid) ** 1.6 * 5 : 0;
+        const looked = focus === o.id || isPending;
+        const dim = (pending && !isPending && !on) || (ids.length > 0 && !on && !looked);
+        const size = { width: desktop ? W : undefined, marginLeft: desktop && i > 0 ? -overlap : undefined, minHeight: desktop ? (dock ? 210 : 246) : 138 };
         if (on)
           return (
             <motion.button
@@ -570,18 +707,19 @@ function Hand({ m, ids, focus, setFocus, landed, dragId, shake, canHover, handRe
             layoutId={reduce ? undefined : `sel-${o.id}`}
             data-card={o.id}
             data-testid={`card-${o.id}`}
+            data-pending={isPending ? 'true' : undefined}
             role="option"
-            aria-selected={false}
+            aria-selected={isPending}
             aria-disabled={!!o.disabled}
             aria-label={`${o.kicker}: ${o.label}. ${o.description}${o.disabled ? ` Terkunci: ${o.disabled}` : ''}`}
             className={`xp-paper sel-card sel-handcard ${shake === o.id ? 'sel-shake' : ''}`}
-            style={{ ...size, zIndex: looked ? 30 : 10 + i }}
+            style={{ ...size, zIndex: isPending ? 35 : looked ? 30 : 10 + i }}
             initial={reduce ? false : { y: 80, opacity: 0, rotate: rot * 2 }}
             animate={{
-              y: looked ? -22 : arcY,
-              rotate: looked ? 0 : rot,
-              scale: looked && canHover ? 1.04 : 1,
-              opacity: dragId === o.id ? 0.3 : o.disabled ? 0.82 : dim ? 0.86 : 1,
+              y: isPending ? (desktop ? -28 : -8) : looked ? (desktop ? -22 : -6) : arcY,
+              rotate: isPending || looked ? 0 : rot,
+              scale: isPending ? (desktop ? 1.06 : 1.03) : looked && desktop ? 1.04 : 1,
+              opacity: dragId === o.id ? 0.3 : o.disabled ? 0.82 : pending && !isPending ? 0.45 : dim ? 0.86 : 1,
             }}
             transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 22 }}
             onPointerDown={(e) => onDown(e, o.id, 'hand')}
@@ -592,7 +730,16 @@ function Hand({ m, ids, focus, setFocus, landed, dragId, shake, canHover, handRe
             onBlur={() => canHover && setFocus((f) => (f === o.id ? null : f))}
             disabled={landed}
           >
-            <CardFace o={o} vitals={m.vitals} badge={canHover && i < 9 ? i + 1 : null} compact={!canHover} />
+            <CardFace o={o} vitals={m.vitals} badge={desktop && i < 9 ? i + 1 : null} compact={!desktop} />
+            {isPending && (
+              <span
+                aria-hidden
+                className="absolute -top-2.5 right-2.5 z-[5] h-6 w-6 rounded-full grid place-items-center shadow-lg"
+                style={{ background: '#ffc24b', color: '#1a1204', border: '1.5px solid #1a1915' }}
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.5} />
+              </span>
+            )}
             {o.disabled && (
               <>
                 <span className="sel-hatch" />
