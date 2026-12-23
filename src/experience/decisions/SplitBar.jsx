@@ -28,7 +28,7 @@ export function SplitBar({ module, onChange, onPreview }) {
   const p = payloadOf(module);
   const bars = p.bars ?? [];
   const linked = p.mode === 'linked' && p.total;
-  const [values, setValues] = useState(() => {
+  const [initialValues] = useState(() => {
     const init = Object.fromEntries(bars.map((b) => [b.id, b.default ?? b.min ?? 0]));
     if (linked) {
       const sum = Object.values(init).reduce((a, b) => a + b, 0);
@@ -36,6 +36,7 @@ export function SplitBar({ module, onChange, onPreview }) {
     }
     return init;
   });
+  const [values, setValues] = useState(initialValues);
   const [touched, setTouched] = useState(false);
   const raf = useRef(0);
 
@@ -59,12 +60,12 @@ export function SplitBar({ module, onChange, onPreview }) {
   return (
     <div className="w-full max-w-[760px] mx-auto px-0.5 sm:px-4">
       {p.prompt && <p className="xp-kicker text-center mb-3">{p.prompt}</p>}
-      {linked ? <Linked bars={bars} values={values} total={p.total} unit={p.unit} onChange={publish} touched={touched} /> : <Faders bars={bars} values={values} unit={p.unit} onChange={publish} />}
+      {linked ? <Linked bars={bars} values={values} initial={initialValues} total={p.total} unit={p.unit} onChange={publish} touched={touched} /> : <Faders bars={bars} values={values} initial={initialValues} unit={p.unit} onChange={publish} />}
     </div>
   );
 }
 
-function Linked({ bars, values, total, unit, onChange, touched }) {
+function Linked({ bars, values, initial, total, unit, onChange, touched }) {
   const track = useRef(null);
   const [drag, setDrag] = useState(null);
   const [hover, setHover] = useState(null);
@@ -361,11 +362,16 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
           const dir = liveDir[b.id] ?? 0;
           const isActive = activeIds.includes(b.id);
           const flashing = !!critFlash[b.id];
+          const curVal = values[b.id] ?? 0;
+          const baseVal = initial?.[b.id] ?? curVal;
+          const delta = curVal - baseVal;
+          const indTone = dir !== 0 ? (dir > 0 ? 1 : -1) : delta > 0 ? 1 : delta < 0 ? -1 : 0;
           return (
             <li
               key={b.id}
               data-row={b.id}
               data-zone={z ?? 'none'}
+              data-delta={delta !== 0 ? delta : undefined}
               data-moving={dir > 0 ? 'up' : dir < 0 ? 'down' : undefined}
               className="relative flex items-center gap-2 rounded-[10px] pl-3 pr-1.5 py-2 border overflow-hidden transition-colors"
               style={{
@@ -373,10 +379,6 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
                   ? '#ff5b1f'
                   : isCrit
                   ? 'rgba(255,91,31,0.68)'
-                  : dir > 0
-                  ? 'rgba(98,255,182,0.7)'
-                  : dir < 0
-                  ? 'rgba(255,138,92,0.7)'
                   : isActive || hover === i
                   ? 'var(--xp-line-3)'
                   : isTense
@@ -409,10 +411,6 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
                 {isCrit && <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: '#ff6a3d' }} aria-label="Zona kritis" />}
                 {isTense && !isCrit && <span className="h-2 w-2 rounded-full shrink-0" style={{ background: '#ffc24b' }} aria-label="Zona tegang" />}
               </div>
-              <span className="w-4 flex items-center justify-center shrink-0 xp-mono text-[13px] font-black leading-none" aria-hidden>
-                {dir > 0 && <span style={{ color: '#62ffb6' }}>↑</span>}
-                {dir < 0 && <span style={{ color: '#ff8a5c' }}>↓</span>}
-              </span>
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   type="button"
@@ -422,11 +420,8 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span
-                  className="xp-mono text-[13px] font-semibold tabular-nums min-w-[34px] text-center transition-colors"
-                  style={{ color: dir > 0 ? '#62ffb6' : dir < 0 ? '#ff8a5c' : 'var(--xp-ink)' }}
-                >
-                  {fmt(values[b.id])}
+                <span className="xp-mono text-[13px] font-semibold tabular-nums min-w-[34px] text-center" style={{ color: 'var(--xp-ink)' }}>
+                  {fmt(curVal)}
                 </span>
                 <button
                   type="button"
@@ -437,6 +432,27 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
                   <Plus className="h-3.5 w-3.5" />
                 </button>
               </div>
+              {/* Dedicated reserved space beside each row's buttons — only this indicator carries up/down color */}
+              <span
+                className="w-[50px] shrink-0 flex items-center justify-end"
+                data-testid={`splitbar-indicator-${b.id}`}
+              >
+                {(delta !== 0 || dir !== 0) && (
+                  <span
+                    data-testid={delta !== 0 ? `splitbar-delta-${b.id}` : undefined}
+                    className="inline-flex items-center gap-0.5 xp-mono text-[11px] font-bold tabular-nums leading-none px-1.5 py-1 rounded-md border"
+                    style={{
+                      color: indTone > 0 ? '#62ffb6' : '#ff8a5c',
+                      background: indTone > 0 ? 'rgba(98,255,182,0.14)' : 'rgba(255,138,92,0.14)',
+                      borderColor: indTone > 0 ? 'rgba(98,255,182,0.45)' : 'rgba(255,138,92,0.45)',
+                    }}
+                    title={`Perubahan dari nilai awal (${fmt(baseVal)})`}
+                  >
+                    {dir !== 0 && <span aria-hidden>{dir > 0 ? '↑' : '↓'}</span>}
+                    {delta !== 0 && (delta > 0 ? `+${fmt(delta)}` : `−${fmt(Math.abs(delta))}`)}
+                  </span>
+                )}
+              </span>
             </li>
           );
         })}
@@ -445,20 +461,37 @@ function Linked({ bars, values, total, unit, onChange, touched }) {
   );
 }
 
-function Faders({ bars, values, unit, onChange }) {
+function Faders({ bars, values, initial, unit, onChange }) {
   return (
     <div className="flex justify-center gap-4 sm:gap-8">
       {bars.map((b, i) => {
         const v = values[b.id] ?? 0;
+        const baseVal = initial?.[b.id] ?? v;
+        const delta = v - baseVal;
         const frac = (v - b.min) / (b.max - b.min || 1);
         const color = PALETTE[i % PALETTE.length];
         const z = zoneOf(b.thresholds, v);
         const isCrit = z === 'critical';
         return (
           <label key={b.id} className="flex flex-col items-center gap-2 w-[72px]">
-            <span className="xp-mono text-[14px] flex items-center gap-1">
+            <span className="xp-mono text-[14px] flex items-center gap-1" style={{ color: 'var(--xp-ink)' }}>
               {fmt(v)}
               {isCrit && <AlertTriangle className="h-3 w-3" style={{ color: '#ff6a3d' }} aria-label="Zona kritis" />}
+            </span>
+            <span className="min-h-[20px] flex items-center justify-center -mt-1">
+              {delta !== 0 && (
+                <span
+                  data-testid={`splitbar-delta-${b.id}`}
+                  className="xp-mono text-[10.5px] font-bold tabular-nums leading-none px-1.5 py-0.5 rounded border"
+                  style={{
+                    color: delta > 0 ? '#62ffb6' : '#ff8a5c',
+                    background: delta > 0 ? 'rgba(98,255,182,0.14)' : 'rgba(255,138,92,0.14)',
+                    borderColor: delta > 0 ? 'rgba(98,255,182,0.45)' : 'rgba(255,138,92,0.45)',
+                  }}
+                >
+                  {delta > 0 ? `+${fmt(delta)}` : `−${fmt(Math.abs(delta))}`}
+                </span>
+              )}
             </span>
             <div className="relative h-[120px] w-[38px] rounded-[10px] overflow-hidden" style={{ background: 'var(--xp-bg-3)', boxShadow: isCrit ? 'inset 0 0 0 2px #ff5b1f' : undefined }}>
               <motion.div className="absolute bottom-0 left-0 right-0" style={{ background: color, backgroundImage: isCrit ? HATCH_CRIT : undefined }} animate={{ height: `${frac * 100}%` }} transition={{ duration: 0.12 }} />
