@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Info, RotateCcw } from 'lucide-react';
-import { MODULES, moduleById, taskOf, KIND_LABEL } from '../experience/modules/registry';
+import {
+  ArrowLeft, ArrowLeftRight, ArrowRight, BarChart3, Bot, ChevronDown, Coins, Cpu, Droplets, ExternalLink, Eye, Flag, GitBranch, Info, Layers,
+  Lightbulb, ListChecks, Map as MapIcon, MessagesSquare, Newspaper, PenLine, RotateCcw, Siren, SlidersHorizontal, Timer, ToggleRight, UserPlus, Users, Vote, Workflow,
+} from 'lucide-react';
+import { LAB_PATH, moduleById, taskOf, KIND_LABEL } from '../experience/modules/registry';
 import { StageFooter } from '../experience/modules/kit/Frame';
 import { afterOf, foundIn, remember } from '../experience/modules/kit/after';
 import { voice } from '../experience/voice/engine';
@@ -20,13 +23,24 @@ const componentOf = (mod) => {
   return CACHE.get(mod.id);
 };
 
+// one picture per module, so the gallery is scanned and not read
+const ICON = {
+  spatial: MapIcon, pipe: Droplets, selection: Layers, swipe: ArrowLeftRight, 'drag-drop': Users, 'adjustable-bar': SlidersHorizontal, voting: Vote, 'stake-wager': Coins,
+  'constraint-switchboard': ToggleRight, 'manual-assignment': UserPlus, 'auto-assignment': Cpu, 'text-input': PenLine, flow: Workflow, 'consequence-domino': ListChecks, 'pulse-lock': Timer,
+  'bot-council': MessagesSquare, data: BarChart3, implication: Eye, 'fast-implication': Newspaper, 'prompt-suggestion': Lightbulb, 'crisis-interrupt': Siren, 'alternate-timeline': GitBranch, 'mission-board': Flag,
+};
+
+/** Where a visit starts: the first module this browser has not finished yet. */
+const firstNew = () => LAB_PATH.find((m) => !m.packs.some((p) => foundIn(p.id).length)) ?? LAB_PATH[0];
+
 /**
  * Lab: every interaction module on its own, with several contents. The same
  * component and gestures run on any pack; the pack is data only.
  */
 export default function Lab() {
   const [q, setQ] = useSearchParams();
-  const mod = moduleById(q.get('m')) ?? MODULES[0];
+  const [start] = useState(firstNew);
+  const mod = moduleById(q.get('m')) ?? start;
   // real content first; the bare placeholder pack is for whoever writes content
   const packs = useMemo(() => [...mod.packs].sort((a, b) => a.id.endsWith('platform') - b.id.endsWith('platform')), [mod]);
   const pack = packs.find((p) => p.id === q.get('p')) ?? packs[0];
@@ -43,7 +57,7 @@ export default function Lab() {
     setResult(null);
     setEnding(null);
   };
-  const next = MODULES[(MODULES.indexOf(mod) + 1) % MODULES.length];
+  const next = LAB_PATH[(LAB_PATH.indexOf(mod) + 1) % LAB_PATH.length];
   const replay = () => {
     setRun((r) => r + 1);
     setResult(null);
@@ -59,7 +73,7 @@ export default function Lab() {
     if (e.tone === 'good') sfx.up?.();
     else if (e.tone === 'bad') sfx.down?.();
   };
-  const groups = Object.keys(KIND_LABEL).map((k) => [k, MODULES.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
+  const groups = Object.keys(KIND_LABEL).map((k) => [k, LAB_PATH.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
   // another module, pack or run (replay) is another scene: the old one's lines
   // stop. A layout effect, so it runs before the new scene's effects speak.
   const scene = `${mod.id}/${pack?.id}/${run}`;
@@ -157,7 +171,9 @@ export default function Lab() {
           <section key={k} className="xs-lab-group">
             <h3>{KIND_LABEL[k]}</h3>
             <div>
-              {list.map((m) => (
+              {list.map((m) => {
+                const Icon = ICON[m.id] ?? Bot;
+                return (
                 <button
                   key={m.id}
                   type="button"
@@ -168,36 +184,30 @@ export default function Lab() {
                     setGallery(false);
                   }}
                 >
-                  <b>{taskOf(m)}</b>
-                  <Progress packs={m.packs} />
+                  <Icon className="h-5 w-5" aria-hidden />
+                  <span>
+                    <b>{taskOf(m)}</b>
+                    <small>{m.summary}</small>
+                    <Progress packs={m.packs} />
+                  </span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </section>
         ))}
       </Sheet>
 
-      <Sheet open={drawer} onClose={() => setDrawer(false)} title={`${taskOf(mod)} (${mod.label})`} wide>
+      <Sheet open={drawer} onClose={() => setDrawer(false)} title={taskOf(mod)} wide>
         <p className="xs-lab-p">{mod.summary}</p>
+        <h3 className="xs-lab-h">Untuk yang membangun modul ini</h3>
         {mod.confluence?.url && (
           <a href={mod.confluence.url} target="_blank" rel="noreferrer" className="xs-link inline-flex items-center gap-1.5 text-[14px] mt-2">
             Spesifikasi: {mod.confluence.title} <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
-        <h3 className="xs-lab-h">Tetap sama di semua isi</h3>
-        <ul className="xs-lab-ul">
-          {(mod.platform ?? []).map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-        <h3 className="xs-lab-h">Ditulis oleh isi</h3>
-        <ul className="xs-lab-ul">
-          {(mod.content ?? []).map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
         {result && (
-          <details className="mt-5">
+          <details className="mt-2">
             <summary className="text-[15px] font-semibold cursor-pointer min-h-[44px] flex items-center">Data yang barusan dikirim modul</summary>
             <pre data-testid="module-output" className="xs-lab-json">
               {JSON.stringify(result, null, 2)}
@@ -216,8 +226,14 @@ export default function Lab() {
 /** How many of a module's endings this browser has seen. */
 function Progress({ packs }) {
   const withEnd = packs.filter((p) => p.after?.length && !p.quiz);
-  const total = withEnd.reduce((n, p) => n + p.after.length, 0);
-  const found = withEnd.reduce((n, p) => n + Math.min(p.after.length, foundIn(p.id).length), 0);
-  if (!total) return null;
-  return <small>{found ? `${found} dari ${total} akibat ditemukan` : `${total} akibat`}</small>;
+  const all = withEnd.flatMap((p) => p.after.map((e, i) => foundIn(p.id).includes(e.id ?? `a${i + 1}`)));
+  const found = all.filter(Boolean).length;
+  if (!found) return null;
+  return (
+    <em aria-label={`${found} dari ${all.length} akibat ditemukan`}>
+      {all.sort((a, b) => b - a).map((on, i) => (
+        <i key={i} data-on={on || undefined} />
+      ))}
+    </em>
+  );
 }

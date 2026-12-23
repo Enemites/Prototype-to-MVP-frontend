@@ -11,7 +11,7 @@ export default {
   types: ['stake_wager'],
   label: 'Stake Wager',
   name: 'Meja Taruhan',
-  summary: 'Nyatakan seberapa kuat kamu berdiri di belakang keputusan: dorong tumpukan chip, lihat untung-rugi dan garis impas, pasang.',
+  summary: 'Seberapa yakin kamu? Makin tinggi kamu memasang, makin besar untung dan ruginya.',
   confluence: { title: 'Stake Wager', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223463/Stake+Wager' },
   doc: 'docs/product/modules/STAKE_WAGER.md',
   platform: [

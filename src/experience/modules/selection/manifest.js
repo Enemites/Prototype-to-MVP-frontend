@@ -11,7 +11,7 @@ export default {
   types: ['selection'],
   label: 'Selection',
   name: 'Meja Kartu',
-  summary: 'Pilih dari set opsi terbatas: kartu dimainkan ke meja, papan akibat meramal sebelum diputuskan.',
+  summary: 'Ambil beberapa kartu dari yang tersedia. Meterannya menunjukkan akibatnya sebelum kamu memakainya.',
   confluence: { title: 'Selection', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39288837/Selection' },
   doc: 'docs/product/modules/SELECTION.md',
   platform: [

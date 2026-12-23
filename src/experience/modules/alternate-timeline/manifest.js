@@ -11,7 +11,7 @@ export default {
   types: ['alternate_timeline'],
   label: 'Alternate Timeline',
   name: 'Dua Dunia',
-  summary: 'Setelah keputusan dikunci: putar jalan yang tak diambil di samping kenyataan, geser waktu, lihat di mana dua dunia berpisah, simpan satu pelajaran.',
+  summary: 'Putar dua jalan berdampingan: yang kamu ambil dan yang tidak. Lihat di hari ke berapa keduanya berpisah.',
   confluence: { title: 'Alternate Timeline', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39813164/Alternate+Timeline' },
   doc: 'docs/product/modules/ALTERNATE_TIMELINE.md',
   platform: [

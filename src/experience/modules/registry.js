@@ -57,3 +57,11 @@ const TASK = {
   'mission-board': 'Pimpin operasi',
 };
 export const taskOf = (m) => TASK[m.id] ?? m.label;
+
+/**
+ * The order the Lab offers modules in: ten-second ones first, and never two
+ * heavy ones in a row. A module that is not listed comes last.
+ */
+const PATH = ['swipe', 'consequence-domino', 'selection', 'crisis-interrupt', 'pipe', 'data', 'prompt-suggestion', 'adjustable-bar', 'voting', 'drag-drop', 'pulse-lock', 'auto-assignment', 'spatial', 'fast-implication', 'stake-wager', 'flow', 'bot-council', 'text-input', 'implication', 'constraint-switchboard', 'manual-assignment', 'alternate-timeline', 'mission-board'];
+const step = (m) => (PATH.indexOf(m.id) + 1 || 99);
+export const LAB_PATH = [...MODULES].sort((a, b) => step(a) - step(b));

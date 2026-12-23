@@ -11,7 +11,7 @@ export default {
   types: ['fast_implication'],
   label: 'Fast Implication',
   name: 'Bisikan',
-  summary: 'Petunjuk singkat akibat sebelum memutuskan: arah, bukan jawaban.',
+  summary: 'Bandingkan akibat tiap pilihan sekilas, lalu ambil satu.',
   confluence: { title: 'Fast Implication', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223361/Fast+Implication' },
   doc: 'docs/product/modules/FAST_IMPLICATION.md',
   platform: ['Bisikan muncul saat kartu diangkat (sebelum konfirmasi), bergaya catatan serif bertanda ◆', 'Tingkat petunjuk (aman–kritis), cakupan, dan keyakinan', 'Mencatat apakah pemain berubah pikiran setelah bisikan', 'Keluaran sesuai skema fast_implication'],

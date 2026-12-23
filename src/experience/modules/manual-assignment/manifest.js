@@ -11,7 +11,7 @@ export default {
   types: ['manual_assignment'],
   label: 'Manual Assignment',
   name: 'Papan Regu',
-  summary: 'Bagi, pindahkan, tukar, atau belah tugas antar aktor: token peran di papan regu, tabung beban dan lampu bereaksi, keadilan terlihat sebelum dikunci.',
+  summary: 'Bagi tugas ke tiap orang. Beban mereka berubah sambil kamu membagi.',
   confluence: { title: 'Manual Assignment', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223340/Manual+Assignment' },
   doc: 'docs/product/modules/MANUAL_ASSIGNMENT.md',
   platform: [

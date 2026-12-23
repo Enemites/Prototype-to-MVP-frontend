@@ -421,7 +421,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
     <CommitBar
       ready={ok}
       hint={hintOf(m, ids)}
-      label={ids.length ? (m.mode === 'single' ? 'Pakai ini' : `Pakai ${ids.length} langkah ini`) : 'Lewati'}
+      label={ids.length ? (m.mode === 'single' ? 'Pakai ini' : m.mode === 'ranked' ? 'Pakai urutan ini' : `Pakai ${ids.length} langkah ini`) : 'Lewati'}
       onCommit={commit}
     />
   );

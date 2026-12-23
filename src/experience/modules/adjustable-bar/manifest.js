@@ -11,7 +11,7 @@ export default {
   types: ['adjustable_bar'],
   label: 'Adjustable Bar',
   name: 'Meja Pembagian',
-  summary: 'Berapa banyak: bagi sumber daya dengan menarik pembatas, akibat tiap pos terlihat langsung.',
+  summary: 'Geser batasnya untuk membagi anggaran atau tenaga. Akibat tiap bagian terlihat sambil kamu menggeser.',
   confluence: { title: 'Adjustable Bar', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39288858/Adjustable+Bar' },
   doc: 'docs/product/modules/ADJUSTABLE_BAR.md',
   dock: true,

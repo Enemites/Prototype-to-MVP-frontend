@@ -11,7 +11,7 @@ export default {
   types: ['bot_council'],
   label: 'Bot Council',
   name: 'Meja Dewan',
-  summary: 'Beberapa penasihat berbeda pendapat; kamu dengarkan, uji, timbang klaimnya, lalu tekan stempel mandat ke meja yang kamu ikuti, atau gabungkan, tolak semua, tunda.',
+  summary: 'Beberapa penasihat tidak sepakat. Dengarkan alasannya, lalu ikuti salah satu.',
   confluence: { title: 'Bot Council', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39288914/Bot+Council' },
   doc: 'docs/product/modules/BOT_COUNCIL.md',
   platform: [

@@ -11,7 +11,7 @@ export default {
   types: ['pulse_lock'],
   label: 'Pulse Lock',
   name: 'Konsol Denyut',
-  summary: 'Selaraskan beberapa lajur yang berdenyut: kunci tiap denyut di jendelanya (atau semua serentak), skor sinkron dan akibat hilir tampil sebelum dikunci.',
+  summary: 'Tiap lajur punya saat terbaiknya. Kunci semuanya di saat yang pas.',
   confluence: { title: 'Pulse Lock', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354506/Pulse+Lock' },
   doc: 'docs/product/modules/PULSE_LOCK.md',
   platform: [

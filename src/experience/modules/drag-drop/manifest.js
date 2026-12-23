@@ -11,7 +11,7 @@ export default {
   types: ['drag_and_drop'],
   label: 'Drag and Drop',
   name: 'Papan Gelar',
-  summary: 'Angkat pion, bawa ke petak: lampu kecocokan, soket kapasitas dan neraca bayangan sebelum melepas.',
+  summary: 'Taruh tiap barang atau orang di tempat yang paling cocok. Kecocokannya terlihat sebelum kamu menaruh.',
   confluence: { title: 'Drag and Drop', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354390/Drag+and+Drop' },
   doc: 'docs/product/modules/DRAG_AND_DROP.md',
   platform: [

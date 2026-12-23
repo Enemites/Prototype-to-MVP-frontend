@@ -11,7 +11,7 @@ export default {
   types: ['crisis_interrupt'],
   label: 'Crisis Interrupt',
   name: 'Sirene',
-  summary: 'Misi sedang berjalan, lalu dunia berubah: satu peristiwa mendadak, jam yang terkuras, kartu respons terbatas. Arena meramal akibatnya, kunci.',
+  summary: 'Sesuatu terjadi di tengah jalan. Pilih satu tanggapan sebelum waktunya habis.',
   confluence: { title: 'Crisis Interrupt', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354485/Crisis+Interrupt' },
   doc: 'docs/product/modules/CRISIS_INTERRUPT.md',
   platform: [

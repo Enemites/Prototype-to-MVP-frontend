@@ -13,7 +13,7 @@ export default {
   types: ['tech_pipe_operation', 'system_circuit_console'],
   label: 'Technical Pipe Operation',
   name: 'Pabrik Hidup',
-  summary: 'Jaringan aliran yang hidup: bangun, ubah, dan jaga jalur agar kebutuhan terpenuhi.',
+  summary: 'Jaringannya hidup dan terus berjalan. Jaga supaya semua yang butuh tetap kebagian.',
   confluence: { title: 'Technical Pipe Operation', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/55967746/Technical+Pipe+Operation' },
   doc: 'docs/product/modules/TECHNICAL_PIPE_OPERATION.md',
   platform: [

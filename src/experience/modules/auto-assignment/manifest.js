@@ -11,7 +11,7 @@ export default {
   types: ['auto_assignment'],
   label: 'Auto Assignment',
   name: 'Mesin Bagi',
-  summary: 'Sistem membagi tugas, peran, atau beban ke aktor: tonton tiket dibagikan ke kursi, baca alasannya, lalu terima atau pertanyakan.',
+  summary: 'Sistem sudah membagi tugasnya. Kamu cuma menjawab beberapa yang ia sendiri ragu.',
   confluence: { title: 'Auto Assignment', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223382/Auto+Assignment' },
   doc: 'docs/product/modules/AUTO_ASSIGNMENT.md',
   platform: [

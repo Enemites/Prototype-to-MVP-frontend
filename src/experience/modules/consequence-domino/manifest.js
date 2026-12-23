@@ -11,7 +11,7 @@ export default {
   types: ['consequence_domino'],
   label: 'Consequence Domino',
   name: 'Rantai Domino',
-  summary: 'Ramal reaksi berantai sebuah keputusan: tegakkan domino akibat, pin sambungan yang kamu yakini, lalu jatuhkan domino pertama dan lihat rantai yang sebenarnya.',
+  summary: 'Tebak apa yang terjadi berikutnya. Tiap tebakan yang benar menjatuhkan satu domino.',
   confluence: { title: 'Consequence Domino', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223485/Consequence+Domino' },
   doc: 'docs/product/modules/CONSEQUENCE_DOMINO.md',
   platform: [

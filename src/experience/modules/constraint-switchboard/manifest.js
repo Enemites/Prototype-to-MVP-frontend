@@ -11,7 +11,7 @@ export default {
   types: ['constraint_switchboard'],
   label: 'Constraint Switchboard',
   name: 'Panel Sekring',
-  summary: 'Balik sakelar batasan dan lihat ruang layak berubah seketika: meteran bergeser, lampu opsi menyala atau padam, konflik memercik, lalu kunci konfigurasinya.',
+  summary: 'Nyalakan atau matikan syaratnya, dan lihat pilihan mana yang masih mungkin.',
   confluence: { title: 'Constraint Switchboard', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39813143/Constraint+Switchboard' },
   doc: 'docs/product/modules/CONSTRAINT_SWITCHBOARD.md',
   platform: [

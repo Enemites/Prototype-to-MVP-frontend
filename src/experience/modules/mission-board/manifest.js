@@ -11,7 +11,7 @@ export default {
   types: ['visual_mission_board'],
   label: 'Visual Mission Board',
   name: 'Meja Situasi',
-  summary: 'Situasi misi sebagai diorama: zona, aktor, sinyal dan token di satu meja; yang diminta sekarang disorot lampu, tiap langkah memajukan waktu satu ketukan.',
+  summary: 'Satu papan berisi tempat, orang, dan kabar. Tiap langkah memajukan waktunya.',
   confluence: { title: 'Visual Mission Board', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223442/Visual+Mission+Board' },
   doc: 'docs/product/modules/VISUAL_MISSION_BOARD.md',
   platform: [

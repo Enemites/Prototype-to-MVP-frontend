@@ -11,7 +11,7 @@ export default {
   types: ['data'],
   label: 'Data',
   name: 'Instrumen Meja',
-  summary: 'Keadaan, perubahan, dan perbandingan sebagai instrumen yang bisa dibaca sekilas.',
+  summary: 'Baca satu gambar data, lalu jawab satu pertanyaan tentangnya.',
   confluence: { title: 'Data', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354411/Data' },
   doc: 'docs/product/modules/DATA.md',
   platform: ['Instrumen per data point: angka besar, garis, batang, atau tabel; satu seri per instrumen', 'Label keadaan (stabil, waspada, kritis, belum pasti, ramalan) dengan warna semantik', 'Ketuk untuk melihat sumber dan kesegaran; "Lanjut" sebagai pengakuan', 'Keluaran sesuai skema data (displayed_data_ids, display_mode, user_interacted)'],

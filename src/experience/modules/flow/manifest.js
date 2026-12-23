@@ -11,7 +11,7 @@ export default {
   types: ['flow', 'flow_input', 'flow_output'],
   label: 'Flow',
   name: 'Bengkel Mesin',
-  summary: 'Rakit ulang mesin proses: sambung, sisip, putus, ganti jenis, lalu tarik tuas uji jalan dan lihat alirannya menyala atau macet.',
+  summary: 'Alurnya macet di satu titik. Sambung ulang sampai lancar.',
   confluence: { title: 'Flow', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223298/Flow' },
   doc: 'docs/product/modules/FLOW.md',
   platform: [

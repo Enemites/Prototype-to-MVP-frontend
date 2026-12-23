@@ -11,7 +11,7 @@ export default {
   types: ['text_input'],
   label: 'Text Input',
   name: 'Kawat',
-  summary: 'Menulis sebagai kiriman ke seseorang di dunia: terbaca, dicap, terkirim, dan menyalakan penerima.',
+  summary: 'Tulis satu pesan untuk seseorang, dan lihat apa yang ia tangkap.',
   confluence: { title: 'Text Input', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39223319/Text+Input' },
   doc: 'docs/product/modules/TEXT_INPUT.md',
   platform: [

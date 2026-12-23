@@ -11,7 +11,7 @@ export default {
   types: ['voting'],
   label: 'Voting',
   name: 'Ruang Sidang',
-  summary: 'Keputusan kolektif: baca sikap tiap kursi, jatuhkan tokenmu, buka kotak suara. Aturan yang memutuskan.',
+  summary: 'Dengar sikap tiap orang, beri suaramu, lalu lihat hasil hitungannya.',
   confluence: { title: 'Voting', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39387159/Voting' },
   doc: 'docs/product/modules/VOTING.md',
   platform: [

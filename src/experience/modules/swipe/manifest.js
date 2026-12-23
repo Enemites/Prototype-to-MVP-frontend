@@ -11,7 +11,7 @@ export default {
   types: ['swipe'],
   label: 'Swipe',
   name: 'Meja Sortir',
-  summary: 'Triase satu kartu sekali lempar: setiap arah adalah laci dengan akibat yang terlihat.',
+  summary: 'Putuskan satu kartu demi satu, ke kiri atau ke kanan.',
   confluence: { title: 'Swipe', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39387138/Swipe' },
   doc: 'docs/product/modules/SWIPE.md',
   platform: [

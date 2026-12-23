@@ -11,7 +11,7 @@ export default {
   types: ['spatial_interaction', 'spatial_route_command'],
   label: 'Spatial Interaction',
   name: 'Papan Teater',
-  summary: 'Operasi di ruang: unit, wilayah, jalur, dan lawan yang bergerak sendiri.',
+  summary: 'Beri perintah di atas peta, dan lawannya ikut bergerak.',
   confluence: { title: 'Spatial Interaction', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction' },
   doc: 'docs/product/modules/SPATIAL_INTERACTION.md',
   platform: [

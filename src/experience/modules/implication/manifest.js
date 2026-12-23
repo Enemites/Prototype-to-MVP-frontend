@@ -11,7 +11,7 @@ export default {
   types: ['implication'],
   label: 'Implication',
   name: 'Riak Akibat',
-  summary: 'Akibat nyata setelah keputusan: rantai sebab, variabel yang bergerak, tingkat, dan tekanan berikutnya.',
+  summary: 'Lihat apa yang terjadi setelah keputusanmu, lalu tanggapi sekali lagi.',
   confluence: { title: 'Implication', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354432/Implication' },
   doc: 'docs/product/modules/IMPLICATION.md',
   platform: ['Rantai sebab → akibat yang dimainkan satu per satu', 'Variabel yang berubah dengan arah dan besar perubahan', 'Tingkat (ringan–kritis) dan sifat pemulihan', 'Kartu krem "tekanan berikutnya"; "Lanjut" sebagai pengakuan', 'Keluaran sesuai skema implication'],
