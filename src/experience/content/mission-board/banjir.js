@@ -47,7 +47,7 @@ export default {
         actor_id: 'konvoi-2',
         severity: 3,
         eta: 2,
-        detail: 'Radar: sel hujan lebat tiba di pesisir dalam dua ketukan. Jalan pesisir bisa tergenang.',
+        detail: 'Radar: sel hujan lebat tiba di pesisir dalam dua langkah. Jalan pesisir bisa tergenang.',
         on_land: { delta: { risk: 12, supply: -6 }, down: 'konvoi-2', text: 'Hujan lebat: Konvoi 2 terjebak genangan di pesisir.' },
       },
       { id: 'meds-low', label: 'Stok obat menipis', kind: 'warning', actor_id: 'posko', severity: 2, detail: 'Antibiotik cukup untuk 6 jam. Diare mulai menyebar.' },
@@ -79,8 +79,15 @@ export default {
   rules: {
     objectives: [
       { id: 'o-ask', kind: 'act_on', target: 'bridge-crack', label: 'Putuskan soal jembatan', required: true },
-      { id: 'o-supply', kind: 'pressure', pressure: 'supply', min: 50, label: 'Pasokan posko ≥ 50' },
+      { id: 'o-supply', kind: 'pressure', pressure: 'supply', min: 50, label: 'Pasokan posko paling rendah 50' },
       { id: 'o-keep', kind: 'keep', target: 'konvoi-2', label: 'Konvoi 2 tidak terjebak' },
     ],
   },
+  after: [
+    { id: 'terjebak', if: { 'board_result.actors_down': { has: 'konvoi-2' } }, tone: 'bad', say: 'Konvoi 2 terjebak genangan sampai pagi.', why: 'Hujan tiba saat truknya masih di jalan pesisir.' },
+    { id: 'kebun', if: { 'board_result.resolved_signal_ids': { has: 'kebun' } }, tone: 'good', say: 'Truk kecil lewat kebun sawit tiap setengah jam.', why: 'Posko tidak lagi bergantung pada satu jembatan yang retak.' },
+    { id: 'sampai', if: { 'board_result.pressure_after.supply': { min: 50 }, 'board_result.pressure_after.risk': { max: 45 } }, tone: 'good', say: 'Obat tiba sebelum gelap, dan jembatannya bertahan.', why: 'Kamu memastikan jalannya aman dulu, baru mengirim muatan berat.' },
+    { id: 'jembatan', if: { 'board_result.pressure_after.supply': { min: 50 } }, tone: 'mixed', say: 'Obat tiba. Jembatannya tidak bisa dipakai lagi.', why: 'Truk enam ton melintas sebelum pilarnya cukup kuat.' },
+    { id: 'kurang', tone: 'bad', say: 'Obat yang tiba hanya cukup sampai subuh.', why: 'Jalannya sudah diurus, tetapi muatan yang berangkat belum cukup untuk 1.200 orang.' },
+  ],
 };

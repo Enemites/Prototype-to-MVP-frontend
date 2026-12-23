@@ -104,3 +104,15 @@
 @media (prefers-reduced-motion: reduce) {
   .stk-band { transition: none; }
 }
+
+/* phones: what is known, one line each; the payoff rides on the felt */
+.stk-facts { display: grid; gap: 1px; border-radius: 12px; overflow: hidden; }
+.stk-facts li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 12px; background: var(--xp-paper); color: var(--xp-paper-ink); }
+.stk-facts b { display: block; font-size: 14px; font-weight: 650; line-height: 1.25; }
+.stk-facts small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--xp-paper-ink-2); }
+.stk-facts em { flex: none; font-style: normal; font-size: 12.5px; font-weight: 650; color: var(--xp-paper-ink-2); }
+.stk-facts em[data-s='strong'] { color: #0c6b43; }
+.stk-facts em[data-s='against'] { color: #b03a10; }
+.stk-pay { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; padding: 0 2px 8px; font-size: 14px; transition: opacity 0.2s; }
+.stk-pay b { font-size: 19px; font-variant-numeric: tabular-nums; }
+.stk-pay small { font-size: 13px; color: var(--xp-ink-2); }

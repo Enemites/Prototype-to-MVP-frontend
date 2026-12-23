@@ -1,13 +1,13 @@
 // PLATFORM · instruments around the board (same family as the live shell):
-//   top     the ask (a cream order pinned to the table) · one needle · missions
+//   top     one meter per pressure, each with its own target
 //   bottom  the tray of tokens (cream chips) · the turn track (beats, moves,
 //           what lands when) — the board's horizon
 //   on it   the inspector: only the actions this object allows, as cream cards
 
 import { motion } from 'framer-motion';
-import { X, Undo2, Pin, Crosshair, Hand, Shield, ChevronsUp, Scissors, Move, Hourglass, ScanSearch, PlusCircle, Ban, BadgeCheck, Maximize2, Route, ArrowRight } from 'lucide-react';
+import { X, Undo2, Hand, Shield, ChevronsUp, Scissors, Move, Hourglass, ScanSearch, PlusCircle, Ban, BadgeCheck, Maximize2, Route, ArrowRight } from 'lucide-react';
 import { glyph } from '../kit/glyphs';
-import { archOf, VERBS, deltaChips, legal, actionsOn, defOf, typeOf, zoneOf, apply, endTurn } from './engine';
+import { archOf, deltaChips, legal, actionsOn, defOf, typeOf, zoneOf, apply, endTurn } from './engine';
 import { KIND, SIDE_LABEL, signalTone } from './Figures';
 import { TONE } from './Diorama';
 
@@ -29,39 +29,6 @@ export const VERB_ICON = {
 };
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-
-/* ------------------------------------------------------------------ */
-/* The ask: a cream order pinned to the table                          */
-/* ------------------------------------------------------------------ */
-export function AskNote({ ask, target, zone, answered, onShow, compact }) {
-  if (!ask) return null;
-  return (
-    <motion.div className="xp-paper relative px-4 pt-3 pb-3 min-w-0" initial={{ rotate: -2.5, y: -6, opacity: 0 }} animate={{ rotate: -0.8, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 18 }} style={{ transformOrigin: '20% 0%' }}>
-      <span className="absolute -top-2 left-5 z-[2] grid place-items-center h-5 w-5 rounded-full" style={{ background: '#c9573f', boxShadow: '0 2px 4px rgba(0,0,0,0.45)' }} aria-hidden>
-        <Pin className="h-3 w-3" style={{ color: '#ece6d8' }} />
-      </span>
-      <div className="relative z-[1] flex items-center gap-2">
-        <span className="text-[12px]" style={{ color: answered ? '#2f8f5f' : '#b5431b' }}>
-          {answered ? '✓ Sudah dijawab' : 'Yang diminta sekarang'}
-        </span>
-      </div>
-      <h2 className="relative z-[1] xp-serif text-[18px] sm:text-[19px] leading-tight mt-1" style={{ fontWeight: 500 }}>
-        {ask.title}
-      </h2>
-      {ask.body && (
-        <p className={`relative z-[1] xp-serif text-[13.5px] leading-snug mt-1 ${compact ? 'line-clamp-2' : ''}`} style={{ color: 'var(--xp-paper-ink-2)' }}>
-          {ask.body}
-        </p>
-      )}
-      {target && (
-        <button type="button" onClick={onShow} className="relative z-[1] mt-2 inline-flex items-center gap-1.5 rounded-full px-3 h-10 text-[13px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
-          <Crosshair className="h-3.5 w-3.5" /> {target.label}
-          {zone && <span className="xp-mono text-[12px] opacity-70">· {zone.label}</span>}
-        </button>
-      )}
-    </motion.div>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* One needle for the main pressure, with the ghost of a pending move  */
@@ -87,100 +54,34 @@ export const toneAt = (def, v) => {
   return b?.[2] ?? TONE.ink;
 };
 
-export function BoardGauge({ def, value, ghost, end, compact }) {
-  const max = def.max ?? 100;
-  const W = compact ? 168 : 200;
-  const ang = (v) => clamp(v / max) * 180 - 90;
-  const arc = (a0, a1, r) => {
-    const p = (a) => [120 + r * Math.cos(((a - 180) * Math.PI) / 180), 108 + r * Math.sin(((a - 180) * Math.PI) / 180)];
-    const [x0, y0] = p(a0 * 180);
-    const [x1, y1] = p(a1 * 180);
-    return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`;
-  };
-  const color = toneAt(def, value);
-  const showGhost = ghost != null && Math.round(ghost) !== Math.round(value);
-  const lim = def.limit != null ? clamp(def.limit / max) : null;
-  const endA = end != null ? ((clamp(end / max) * 180 - 180) * Math.PI) / 180 : null;
-  return (
-    <div className="flex flex-col items-center select-none" role="img" aria-label={`${def.label} ${value}${showGhost ? `, bila langkah ini ${ghost}` : ''}${end != null ? `, akhir giliran ${end}` : ''}`}>
-      <svg width={W} height={W * 0.49} viewBox="0 0 240 118">
-        <path d={arc(0, 1, 92)} stroke="rgba(237,232,221,0.08)" strokeWidth="12" fill="none" />
-        {bandsOf(def).map(([a, b, c, o], i) => (
-          <path key={i} d={arc(a, b, 92)} stroke={c} strokeOpacity={o} strokeWidth="12" fill="none" />
-        ))}
-        {Array.from({ length: 13 }, (_, i) => {
-          const a = ((i * 15 - 180) * Math.PI) / 180;
-          return <line key={i} x1={120 + 78 * Math.cos(a)} y1={108 + 78 * Math.sin(a)} x2={120 + (i % 2 ? 72 : 68) * Math.cos(a)} y2={108 + (i % 2 ? 72 : 68) * Math.sin(a)} stroke="rgba(237,232,221,0.3)" />;
-        })}
-        {lim != null && (
-          <line x1={120 + 100 * Math.cos(((lim * 180 - 180) * Math.PI) / 180)} y1={108 + 100 * Math.sin(((lim * 180 - 180) * Math.PI) / 180)} x2={120 + 84 * Math.cos(((lim * 180 - 180) * Math.PI) / 180)} y2={108 + 84 * Math.sin(((lim * 180 - 180) * Math.PI) / 180)} stroke="#ede8dd" strokeWidth="2.5" />
-        )}
-        {endA != null && (
-          <g transform={`translate(${120 + 108 * Math.cos(endA)} ${108 + 108 * Math.sin(endA)}) rotate(${(endA * 180) / Math.PI + 90})`}>
-            <path d="M-5,-6 L5,-6 L0,2 Z" fill={toneAt(def, end)} stroke="#0d0d0c" strokeWidth="1" />
-          </g>
-        )}
-        {showGhost && (
-          <motion.g style={{ originX: '120px', originY: '108px' }} initial={{ rotate: ang(value) }} animate={{ rotate: ang(ghost) }} transition={{ type: 'spring', stiffness: 140, damping: 14 }}>
-            <path d="M118.5,108 L120,30 L121.5,108 Z" fill={TONE.info} opacity="0.8" />
-          </motion.g>
-        )}
-        <motion.g style={{ originX: '120px', originY: '108px' }} animate={{ rotate: ang(value) }} transition={{ type: 'spring', stiffness: 90, damping: 7, mass: 0.9 }}>
-          <path d="M118,108 L120,26 L122,108 Z" fill={color} />
-        </motion.g>
-        <circle cx="120" cy="108" r="7" fill="#0d0d0c" stroke={color} strokeWidth="2" />
-        <text x="20" y="116" fontSize="16" fill="rgba(237,232,221,0.45)" >
-          0
-        </text>
-        <text x="220" y="116" fontSize="16" textAnchor="end" fill="rgba(237,232,221,0.45)" >
-          {max}
-        </text>
-      </svg>
-      <div className="-mt-1 text-center leading-none flex items-baseline gap-1.5">
-        <span className="text-[22px] font-medium" style={{ color }}>
-          {Math.round(value)}
-        </span>
-        {showGhost && (
-          <span className="text-[13px]" style={{ color: TONE.info }}>
-            → {Math.round(ghost)}
-          </span>
-        )}
-      </div>
-      <div className="mt-1 text-[12px] whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>
-        {def.label}
-        {def.limit != null && <span> · batas {def.limit}</span>}
-      </div>
-    </div>
-  );
-}
-
-/** A secondary pressure as a slim meter with limit tick, ghost and end marker. */
-export function Meter({ def, value, ghost, end }) {
+/** One pressure: where it is, where this turn leaves it, and what is asked of it. */
+export function Meter({ def, value, end, ghost }) {
   const max = def.max ?? 100;
   const P = (v) => `${clamp(v / max) * 100}%`;
-  const color = toneAt(def, value);
-  const showGhost = ghost != null && Math.round(ghost) !== Math.round(value);
+  const last = Math.round(end ?? value);
+  const moves = last !== Math.round(value);
+  const met = def.limit == null ? null : def.better === 'high' ? last >= def.limit : last <= def.limit;
+  const tone = met == null ? 'var(--xp-ink)' : met ? TONE.good : TONE.warn;
   return (
-    <div className="min-w-[150px]" aria-label={`${def.label} ${value}`}>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-          {def.label}
-        </span>
-        <span className="text-[13px]" style={{ color }}>
-          {Math.round(value)}
-          {showGhost && <span style={{ color: TONE.info }}> → {Math.round(ghost)}</span>}
-        </span>
-      </div>
-      <div className="relative h-[6px] mt-1 rounded-full" style={{ background: 'rgba(237,232,221,0.09)' }}>
-        <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: P(value), background: color, transition: 'width 0.45s cubic-bezier(.2,.8,.2,1)' }} />
-        {showGhost && <div className="absolute -inset-y-[3px] rounded" style={{ left: P(Math.min(value, ghost)), width: `calc(${P(Math.max(value, ghost))} - ${P(Math.min(value, ghost))})`, border: `1px dashed ${TONE.info}`, background: 'rgba(143,179,255,0.2)' }} />}
-        {def.limit != null && <div className="absolute -top-[4px] -bottom-[4px] w-[2px]" style={{ left: P(def.limit), background: '#ede8dd' }} />}
-        {end != null && Math.round(end) !== Math.round(value) && <div className="absolute -top-[9px] h-0 w-0" style={{ left: P(end), transform: 'translateX(-4px)', borderLeft: '4px solid transparent', borderRight: '4px solid transparent', borderTop: `6px solid ${toneAt(def, end)}` }} />}
-      </div>
-      <div className="mt-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
-        {def.better === 'high' ? `min ${def.limit ?? '—'}` : `maks ${def.limit ?? '—'}`}
-        {end != null && Math.round(end) !== Math.round(value) && <span style={{ color: toneAt(def, end) }}> · akhir {Math.round(end)}</span>}
-      </div>
+    <div className="mb-meter" data-ghost={ghost || undefined} role="img" aria-label={`${def.label} ${Math.round(value)}${moves ? `, menjadi ${last} di akhir giliran` : ''}${def.limit != null ? `, ${def.better === 'high' ? 'butuh' : 'batas'} ${def.limit}` : ''}`}>
+      <span className="mb-meter-l">{def.label}</span>
+      <span className="mb-meter-v">
+        <b style={{ color: moves ? undefined : tone }}>{Math.round(value)}</b>
+        {moves && (
+          <b style={{ color: tone }}>
+            <ArrowRight className="inline h-4 w-4 -mt-1 mx-0.5" aria-hidden />
+            {last}
+          </b>
+        )}
+        {def.limit != null && (
+          <span style={{ color: met ? TONE.good : undefined }}>{met ? '✓ cukup' : def.better === 'high' ? `butuh ${def.limit}` : `batas ${def.limit}`}</span>
+        )}
+      </span>
+      <span className="mb-meter-b" aria-hidden>
+        <i style={{ width: P(value), background: 'rgba(237,232,221,0.55)' }} />
+        {moves && <i style={{ left: P(Math.min(value, last)), width: `calc(${P(Math.max(value, last))} - ${P(Math.min(value, last))})`, background: tone, opacity: 0.75 }} />}
+        {def.limit != null && <u style={{ left: P(def.limit) }} />}
+      </span>
     </div>
   );
 }
@@ -221,10 +122,10 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
           </div>
         ))}
         <span className="absolute top-[52px] -translate-x-1/2 text-[12px]" style={{ left: col(0), color: 'var(--xp-ink-4)' }}>
-          kini
+          sekarang
         </span>
         <span className="absolute top-[52px] right-0 text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
-          berikut ›
+          setelahnya
         </span>
         {/* moves above the line */}
         {beats.slice(1).map((b) => {
@@ -266,7 +167,7 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
                   <I className="h-3 w-3" style={{ color: done ? '#1a1915' : tone === TONE.warn ? '#b07800' : tone === TONE.gold ? '#a8781a' : tone }} />
                 </span>
                 <span className="xp-mono text-[12px] mt-0.5 whitespace-nowrap max-w-[96px] truncate" style={{ color: st.status === 'landed' ? TONE.bad : 'var(--xp-ink-3)', textDecoration: ghostGone ? 'line-through' : 'none' }}>
-                  {st.status === 'landed' ? 'mendarat' : st.status === 'missed' ? 'lewat' : st.hidden ? '?' : g.label}
+                  {st.status === 'landed' ? 'terjadi' : st.status === 'missed' ? 'lewat' : st.hidden ? '?' : g.label}
                 </span>
               </div>
               {ghostEta != null && (
@@ -275,7 +176,7 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
                     <I className="h-3 w-3" style={{ color: TONE.info }} />
                   </span>
                   <span className="xp-mono text-[12px] mt-0.5 whitespace-nowrap" style={{ color: TONE.info }}>
-                    {ghostEta > max ? 'tertunda' : `ketukan ${ghostEta}`}
+                    {ghostEta > max ? 'tertunda' : `langkah ${ghostEta}`}
                   </span>
                 </div>
               )}
@@ -345,7 +246,7 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
 /* ------------------------------------------------------------------ */
 /* Inspector: what this object is, and only the moves it allows         */
 /* ------------------------------------------------------------------ */
-export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mobile, armed }) {
+export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mobile }) {
   const t = typeOf(pack, id);
   const def = defOf(pack, id);
   if (!def) return null;
@@ -368,7 +269,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
         {st.status === 'open' && left != null && !st.hidden && (
           <div className="rounded-md px-2.5 py-2 text-[12px] leading-snug" style={{ background: 'rgba(255,194,75,0.08)', color: TONE.warn }}>
             <Hourglass className="inline h-3.5 w-3.5 mr-1 -mt-0.5" />
-            {def.kind === 'opportunity' ? 'Lewat' : 'Mendarat'} {left === 0 ? 'sekarang' : `dalam ${left} ketukan`}
+            {def.kind === 'opportunity' ? 'Hilang' : 'Terjadi'} {left === 0 ? 'sekarang' : `${left} langkah lagi`}
             {def.on_land?.delta && (
               <span className="xp-mono">
                 {' '}
@@ -380,7 +281,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
         )}
         {st.status !== 'open' && (
           <div className="rounded-md px-2.5 py-2 text-[12px]" style={{ background: st.status === 'resolved' ? 'rgba(98,255,182,0.08)' : 'rgba(255,91,31,0.1)', color: st.status === 'resolved' ? TONE.good : TONE.bad }}>
-            {st.status === 'resolved' ? 'Tertangani.' : st.status === 'landed' ? def.on_land?.text ?? 'Sudah mendarat.' : 'Kesempatan lewat.'}
+            {st.status === 'resolved' ? 'Tertangani.' : st.status === 'landed' ? def.on_land?.text ?? 'Sudah terjadi.' : 'Kesempatan lewat.'}
           </div>
         )}
       </>
@@ -398,7 +299,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
         )}
         {s.shields[id] && (
           <div className="rounded-md px-2.5 py-2 text-[12px]" style={{ background: 'rgba(143,179,255,0.08)', color: TONE.info }}>
-            Dilindungi: dampak yang mendarat di sini dibagi dua dan tidak melumpuhkan.
+            Dilindungi: dampaknya tinggal setengah dan tidak melumpuhkan.
           </div>
         )}
         {sigs.length > 0 && <ObjList pack={pack} s={s} ids={sigs.map((g) => g.id)} onSelect={onSelect} />}
@@ -411,7 +312,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
       <>
         {s.shields[id] && (
           <div className="rounded-md px-2.5 py-2 text-[12px]" style={{ background: 'rgba(143,179,255,0.08)', color: TONE.info }}>
-            Zona dilindungi: dampak yang mendarat di sini dibagi dua.
+            Zona dilindungi: dampaknya tinggal setengah.
           </div>
         )}
         <ObjList pack={pack} s={s} ids={here} onSelect={onSelect} />
@@ -439,7 +340,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
       {playable.length > 0 && (
         <div className="grid gap-2" role="group" aria-label="Langkah yang bisa dilakukan">
           {playable.map((a) => (
-            <ActionCard key={a.id} pack={pack} s={s} a={a} onPlay={onPlay} onGhost={onGhost} mobile={mobile} armed={armed === a.id} />
+            <ActionCard key={a.id} pack={pack} s={s} a={a} onPlay={onPlay} onGhost={onGhost} mobile={mobile} />
           ))}
         </div>
       )}
@@ -480,21 +381,22 @@ export function effectsOf(pack, s, a) {
   const c = pack.content;
   const out = [];
   const name = (id) => (s.signals[id]?.hidden && !(a.reveals ?? []).includes(id) ? '?' : defOf(pack, id)?.label ?? id);
-  if ((a.resolves ?? []).length) out.push(`menuntaskan ${a.resolves.map(name).join(', ')}`);
+  const also = (a.resolves ?? []).filter((id) => id !== a.on);
+  if (also.length) out.push(`sekaligus menuntaskan ${also.map(name).join(', ')}`);
   if ((a.reveals ?? []).length) out.push(`membuka ${a.reveals.filter((id) => c.signals.some((g) => g.id === id)).map((id) => defOf(pack, id)?.label ?? id).join(', ') || 'yang tersembunyi'}`);
   if (a.move_to) out.push(`pindah ke ${c.zones.find((z) => z.id === a.move_to)?.label ?? a.move_to}`);
-  if (a.delay) out.push(`menunda ${a.delay} ketukan`);
+  if (a.delay) out.push(`ditunda ${a.delay} langkah`);
   const arch = archOf(a.verb);
-  if (arch === 'shield') out.push('dampak di sini dibagi dua');
-  if (a.token) out.push(`pakai 1 ${defOf(pack, a.token)?.label ?? a.token} (sisa ${Math.max(0, (s.tokens[a.token] ?? 0) - 1)})`);
+  if (arch === 'shield') out.push('dampak di sini tinggal setengah');
+  if (a.token) out.push(`memakai ${defOf(pack, a.token)?.label ?? a.token}`);
   // what time passing does on this beat
   const nxt = apply(pack, s, a);
   const landed = nxt.events.slice(s.events.length).filter((e) => e.kind === 'land');
-  for (const e of landed) out.push(`⚠ waktu maju: ${defOf(pack, e.id)?.label} mendarat`);
+  for (const e of landed) out.push(`sementara itu: ${defOf(pack, e.id)?.label} terjadi`);
   return out;
 }
 
-export function ActionCard({ pack, s, a, onPlay, onGhost, mobile, armed }) {
+export function ActionCard({ pack, s, a, onPlay, onGhost, mobile }) {
   const ok = legal(pack, s, a);
   const I = VERB_ICON[a.verb] ?? Hand;
   const chips = deltaChips(pack, a.delta);
@@ -512,36 +414,27 @@ export function ActionCard({ pack, s, a, onPlay, onGhost, mobile, armed }) {
       whileTap={ok.ok ? { scale: 0.98 } : undefined}
       className="xp-paper relative text-left pl-2.5 pr-3 py-2.5 flex items-start gap-2.5 disabled:opacity-55"
       data-action={a.id}
-      style={armed ? { outline: `2px dashed ${TONE.info}`, outlineOffset: 2 } : undefined}
       aria-label={`${a.label}. ${chips.map((d) => d.text).join(', ')}. ${fx.join(', ')}${ok.ok ? '' : `. ${ok.why}`}`}
     >
       <span className="relative z-[1] grid place-items-center h-9 w-9 rounded-lg shrink-0" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
         <I className="h-4 w-4" />
       </span>
       <span className="relative z-[1] min-w-0 flex-1">
-        <span className="block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          {VERBS[a.verb]?.word ?? a.verb}
-        </span>
-        <span className="block text-[14.5px] font-extrabold leading-tight mt-0.5" style={{ fontVariationSettings: "'wdth' 82" }}>
+        <span className="block text-[15px] font-extrabold leading-tight" style={{ fontVariationSettings: "'wdth' 82" }}>
           {a.label}
         </span>
         {chips.length > 0 && (
           <span className="mt-1.5 flex flex-wrap gap-1">
             {chips.map((d) => (
-              <span key={d.id} className="xp-mono text-[12px] font-semibold rounded px-1.5 py-[1px]" style={{ background: d.good ? 'rgba(47,143,95,0.14)' : 'rgba(181,67,27,0.12)', color: d.good ? '#1f7a4f' : '#b5431b' }}>
+              <span key={d.id} className="text-[13px] font-semibold rounded px-1.5 py-[1px]" style={{ background: d.good ? 'rgba(47,143,95,0.14)' : 'rgba(181,67,27,0.12)', color: d.good ? '#1f7a4f' : '#b5431b' }}>
                 {d.text}
               </span>
             ))}
           </span>
         )}
         {(fx.length > 0 || !ok.ok) && (
-          <span className="block xp-serif text-[12px] leading-snug mt-1" style={{ color: ok.ok ? 'var(--xp-paper-ink-2)' : '#b5431b' }}>
+          <span className="block text-[13px] leading-snug mt-1" style={{ color: ok.ok ? 'var(--xp-paper-ink-2)' : '#b5431b' }}>
             {ok.ok ? fx.join(' · ') : ok.why}
-          </span>
-        )}
-        {armed && (
-          <span className="block xp-mono text-[12px] font-semibold mt-1.5" style={{ color: '#3b63c4' }}>
-            Dugaan akibatnya terlihat di papan. Ketuk lagi untuk melakukannya
           </span>
         )}
       </span>

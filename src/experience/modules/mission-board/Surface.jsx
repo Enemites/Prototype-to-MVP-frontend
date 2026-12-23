@@ -22,9 +22,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { RotateCcw, MousePointerClick, Hand, X } from 'lucide-react';
+import { RotateCcw, Hand, X } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
-import { Missions } from '../kit/Shell';
 import { glyph } from '../kit/glyphs';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
@@ -33,7 +32,7 @@ import { normalize, replay, apply, endTurn, tick, legal, actionsForToken, typeOf
 import { layoutBoard } from './layout';
 import { Table, Lot, Link, BoardDefs, TONE } from './Diorama';
 import { ActorSkin, Bubble, Beacon, Chip, ShieldDome, VerbBadge, Plate, KIND, signalTone } from './Figures';
-import { AskNote, BoardGauge, Meter, TurnTrack, Tray, Inspector } from './Panels';
+import { Meter, TurnTrack, Tray, Inspector } from './Panels';
 import './mission-board.css';
 import { layoutWidth } from '../kit/fit';
 
@@ -108,9 +107,8 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
 
   const [moves, setMoves] = useState([]);
   const s = useMemo(() => replay(pack, moves), [pack, moves]);
-  const [sel, setSel] = useState(() => (wide && canHover && !dock ? focusId : null));
+  const [sel, setSel] = useState(() => (dock ? null : focusId)); // open on what is asked: its answers are the first thing to touch
   const [ghostId, setGhostId] = useState(null);
-  const [armedAct, setArmedAct] = useState(null); // phones: first tap previews, second plays
   const [armedTok, setArmedTok] = useState(null); // a token waiting for its target
   const [drag, setDrag] = useState(null); // {token, x, y, hot}
   const [floats, setFloats] = useState([]);
@@ -208,7 +206,6 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
     const next = apply(pack, s, a);
     setMoves((m) => [...m, id]);
     setGhostId(null);
-    setArmedAct(null);
     setArmedTok(null);
     if (!wide) setSel(null); // phones: the sheet steps aside so the move is seen
     const arch = archOf(a.verb);
@@ -229,7 +226,6 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
     if (!planning || !moves.length) return;
     setMoves((m) => m.slice(0, -1));
     setGhostId(null);
-    setArmedAct(null);
     sfx.swipe();
     setSay('Langkah terakhir dibatalkan.');
   };
@@ -260,7 +256,6 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       }
       setArmedTok(null);
     }
-    setArmedAct(null);
     setGhostId(null);
     setSel((cur) => (cur === id && !wide ? null : id));
     lift(id);
@@ -274,28 +269,9 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       pick(id);
     }
   };
-  const onCardPlay = (id) => {
-    if (mobile && armedAct !== id) {
-      setArmedAct(id);
-      setGhostId(id);
-      sfx.tick();
-      return;
-    }
-    play(id);
-  };
   const onCardGhost = (id) => {
     if (!planning) return;
-    if (mobile && id == null && armedAct) return;
     setGhostId(id);
-  };
-  const showAsk = () => {
-    if (!focusId || !planning) return;
-    setArmedTok(null);
-    setArmedAct(null);
-    setGhostId(null);
-    setSel(focusId);
-    sfx.tick();
-    lift(focusId);
   };
 
   useEffect(() => {
@@ -303,7 +279,6 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       if (e.key === 'Escape') {
         setArmedTok(null);
         setGhostId(null);
-        setArmedAct(null);
         if (!wide) setSel(null);
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -417,7 +392,6 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
     setSel(null);
     setGhostId(null);
     setArmedTok(null);
-    setArmedAct(null);
     const steps = [];
     let cur = s;
     while (cur.beat < cur.maxMoves) {
@@ -445,7 +419,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       haptic([14, 50, 24]);
       setSay('Giliran diputuskan.');
     }, tEnd);
-    later(() => onComplete?.(out), tEnd + (reduce ? 300 : 1300));
+    later(() => onComplete?.(out), tEnd + (reduce ? 200 : 600));
   };
 
   /* ── arena hooks ───────────────────────────────────────────────── */
@@ -461,9 +435,6 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   }, [ghostId]);
 
   /* ── pieces ────────────────────────────────────────────────────── */
-  const focusDef = focusId ? defOf(pack, focusId) : null;
-  const focusZone = focusId ? c.zones.find((z) => z.id === zoneOf(pack, s, focusId)) : null;
-  const answered = !!focusId && (s.moves.some((m) => m.on === focusId) || c.actions.some((a) => s.used[a.id] && (a.resolves ?? []).includes(focusId)));
   const P = c.pressure;
 
   const board = (
@@ -505,22 +476,24 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   );
 
   const inspector = sel && planning && defOf(pack, sel) && (
-    <Inspector pack={pack} s={s} id={sel} onClose={() => (setSel(null), setGhostId(null), setArmedAct(null))} onPlay={onCardPlay} onGhost={onCardGhost} onSelect={pick} mobile={mobile} armed={armedAct} />
+    <Inspector pack={pack} s={s} id={sel} onClose={() => (setSel(null), setGhostId(null))} onPlay={play} onGhost={onCardGhost} onSelect={pick} mobile={mobile} />
   );
 
+  // each gauge carries its own target, so no list repeats them
+  const others = objectives.filter((o) => !o.required && !P.some((d) => c && o.label && (pack.rules?.objectives ?? []).find((x) => x.id === o.id)?.pressure === d.id));
   const instruments = (
-    <div className={wide ? 'contents' : 'flex items-start justify-between gap-3'}>
-      <BoardGauge def={P[0]} value={view.pressure[P[0].id]} ghost={ghost?.pressure[P[0].id]} end={planning ? endProj.pressure[P[0].id] : null} compact={!wide} />
-      <div className={wide ? 'grid gap-4 pt-2' : 'grid gap-3 pt-1 min-w-0 flex-1'}>
-        {P.slice(1).map((d) => (
-          <Meter key={d.id} def={d} value={view.pressure[d.id]} ghost={ghost?.pressure[d.id]} end={planning ? endProj.pressure[d.id] : null} />
-        ))}
-      </div>
-      {wide && objectives.length > 0 && (
-        <div className="pt-2">
-          <div className="xp-kicker mb-1.5 text-right">Sasaran di akhir giliran</div>
-          <Missions items={objectives} />
-        </div>
+    <div className="mb-gauges">
+      {P.map((d) => (
+        <Meter key={d.id} def={d} value={view.pressure[d.id]} end={planning ? endProj.pressure[d.id] : null} ghost={!!ghost} />
+      ))}
+      {others.length > 0 && (
+        <ul className="mb-also">
+          {others.map((o) => (
+            <li key={o.id} data-ok={o.ok || undefined}>
+              {o.ok ? '✓' : '!'} {o.label}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -539,7 +512,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       </div>
     </div>
   ) : (
-    <CommitBar ready={ready.ready} hint={ready.hint} label={`Akhiri giliran, ${s.moves.length} langkah`} onCommit={commit} note={ready.note} />
+    <CommitBar ready={ready.ready} hint={ready.hint} label={s.moves.length < s.maxMoves ? `Cukup ${s.moves.length} langkah, jalankan` : 'Jalankan'} onCommit={commit} />
   );
 
   const side =
@@ -553,34 +526,18 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
 
   const body = (
     <>
-      <div className={wide ? 'grid gap-5 items-start grid-cols-[minmax(0,1fr)_auto_auto_auto]' : 'grid gap-4 grid-cols-[minmax(0,1fr)]'}>
-        <AskNote ask={c.ask} target={focusDef ? { label: s.signals[focusId]?.hidden ? '?' : focusDef.label } : null} zone={focusZone} answered={answered} onShow={showAsk} compact={!wide} />
-        {instruments}
-        {!wide && objectives.length > 0 && (
-          <div>
-            <div className="xp-kicker mb-1">Sasaran di akhir giliran</div>
-            <Missions items={objectives} />
-          </div>
-        )}
-      </div>
-      <div className="h-3" />
+      {instruments}
       <div className={wide ? 'grid gap-4 items-start grid-cols-[minmax(0,1fr)_312px]' : ''}>
         {board}
         {wide && <div className="min-w-0">{side}</div>}
       </div>
-      <div className={`mt-4 grid gap-4 items-start ${wide ? 'grid-cols-[auto_minmax(0,1fr)]' : ''}`} style={{ opacity: planning ? 1 : 0.55, pointerEvents: planning ? 'auto' : 'none', transition: 'opacity 0.4s' }}>
-        <Tray pack={pack} s={s} armed={armedTok} onDown={onTokenDown} onKey={onTokenKey} />
+      <div className={`mt-4 grid gap-4 sm:gap-10 items-start ${wide ? 'grid-cols-[auto_minmax(0,1fr)]' : ''}`} style={{ opacity: planning ? 1 : 0.55, pointerEvents: planning ? 'auto' : 'none', transition: 'opacity 0.4s' }}>
+        {s.moves.length < s.maxMoves && <Tray pack={pack} s={s} armed={armedTok} onDown={onTokenDown} onKey={onTokenKey} />}
         <div className="min-w-0">
           <TurnTrack pack={pack} s={view} ghost={ghost} ghostAction={ghostAct} onUndo={undo} committed={!planning} />
         </div>
       </div>
       {!wide && phase !== 'plan' && <div className="mt-4">{side}</div>}
-      {!wide && planning && !sel && (
-        <p className="mt-3 flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-          <MousePointerClick className="h-3.5 w-3.5" /> Sentuh benda di papan untuk melihat langkahnya, atau seret token dari baki.
-        </p>
-      )}
-
       {/* phones: the inspector is a sheet in the thumb zone */}
       <AnimatePresence>
         {!wide && inspector && (
@@ -603,20 +560,9 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
     <ModuleStage
       title={pack.title}
       prompt={pack.prompt}
-      meta={
-        <span className="xp-chip">
-          {Math.max(0, view.maxMoves - view.beat)} langkah tersisa
-        </span>
-      }
       wide
       footer={footer}
     >
-      {c.mission && (
-        <div className="-mt-2 mb-4 flex items-center gap-2 text-[12.5px]" style={{ color: 'var(--xp-ink-2)' }}>
-          <span className="xp-kicker">Misi</span>
-          <span>{c.mission}</span>
-        </div>
-      )}
       {body}
     </ModuleStage>
   );
@@ -927,10 +873,7 @@ function Overview({ pack, s, onPick, focusId }) {
     .sort((a, b) => (b.id === focusId) - (a.id === focusId) || (b.severity ?? 1) - (a.severity ?? 1));
   return (
     <div className="mb-side">
-      <div className="xp-kicker">Situasi di papan</div>
-      <p className="mt-1 text-[12.5px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
-        Sentuh benda di papan, hanya langkah yang dimungkinkan benda itu yang muncul.
-      </p>
+      <div className="xp-kicker">Yang masih terbuka</div>
       <ul className="mt-3 grid gap-1.5">
         {open.map((g) => {
           const st = s.signals[g.id];
@@ -953,7 +896,7 @@ function Overview({ pack, s, onPick, focusId }) {
                 </span>
                 {left != null && (
                   <span className="xp-mono text-[12px] flex-none" style={{ color: left <= 1 ? TONE.bad : TONE.warn }}>
-                    {left} ktk
+                    {left} langkah lagi
                   </span>
                 )}
               </button>
@@ -988,7 +931,7 @@ function Chronicle({ view, phase }) {
 
 /* ── footer after the decision lands ───────────────────────────────── */
 function Result({ pack, s, fin, onReplay }) {
-  const obj = objectivesOf(pack, s);
+  const obj = objectivesOf(pack, s).filter((o) => !o.required && (pack.rules?.objectives ?? []).find((x) => x.id === o.id)?.kind !== 'pressure');
   return (
     <motion.div className="mx-auto w-full max-w-[920px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">

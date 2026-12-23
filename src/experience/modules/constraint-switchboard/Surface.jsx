@@ -88,6 +88,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
       const nextOn = next ? ordered(m, [...cur, id]) : cur.filter((x) => x !== id);
       onRef.current = nextOn;
       setOn(nextOn);
+      setHover(null);
       setFlips((f) => f + 1);
       setLast({ id, on: next, n: Date.now() });
       if (next) {
@@ -198,7 +199,6 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
         <span key={p} className={`cs-screw ${p}`} aria-hidden />
       ))}
       <div className="flex items-center gap-2 flex-wrap px-1 min-h-[28px]">
-        <span className="cs-plate">Panel batasan</span>
         {!ready && !locked && <span className="cs-trip wm-blink">Trip · {ev.empty ? 'ruang kosong' : 'konflik'}</span>}
         <span className="ml-auto flex items-center gap-2">
           {m.maxOn != null && (
@@ -274,10 +274,10 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
   ) : (
     <CommitBar
       ready={ready && (flips > 0 || ev.objectiveMet !== false)}
-      hint={ready && flips === 0 ? 'Nyalakan batasan yang kamu butuhkan' : ev.empty ? 'Tidak ada yang bisa dilakukan. Matikan satu batasan' : blocker ? `Konflik: ${conflictTitle(m, blocker)}. Matikan salah satu` : 'Nyalakan satu batasan'}
+      hint={ready && flips === 0 ? 'Nyalakan satu batasan' : ev.empty ? 'Tidak ada yang bisa dilakukan. Matikan satu batasan' : blocker ? `Konflik: ${conflictTitle(m, blocker)}. Matikan salah satu` : 'Nyalakan satu batasan'}
       label={`Pakai ${ev.on.length} batasan ini`}
       onCommit={commit}
-      note={ready && ev.declared.length ? `${ev.declared.length} konflik akan dicatat sebagai risiko` : ready && ev.objectiveMet === false ? 'Targetnya belum tercapai' : null}
+      note={ready && flips > 0 ? (ev.declared.length ? 'Ada dua batasan yang bentrok' : ev.objectiveMet === false ? 'Sasarannya belum tercapai' : null) : null}
     />
   );
 
@@ -290,30 +290,26 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
     >
       {compact ? (
         <div className="grid gap-3 grid-cols-[minmax(0,1fr)]">
-          <div className="sticky top-0 z-20 -mx-3 px-3 py-2 cs-sticky">
-            <Strip m={m} ev={ev} ghost={ghost} />
+          <div className="sticky top-0 z-20 -mx-4 px-4 py-2.5 cs-sticky">
+            <Goals m={m} ev={ev} />
           </div>
-          {slip}
+          <SwitchRows m={m} ev={ev} on={on} last={last} shake={shake} locked={locked} reduce={reduce} onFlip={flip} />
           {board}
-          {ev.conflicts.length > 0 && conflicts}
-          {cabinet}
         </div>
       ) : (
         <div className="grid gap-6 items-start" style={{ gridTemplateColumns: 'minmax(0,1fr) 330px' }}>
           <div className="grid gap-4 min-w-0">
             {cabinet}
             {board}
-            {slip}
           </div>
           <div className="grid gap-3 min-w-0">
-            <Objective m={m} ev={ev} ghost={ghost} />
-            <div className="cs-panel grid gap-3">
-              <div className="cs-zone">Akibat batasanmu</div>
-              {m.metrics.map((v) => (
+            <div className="cs-panel grid gap-4">
+              {[...m.metrics].sort((a, b) => !!targetOf(m, b) - !!targetOf(m, a)).map((v) => (
                 <Meter key={v.id} v={v} ev={ev} ghost={ghost} m={m} />
               ))}
             </div>
-            {conflicts}
+            {slip}
+            {(ev.conflicts.length > 0 || (ghost?.conflicts.length ?? 0) > 0) && conflicts}
           </div>
         </div>
       )}
@@ -321,6 +317,113 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
         {say}
       </span>
     </ModuleStage>
+  );
+}
+
+const targetOf = (m, v) => m.objective?.targets.find((t) => t.metric === v.id) ?? null;
+/** "butuh 55", or how far it still is once something moved. */
+const needText = (v, t) => (t.min != null ? `butuh ${fmt(v, t.min)}` : `paling banyak ${fmt(v, t.max)}`);
+
+/** Phones: the goals as bars with their mark, everything else as one quiet line. */
+function Goals({ m, ev }) {
+  const goals = m.metrics.filter((v) => targetOf(m, v));
+  const rest = m.metrics.filter((v) => !targetOf(m, v));
+  return (
+    <div data-testid="readout-strip">
+      <div className="grid gap-x-4 gap-y-2" style={{ gridTemplateColumns: `repeat(${Math.min(3, goals.length || 1)}, minmax(0,1fr))` }}>
+        {goals.map((v) => {
+          const val = ev.values[v.id];
+          const t = targetOf(m, v);
+          const met = ev.targets.find((x) => x.metric === v.id)?.met;
+          return (
+            <div key={v.id} className="min-w-0">
+              <div className="text-[13px] leading-tight truncate">{goals.length > 2 ? v.short : v.label}</div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <motion.b key={val} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="text-[20px] leading-none origin-left" style={{ color: met ? 'var(--xp-stable)' : 'var(--xp-ink)' }}>
+                  {fmt(v, val)}
+                </motion.b>
+                <span className="text-[13px] whitespace-nowrap" style={{ color: met ? 'var(--xp-stable)' : 'var(--xp-ink-2)' }}>
+                  {met ? '✓ cukup' : goals.length > 2 ? `${t.min != null ? 'min' : 'maks'} ${fmt(v, t.min ?? t.max)}` : needText(v, t)}
+                </span>
+              </div>
+              <Scale v={v} val={val} target={t} mini />
+            </div>
+          );
+        })}
+      </div>
+      {rest.length > 0 && (
+        <p className="text-[13px] mt-2" style={{ color: 'var(--xp-ink-2)' }}>
+          {rest.map((v) => `${v.label} ${fmt(v, ev.values[v.id])}`).join(' · ')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Phones: one row per limit. The row is the switch, its effect is written on
+ * it, and what the last flip opened or closed appears right under the finger.
+ */
+function SwitchRows({ m, ev, on, last, shake, locked, reduce, onFlip }) {
+  const rows = [...m.constraints].filter((c) => c.state !== 'unavailable').sort((a, b) => !!a.fixed - !!b.fixed);
+  const clash = (id) => ev.declared.find((k) => k.constraints.includes(id));
+  const change = useMemo(() => {
+    if (!last || last.rejected) return null;
+    const before = evaluate(m, on.includes(last.id) ? on.filter((x) => x !== last.id) : ordered(m, [...on, last.id]));
+    const label = (id) => m.options.find((o) => o.id === id)?.label;
+    return { opens: ev.lit.filter((x) => !before.lit.includes(x)).map(label), shuts: before.lit.filter((x) => !ev.lit.includes(x)).map(label) };
+  }, [m, on, last, ev]);
+  return (
+    <div className="cs-rows" role="group" aria-label="Batasan" data-testid="cabinet">
+      {rows.map((c) => {
+        const isOn = on.includes(c.id);
+        const k = clash(c.id);
+        const fx = Object.entries(m.effects[c.id] ?? {}).map(([id, d]) => [m.metrics.find((v) => v.id === id), d]).filter(([v, d]) => v && d);
+        const just = last?.id === c.id;
+        return (
+          <div key={c.id} className={`cs-row ${shake === c.id ? 'cs-shake' : ''}`} data-on={isOn || undefined} data-fixed={c.fixed || undefined} data-conflict={k ? 'true' : undefined} data-testid={`breaker-${c.id}`}>
+            <button type="button" role="switch" aria-checked={isOn} aria-disabled={c.fixed || locked} disabled={locked} data-testid={`switch-${c.id}`} onClick={() => onFlip(c.id)}>
+              <span className="min-w-0">
+                <b>{c.label}</b>
+                <span className="cs-row-fx">
+                  {fx.map(([v, d]) => (
+                    <span key={v.id} style={{ color: isGood(v, d) ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
+                      {v.label} {fmtDelta(v, d)}
+                    </span>
+                  ))}
+                </span>
+              </span>
+              {c.fixed ? (
+                <span className="cs-row-lock">
+                  <Lock className="h-3.5 w-3.5" aria-hidden /> {isOn ? 'Wajib' : 'Belum bisa'}
+                </span>
+              ) : (
+                <span className="cs-row-sw" aria-hidden>
+                  <motion.i initial={false} animate={{ x: isOn ? 24 : 0 }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 700, damping: 32 }} />
+                </span>
+              )}
+            </button>
+            {(just || k) && !locked && (
+              <motion.div className="cs-row-say" initial={reduce ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}>
+                {k ? (
+                  <p style={{ color: 'var(--xp-signal)' }}>
+                    Bentrok dengan {names(m, k.constraints.filter((x) => x !== c.id)).join(' dan ')}. {just && k.reason}
+                  </p>
+                ) : last.rejected ? (
+                  <p>{c.reason}</p>
+                ) : (
+                  <>
+                    {(isOn ? c.on_text : c.off_text) && <p>{isOn ? c.on_text : c.off_text}</p>}
+                    {change?.opens.length > 0 && <p style={{ color: 'var(--xp-stable)' }}>Sekarang bisa: {change.opens.join(', ')}</p>}
+                    {change?.shuts.length > 0 && <p style={{ color: 'var(--xp-caution)' }}>Tidak bisa lagi: {change.shuts.join(', ')}</p>}
+                  </>
+                )}
+              </motion.div>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -465,7 +568,7 @@ function Board({ m, ev, ghost, compact }) {
   if (!m.options.length) return null;
   const darkWhy = (d) => {
     if (d.by.length) return `Tidak bisa selama ada ${names(m, d.by).join(', ')}`;
-    return `Butuh ${d.missing.map((id) => `${byId(m, id)?.label}${byId(m, id)?.fixed ? ' (terkunci)' : ''}`).join(', ')}`;
+    return `Butuh ${d.missing.map((id) => `${byId(m, id)?.label}${byId(m, id)?.fixed ? ' (belum bisa)' : ''}`).join(', ')}`;
   };
   return (
     <div className="cs-board" data-empty={ev.empty ? 'true' : 'false'} data-testid="feasible-board">
@@ -488,13 +591,8 @@ function Board({ m, ev, ghost, compact }) {
           return (
             <div key={o.id} className="cs-tile" data-lit={lit ? 'true' : 'false'} data-ghost={change} data-testid={`option-${o.id}`} role="status" aria-label={`${o.label}: ${lit ? 'layak' : darkWhy(d)}`}>
               <span key={lit ? 'on' : 'off'} className={lit ? 'cs-flash-on' : 'cs-flash-off'} aria-hidden />
-              {change && (
-                <span className="cs-tile-ghost" style={{ color: change === 'on' ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
-                  {change === 'on' ? 'akan menyala' : 'akan padam'}
-                </span>
-              )}
               <div className="cs-tile-l">{o.label}</div>
-              <div className="cs-tile-s">{lit ? o.detail : darkWhy(d)}</div>
+              <div className="cs-tile-s" style={change ? { color: change === 'on' ? 'var(--xp-stable)' : '#b03a10', fontWeight: 600 } : undefined}>{change ? (change === 'on' ? 'Akan bisa' : 'Tidak akan bisa lagi') : lit ? o.detail : darkWhy(d)}</div>
             </div>
           );
         })}
@@ -514,12 +612,14 @@ function Meter({ v, ev, ghost, m }) {
   const d = ev.delta[v.id];
   const g = ghost ? ghost.values[v.id] : null;
   const t = m.objective?.targets.find((x) => x.metric === v.id);
+  const ok = ev.targets.find((x) => x.metric === v.id)?.met;
   const danger = inDanger(v, val);
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
+        <span className="text-[13.5px]">
           {v.label}
+          {t && <span style={{ color: ok ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}> · {ok ? '✓ cukup' : needText(v, t)}</span>}
         </span>
         <span className="flex items-baseline gap-1.5">
           {g != null && g !== val && (
@@ -564,46 +664,6 @@ function Scale({ v, val, ghost, target, mini }) {
       {!mini && <span className="cs-basemark" style={{ left: `${pct(v, v.base)}%` }} title="tanpa batasan" />}
       {ghost != null && ghost !== val && <span className="cs-ghost" style={{ left: `${pct(v, ghost)}%` }} />}
       <motion.span className="cs-needle" data-danger={inDanger(v, val) ? 'true' : 'false'} initial={false} animate={{ left: `${pct(v, val)}%` }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} />
-    </div>
-  );
-}
-
-function Objective({ m, ev, ghost }) {
-  if (!m.objective) return null;
-  const flipTo = ghost && ghost.objectiveMet !== ev.objectiveMet ? ghost.objectiveMet : null;
-  return (
-    <div className="cs-panel" data-testid="objective">
-      <div className="flex items-start gap-3">
-        <span className="cs-lamp mt-0.5" data-met={ev.objectiveMet ? 'true' : 'false'} aria-hidden />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="cs-zone">Targetmu</span>
-            <span className="text-[12px]" style={{ color: ev.objectiveMet ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}>
-              {ev.objectiveMet ? 'tercapai' : 'belum'}
-            </span>
-            {flipTo != null && (
-              <span className="text-[12px] ml-auto" style={{ color: 'var(--xp-info)' }}>
-                → {flipTo ? 'tercapai' : 'meleset'}
-              </span>
-            )}
-          </div>
-          <div className="xp-serif text-[15.5px] leading-snug mt-0.5">{m.objective.label}</div>
-        </div>
-      </div>
-      <ul className="mt-2.5 grid gap-1">
-        {ev.targets.map((t) => {
-          const v = m.metrics.find((x) => x.id === t.metric);
-          return (
-            <li key={t.metric} className="flex items-center gap-2 text-[12px]">
-              {t.met ? <Check className="h-3.5 w-3.5" style={{ color: 'var(--xp-stable)' }} aria-hidden /> : <X className="h-3.5 w-3.5" style={{ color: 'var(--xp-signal)' }} aria-hidden />}
-              <span style={{ color: 'var(--xp-ink-2)' }}>{targetText(v, t)}</span>
-              <span className="ml-auto" style={{ color: t.met ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}>
-                {fmt(v, t.value)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }

@@ -17,7 +17,8 @@ import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { normalize, effectsFor, withOption, actionData, ready as isReady, fmtDelta, isGood } from './model';
 import { Dial } from './Dial';
-import { CardFace, SlotFace } from './Card';
+import { CardFace, SlotFace, glyphOf, personOf } from './Card';
+import { Person as Figure } from '../../people/Person';
 import './selection.css';
 
 const fine = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
@@ -422,9 +423,33 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       hint={hintOf(m, ids)}
       label={ids.length ? (m.mode === 'single' ? 'Pakai ini' : `Pakai ${ids.length} langkah ini`) : 'Lewati'}
       onCommit={commit}
-      note={!ok && ids.length > 0 && m.mode !== 'single' ? `${ids.length}/${m.min} terisi` : null}
     />
   );
+  if (!desktop) {
+    // phones: every option in view at once, the dials above them answer each tap
+    return (
+      <ModuleStage title={pack?.title ?? m.title} prompt={pack?.prompt ?? m.prompt} footer={commitBar}>
+        <div className="sel-top">
+          <div className="grid gap-x-1 justify-items-center" style={{ gridTemplateColumns: `repeat(${Math.min(4, m.vitals.length)}, minmax(0, 1fr))` }}>
+            {m.vitals.map((v) => (
+              <Dial key={v.id} v={v} base={v.value} plan={v.value + (plan[v.id] ?? 0)} compare={null} landed={landed} compact />
+            ))}
+          </div>
+        </div>
+        <Choices
+          m={m}
+          ids={ids}
+          landed={landed}
+          shake={shake}
+          reduce={reduce}
+          onTap={(id) => (ids.includes(id) ? remove(id) : play(id, ids.length >= m.max ? ids.length - 1 : undefined))}
+        />
+        <span className="sr-only" aria-live="polite">
+          {say}
+        </span>
+      </ModuleStage>
+    );
+  }
   const row = !desktop && nSlots !== 2;
   const short = typeof window !== 'undefined' && window.innerHeight < 860;
   const dials = (
@@ -633,6 +658,64 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
         {say}
       </span>
     </ModuleStage>
+  );
+}
+
+/* ── phones: the options as one list ───────────────────────────────── */
+function Choices({ m, ids, landed, shake, reduce, onTap }) {
+  const single = m.mode === 'single';
+  return (
+    <ul className="sel-list" role="listbox" aria-multiselectable={!single} aria-label={m.prompt ?? 'Pilihan'}>
+      {[...m.options].sort((a, b) => !!a.disabled - !!b.disabled).map((o) => {
+        const at = ids.indexOf(o.id);
+        const on = at >= 0;
+        const G = glyphOf(o);
+        const face = personOf(o);
+        return (
+          <li key={o.id} className={shake === o.id ? 'sel-shake' : ''} data-on={on || undefined} data-off={o.disabled ? true : undefined} data-dim={(landed && !on) || undefined}>
+            <button type="button" role="option" aria-selected={on} aria-disabled={!!o.disabled || landed} disabled={landed} data-testid={`card-${o.id}`} onClick={() => onTap(o.id)}>
+              <span className="sel-list-ic">
+                {face ? <Figure who={{ id: o.id, name: o.label, role: o.kicker }} mood={face === 'patient' ? -0.4 : 0.1} size={40} round /> : <G className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <b>
+                  {o.label}
+                  {face && <span className="font-normal"> · {o.kicker}</span>}
+                </b>
+                <small>{o.disabled ?? o.description}</small>
+                {!o.disabled && <Pushes o={o} vitals={m.vitals} />}
+              </span>
+              {o.disabled ? <Lock className="h-4 w-4 flex-none" aria-hidden /> : <span className="sel-list-tick" aria-hidden>{on ? (m.mode === 'ranked' ? at + 1 : '✓') : ''}</span>}
+            </button>
+            {on && o.hint && !landed && (
+              <motion.p initial={reduce ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}>
+                {o.hint}
+              </motion.p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Which dials an option pushes, in one line. */
+function Pushes({ o, vitals }) {
+  // the biggest thing it gives and the biggest thing it costs: that is the choice
+  const all = vitals
+    .map((v) => ({ v, d: o.effects[v.id], w: Math.abs(o.effects[v.id] ?? 0) / (v.max - v.min || 1) }))
+    .filter((x) => x.d)
+    .sort((a, b) => b.w - a.w);
+  const items = [all.find((x) => isGood(x.v, x.d)), all.find((x) => !isGood(x.v, x.d))].filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <span className="sel-list-fx">
+      {items.map(({ v, d }) => (
+        <i key={v.id} style={{ color: isGood(v, d) ? '#0a6b42' : '#b8380c' }}>
+          {v.label} {d > 0 ? '▲' : '▼'}
+        </i>
+      ))}
+    </span>
   );
 }
 

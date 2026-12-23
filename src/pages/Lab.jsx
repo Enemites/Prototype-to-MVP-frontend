@@ -2,7 +2,10 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Info, RotateCcw } from 'lucide-react';
 import { MODULES, moduleById, taskOf, KIND_LABEL } from '../experience/modules/registry';
+import { StageFooter } from '../experience/modules/kit/Frame';
+import { afterOf, foundIn, remember } from '../experience/modules/kit/after';
 import { voice } from '../experience/voice/engine';
+import { sfx } from '../experience/sound';
 import { SoundMenu } from '../experience/SoundMenu';
 import { Sheet } from '../experience/stage/Overlays';
 import '../experience/xp.css';
@@ -31,19 +34,30 @@ export default function Lab() {
   const [drawer, setDrawer] = useState(false);
   const [gallery, setGallery] = useState(false);
   const [result, setResult] = useState(null);
-  const [raw, setRaw] = useState(false);
+  const [ending, setEnding] = useState(null);
   const json = useMemo(() => JSON.stringify(pack, (k, v) => (k === 'variants' ? undefined : v), 2), [pack]);
   const Comp = componentOf(mod);
   const go = (m, p) => {
     setQ(p ? { m, p } : { m });
     setRun((r) => r + 1);
     setResult(null);
-    setRaw(false);
+    setEnding(null);
   };
   const next = MODULES[(MODULES.indexOf(mod) + 1) % MODULES.length];
   const replay = () => {
     setRun((r) => r + 1);
     setResult(null);
+    setEnding(null);
+  };
+  // the module is done: say what followed, and remember which ending it was
+  const finish = (output) => {
+    setResult(output);
+    const e = afterOf(pack, output);
+    if (!e) return;
+    const { list, fresh } = remember(pack.id, e.id);
+    setEnding({ ...e, found: list, fresh });
+    if (e.tone === 'good') sfx.up?.();
+    else if (e.tone === 'bad') sfx.down?.();
   };
   const groups = Object.keys(KIND_LABEL).map((k) => [k, MODULES.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
   // another module, pack or run (replay) is another scene: the old one's lines
@@ -100,23 +114,41 @@ export default function Lab() {
         </header>
         <main className="flex-1 min-h-0">
           <Suspense fallback={<p className="h-full grid place-items-center text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>Memuat modul…</p>}>
-            <Comp key={`${mod.id}-${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} />
+            <StageFooter.Provider value={!result}>
+              <Comp key={`${mod.id}-${pack.id}-${run}`} pack={pack} mode="lab" onComplete={finish} />
+            </StageFooter.Provider>
           </Suspense>
         </main>
-        {/* finished: the module keeps the screen, the next step waits under it */}
+        {/* finished: the module keeps the screen, what followed rises under it */}
         {result && (
-          <div className="xs-lab-done" role="status">
-            <b>Selesai</b>
-            <button type="button" className="xp-btn xp-btn-ghost" onClick={() => setRaw(true)}>
-              Lihat datanya
-            </button>
-            <button type="button" className="xp-btn" onClick={replay}>
-              <RotateCcw className="h-4 w-4" /> Ulangi
-            </button>
-            <button type="button" className="xp-btn xp-btn-solid" onClick={() => go(next.id)}>
-              Berikutnya: {taskOf(next)} <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+          <section className="xs-lab-done" data-tone={ending?.tone} data-testid="lab-done" aria-live="polite">
+            {ending ? (
+              <div className="xs-lab-after">
+                <p className="xs-lab-say">{ending.say}</p>
+                {ending.why && <p className="xs-lab-why">{ending.why}</p>}
+                {ending.total > 1 && (
+                  <p className="xs-lab-found">
+                    <span aria-hidden>
+                      {pack.after.map((e, i) => (
+                        <i key={e.id ?? i} data-on={ending.found.includes(e.id ?? `a${i + 1}`) || undefined} data-now={i === ending.index || undefined} />
+                      ))}
+                    </span>
+                    {ending.found.length < ending.total ? `${ending.found.length} dari ${ending.total} akibat ditemukan` : 'Semua akibatnya sudah kamu temukan'}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="xs-lab-after xs-lab-why">Sudah diputuskan.</p>
+            )}
+            <div className="xs-lab-go">
+              <button type="button" className="xp-btn" onClick={replay}>
+                <RotateCcw className="h-4 w-4" /> {ending && ending.found.length < ending.total ? 'Coba cara lain' : 'Ulangi'}
+              </button>
+              <button type="button" className="xp-btn xp-btn-solid" onClick={() => go(next.id)}>
+                {taskOf(next)} <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </section>
         )}
       </div>
 
@@ -137,22 +169,12 @@ export default function Lab() {
                   }}
                 >
                   <b>{taskOf(m)}</b>
-                  <small>
-                    {m.label}
-                    {m.status === 'defined' ? '' : ', percobaan'}
-                  </small>
+                  <Progress packs={m.packs} />
                 </button>
               ))}
             </div>
           </section>
         ))}
-      </Sheet>
-
-      <Sheet open={raw && !!result} onClose={() => setRaw(false)} title="Data yang dikirim modul" wide>
-        <p className="xs-lab-p">Skemanya sama untuk semua contoh isi. Inilah yang diterima realm saat modul selesai.</p>
-        <pre data-testid="module-output" className="xs-lab-json">
-          {JSON.stringify(result, null, 2)}
-        </pre>
       </Sheet>
 
       <Sheet open={drawer} onClose={() => setDrawer(false)} title={`${taskOf(mod)} (${mod.label})`} wide>
@@ -174,11 +196,28 @@ export default function Lab() {
             <li key={t}>{t}</li>
           ))}
         </ul>
-        <details className="mt-5">
+        {result && (
+          <details className="mt-5">
+            <summary className="text-[15px] font-semibold cursor-pointer min-h-[44px] flex items-center">Data yang barusan dikirim modul</summary>
+            <pre data-testid="module-output" className="xs-lab-json">
+              {JSON.stringify(result, null, 2)}
+            </pre>
+          </details>
+        )}
+        <details className="mt-2">
           <summary className="text-[15px] font-semibold cursor-pointer min-h-[44px] flex items-center">Data contoh: {pack.label}</summary>
           <pre className="xs-lab-json">{json}</pre>
         </details>
       </Sheet>
     </div>
   );
+}
+
+/** How many of a module's endings this browser has seen. */
+function Progress({ packs }) {
+  const withEnd = packs.filter((p) => p.after?.length);
+  const total = withEnd.reduce((n, p) => n + p.after.length, 0);
+  const found = withEnd.reduce((n, p) => n + Math.min(p.after.length, foundIn(p.id).length), 0);
+  if (!total) return null;
+  return <small>{found ? `${found} dari ${total} akibat ditemukan` : `${total} akibat`}</small>;
 }

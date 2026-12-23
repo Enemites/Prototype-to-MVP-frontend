@@ -71,4 +71,10 @@ export default {
     escorted: { needs: ['escort'] },
   },
   empty_space_reason: 'Tidak ada rute dan cara muat yang tersisa. Konvoi tidak bisa berangkat dengan batasan ini.',
+  after: [
+    { id: 'stuck', if: { enabled_constraints: { all: ['fuel_limit', 'hazard_avoid'] } }, tone: 'bad', say: 'Dua truk kehabisan BBM di bukit.', why: 'Jalur memutar butuh 5,2 kL, depo hanya memberi 4 kL.' },
+    { id: 'safe', if: { objective_met: true }, tone: 'good', say: 'Air tiba di ketiga desa, dan semua awak pulang.', why: 'Risiko awak turun di bawah batas tanpa kehilangan terlalu banyak muatan.' },
+    { id: 'bridge', if: { enabled_constraints: { not: { has: 'hazard_avoid' } } }, tone: 'bad', say: 'Jembatan bergeser saat truk keempat lewat.', why: 'Jalan tercepat melewati jembatan yang sudah retak.' },
+    { id: 'slow', tone: 'mixed', say: 'Semua awak selamat, tetapi satu desa menunggu sampai besok.', why: 'Batasan yang aman memakan waktu dan muatan.' },
+  ],
 };

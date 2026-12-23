@@ -117,7 +117,8 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
 
   const felt = <Felt m={m} c={c} w={w} set={set} settle={settle} locked={locked} compact={compact} reduce={reduce} dragging={dragging} setDragging={setDragging} touched={touched} dock={dock} />;
   const payoff = <Payoff m={m} w={w} locked={locked} compact={compact} touched={touched} />;
-  const reasons = m.justification.options.length > 0 && (
+  // asked only once there is a stake to give a reason for
+  const reasons = m.justification.options.length > 0 && touched && !locked && (
     <div className="mt-4">
       <div className="text-[14px] text-center" style={{ color: 'var(--xp-ink-2)' }}>Bukti mana yang paling kamu andalkan?{m.justification.required ? '' : ' Boleh dilewati.'}</div>
       <div className="mt-2 flex flex-wrap justify-center gap-1.5" role="radiogroup" aria-label="Alasan keyakinan">
@@ -171,15 +172,25 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
     </motion.div>
   );
   const evidence = m.evidence.length > 0 && (
-    <div className="mt-3">
+    <div className={compact ? '' : 'mt-3'}>
       <div className="text-[14px] font-semibold">Yang kamu tahu</div>
-      <ul className={`mt-2 ${compact ? 'flex gap-2 overflow-x-auto xp-noscroll -mx-3 px-3 pb-1' : 'grid gap-2'}`}>
+      <ul className={compact ? 'stk-facts mt-1.5' : 'grid gap-2 mt-2'}>
         {m.evidence.map((e, i) => {
           const s = STRENGTH[e.strength];
+          if (compact)
+            return (
+              <li key={e.id}>
+                <span className="min-w-0">
+                  <b>{e.label}</b>
+                  {e.detail && <small>{e.detail}</small>}
+                </span>
+                <em data-s={e.strength}>{s.word}</em>
+              </li>
+            );
           return (
             <motion.li
               key={e.id}
-              className={`stk-card px-3 py-2 ${compact ? 'flex-none w-[220px]' : ''}`}
+              className="stk-card px-3 py-2"
               initial={reduce ? false : { opacity: 0, x: -10, rotate: -2 }}
               animate={{ opacity: 1, x: 0, rotate: 0 }}
               transition={{ delay: 0.1 + i * 0.07 }}
@@ -230,10 +241,11 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
     <ModuleStage title={pack?.title ?? m.title} prompt={pack?.prompt ?? m.prompt} wide footer={footer}>
       {compact ? (
         <div className="grid gap-3 grid-cols-[minmax(0,1fr)]">
-          {decision}
           {evidence}
-          {payoff}
-          {felt}
+          <div>
+            {payoff}
+            {felt}
+          </div>
           {reasons}
         </div>
       ) : (
@@ -260,8 +272,8 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
 function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDragging, touched, dock }) {
   const ref = useRef(null);
   const grab = useRef(null);
-  const H = dock ? 250 : compact ? 330 : 440;
-  const pad = { top: compact ? 62 : 74, bottom: compact ? 40 : 46, left: compact ? 40 : 52, right: compact ? 12 : 18 };
+  const H = dock ? 250 : compact ? 262 : 440;
+  const pad = { top: compact ? 30 : 74, bottom: compact ? 38 : 46, left: compact ? 40 : 52, right: compact ? 12 : 18 };
   const off = compact ? 4 : 5;
   const range = m.conf.max - m.conf.min || 1;
   const pct = (x) => ((x - m.conf.min) / range) * 100;
@@ -326,7 +338,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
   return (
     <div className="stk-felt" style={{ height: H }}>
       <div className="absolute inset-x-0 top-0 z-[1] flex justify-center pt-[18px] pointer-events-none">
-        <span className="stk-gold text-[12px]">{m.timing === 'after' ? 'Seberapa yakin kamu ini berhasil?' : 'Seberapa yakin kamu prediksimu benar?'}</span>
+        {!compact && <span className="stk-gold text-[13px]">{m.timing === 'after' ? 'Seberapa yakin kamu ini berhasil?' : 'Seberapa yakin kamu prediksimu benar?'}</span>}
       </div>
       <div
         ref={ref}
@@ -391,8 +403,8 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
             />
           ))}
           {!touched && !locked && (
-            <span className="absolute left-1/2 -translate-x-1/2 text-[12px] whitespace-nowrap xp-breathe" style={{ top: chipH + 8, color: 'rgba(240,207,134,0.85)' }}>
-              geser ke atas
+            <span className="absolute left-1/2 -translate-x-1/2 text-[13px] font-semibold whitespace-nowrap xp-breathe" style={{ bottom: chipH + 8, color: 'rgb(240,207,134)' }}>
+              ↑ geser
             </span>
           )}
           <span className="stk-tab" style={{ left: chipW + 10, bottom: (n - 1) * off - 4 }}>
@@ -406,20 +418,8 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
         </motion.div>
       </div>
       <div className="absolute inset-x-0 bottom-0 z-[1] flex justify-center pb-[16px] pointer-events-none">
-        <span className="stk-gold text-[12px]">{m.budget.label}: paling banyak {fmt(m, m.budget.max)} {m.budget.unit}</span>
+        <span className="stk-gold text-[12.5px]">Yang dipertaruhkan: {m.budget.label}</span>
       </div>
-      <AnimatePresence>
-        {locked && (
-          <motion.div className="absolute inset-0 z-[6] grid place-items-center pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <motion.div className="stk-stamp px-4 py-2 text-center" initial={reduce ? false : { scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.12 }}>
-              <div className="text-[13px]">Dicatat</div>
-              <div className="text-[12px] mt-0.5">
-                {w.tier.label} · {w.confidence}%
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
@@ -438,6 +438,18 @@ function Payoff({ m, w, locked, compact, touched }) {
   };
   const evGood = w.ev >= 0;
   const dim = touched ? 1 : 0.45;
+  if (compact)
+    return (
+      <div className="stk-pay" aria-live="polite" style={{ opacity: touched || locked ? 1 : 0.55 }}>
+        <span data-testid="if-right">
+          Kalau benar <b style={{ color: 'var(--xp-stable)' }}>+{fmt(m, w.reward)}</b>
+        </span>
+        <span data-testid="if-wrong">
+          Kalau salah <b style={{ color: 'var(--xp-signal)' }}>−{fmt(m, w.penalty)}</b>
+        </span>
+        <small>{m.budget.unit}</small>
+      </div>
+    );
   return (
     <div className={compact ? 'grid gap-2' : 'grid gap-3'} style={{ opacity: dim }} aria-live="polite">
       <div className="grid grid-cols-2 gap-2">

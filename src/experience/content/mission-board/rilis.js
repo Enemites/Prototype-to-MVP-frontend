@@ -86,4 +86,11 @@ export default {
       { id: 'o-focus', kind: 'pressure', pressure: 'focus', min: 50, label: 'Fokus paling rendah 50' },
     ],
   },
+  after: [
+    { id: 'izin', if: { 'board_result.revealed_ids': { has: 'cert' } }, tone: 'good', say: 'Izin penyedia bayar ternyata habis hari Jumat.', why: 'Tidak ada yang mencatatnya. Kamu memperpanjangnya sebelum pembayaran ikut mati.' },
+    { id: 'mulus', if: { 'board_result.pressure_after.risk': { max: 40 }, 'board_result.pressure_after.focus': { min: 50 } }, tone: 'good', say: 'Rilis keluar jam 17.05, dan semua orang pulang.', why: 'Risikonya turun tanpa memecah perhatian tim.' },
+    { id: 'lembur', if: { 'board_result.pressure_after.risk': { max: 40 } }, tone: 'mixed', say: 'Rilis aman. Tim Inti pulang jam sebelas malam.', why: 'Permintaan demo tetap datang sore itu, dan tim mengerjakan keduanya.' },
+    { id: 'ulang', if: { 'board_result.pressure_after.focus': { min: 50 } }, tone: 'mixed', say: 'Rilis keluar. Jam delapan, halaman bayar berhenti lagi.', why: 'Timnya tetap fokus, tetapi risikonya belum cukup turun.' },
+    { id: 'tunda', tone: 'bad', say: 'Jam 17.00 lewat, dan rilisnya belum keluar.', why: 'Risiko masih tinggi, sementara tim sudah terbagi ke urusan lain.' },
+  ],
 };

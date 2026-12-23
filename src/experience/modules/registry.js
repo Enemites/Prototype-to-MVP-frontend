@@ -34,7 +34,7 @@ export const KIND_LABEL = {
 const TASK = {
   spatial: 'Berebut wilayah',
   pipe: 'Jaga aliran',
-  selection: 'Pilih satu',
+  selection: 'Pilih langkah',
   swipe: 'Sortir satu per satu',
   'drag-drop': 'Tempatkan orang',
   'adjustable-bar': 'Bagi anggaran',

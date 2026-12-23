@@ -13,7 +13,7 @@ export const glyphOf = (o) => glyph(o.glyph ?? SUITS[o.index % SUITS.length]);
 /** Up to three arrows: which vitals the card pushes, and how hard. */
 
 /** An option that is a person (a patient on a bed, a candidate): 'patient' | 'person' | null. */
-function personOf(o) {
+export function personOf(o) {
   if (o.kind === 'person') return 'person';
   const k = `${o.kicker ?? ''}`;
   if (/\bbed\b|\bpasien\b|\d+\s*th\b/i.test(k)) return 'patient';

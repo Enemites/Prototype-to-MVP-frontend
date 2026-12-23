@@ -28,19 +28,19 @@ export default {
     { id: 'load', label: 'Beban tim', short: 'Beban', unit: '', base: 50, good: 'down', danger: { above: 75 } },
   ],
   constraints: [
-    { id: 'time_box', kicker: 'Waktu', label: 'Time box 10 hari', on_text: 'Sprint dikunci 10 hari kerja. Tiga fitur kecil keluar dari rencana demo.', off_text: 'Tanpa batas waktu: semua fitur masuk, tapi tanggal demo bisa bergeser.' },
-    { id: 'quality_gate', kicker: 'Kualitas', label: 'QA gate wajib', on_text: 'Tiap build harus lolos 140 tes regresi sebelum masuk cabang rilis.', off_text: 'Build langsung masuk cabang rilis. Lebih cepat, lebih rapuh.' },
-    { id: 'stakeholder_review', kicker: 'Tata kelola', label: 'Review pemangku', on_text: 'Kepala penjualan dan legal meninjau tiap layar demo. Antrean dua hari.', off_text: 'Tim memutuskan sendiri isi demo.' },
+    { id: 'time_box', kicker: 'Waktu', label: 'Selesai dalam 10 hari', on_text: 'Sprint dikunci 10 hari kerja. Tiga fitur kecil keluar dari rencana demo.', off_text: 'Tanpa batas waktu: semua fitur masuk, tapi tanggal demo bisa bergeser.' },
+    { id: 'quality_gate', kicker: 'Kualitas', label: 'Wajib lolos uji', on_text: 'Tiap build harus lolos 140 tes sebelum boleh dirilis.', off_text: 'Langsung dirilis tanpa tes. Lebih cepat, lebih rapuh.' },
+    { id: 'stakeholder_review', kicker: 'Tata kelola', label: 'Ditinjau direksi', on_text: 'Kepala penjualan dan legal meninjau tiap layar demo. Antrean dua hari.', off_text: 'Tim memutuskan sendiri isi demo.' },
     { id: 'no_overtime', kicker: 'Kapasitas', label: 'Tanpa lembur', on_text: 'Lima orang, 40 jam per minggu. Tidak ada kerja akhir pekan.', off_text: 'Lembur akhir pekan kembali jadi pilihan.' },
     { id: 'security_audit', kicker: 'Kepatuhan', label: 'Audit keamanan' },
-    { id: 'canary', kicker: 'Infrastruktur', label: 'Rilis canary 5%' },
+    { id: 'canary', kicker: 'Infrastruktur', label: 'Uji ke 5% pengguna' },
   ],
   options: [
-    { id: 'full_scope', label: 'Kirim 12 fitur penuh', detail: 'Semua janji roadmap ditepati.' },
+    { id: 'full_scope', label: 'Kirim 12 fitur penuh', detail: 'Semua yang dijanjikan ada.' },
     { id: 'friday_demo', label: 'Demo Jumat tepat waktu', detail: 'Tanggal investor dipegang.' },
-    { id: 'hotfix_prod', label: 'Hotfix langsung ke produksi', detail: 'Perbaikan malam itu juga.' },
-    { id: 'enterprise_claim', label: 'Klaim "siap enterprise"', detail: 'Boleh ditulis di deck investor.' },
-    { id: 'legal_signoff', label: 'Materi kampanye disetujui legal', detail: 'Pemasaran bisa langsung jalan.' },
+    { id: 'hotfix_prod', label: 'Perbaikan langsung malam itu', detail: 'Tanpa menunggu tes.' },
+    { id: 'enterprise_claim', label: 'Klaim "siap enterprise"', detail: 'Boleh ditulis di presentasi.' },
+    { id: 'legal_signoff', label: 'Materi iklan disetujui hukum', detail: 'Pemasaran bisa langsung jalan.' },
     { id: 'weekend_push', label: 'Dorongan akhir pekan', detail: 'Dua hari ekstra sebelum demo.' },
     { id: 'canary_rollout', label: 'Uji ke 5% pengguna dulu', detail: 'Masalah ketahuan sebelum semua kena.' },
   ],
@@ -48,7 +48,7 @@ export default {
   // Rules
   toggle_state: {
     security_audit: { state: 'forced', reason: 'Kebijakan perusahaan: setiap rilis publik wajib diaudit keamanan.' },
-    canary: { state: 'locked', reason: 'Infrastruktur canary belum siap. Tiket OPS-212 masih terbuka.' },
+    canary: { state: 'locked', reason: 'Sistem untuk rilis sebagian belum siap.' },
   },
   effects: {
     time_box: { speed: 16, scope: -3, load: 10 },
@@ -59,8 +59,8 @@ export default {
     canary: { speed: -2, quality: 8 },
   },
   conflicts: [
-    { id: 'review_vs_timebox', constraints: ['time_box', 'stakeholder_review'], reason: 'Antrean review dua hari plus revisi tidak muat dalam 10 hari bersama pengembangan.' },
-    { id: 'regression_capacity', constraints: ['time_box', 'quality_gate', 'no_overtime'], reason: 'Regresi penuh butuh 3 hari; 10 hari tanpa lembur tidak cukup untuk membangun sekaligus menguji.' },
+    { id: 'review_vs_timebox', constraints: ['time_box', 'stakeholder_review'], reason: 'Menunggu direksi dua hari, lalu merevisi, tidak muat dalam 10 hari.' },
+    { id: 'regression_capacity', constraints: ['time_box', 'quality_gate', 'no_overtime'], reason: 'Tes lengkap butuh 3 hari. Sepuluh hari tanpa lembur tidak cukup untuk membuat sekaligus menguji.' },
   ],
   feasibility: {
     full_scope: { blocked_by: ['time_box'] },
@@ -71,4 +71,10 @@ export default {
     weekend_push: { blocked_by: ['no_overtime'] },
     canary_rollout: { needs: ['canary'] },
   },
+  after: [
+    { id: 'burnout', if: { objective_met: true, enabled_constraints: { not: { has: 'no_overtime' } } }, tone: 'mixed', say: 'Demo berjalan mulus. Hari Senin, dua orang tidak masuk.', why: 'Batas 10 hari terkejar karena tim bekerja dua akhir pekan.' },
+    { id: 'good', if: { objective_met: true }, tone: 'good', say: 'Demo berjalan mulus dan investor minta bertemu lagi.', why: 'Kualitas dan kecepatannya sama-sama sampai.' },
+    { id: 'late', if: { 'tradeoff_delta.quality': { min: 16 } }, tone: 'mixed', say: 'Produknya rapi, tetapi demonya mundur sepekan.', why: 'Tiap pemeriksaan memakan hari yang tidak kamu punya.' },
+    { id: 'crash', tone: 'bad', say: 'Aplikasinya macet di menit keempat demo.', why: 'Kualitas belum sampai 60, jadi bug pembayaran lolos.' },
+  ],
 };
