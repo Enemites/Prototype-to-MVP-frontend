@@ -47,23 +47,13 @@ export const TIER_LABEL = {
   CRITICAL: 'Kritis',
 };
 
-export const DIRECTION = {
-  REVEAL: { label: 'Terungkap', verb: 'Sesuatu terungkap' },
-  ESCALATE: { label: 'Eskalasi', verb: 'Tekanan naik' },
-  COMPLICATE: { label: 'Komplikasi', verb: 'Masalah bercabang' },
-  BRANCH: { label: 'Cabang', verb: 'Jalur berubah' },
-  STABILIZE: { label: 'Stabil', verb: 'Ruang bernapas' },
-  RESOLVE: { label: 'Resolusi', verb: 'Benang ditutup' },
-  END: { label: 'Akhir', verb: 'Realm berakhir' },
-};
-
 export const ENDING = {
-  SUCCESS_RESOLUTION: { label: 'Resolusi sukses', tone: 'good' },
-  TRADEOFF_RESOLUTION: { label: 'Resolusi kompromi', tone: 'caution' },
-  FAILURE_COLLAPSE: { label: 'Runtuh', tone: 'bad' },
-  ASSESSMENT_COMPLETE: { label: 'Evidence cukup', tone: 'info' },
+  SUCCESS_RESOLUTION: { label: 'Semua sasaran tercapai', tone: 'good' },
+  TRADEOFF_RESOLUTION: { label: 'Sebagian sasaran tercapai', tone: 'caution' },
+  FAILURE_COLLAPSE: { label: 'Gagal', tone: 'bad' },
+  ASSESSMENT_COMPLETE: { label: 'Selesai', tone: 'info' },
   TIME_LIMIT_END: { label: 'Waktu habis', tone: 'caution' },
-  ABANDONED: { label: 'Ditinggalkan', tone: 'neutral' },
+  ABANDONED: { label: 'Dihentikan', tone: 'neutral' },
 };
 
 export function formatValue(v, value = v.value) {
@@ -111,6 +101,7 @@ export const INPUT_TYPES = new Set([
   'adjustable_bar',
   'drag_and_drop',
   'flow_input',
+  'account_statement',
 ]);
 export const INSTRUMENT_TYPES = new Set(['data', 'flow_output', 'flow']);
 export const NARRATIVE_TYPES = new Set(['text_output', 'text', 'implication']);
