@@ -28,11 +28,11 @@ export default {
   hidden_rule: {
     expected_order: ['eff_a', 'eff_b', 'eff_c', 'eff_d'],
     why: {
-      eff_a: 'A digerakkan langsung oleh X — tidak ada perantara.',
+      eff_a: 'A digerakkan langsung oleh X. Tidak ada perantara.',
       eff_b: 'B butuh A lebih dulu; tanpa A, B tidak bergerak.',
       eff_c: 'C baru terasa ketika B sudah menumpuk.',
       eff_d: 'D adalah ujung rantai: hasil yang dilihat semua orang.',
-      decoy_1: 'P tidak bersambung ke X maupun akibatnya — mata rantai palsu.',
+      decoy_1: 'P tidak bersambung ke X maupun akibatnya. Mata rantai palsu.',
       decoy_2: 'Q terjadi bersamaan, tetapi bukan karena X.',
     },
   },
@@ -41,7 +41,7 @@ export default {
   impact_summary: {
     kicker: 'Akhir rantai',
     title: 'Metrik ujung bergeser',
-    text: 'Empat langkah setelah X, hasil akhirnya terlihat — pengguna menilai seberapa jauh ia meramalnya.',
+    text: 'Empat langkah setelah X, hasil akhirnya terlihat. Pengguna menilai seberapa jauh ia meramalnya.',
     chips: [
       { label: 'Metrik α', delta: '+12', tone: 'good' },
       { label: 'Metrik β', delta: '−8', tone: 'bad' },

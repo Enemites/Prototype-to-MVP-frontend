@@ -181,9 +181,6 @@ export function Rails({ m, alt, t, reached, landed, reduce, onScrubStart, onScru
         ) : (
           <g>
             <path d={d(ptsB)} fill="none" stroke="rgba(143,179,255,0.22)" strokeWidth="1.6" strokeDasharray="3 8" />
-            <text x={x0 + span / 2} y={yB(1) + 26} textAnchor="middle" className="at-svg-hint">
-              pilih jalan yang tak diambil untuk memutar dunianya
-            </text>
           </g>
         )}
 

@@ -213,7 +213,7 @@ export function canBend(s, pipeId) {
   if (!p) return { ok: false };
   const t = s.nodes[p.to];
   if (!t || !['relay', 'buffer', 'transformer'].includes(t.role)) return { ok: false, why: 'Hanya pipa yang masuk ke node perantara' };
-  if (t.converts) return { ok: false, why: `${t.name} mengubah jenis aliran — tidak bisa dilewati` };
+  if (t.converts) return { ok: false, why: `${t.name} mengubah jenis aliran. Tidak bisa dilewati` };
   const down = mainDownstream(s, p.to);
   if (!down) return { ok: false, why: 'Node itu belum punya jalur keluar' };
   return { ok: true, skip: p.to, rejoin: down };
@@ -315,7 +315,7 @@ export function applyPipe(prev, act) {
       }
       p.bypass = a.share > 0 ? ok.skip : null;
       p.bypassShare = a.share;
-      say(s, a.share > 0 ? `${Math.round(a.share * 100)}% aliran melewati ${N(ok.skip)} — lebih cepat, kurang bersih.` : `Bypass ${N(ok.skip)} ditutup.`, a.share > 0 ? 'caution' : 'info', { sound: 'swipe' });
+      say(s, a.share > 0 ? `${Math.round(a.share * 100)}% aliran melewati ${N(ok.skip)}. Lebih cepat, kurang bersih.` : `Bypass ${N(ok.skip)} ditutup.`, a.share > 0 ? 'caution' : 'info', { sound: 'swipe' });
       record(s, { action_type: 'bend', pipe_id: a.pipe, bypass_node_id: ok.skip, share: a.share });
       return s;
     }
@@ -325,7 +325,7 @@ export function applyPipe(prev, act) {
       target.oc = clamp(Math.round(a.level), 0, 3);
       if (a.clean) target.heat = Math.max(0, target.heat - 20);
       const name = a.pipe ? `pipa ${N(target.from)} → ${N(target.to)}` : N(a.node);
-      say(s, target.oc ? `Overclock ${name} ×${target.oc}${a.clean ? ' — tepat di titik manis' : ''}.` : `Overclock ${name} dilepas.`, target.oc ? 'caution' : 'info', { sound: target.oc ? 'charge' : 'down' });
+      say(s, target.oc ? `Overclock ${name} ×${target.oc}${a.clean ? ', tepat di titik manis' : ''}.` : `Overclock ${name} dilepas.`, target.oc ? 'caution' : 'info', { sound: target.oc ? 'charge' : 'down' });
       record(s, { action_type: 'overclock', target_id: a.pipe ?? a.node, level: target.oc, resource_cost: { per_step: target.oc * s.costs.overclock } });
       return s;
     }
@@ -364,7 +364,7 @@ export function applyPipe(prev, act) {
         p.lag = Math.max(2, Math.round(p.lag / 2));
         // in-transit volume now arrives at the new node
       }
-      say(s, `${spec.name} dipasang${spec.calibration ? ` — kalibrasi ${spec.calibration} langkah` : ''}.`, 'good', { sound: 'drop', node: id });
+      say(s, `${spec.name} dipasang${spec.calibration ? `. Kalibrasi ${spec.calibration} langkah` : ''}.`, 'good', { sound: 'drop', node: id });
       record(s, { action_type: 'build_node', node_type: spec.role ?? spec.kind, label: spec.name, node_id: id, on_pipe: a.onPipe ?? null, resource_cost: spec.cost, calibration_delay: spec.calibration ?? 0 });
       return s;
     }
@@ -498,7 +498,7 @@ export function tick(prev, opts = {}) {
       n.calib -= 1;
       if (n.calib <= 0) {
         n.state = 'active';
-        ev(`${n.name} selesai kalibrasi — aliran mulai lewat.`, 'good', { node: n.id, sound: 'up' });
+        ev(`${n.name} selesai kalibrasi. Aliran mulai lewat.`, 'good', { node: n.id, sound: 'up' });
       }
     }
     if (n.state === 'offline' && n.offlineUntil && s.t >= n.offlineUntil) {
@@ -512,7 +512,7 @@ export function tick(prev, opts = {}) {
     if (n.heat >= 100 && n.state === 'active') {
       n.state = 'overheated';
       s.metrics.overheats += 1;
-      ev(`${n.name} kepanasan — kapasitas anjlok sampai dingin.`, 'bad', { warn: true, node: n.id, sound: 'spark' });
+      ev(`${n.name} kepanasan. Kapasitas anjlok sampai dingin.`, 'bad', { warn: true, node: n.id, sound: 'spark' });
     }
     if (n.state === 'overheated' && n.heat < 35) {
       n.state = 'active';

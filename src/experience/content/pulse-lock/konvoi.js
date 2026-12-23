@@ -4,11 +4,11 @@
 export default {
   id: 'pulse-lock-konvoi',
   module: 'pulse-lock',
-  label: 'Contoh · Logistik bencana',
+  label: 'Logistik bencana',
   kicker: 'Logistik · tanggap darurat banjir',
   title: 'Satu jembatan, empat arus bantuan',
   prompt:
-    'Jembatan darurat ke lembah hanya kuat dilewati saat arus sungai surut. Helikopter, konvoi truk, gudang, dan relawan punya ritme sendiri. Lepas tiap arus saat jendelanya aman — dan jangan lepas helikopter dan konvoi pada ketukan yang sama.',
+    'Majukan waktu, lalu lepas tiap kelompok saat titiknya di daerah hijau. Beri jeda antara helikopter dan konvoi: pemandu radionya hanya satu.',
 
   tempo_bpm: 60,
   mission_beats: 16,
@@ -68,7 +68,7 @@ export default {
 
   couplings: [{ when: 'gudang', lane: 'konvoi', tempo: 1.2, note: 'Gudang terbuka → konvoi didorong berangkat: denyutnya lebih cepat.' }],
   conflicts: [
-    { lanes: ['heli', 'konvoi'], gap_beats: 1.5, penalty: 30, note: 'Satu pemandu radio untuk heli dan konvoi — beri jeda minimal 1,5 ketukan.' },
+    { lanes: ['heli', 'konvoi'], gap_beats: 1.5, penalty: 30, note: 'Satu pemandu radio untuk heli dan konvoi. Beri jeda minimal 1,5 ketukan.' },
   ],
   thresholds: { clean: 80 },
 
@@ -78,7 +78,7 @@ export default {
     rough: { text: 'Semua arus jalan, tapi mepet: sebagian muatan menunggu di tepi jembatan.', delta: -120 },
     early: { text: 'Dilepas terlalu cepat: konvoi tertahan di depan arus yang belum surut.', delta: -40 },
     late: { text: 'Dilepas terlambat: jendela jembatan tertutup sebelum muatan utama lewat.', delta: -30 },
-    unstable: { text: 'Arus tidak punya ritme bersama — gudang penuh, relawan menunggu, truk kosong.', delta: -50 },
+    unstable: { text: 'Jadwalnya tidak bertemu: gudang penuh, relawan menunggu, truk kosong.', delta: -50 },
     missed: { text: 'Ada arus yang tidak pernah dilepas. Satu bagian lembah tidak terlayani malam ini.', delta: -20 },
     conflict: { text: 'Heli dan konvoi berebut satu pemandu radio. Keduanya menunggu, keduanya terlambat.', delta: -35 },
   },

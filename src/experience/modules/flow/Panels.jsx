@@ -219,7 +219,7 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
         <>
           {retypes.length > 0 && (
             <div className="mt-2.5">
-              <div className="text-[12px] tracking-wider opacity-60 mb-1">Ganti jenis</div>
+              <div className="text-[12px] opacity-60 mb-1">Ganti jenis</div>
               <div className="flex flex-wrap gap-1.5">
                 {retypes.map((t) => (
                   <button key={t.key} type="button" className="flow-pill" onClick={() => onRetype(node.id, t.key)}>
@@ -248,7 +248,7 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
       )}
       {editing && node.locked && (
         <p className="text-[12px] mt-2 opacity-60">
-          <Lock className="inline h-3 w-3 -mt-0.5" /> Batas realm dari AI — tidak bisa dipindah.
+          <Lock className="inline h-3 w-3 -mt-0.5" /> Batas realm dari AI. Tidak bisa dipindah.
         </p>
       )}
     </>
@@ -262,7 +262,7 @@ function EdgeBody({ m, g, a, edge, editing, ran, onCut, onEdgeType }) {
   return (
     <>
       <div className="pr-6">
-        <div className="text-[12px] tracking-wider opacity-60">{m.edgeLabel(edge.type)}</div>
+        <div className="text-[12px] opacity-60">{m.edgeLabel(edge.type)}</div>
         <div className="text-[13px] font-semibold leading-tight mt-0.5">
           {A?.label} → {B?.label}
         </div>

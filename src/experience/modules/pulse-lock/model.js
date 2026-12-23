@@ -10,9 +10,10 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** Assist modes: the accessibility fallback is part of the platform, not the content. */
 export const ASSIST = {
-  none: { id: 'none', label: 'Normal', tempo: 1, window: 1, note: 'Tempo penuh' },
-  calm: { id: 'calm', label: 'Tenang', tempo: 0.5, window: 1.25, note: 'Separuh tempo, jendela lebih lebar' },
-  step: { id: 'step', label: 'Langkah', tempo: 0, window: 1, note: 'Waktu maju hanya saat kamu melangkah — tanpa refleks cepat' },
+  // first, and the default: choosing the moment is the lesson, quick fingers are not
+  step: { id: 'step', label: 'Bertahap', tempo: 0, window: 1, note: 'Waktu maju hanya saat kamu memajukannya' },
+  calm: { id: 'calm', label: 'Pelan', tempo: 0.5, window: 1.25, note: 'Waktu berjalan separuh kecepatan' },
+  none: { id: 'none', label: 'Langsung', tempo: 1, window: 1, note: 'Waktu berjalan terus' },
 };
 
 /** One step of the step mode, in beats (small enough never to jump over a window). */
@@ -32,21 +33,21 @@ export const QUALITY = {
 export const TIMING = { early: 'terlalu awal', late: 'terlambat', centre: 'di tengah' };
 
 export const LABELS = {
-  clean: { code: 'clean lock', label: 'Kunci bersih', tone: 'good', failure: null },
-  rough: { code: 'rough lock', label: 'Kunci kasar', tone: 'warn', failure: null },
+  clean: { code: 'clean lock', label: 'Semua di saat yang tepat', tone: 'good', failure: null },
+  rough: { code: 'rough lock', label: 'Nyaris tepat', tone: 'warn', failure: null },
   early: { code: 'early lock', label: 'Terlalu awal', tone: 'bad', failure: 'early_lock' },
   late: { code: 'late lock', label: 'Terlambat', tone: 'bad', failure: 'late_lock' },
-  unstable: { code: 'unstable sync', label: 'Sinkron goyah', tone: 'bad', failure: 'unstable_sync' },
-  missed: { code: 'missed lane', label: 'Lajur terlewat', tone: 'bad', failure: 'missed_lane' },
-  conflict: { code: 'conflicting lane', label: 'Lajur bentrok', tone: 'bad', failure: 'conflicting_lane' },
+  unstable: { code: 'unstable sync', label: 'Waktunya tidak bertemu', tone: 'bad', failure: 'unstable_sync' },
+  missed: { code: 'missed lane', label: 'Ada yang terlewat', tone: 'bad', failure: 'missed_lane' },
+  conflict: { code: 'conflicting lane', label: 'Dua hal bertabrakan', tone: 'bad', failure: 'conflicting_lane' },
 };
 
 export const FAILURE_TEXT = {
-  early_lock: 'Lajur dikunci sebelum denyutnya masuk jendela.',
-  late_lock: 'Lajur dikunci setelah denyutnya melewati jendela.',
-  unstable_sync: 'Ada yang terlalu awal dan ada yang terlambat — tidak ada ritme bersama.',
-  missed_lane: 'Jendela misi tertutup sebelum semua lajur terkunci.',
-  conflicting_lane: 'Dua lajur yang tidak boleh serentak dikunci terlalu berdekatan.',
+  early_lock: 'Dikunci sebelum masuk daerah aman.',
+  late_lock: 'Dikunci setelah lewat dari daerah aman.',
+  unstable_sync: 'Ada yang terlalu awal dan ada yang terlambat.',
+  missed_lane: 'Waktunya habis sebelum semuanya terkunci.',
+  conflicting_lane: 'Dua hal yang butuh jeda dikunci terlalu berdekatan.',
 };
 
 export function normalize(pack) {

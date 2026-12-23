@@ -4,10 +4,10 @@
 export default {
   id: 'crisis-interrupt-longsor',
   module: 'crisis-interrupt',
-  label: 'Contoh · Logistik',
+  label: 'Logistik',
   kicker: 'Konvoi vaksin · Jawa Timur',
   title: 'Jalur utama tertutup longsor',
-  prompt: 'Konvoi berpendingin sedang menuju hub. Laporan masuk: jalan di depan tertutup longsor. Hujan belum berhenti — makin lama menunggu, makin sempit pilihanmu.',
+  prompt: 'Konvoi berpendingin sedang menuju hub. Laporan masuk: jalan di depan tertutup longsor. Hujan belum berhenti. Makin lama menunggu, makin sempit pilihanmu.',
 
   // Parameters
   urgency: {
@@ -15,7 +15,7 @@ export default {
     seconds: 22,
     escalations: [
       { after: 7, level: 'high', cue: 'Hujan makin deras: jalur pesisir mulai tergenang.', bleed: { cold_chain: -4 } },
-      { after: 15, level: 'critical', cue: 'Suhu kargo naik 2 °C — pendingin bekerja keras.', bleed: { cold_chain: -6, fleet_risk: 6 } },
+      { after: 15, level: 'critical', cue: 'Suhu kargo naik 2 °C. Pendingin bekerja keras.', bleed: { cold_chain: -6, fleet_risk: 6 } },
     ],
   },
   inject_after: 2.6,
@@ -49,9 +49,9 @@ export default {
   },
   response_options: [
     { id: 'reroute', kicker: 'Putar', label: 'Putar lewat pesisir', description: 'Jalur memutar 60 km, aspal bagus, tapi rawan genangan.', hint: 'Jadwal mundur sedikit, rantai dingin aman.', glyph: 'pin' },
-    { id: 'burn-fuel', kicker: 'Kebut', label: 'Tembus jalur gunung', description: 'Jalan sempit menanjak, paling cepat — BBM terkuras.', hint: 'Jadwal terkejar, risiko armada naik.', glyph: 'flame' },
+    { id: 'burn-fuel', kicker: 'Kebut', label: 'Tembus jalur gunung', description: 'Jalan sempit menanjak, paling cepat. BBM terkuras.', hint: 'Jadwal terkejar, risiko armada naik.', glyph: 'flame' },
     { id: 'send-scout', kicker: 'Intai', label: 'Kirim pengintai', description: 'Motor maju dulu memeriksa celah; konvoi menunggu sebentar.', hint: 'Lambat sekarang, keputusan berikut lebih pasti.', glyph: 'radar' },
-    { id: 'wait', kicker: 'Tunggu', label: 'Tunggu jalan dibuka', description: 'Parkir di rest area, pendingin tetap menyala.', hint: 'Murah sekarang — kargo yang membayar.', glyph: 'tent' },
+    { id: 'wait', kicker: 'Tunggu', label: 'Tunggu jalan dibuka', description: 'Parkir di rest area, pendingin tetap menyala.', hint: 'Tidak ada biaya sekarang. Suhu kargo terus naik.', glyph: 'tent' },
   ],
 
   // Rules
@@ -68,13 +68,13 @@ export default {
     wait: { on_time: -18, cold_chain: -8 },
   },
   deferred_effect: {
-    reroute: { id: 'coastal-flood', label: 'Genangan pesisir', text: 'Ruas pesisir bisa ditutup sebelum hub — 50:50.', at_station: 3, effect: { on_time: -6 } },
+    reroute: { id: 'coastal-flood', label: 'Genangan pesisir', text: 'Ruas pesisir bisa ditutup sebelum hub, 50:50.', at_station: 3, effect: { on_time: -6 } },
     'burn-fuel': { id: 'fuel-empty', label: 'BBM habis di hub', text: 'Tak ada cadangan untuk rute puskesmas.', at_station: 4, effect: { on_time: -8, budget: -6 } },
     'send-scout': { id: 'gap-found', label: 'Celah ditemukan', text: 'Pengintai melapor satu lajur bisa dilewati truk.', at_station: 2, effect: { on_time: 8 } },
     wait: { id: 'warm-cargo', label: 'Kargo menghangat', text: 'Dua boks harus diperiksa ulang di hub.', at_station: 3, effect: { cold_chain: -10, budget: -4 } },
   },
   outcome: {
-    reroute: { tone: 'warn', text: 'Konvoi berbelok ke pesisir — 60 km lebih panjang.' },
+    reroute: { tone: 'warn', text: 'Konvoi berbelok ke pesisir, 60 km lebih panjang.' },
     'burn-fuel': { tone: 'warn', text: 'Konvoi menanjak; mesin panas, jadwal terkejar.' },
     'send-scout': { tone: 'good', text: 'Pengintai berangkat; konvoi menunggu kabar.' },
     wait: { tone: 'bad', text: 'Konvoi parkir. Pendingin bekerja sendirian.' },

@@ -93,7 +93,7 @@ export function StampToast({ stamp }) {
       {stamp && (
         <motion.div key={stamp.id} initial={{ opacity: 0, scale: 1.3, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: -3 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 18 }} className="absolute right-4 bottom-24 z-30 pointer-events-none">
           <div className="px-3 py-1.5 border-2 rounded" style={{ borderColor: stamp.tone === 'good' ? 'var(--good)' : 'var(--bad)', color: stamp.tone === 'good' ? 'var(--good)' : 'var(--bad)', background: 'rgba(11,14,18,0.85)' }}>
-            <div className="mod-mono text-[15px] font-semibold tracking-[0.2em]">{stamp.tier}</div>
+            <div className="mod-mono text-[15px] font-semibold">{stamp.tier}</div>
             <div className="text-[12px]" style={{ color: 'var(--th-text-2)' }}>
               {stamp.message}
             </div>
@@ -140,7 +140,7 @@ export function Briefing({ kicker, title, brief, gestures, onStart, startLabel =
 }
 
 /** End of the live phase: what happened, then a hold to hand it back to the arena. */
-export function EndCard({ title, verdict, tone, rows, objectives, onCommit, commitLabel = 'Tahan untuk mengirim hasil', onReplay }) {
+export function EndCard({ title, verdict, tone, rows, objectives, onCommit, commitLabel = 'Kirim hasil', onReplay }) {
   return (
     <div className="absolute inset-0 z-40 grid place-items-center p-4" style={{ background: 'rgba(5,7,10,0.6)', backdropFilter: 'blur(2px)' }}>
       <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-[520px] rounded-xl p-5 sm:p-6 mod-panel shadow-2xl">

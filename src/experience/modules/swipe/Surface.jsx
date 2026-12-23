@@ -359,7 +359,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const next = queue[1];
   const forecast = (() => {
     if (locked) return <span style={{ color: 'var(--xp-ink-2)' }}>Triase dikunci · {summary || 'tidak ada'}</span>;
-    if (!current) return <span style={{ color: 'var(--xp-ink-2)' }}>{reversible ? 'Antrean kosong. Urungkan untuk mengubah, atau tahan untuk mengunci.' : 'Antrean kosong. Tahan untuk mengunci.'}</span>;
+    if (!current) return <span style={{ color: 'var(--xp-ink-2)' }}>{reversible ? 'Antrean kosong. Urungkan untuk mengubah, atau kunci.' : 'Antrean kosong. Kunci.'}</span>;
     if (lean && ghostFx) {
       const v = VERB[lean.action.verb];
       const chips = meters.filter((m) => ghostFx.effects[m.id]);
@@ -370,7 +370,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
             {ARROW[lean.action.dir]} {lean.action.label}
           </span>
           {full ? (
-            <span style={{ color: 'var(--xp-caution)' }}>Penuh — {lean.action.capacity} dari {lean.action.capacity}. Kosongkan dulu atau pilih laci lain.</span>
+            <span style={{ color: 'var(--xp-caution)' }}>Penuh, {lean.action.capacity} dari {lean.action.capacity}. Kosongkan dulu atau pilih laci lain.</span>
           ) : (
             <>
               {lean.action.verb === 'replace' && current.replacement && <span className="xp-serif italic" style={{ color: 'var(--xp-ink-2)' }}>→ {current.replacement.label}</span>}
@@ -521,9 +521,9 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
         <CommitBar
           ready={ready}
           hint={locked ? 'Terkunci' : inflight.length ? 'Kartu sedang mendarat…' : queue.length ? `${queue.length} kartu lagi` : 'Sortir minimal satu kartu'}
-          label="Tahan untuk mengunci triase"
+          label="Kunci triase"
           onCommit={commit}
-          note={!reversible && !locked ? 'Setiap lemparan langsung berlaku — tidak ada urungkan.' : null}
+          note={!reversible && !locked ? 'Setiap lemparan langsung berlaku. Tidak ada urungkan.' : null}
         />
       }
     >

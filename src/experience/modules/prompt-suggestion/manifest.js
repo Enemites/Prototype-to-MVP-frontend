@@ -11,7 +11,7 @@ export default {
   types: ['prompt_suggestion_popup'],
   label: 'Prompt Suggestion Popup',
   name: 'Bisikan Tepi',
-  summary: 'Saat kamu tertahan, satu catatan kecil menempel di sasaran: seret untuk memakai, lempar untuk membuang — kamu tetap yang memutuskan.',
+  summary: 'Saat kamu tertahan, satu catatan kecil menempel di sasaran: seret untuk memakai, lempar untuk membuang. Kamu tetap yang memutuskan.',
   confluence: { title: 'Prompt Suggestion Popup', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39813122/Prompt+Suggestion+Popup' },
   doc: 'docs/product/modules/PROMPT_SUGGESTION_POPUP.md',
   platform: [

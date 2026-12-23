@@ -1279,11 +1279,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                   <span className="truncate max-w-[230px] sm:max-w-none">
                     {aimDeploy ? (
                       <>
-                        <b>{s.pool.find((p) => p.id === aimDeploy)?.name}</b> — ketuk titik milikmu
+                        <b>{s.pool.find((p) => p.id === aimDeploy)?.name}</b>, ketuk titik milikmu
                       </>
                     ) : (
                       <>
-                        <b>{s.units[aimUnit]?.name}</b> siap — ketuk titik menyala
+                        <b>{s.units[aimUnit]?.name}</b> siap, ketuk titik menyala
                       </>
                     )}
                   </span>

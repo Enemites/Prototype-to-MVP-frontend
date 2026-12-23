@@ -4,7 +4,7 @@
 
 const OPS = {
   buka: { label: 'Buka cabang', icon: 'store', kind: 'capture', targets: ['free_site'], duration: 6, cost: 60, default: true, done: '{unit} membuka cabang di {site}.' },
-  akuisisi: { label: 'Akuisisi', icon: 'briefcase', kind: 'partner', targets: ['npc_site'], duration: 7, cost: 110, chance: 0.7, default: true, done: '{site} diakuisisi — jaringannya kini milikmu.', fail: '{site} menolak tawaran akuisisi.' },
+  akuisisi: { label: 'Akuisisi', icon: 'briefcase', kind: 'partner', targets: ['npc_site'], duration: 7, cost: 110, chance: 0.7, default: true, done: '{site} diakuisisi. Jaringannya kini milikmu.', fail: '{site} menolak tawaran akuisisi.' },
   promo: { label: 'Perang harga', icon: 'megaphone', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 7, cost: 35, power: 9, default: true },
   kontrak: { label: 'Kunci kontrak', icon: 'filecheck', kind: 'defend', targets: ['own_site'], duration: 9, cost: 20, power: 4, done: 'Kontrak di {site} terkunci.' },
   riset: { label: 'Riset pasar', icon: 'scan', kind: 'scout', targets: ['own_site', 'free_site', 'npc_site'], duration: 4, cost: 10 },
@@ -15,7 +15,7 @@ const OPS = {
 export default {
   id: 'spatial-kirimin',
   module: 'spatial',
-  label: 'Contoh · Perang wilayah pasar',
+  label: 'Perang wilayah pasar',
   kicker: 'Ekspansi cabang & pasar regional',
   title: 'Kirimin lawan Gudangku',
   mission: 'Pertahankan pangsa pasar sampai Hari 30.',

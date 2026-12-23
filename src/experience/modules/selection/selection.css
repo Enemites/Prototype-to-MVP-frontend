@@ -42,8 +42,6 @@
 .sel-zone {
   font-family: var(--xp-mono);
   font-size: 12px;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
   color: rgba(237, 232, 221, 0.34);
 }
 
@@ -137,8 +135,6 @@
   gap: 6px;
   font-family: var(--xp-mono);
   font-size: 12px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
   z-index: 3;
   pointer-events: none;
@@ -164,7 +160,6 @@
   font-family: var(--xp-mono);
   font-weight: 600;
   font-size: 12px;
-  letter-spacing: 0.2em;
   transform: rotate(-9deg);
   mix-blend-mode: multiply;
   pointer-events: none;

@@ -22,7 +22,7 @@ export default {
     'Solver platform deterministik (prioritas → beban terberat) bila konten tidak membawa assignment; bila membawa, platform hanya memvalidasi dan mengukur',
     'Inspektur: alasan, sinyal (syarat, skill, kapasitas, preferensi, performa, aturan), keyakinan, kandidat ke-2; Setuju → tiket berikutnya',
     'Pertanyakan = tiket terangkat dengan "?", alasan satu ketuk; bayangan biru di bar & meter meramal akibatnya sebelum diputuskan',
-    'Tahan untuk menerima; yang dipertanyakan diserahkan ke Manual Assignment (tidak dibagi ulang di sini)',
+    'Terima; yang dipertanyakan diserahkan ke Manual Assignment (tidak dibagi ulang di sini)',
     'Keyboard: S lewati, ←/→ telusuri tiket, P pertanyakan, Esc tutup; aria-live; prefers-reduced-motion = pembagian instan',
   ],
   content: [

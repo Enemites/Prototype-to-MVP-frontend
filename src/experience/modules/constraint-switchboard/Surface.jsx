@@ -37,7 +37,7 @@ function useCompact() {
   return c;
 }
 
-const conflictTitle = (m, k) => (k.kind === 'empty_space' ? 'Ruang layak kosong' : names(m, k.constraints).join(' × '));
+const conflictTitle = (m, k) => (k.kind === 'empty_space' ? 'Tidak ada rencana yang bisa jalan' : names(m, k.constraints).join(' × '));
 
 export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onReplay, onChange, onPreview }) {
   const m = useMemo(() => normalize(pack), [pack]);
@@ -129,7 +129,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
       const vals = m.metrics.map((v) => `${v.label} ${fmt(v, ev.values[v.id])}`).join(', ');
       const conf = ev.conflicts.length ? ` Konflik: ${ev.conflicts.map((k) => conflictTitle(m, k)).join('; ')}.` : '';
       const obj = ev.objectiveMet == null ? '' : ev.objectiveMet ? ' Target tercapai.' : ' Target belum tercapai.';
-      setSay(`${c?.label} ${last.on ? 'dinyalakan' : 'dimatikan'}. ${vals}. ${ev.lit.length} dari ${m.options.length} opsi layak.${conf}${obj}`);
+      setSay(`${c?.label} ${last.on ? 'dinyalakan' : 'dimatikan'}. ${vals}. ${ev.lit.length} dari ${m.options.length} rencana masih bisa jalan.${conf}${obj}`);
       // voice: one line per flip — a trip (no feasible option left, or a fresh
       // conflict: announcer) outranks what the breaker itself did (system), all
       // P1; a new flip cuts what is left of the last one (the panel moved on)
@@ -273,22 +273,18 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
     <Landed m={m} ev={ev} onReplay={onReplay} />
   ) : (
     <CommitBar
-      ready={ready}
-      hint={ev.empty ? 'Ruang layak kosong — longgarkan satu batasan' : blocker ? `Konflik: ${conflictTitle(m, blocker)} — matikan salah satu` : 'Balik sakelar batasan'}
-      label={flips === 0 ? 'Tahan untuk mengunci konfigurasi awal' : `Tahan untuk mengunci · ${ev.on.length} batasan aktif`}
+      ready={ready && (flips > 0 || ev.objectiveMet !== false)}
+      hint={ready && flips === 0 ? 'Nyalakan batasan yang kamu butuhkan' : ev.empty ? 'Tidak ada yang bisa dilakukan. Matikan satu batasan' : blocker ? `Konflik: ${conflictTitle(m, blocker)}. Matikan salah satu` : 'Nyalakan satu batasan'}
+      label={`Pakai ${ev.on.length} batasan ini`}
       onCommit={commit}
-      note={ready && ev.declared.length ? `${ev.declared.length} konflik akan dicatat sebagai risiko` : ready && ev.objectiveMet === false ? 'Target belum tercapai — tetap bisa dikunci' : null}
+      note={ready && ev.declared.length ? `${ev.declared.length} konflik akan dicatat sebagai risiko` : ready && ev.objectiveMet === false ? 'Targetnya belum tercapai' : null}
     />
   );
 
   return (
     <ModuleStage
-      chip="Batasan"
-      chipTone="info"
-      kicker={pack?.kicker}
       title={pack?.title ?? m.title}
       prompt={pack?.prompt ?? m.prompt}
-      meta={<span className="xp-chip">{m.policy === 'block' ? 'Konflik = trip' : 'Konflik dicatat'}</span>}
       wide
       footer={footer}
     >
@@ -312,7 +308,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
           <div className="grid gap-3 min-w-0">
             <Objective m={m} ev={ev} ghost={ghost} />
             <div className="cs-panel grid gap-3">
-              <div className="cs-zone">Pembacaan · vs tanpa batasan</div>
+              <div className="cs-zone">Akibat batasanmu</div>
               {m.metrics.map((v) => (
                 <Meter key={v.id} v={v} ev={ev} ghost={ghost} m={m} />
               ))}
@@ -411,7 +407,7 @@ function Breaker({ c, i, m, isOn, conflict, ghostConf, hovered, shake, locked, c
         >
           {!compact && i < 9 && <span className="cs-key">{i + 1}</span>}
           <span className="cs-ledrow">
-            <span className="cs-led" /> ON
+            <span className="cs-led" /> Nyala
           </span>
           <span className="cs-slot" style={{ height: slotH }}>
             <motion.span
@@ -436,7 +432,7 @@ function Breaker({ c, i, m, isOn, conflict, ghostConf, hovered, shake, locked, c
               </span>
             )}
           </span>
-          <span className="cs-off">OFF</span>
+          <span className="cs-off">Mati</span>
           {conflict && (
             <span className="cs-zap" aria-hidden>
               <Zap className="h-3 w-3" /> {conflict}
@@ -455,7 +451,7 @@ function Breaker({ c, i, m, isOn, conflict, ghostConf, hovered, shake, locked, c
         <div className="cs-fx" aria-hidden>
           {fx.map(([v, d]) => (
             <span key={v.id} style={{ color: isGood(v, d) ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
-              {fmtDelta(v, d)} <span style={{ color: 'var(--xp-ink-3)' }}>{v.short}</span>
+              {fmtDelta(v, d)} <span style={{ color: 'var(--xp-ink-3)' }}>{v.label.split(' ')[0]}</span>
             </span>
           ))}
         </div>
@@ -468,18 +464,18 @@ function Breaker({ c, i, m, isOn, conflict, ghostConf, hovered, shake, locked, c
 function Board({ m, ev, ghost, compact }) {
   if (!m.options.length) return null;
   const darkWhy = (d) => {
-    if (d.by.length) return `Padam · ${names(m, d.by).join(', ')}`;
-    return `Butuh · ${d.missing.map((id) => `${byId(m, id)?.label}${byId(m, id)?.fixed ? ' (terkunci)' : ''}`).join(', ')}`;
+    if (d.by.length) return `Tidak bisa selama ada ${names(m, d.by).join(', ')}`;
+    return `Butuh ${d.missing.map((id) => `${byId(m, id)?.label}${byId(m, id)?.fixed ? ' (terkunci)' : ''}`).join(', ')}`;
   };
   return (
     <div className="cs-board" data-empty={ev.empty ? 'true' : 'false'} data-testid="feasible-board">
       <div className="flex items-center justify-between gap-2">
-        <span className="cs-zone">Ruang layak</span>
+        <span className="cs-zone">Yang masih bisa dilakukan</span>
         <span className="xp-mono text-[12px] flex items-center gap-1.5" style={{ color: ev.empty ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
           <motion.span key={ev.lit.length} initial={{ scale: 1.5 }} animate={{ scale: 1 }} className="inline-block text-[14px]" style={{ color: ev.empty ? 'var(--xp-signal)' : '#f1d8a0' }}>
             {ev.lit.length}
           </motion.span>
-          / {m.options.length} menyala
+          dari {m.options.length}
           {ghost && ghost.lit.length !== ev.lit.length && <span style={{ color: 'var(--xp-info)' }}>→ {ghost.lit.length}</span>}
         </span>
       </div>
@@ -504,8 +500,8 @@ function Board({ m, ev, ghost, compact }) {
         })}
       </div>
       {ev.empty && (
-        <div className="mt-2.5 xp-mono text-[12px] wm-blink" style={{ color: 'var(--xp-signal)' }}>
-          Semua lampu padam — tidak ada rencana yang memenuhi semua batasan.
+        <div className="mt-2.5 xp-mono text-[12px] " style={{ color: 'var(--xp-signal)' }}>
+          Dengan batasan ini tidak ada rencana yang bisa jalan. Matikan salah satu.
         </div>
       )}
     </div>
@@ -581,7 +577,7 @@ function Objective({ m, ev, ghost }) {
         <span className="cs-lamp mt-0.5" data-met={ev.objectiveMet ? 'true' : 'false'} aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="cs-zone">Target misi</span>
+            <span className="cs-zone">Targetmu</span>
             <span className="text-[12px]" style={{ color: ev.objectiveMet ? 'var(--xp-stable)' : 'var(--xp-ink-3)' }}>
               {ev.objectiveMet ? 'tercapai' : 'belum'}
             </span>
@@ -625,7 +621,7 @@ function Strip({ m, ev, ghost }) {
         )}
         <span className="ml-auto flex-none text-[12px] flex items-center gap-2">
           <span style={{ color: ev.empty ? 'var(--xp-signal)' : '#f1d8a0' }}>
-            {ev.lit.length}/{m.options.length} layak
+            {ev.lit.length} dari {m.options.length} rencana
           </span>
           {ev.conflicts.length > 0 && (
             <span className="inline-flex items-center gap-0.5" style={{ color: 'var(--xp-signal)' }}>
@@ -634,7 +630,7 @@ function Strip({ m, ev, ghost }) {
           )}
         </span>
       </div>
-      <div className="grid gap-x-3 gap-y-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(4, m.metrics.length)}, minmax(0,1fr))` }}>
+      <div className="grid gap-x-3 gap-y-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(2, m.metrics.length)}, minmax(0,1fr))` }}>
         {m.metrics.map((v) => {
           const val = ev.values[v.id];
           const d = ev.delta[v.id];
@@ -670,7 +666,7 @@ function Conflicts({ m, ev, ghost, hoverC, compact }) {
       <div className="flex items-center justify-between gap-2">
         <span className="cs-zone">Konflik</span>
         <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-          {m.policy === 'block' ? 'memblokir kunci' : 'dicatat sebagai risiko'}
+          {m.policy === 'block' ? 'harus diselesaikan dulu' : 'dicatat sebagai risiko'}
         </span>
       </div>
       {ev.conflicts.length === 0 && !compact && (
@@ -710,7 +706,7 @@ function Slip({ m, ev, hoverC, on, last, locked }) {
   let text;
   let key;
   if (locked) {
-    kicker = 'Dikunci · konteks realm berikutnya';
+    kicker = 'Sudah dipasang';
     text = `${ev.on.length ? names(m, ev.on).join(', ') : 'Tanpa batasan aktif'}.`;
     key = 'locked';
   } else if (hoverC) {
@@ -730,12 +726,12 @@ function Slip({ m, ev, hoverC, on, last, locked }) {
       text = c.reason ?? 'Status batasan ini ditetapkan konten.';
     } else {
       kicker = `${last.on ? 'Dinyalakan' : 'Dimatikan'} · ${c.label}`;
-      text = (last.on ? c.on_text : c.off_text) ?? (last.on ? 'Efeknya masuk ke pembacaan.' : 'Batasan dilepas: efeknya hilang dari pembacaan.');
+      text = (last.on ? c.on_text : c.off_text) ?? (last.on ? 'Akibatnya terlihat di samping.' : 'Akibatnya hilang.');
     }
     key = `l-${last.n}`;
   } else {
-    kicker = 'Cara main';
-    text = m.objective?.description ?? 'Balik sakelar batasan. Pembacaan berubah seketika; kunci saat kamu siap.';
+    kicker = 'Tujuanmu';
+    text = m.objective?.description ?? 'Nyalakan satu batasan untuk melihat akibatnya.';
     key = 'intro';
   }
   return (
@@ -761,7 +757,7 @@ function Landed({ m, ev, onReplay }) {
     <motion.div className="mx-auto w-full max-w-[820px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
         <div className="xp-kicker">
-          Konfigurasi dikunci · {ev.on.length} aktif · {ev.lit.length}/{m.options.length} opsi layak
+          {ev.on.length} batasan dipasang, {ev.lit.length} dari {m.options.length} rencana masih bisa jalan
         </div>
         <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
           {ev.objectiveMet != null && (

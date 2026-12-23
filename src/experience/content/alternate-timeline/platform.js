@@ -54,7 +54,7 @@ export default {
       segments: [
         { title: 'Peristiwa A1', text: 'Opsi A langsung menaikkan metrik α.', metrics: { m1: 60, m2: 55, m3: 42 }, divergence: 'Titik pisah: opsi A menukar β dengan α sejak langkah pertama.' },
         { title: 'Peristiwa A2', text: 'Laju tinggi, tapi γ ikut naik.', metrics: { m1: 66, m2: 52, m3: 48 } },
-        { title: 'Peristiwa A3', text: 'Risiko γ menumpuk tanpa terlihat di α.', metrics: { m1: 70, m2: 47, m3: 58 }, divergence: 'Titik pisah: γ melewati batas aman — dunia A mulai membayar.' },
+        { title: 'Peristiwa A3', text: 'Risiko γ menumpuk tanpa terlihat di α.', metrics: { m1: 70, m2: 47, m3: 58 }, divergence: 'Titik pisah: γ melewati batas aman. Dunia A mulai membayar.' },
         { title: 'Peristiwa A4', text: 'Koreksi darurat memakan sebagian α.', metrics: { m1: 66, m2: 45, m3: 62 } },
         { title: 'Peristiwa A5', text: 'Akhir jendela waktu di dunia A.', metrics: { m1: 68, m2: 46, m3: 60 } },
       ],
@@ -74,7 +74,7 @@ export default {
         { title: 'Peristiwa B1', text: 'Opsi B menahan semua metrik di tempat.', metrics: { m1: 49, m2: 56, m3: 39 } },
         { title: 'Peristiwa B2', text: 'Menunggu memberi informasi baru.', metrics: { m1: 48, m2: 58, m3: 36 } },
         { title: 'Peristiwa B3', text: 'Informasi itu membuka jalan pintas.', metrics: { m1: 56, m2: 64, m3: 32 }, divergence: 'Titik pisah: informasi yang ditunggu mengubah arah dunia B.' },
-        { title: 'Peristiwa B4', text: 'Jalan pintas berhasil — menurut model.', metrics: { m1: 60, m2: 68, m3: 30 } },
+        { title: 'Peristiwa B4', text: 'Jalan pintas berhasil, menurut model.', metrics: { m1: 60, m2: 68, m3: 30 } },
         { title: 'Peristiwa B5', text: 'Akhir jendela waktu di dunia B.', metrics: { m1: 61, m2: 70, m3: 29 } },
       ],
       lesson_markers: [

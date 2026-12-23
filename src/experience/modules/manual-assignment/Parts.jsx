@@ -164,7 +164,7 @@ function Count({ label, n, tone }) {
   const c = tone === 'bad' ? 'var(--xp-signal)' : tone === 'warn' ? 'var(--xp-caution)' : n ? 'var(--xp-ink)' : 'var(--xp-ink-3)';
   return (
     <div className="leading-tight min-w-0">
-      <div className="ma-zone truncate" style={{ letterSpacing: '0.16em' }}>
+      <div className="ma-zone truncate">
         {label}
       </div>
       <div className="xp-mono text-[17px] mt-0.5" style={{ color: c }}>

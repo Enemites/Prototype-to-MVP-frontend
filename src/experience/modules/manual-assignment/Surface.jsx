@@ -140,7 +140,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
       sfx.lift();
       haptic(6);
       const t = m.task[p.aid];
-      setStory({ text: `Diangkat: ${t.label} · ${fmt(p.load)} ${m.unit}${t.hint ? ` — ${t.hint}` : ''}`, tone: 'info' });
+      setStory({ text: `Diangkat: ${t.label} · ${fmt(p.load)} ${m.unit}${t.hint ? `: ${t.hint}` : ''}`, tone: 'info' });
     },
     [m, pieceOf, reject]
   );
@@ -501,11 +501,11 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
 
   const hint = d.hard.length ? `Selesaikan ${d.hard.length} pelanggaran wajib` : m.requireAll && d.pool.length ? `Bagi ${d.pool.length} tugas lagi` : !m.allowOverload && d.over.length ? `Kurangi beban ${d.over.map((id) => m.actor[id].name).join(', ')}` : 'Bagi minimal satu tugas';
   const softN = d.violations.length - d.hard.length;
-  const note = d.ready && (d.over.length || softN) ? [d.over.length ? `${d.over.length} kelebihan beban` : null, softN ? `${softN} risiko` : null].filter(Boolean).join(' · ') + ' — tetap bisa dikunci' : null;
+  const note = d.ready && (d.over.length || softN) ? [d.over.length ? `${d.over.length} kelebihan beban` : null, softN ? `${softN} risiko` : null].filter(Boolean).join(' · ') + '. Tetap bisa dikunci' : null;
   const commitBar = landed ? (
     <Landed m={m} d={d} counts={counts} onReplay={onReplay} />
   ) : (
-    <CommitBar ready={d.ready} hint={hint} label="Tahan untuk mengunci penugasan" onCommit={commit} note={note} />
+    <CommitBar ready={d.ready} hint={hint} label="Kunci penugasan" onCommit={commit} note={note} />
   );
 
   return (

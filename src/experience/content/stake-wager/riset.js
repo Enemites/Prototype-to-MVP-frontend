@@ -4,10 +4,10 @@
 export default {
   id: 'stake-wager-riset',
   module: 'stake-wager',
-  label: 'Contoh · Riset investasi',
+  label: 'Riset investasi',
   kicker: 'Keuangan · komite investasi pagi',
-  title: 'Berapa kredibilitas yang kamu pertaruhkan?',
-  prompt: 'Sebelum komite memutuskan, kamu menyatakan prediksi: Lumbung (startup agritek) mencapai titik impas dalam 12 bulan. Kredibilitasmu sebagai analis ikut dipertaruhkan. Tetapkan keyakinanmu dari bukti yang ada.',
+  title: 'Apakah Lumbung impas dalam 12 bulan?',
+  prompt: 'Kamu analis yang memberi prediksi ke komite investasi. Makin yakin kamu, makin besar nama baikmu yang ikut dipertaruhkan.',
 
   timing: 'before',
   revisable: true,

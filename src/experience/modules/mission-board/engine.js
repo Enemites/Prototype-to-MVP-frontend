@@ -146,7 +146,7 @@ export function legal(pack, s, a) {
   const t = typeOf(pack, a.on);
   if (t === 'signal') {
     const g = s.signals[a.on];
-    if (g.hidden && archOf(a.verb) !== 'scan') return { ok: false, why: 'Belum terbaca — baca dulu' };
+    if (g.hidden && archOf(a.verb) !== 'scan') return { ok: false, why: 'Belum terbaca. Baca dulu' };
     if (!g.hidden && archOf(a.verb) === 'scan' && !(a.resolves ?? []).length) return { ok: false, why: 'Sudah terbaca' };
     if (g.status === 'resolved') return { ok: false, why: 'Sudah tertangani' };
     if (g.status === 'landed') return { ok: false, why: 'Sudah mendarat' };
@@ -348,7 +348,7 @@ export function readiness(pack, s) {
   const need = obj.find((o) => o.required && !o.ok);
   if (need) return { ready: false, hint: need.label, obj };
   const miss = obj.filter((o) => !o.required && !o.ok);
-  return { ready: true, obj, note: miss.length ? `${miss.length} sasaran belum tercapai — tetap bisa diputuskan` : null };
+  return { ready: true, obj, note: miss.length ? `${miss.length} sasaran belum tercapai. Tetap bisa diputuskan` : null };
 }
 
 const moveOut = (m) => ({

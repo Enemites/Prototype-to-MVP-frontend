@@ -295,7 +295,7 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
   if (!tokens.length)
     return (
       <div className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-        Tidak ada token — sentuh benda di papan untuk bertindak.
+        Tidak ada token. Sentuh benda di papan untuk bertindak.
       </div>
     );
   return (
@@ -363,7 +363,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
     body = (
       <>
         <p className="xp-serif text-[13.5px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
-          {st.hidden ? 'Ada sesuatu di sini yang belum terbaca. Baca dulu untuk melihat apa — dan apa yang bisa dilakukan.' : def.detail}
+          {st.hidden ? 'Ada sesuatu di sini yang belum terbaca. Baca dulu untuk melihat apa, dan apa yang bisa dilakukan.' : def.detail}
         </p>
         {st.status === 'open' && left != null && !st.hidden && (
           <div className="rounded-md px-2.5 py-2 text-[12px] leading-snug" style={{ background: 'rgba(255,194,75,0.08)', color: TONE.warn }}>
@@ -393,7 +393,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
       <>
         {a.down && (
           <div className="rounded-md px-2.5 py-2 text-[12px]" style={{ background: 'rgba(255,91,31,0.1)', color: TONE.bad }}>
-            Lumpuh — tidak bisa diperintah giliran ini.
+            Lumpuh. Tidak bisa diperintah giliran ini.
           </div>
         )}
         {s.shields[id] && (
@@ -450,7 +450,7 @@ export function Inspector({ pack, s, id, onClose, onPlay, onGhost, onSelect, mob
       )}
       {!acts.length && (
         <p className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-          Tidak ada langkah langsung pada benda ini — lihat benda di sekitarnya.
+          Tidak ada langkah langsung pada benda ini. Lihat benda di sekitarnya.
         </p>
       )}
     </div>

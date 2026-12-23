@@ -5,7 +5,7 @@
 export default {
   id: 'prompt-suggestion-line',
   module: 'prompt-suggestion',
-  label: 'Contoh · Lini produksi',
+  label: 'Lini produksi',
   kicker: 'Lantai pabrik · shift malam',
   title: 'Lini 3 berhenti empat kali sejak pukul 22.00.',
   prompt: 'Kamu boleh mengajukan satu pertanyaan ke kepala shift sebelum memutuskan apakah lini dihentikan. Tulis pertanyaanmu.',
@@ -24,7 +24,7 @@ export default {
     ],
     recipient: { name: 'Kepala Shift', role: 'lantai produksi', skin: 'lab' },
     slip: { kind: 'Pertanyaan', from: 'Insinyur jaga', number: '0322' },
-    commit_label: 'Tahan untuk mengirim pertanyaan',
+    commit_label: 'Kirim pertanyaan',
   },
 
   trigger_context: 'hesitation',

@@ -233,7 +233,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
         return true;
       }
       if (!a.ok) {
-        bounce(tid, a.k === 'full' ? `${t.label} penuh — ${t.capacity} dari ${t.capacity}` : `${u.item.label} tidak bisa ke ${t.label}${a.note ? ` · ${a.note}` : ''}`);
+        bounce(tid, a.k === 'full' ? `${t.label} penuh: ${t.capacity} dari ${t.capacity}` : `${u.item.label} tidak bisa ke ${t.label}${a.note ? ` · ${a.note}` : ''}`);
         return false;
       }
       const where = { ...b.where, [key]: tid };
@@ -552,9 +552,9 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
       return { tone: ghost.a.tone, head: `${inHand.item.label} → ${t.label}`, chip: ghost.a.label, text: ghost.a.note || (ghost.bonus ? `Bonus: ${ghost.bonus.note}` : ''), parts, bonus: ghost.bonus };
     }
     if (inHand && hover === 'tray') return { tone: 'ink', head: `${inHand.item.label} → cadangan`, text: board.where[inHand.key] ? 'Dikeluarkan dari petak' : 'Sudah di cadangan' };
-    if (inHand) return { tone: 'ink', head: `${inHand.item.label} di tangan`, text: hand.via === 'tap' ? 'Ketuk petak tujuan — lampu menunjukkan kecocokan' : 'Bawa ke petak — lampu menunjukkan kecocokan' };
+    if (inHand) return { tone: 'ink', head: `${inHand.item.label} di tangan`, text: hand.via === 'tap' ? 'Ketuk petak tujuan. Lampu menunjukkan kecocokan' : 'Bawa ke petak. Lampu menunjukkan kecocokan' };
     if (say) return { tone: 'ink', text: say };
-    return { tone: 'ink', text: 'Seret pion dari cadangan ke petak — atau ketuk pion, lalu ketuk petak.' };
+    return { tone: 'ink', text: 'Seret pion dari cadangan ke petak, atau ketuk pion, lalu ketuk petak.' };
   };
   const fl = forecastLine();
 
@@ -720,7 +720,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
             )}
           </div>
         ) : (
-          <CommitBar ready={ready} hint={hint} label="Tahan untuk mengunci penempatan" onCommit={commit} note={nInvalid ? `${nInvalid} penempatan bentrok akan dicatat` : undefined} />
+          <CommitBar ready={ready} hint={hint} label="Kunci penempatan" onCommit={commit} note={nInvalid ? `${nInvalid} penempatan bentrok akan dicatat` : undefined} />
         )
       }
     >
@@ -970,7 +970,7 @@ function Token({ unit, big, count, held, dragging, clash, landing, onLanded, onD
       data-testid="dd-token"
       disabled={locked}
       aria-pressed={held}
-      aria-label={`${it.label}${it.meta ? `, ${it.meta}` : ''}${count ? `, ${count} unit` : ''} — di ${where}. Enter untuk mengangkat.`}
+      aria-label={`${it.label}${it.meta ? `, ${it.meta}` : ''}${count ? `, ${count} unit` : ''}. Di ${where}. Enter untuk mengangkat.`}
       onPointerDown={(e) => onDown(e, unit.key)}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), e.stopPropagation(), onKey(unit.key))}
       onClick={(e) => e.stopPropagation()}

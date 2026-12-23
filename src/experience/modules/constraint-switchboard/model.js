@@ -25,7 +25,7 @@ export function normalize(pack = {}) {
     decimals: 0,
     danger: null,
     ...v,
-    short: v.short ?? v.label,
+    short: v.label, // an abbreviation saves four letters and costs a guess
   }));
   const metricIds = new Set(metrics.map((v) => v.id));
   const ts = pack.toggle_state ?? {};
@@ -64,7 +64,7 @@ export function normalize(pack = {}) {
     objective,
     policy: pack.conflict_policy === 'record' ? 'record' : 'block',
     maxOn: Number.isFinite(pack.max_enabled) ? pack.max_enabled : null,
-    emptyReason: pack.empty_space_reason ?? 'Kombinasi batasan ini mematikan semua opsi — tidak ada rencana yang tersisa.',
+    emptyReason: pack.empty_space_reason ?? 'Kombinasi batasan ini mematikan semua opsi. Tidak ada rencana yang tersisa.',
   };
 }
 

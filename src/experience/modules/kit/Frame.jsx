@@ -12,12 +12,12 @@ import { useFitZoom, fitStyle } from './fit';
 import { useSayOnShow, useReadAloud } from '../../voice/useVoice';
 
 /** Page frame for a module in the Lab (and full-screen arena moments). */
-export function ModuleStage({ chip = 'Keputusan', chipTone = 'signal', kicker, title, prompt, meta, aside, children, footer, wide }) {
-  const tone = chipTone === 'info' ? 'var(--xp-info)' : chipTone === 'good' ? 'var(--xp-stable)' : chipTone === 'warn' ? 'var(--xp-caution)' : 'var(--xp-signal)';
-  // desktop: the whole stage fits the screen (zoomed down if taller), nothing below the fold
+export function ModuleStage({ title, prompt, meta, aside, children, footer, wide }) {
+  // desktop: a stage a little too tall is eased to fit; past that it scrolls,
+  // because a screen that fits but cannot be read has not fitted anything
   const box = useRef(null);
   const inner = useRef(null);
-  const zoom = useFitZoom(box, inner);
+  const zoom = useFitZoom(box, inner, { floor: 0.94 });
   // the scene title is an anchor as the module opens (title, narrator P2:
   // silent unless the track speaks there); the read-aloud reads title + prompt
   useSayOnShow(typeof title === 'string' ? title : '', { by: 'narrator', pri: 2, delay: 350 });
@@ -26,21 +26,15 @@ export function ModuleStage({ chip = 'Keputusan', chipTone = 'signal', kicker, t
     <div className="h-full w-full flex flex-col min-h-0">
       <div ref={box} className="flex-1 min-h-0 overflow-y-auto xp-scroll">
         <div ref={inner} className="mod-fit" style={fitStyle(zoom)}>
-        <div className={`mx-auto w-full ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'} px-3 sm:px-6 pt-4 sm:pt-6 pb-6 grid gap-6 ${aside ? 'xl:grid-cols-[minmax(0,1fr)_280px]' : ''}`}>
+        <div className={`mx-auto w-full ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'} px-4 sm:px-6 pt-4 sm:pt-5 pb-5 grid gap-6 ${aside ? 'xl:grid-cols-[minmax(0,1fr)_280px]' : ''}`}>
           <div className="min-w-0">
-            <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-4 sm:mb-6">
-              <div className="flex items-center gap-2 flex-wrap">
-                {chip && (
-                  <span className="xp-chip h-[22px]" style={{ color: tone, borderColor: tone }}>
-                    <span className="h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: tone }} /> {chip}
-                  </span>
-                )}
-                {kicker && <span className="xp-kicker">{kicker}</span>}
-                {meta && <span className="ml-auto">{meta}</span>}
+            <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-4">
+              <div className="flex items-start gap-3">
+                {title && <h1 className="xp-serif flex-1 min-w-0 text-[23px] sm:text-[26px] leading-[1.18]">{title}</h1>}
+                {meta && <span className="flex-none mt-1">{meta}</span>}
               </div>
-              {title && <h1 className="xp-serif text-[24px] sm:text-[30px] leading-tight mt-2">{title}</h1>}
               {prompt && (
-                <p className="xp-serif text-[15px] sm:text-[16px] leading-relaxed mt-2 max-w-[720px]" style={{ color: 'var(--xp-ink-2)' }}>
+                <p className="text-[15px] leading-[1.45] mt-1.5 max-w-[680px]" style={{ color: 'var(--xp-ink-2)' }}>
                   {prompt}
                 </p>
               )}
@@ -57,12 +51,12 @@ export function ModuleStage({ chip = 'Keputusan', chipTone = 'signal', kicker, t
 }
 
 /** One commit gesture for the whole module: hold to decide. */
-export function CommitBar({ ready, hint, label = 'Tahan untuk memutuskan', onCommit, note, global = true }) {
+export function CommitBar({ ready, hint, label = 'Putuskan', onCommit, note, global = true }) {
   return (
     <div className="mx-auto w-full max-w-[560px] flex flex-col items-center gap-1.5">
       <HoldToCommit ready={ready} hint={hint} label={label} onCommit={onCommit} global={global} />
       {note && (
-        <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-caution)' }}>
+        <span className="text-[13px]" style={{ color: 'var(--xp-caution)' }}>
           {note}
         </span>
       )}

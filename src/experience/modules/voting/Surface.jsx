@@ -43,16 +43,16 @@ const certWord = (c) => (c >= 0.8 ? 'yakin' : c >= 0.55 ? 'condong' : 'ragu');
 
 function unitWord(m, n) {
   if (m.ballot === 'ranked') return `${fmtN(n)} poin`;
-  if (m.ballot === 'weighted') return `${fmtN(n)} bobot`;
+  if (m.ballot === 'weighted') return `${fmtN(n)} suara`;
   if (m.ballot === 'approval') return `${fmtN(n)} setuju`;
   return `${fmtN(n)} suara`;
 }
 
 function castHint(m, ub) {
-  if (m.ballot === 'ranked') return ub.picks.length ? `Urutan ${ub.picks.length}/${m.rankDepth} · ketuk kotak berikutnya` : 'Ketuk kotak pilihan pertamamu';
-  if (m.ballot === 'approval') return 'Ketuk setiap kotak yang kamu setujui';
-  if (m.ballot === 'veto') return 'Jatuhkan suaramu · pakai veto bila perlu';
-  return 'Jatuhkan tokenmu ke satu kotak';
+  if (m.ballot === 'ranked') return ub.picks.length ? `Sekarang pilihan ke-${ub.picks.length + 1}` : 'Ketuk pilihan pertamamu';
+  if (m.ballot === 'approval') return 'Ketuk semua yang kamu setujui';
+  if (m.ballot === 'veto') return 'Ketuk pilihanmu. Veto boleh dipakai sekali';
+  return 'Ketuk satu pilihan';
 }
 
 export default function VotingSurface({ pack, onComplete, onReplay }) {
@@ -292,17 +292,10 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
 
   const stage = (
     <div className={`vot-room ${shake ? 'vot-shake' : ''}`}>
-      <div className="vot-stage flex flex-wrap items-center justify-center gap-1.5 px-3 pt-3 sm:pt-4">
-        <span className="xp-chip" style={{ color: '#e6c690', borderColor: 'rgba(176,141,87,0.45)' }}>
-          <Gavel className="h-3 w-3" aria-hidden /> {RULE_LABEL[m.ballot]}
-        </span>
-        {m.quorum.need > 0 && (
-          <span className="xp-chip" style={{ color: (counting ? d.quorum_met : ghost.quorum_met) ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
-            Kuorum {m.quorum.need}/{m.actors.length + 1} · hadir {m.actors.filter((a) => a.present).length + 1}
-          </span>
-        )}
-        <span className="xp-chip">Seri: {m.tie.label ?? TIE_LABEL[m.tie.rule] ?? m.tie.rule}</span>
-      </div>
+      <p className="vot-stage text-center text-[13px] px-3 pt-3 sm:pt-4" style={{ color: '#e6c690' }}>
+        {RULE_LABEL[m.ballot]}
+        {m.quorum.need > 0 && !ghost.quorum_met && ` Butuh ${m.quorum.need} orang hadir, sekarang ${m.actors.filter((a) => a.present).length + 1}.`}
+      </p>
       <div className="vot-stage relative mx-auto" style={{ height: g.H, maxWidth: 1000 }}>
         <Room g={g} />
         {majLine && (
@@ -357,7 +350,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
               score={sc}
               ghost={gsc}
               unit={unit}
-              sub={counting ? unitWord(m, sc) : `≈ ${fmtN(gsc)}`}
+              sub={counting ? unitWord(m, sc) : `kira-kira ${fmtN(gsc)}`}
               label={counting ? unitWord(m, sc) : `Ramalan ${unitWord(m, gsc)}`}
               mine={mineOf(o.id)}
               vetoMine={ub.veto === o.id && !counting}
@@ -394,10 +387,10 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
           {(phase === 'result' || phase === 'done') && (
             <motion.div className="vot-ribbon" style={{ top: compact ? '34%' : '36%', x: '-50%', y: '-50%', rotate: -3 }} initial={reduce ? false : { scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }} data-testid="vote-result">
               <div className="text-[12px]" style={{ color: '#c23a0c' }}>
-                {final.result ? (final.tied ? `Seri · ${TIE_LABEL[m.tie.rule] ?? m.tie.rule}` : final.majority === false ? 'Diputuskan · tanpa mayoritas mutlak' : 'Diputuskan') : 'Tanpa keputusan'}
+                {final.result ? (final.tied ? `Seri, ${TIE_LABEL[m.tie.rule] ?? m.tie.rule}` : final.majority === false ? 'Diputuskan tanpa mayoritas' : 'Diputuskan') : 'Tanpa keputusan'}
               </div>
               <div className={`xp-serif ${compact ? 'text-[19px]' : 'text-[24px]'} leading-tight mt-0.5`}>
-                {final.result ? opt(final.result)?.label : final.reason === 'quorum' ? 'Kuorum tidak tercapai' : final.reason === 'all_vetoed' ? 'Semua opsi diveto' : 'Putaran ulang'}
+                {final.result ? opt(final.result)?.label : final.reason === 'quorum' ? 'Yang hadir tidak cukup' : final.reason === 'all_vetoed' ? 'Semua opsi diveto' : 'Putaran ulang'}
               </div>
               {final.result && (
                 <div className="xp-mono text-[12px] mt-0.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
@@ -425,7 +418,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
               const o = s.o;
               return (
                 <span className="xp-mono text-[12px] px-1.5 rounded" style={{ background: o ? `${colorOf(o)}33` : 'rgba(0,0,0,0.06)', color: 'var(--xp-paper-ink)' }}>
-                  {s.voted ? `memilih ${o?.label ?? '—'}${s.flipped ? ' · berbalik' : ''}` : o ? `${certWord(lookA.certainty)} ke ${o.label} · ${Math.round(lookA.certainty * 100)}%` : 'menyimpan sikap'}
+                  {s.voted ? `memilih ${o?.label ?? '—'}${s.flipped ? ', berbeda dari ucapannya' : ''}` : o ? `${certWord(lookA.certainty)} pilih ${o.label}` : 'menyimpan sikap'}
                 </span>
               );
             })()
@@ -449,7 +442,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {Object.entries(lookA.sway).map(([k, v]) => (
               <span key={k} className="xp-mono text-[12px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
-                jika kamu → {opt(k)?.label}: ikut {opt(v)?.label}
+                Kalau kamu pilih {opt(k)?.label}, ikut {opt(v)?.label}
               </span>
             ))}
           </div>
@@ -512,21 +505,21 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
     <div className="mt-2 text-center xp-mono text-[12px] leading-snug" style={{ color: counting ? 'var(--xp-ink-2)' : '#8fb3ff' }} aria-live="polite">
       {!counting &&
         (ghost.result
-          ? `Ramalan dari ucapan dewan: ${opt(ghost.result)?.label} unggul · ${unitWord(m, ghost.score[ghost.result])}${ghost.tied ? ' · seri, ' + (TIE_LABEL[m.tie.rule] ?? '') : ''}${ghost.quorum_met ? '' : ' · kuorum belum'}`
+          ? `Kalau semua memilih sesuai ucapannya, ${opt(ghost.result)?.label} menang dengan ${unitWord(m, ghost.score[ghost.result])}${ghost.tied ? `. Nilainya seri: ${TIE_LABEL[m.tie.rule] ?? ''}` : ''}.`
           : ghost.reason === 'quorum'
-            ? 'Ramalan: kuorum tidak akan tercapai'
-            : 'Ramalan: belum ada pemenang')}
+            ? 'Yang hadir belum cukup untuk memutuskan.'
+            : 'Belum ada yang unggul.')}
       {phase === 'count' && `Menghitung… ${Math.min(revealed, actual.length)}/${actual.length}`}
-      {(phase === 'result' || phase === 'done') && (Object.keys(flash).length === 0 ? `${actual.filter((b, i) => i > 0 && b.present && b.picks[0] !== projected[i].picks[0]).length} aktor memilih berbeda dari ucapannya` : '')}
+      {(phase === 'result' || phase === 'done') && (Object.keys(flash).length === 0 ? `${actual.filter((b, i) => i > 0 && b.present && b.picks[0] !== projected[i].picks[0]).length} orang memilih berbeda dari ucapannya` : '')}
     </div>
   );
 
   const footer =
     phase === 'ballot' ? (
-      <CommitBar ready={userReady(m, ub)} hint={castHint(m, ub)} label="Tahan untuk membuka kotak suara" onCommit={lock} />
+      <CommitBar ready={userReady(m, ub)} hint={castHint(m, ub)} label="Buka kotak suara" onCommit={lock} />
     ) : phase === 'count' ? (
       <div className="h-[52px] grid place-items-center xp-mono text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
-        Kotak dibuka · {Math.min(revealed, actual.length)}/{actual.length}
+        Menghitung {Math.min(revealed, actual.length)} dari {actual.length}
       </div>
     ) : (
       <motion.div className="mx-auto w-full max-w-[560px] flex items-center gap-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
@@ -544,11 +537,11 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
         ) : (
           <>
             <span className="flex-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
-              Hasil sidang tercatat.
+              Hasil dicatat.
             </span>
             {onReplay && (
               <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
-                <RotateCcw className="h-3.5 w-3.5" /> Sidang lagi
+                <RotateCcw className="h-3.5 w-3.5" /> Ulangi
               </button>
             )}
           </>
@@ -558,12 +551,8 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
 
   return (
     <ModuleStage
-      chip="Sidang"
-      chipTone="info"
-      kicker={pack?.kicker}
       title={pack?.title ?? m.title}
       prompt={pack?.prompt ?? m.prompt}
-      meta={<span className="xp-chip">{m.actors.length + 1} kursi</span>}
       wide
       footer={
         <div className="grid gap-2.5">

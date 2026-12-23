@@ -6,7 +6,7 @@
 export default {
   id: 'auto-assignment-posko',
   module: 'auto-assignment',
-  label: 'Contoh · Tanggap darurat',
+  label: 'Tanggap darurat',
   kicker: 'Tanggap darurat · ronde 3',
   title: 'Posko banjir Kampung Melayu',
   prompt: 'Sistem membagi delapan peran ke lima pemain menurut performa dua ronde lalu dan stamina tersisa. Periksa pembagiannya sebelum posko dibuka.',

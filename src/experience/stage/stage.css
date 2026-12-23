@@ -370,6 +370,7 @@ div.xp-menu-row { flex-wrap: wrap; padding: 10px 0; }
   .xp-reckon-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .xp-sheet { align-items: stretch; justify-content: flex-end; }
   .xp-sheet-box { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--xp-line-3); padding: 0 24px 24px; }
+  .xp-sheet-box[data-wide] { width: 640px; }
   .xp-menu { right: 0; }
   .xp-notices { bottom: 108px; right: 24px; }
 }

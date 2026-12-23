@@ -5,7 +5,7 @@
 export default {
   id: 'pipe-credit',
   module: 'pipe',
-  label: 'Contoh · Pipeline data skor kredit',
+  label: 'Pipeline data skor kredit',
   kicker: 'Data engineering & fintech',
   title: 'Skor Kredit: kampanye 11.11',
   brief:
@@ -64,7 +64,7 @@ export default {
       kind: 'crisis',
       kicker: 'Serangan',
       title: 'Bot membanjiri aplikasi pinjaman.',
-      body: 'Ribuan pengajuan palsu masuk lewat aplikasi. Data mentah makin kotor — model bisa menyetujui penipu.',
+      body: 'Ribuan pengajuan palsu masuk lewat aplikasi. Data mentah makin kotor. Model bisa menyetujui penipu.',
       focus: 'clean',
       effects: [{ kind: 'purity', node: 'app', value: 0.38 }],
       options: [
@@ -90,7 +90,7 @@ export default {
           id: 'lewati',
           kicker: 'Pintas',
           label: 'Lewati pembersihan',
-          description: 'Separuh data langsung ke model. Cepat — dan berisiko di mata regulator.',
+          description: 'Separuh data langsung ke model. Cepat, dan berisiko di mata regulator.',
           hint: 'SLA naik sekarang, akurasi laporan regulator bisa jatuh.',
           actions: [{ type: 'bend', from: 'lake', to: 'clean', share: 0.5 }],
           after: 'Separuh data kini melewati pembersihan.',

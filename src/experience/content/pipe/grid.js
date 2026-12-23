@@ -5,7 +5,7 @@
 export default {
   id: 'pipe-grid',
   module: 'pipe',
-  label: 'Contoh · Jaringan listrik senja',
+  label: 'Jaringan listrik senja',
   kicker: 'Energi & infrastruktur',
   title: 'Grid Senja: tiga jam beban puncak',
   brief:
@@ -72,7 +72,7 @@ export default {
   costs: { connect: 45, overclock: 2.5 },
   script: [
     { t: 22, lead: 10, mark: 'puncak', kind: 'need', node: 'kota', need: { rate: 28 }, text: 'Pukul 18.48 beban permukiman akan naik ke 28 MW.', after: 'Beban puncak: permukiman kini menarik 28 MW.', tone: 'bad', warn: true },
-    { t: 32, lead: 8, mark: 'senja', kind: 'rate', node: 'plts', value: 6, text: 'Matahari akan terbenam — PLTS turun drastis.', after: 'Matahari terbenam. PLTS tinggal 6 MW.', warn: true },
+    { t: 32, lead: 8, mark: 'senja', kind: 'rate', node: 'plts', value: 6, text: 'Matahari akan terbenam. PLTS turun drastis.', after: 'Matahari terbenam. PLTS tinggal 6 MW.', warn: true },
     { t: 48, kind: 'rate', node: 'plts', value: 0, after: 'PLTS padam total untuk malam ini.', tone: 'caution' },
     { t: 62, lead: 10, kind: 'need', node: 'dc', need: { speed: 1.15, purity: 0.92 }, text: 'Bank: puncak transaksi malam butuh respons lebih cepat dan daya lebih bersih.', after: 'Data center bank menaikkan standar: respons ≥ 1,15, kualitas ≥ 92%.', tone: 'caution', warn: true },
     // the world model stops the clock and asks one question
@@ -81,7 +81,7 @@ export default {
       kind: 'crisis',
       kicker: 'Darurat',
       title: 'Genset RS Harapan gagal.',
-      body: 'ICU sepenuhnya bergantung pada jaringan. Kebutuhan rumah sakit naik 125 MW — harus cepat dan tetap bersih.',
+      body: 'ICU sepenuhnya bergantung pada jaringan. Kebutuhan rumah sakit naik 125 MW. Harus cepat dan tetap bersih.',
       focus: 'rs',
       effects: [{ kind: 'need', node: 'rs', need: { rate: 11, speed: 1.05 } }],
       options: [
@@ -114,7 +114,7 @@ export default {
         },
       ],
     },
-    { t: 80, lead: 6, mark: 'badai', kind: 'outage', node: 'gi2', duration: 14, text: 'Badai mendekat dari selatan — Gardu Selatan berisiko.', after: 'Petir menyambar Gardu Selatan. Padam 14 langkah.', warn: true, critical: true, sound: 'thud' },
+    { t: 80, lead: 6, mark: 'badai', kind: 'outage', node: 'gi2', duration: 14, text: 'Badai mendekat dari selatan. Gardu Selatan berisiko.', after: 'Petir menyambar Gardu Selatan. Padam 14 langkah.', warn: true, critical: true, sound: 'thud' },
     { t: 100, mark: 'reda', kind: 'need', node: 'kota', need: { rate: 20 }, after: 'Beban permukiman mulai turun.', tone: 'good' },
   ],
   objectives: [

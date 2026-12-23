@@ -5,7 +5,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Bagi 100 satuan ke empat pos',
-  context: 'Semua nama adalah placeholder. Yang terlihat hanyalah cara menakar: tarik pembatas, lihat akibat tiap pos, lalu tahan untuk memutuskan.',
+  context: 'Semua nama adalah placeholder. Yang terlihat hanyalah cara menakar: tarik pembatas, lihat akibat tiap pos, lalu putuskan.',
   prompt: 'Tarik pembatas untuk membagi sumber daya.',
   unit: 'satuan',
   budget_rule: { type: 'sum', limit: 100 },

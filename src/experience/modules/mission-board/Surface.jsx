@@ -392,7 +392,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       if (hot) play(hot.id);
       else {
         setGhostId(null);
-        reject(`${t.label} kembali ke baki — jatuhkan di sasaran yang menyala.`);
+        reject(`${t.label} kembali ke baki. Jatuhkan di sasaran yang menyala.`);
       }
     };
     window.addEventListener('pointermove', move);
@@ -568,7 +568,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       </div>
     </div>
   ) : (
-    <CommitBar ready={ready.ready} hint={ready.hint} label={`Tahan untuk mengakhiri giliran · ${s.moves.length} langkah`} onCommit={commit} note={ready.note} />
+    <CommitBar ready={ready.ready} hint={ready.hint} label={`Akhiri giliran · ${s.moves.length} langkah`} onCommit={commit} note={ready.note} />
   );
 
   const side =
@@ -955,7 +955,7 @@ function Overview({ pack, s, onPick, focusId }) {
     <div className="mb-side">
       <div className="xp-kicker">Situasi di papan</div>
       <p className="mt-1 text-[12.5px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
-        Sentuh benda di papan — hanya langkah yang dimungkinkan benda itu yang muncul.
+        Sentuh benda di papan, hanya langkah yang dimungkinkan benda itu yang muncul.
       </p>
       <ul className="mt-3 grid gap-1.5">
         {open.map((g) => {

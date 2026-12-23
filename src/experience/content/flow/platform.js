@@ -11,7 +11,7 @@ export default {
   kicker: 'Desain interaksi murni',
   title: 'Rakit mesinnya sampai setiap Tujuan menyala',
   prompt:
-    'Struktur awal dari AI belum bekerja: ada node yang terlepas, cabang yang menabrak hambatan, dan satu proses yang kewalahan. Sambungkan, sisipkan, ganti, atau lepas node — lalu uji jalan.',
+    'Struktur awal dari AI belum bekerja: ada node yang terlepas, cabang yang menabrak hambatan, dan satu proses yang kewalahan. Sambungkan, sisipkan, ganti, atau lepas node, lalu uji jalan.',
   parameters: {
     mode: 'input',
     editable: true,
@@ -26,7 +26,7 @@ export default {
     ],
     messages: {
       pass: 'Mesin bekerja: setiap Tujuan menyala.',
-      fail: 'Mesin belum bekerja — lihat gelembung di atas node.',
+      fail: 'Mesin belum bekerja. Lihat gelembung di atas node.',
     },
   },
   node_types: [

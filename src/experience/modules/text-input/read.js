@@ -194,7 +194,7 @@ export function readText(text, model, chosenType) {
   const need = DEPTH[model.depth];
   let block = null;
   if (model.required && !chars) block = { k: 'empty', text: 'Tulis jawabanmu dulu' };
-  else if (chars > model.maxChars) block = { k: 'long', text: `Terlalu panjang — pangkas ${chars - model.maxChars} karakter` };
+  else if (chars > model.maxChars) block = { k: 'long', text: `Terlalu panjang. Pangkas ${chars - model.maxChars} karakter` };
   else if (depth.words < model.minWords || chars < model.minChars) {
     const left = Math.max(model.minWords - depth.words, 0);
     block = { k: 'short', text: left > 0 ? `${left} kata lagi` : `${model.minChars - chars} karakter lagi` };

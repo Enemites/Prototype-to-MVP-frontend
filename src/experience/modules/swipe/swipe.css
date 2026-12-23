@@ -144,7 +144,6 @@
   font-family: var(--xp-sans);
   font-variation-settings: 'wdth' 62;
   font-weight: 900;
-  text-transform: uppercase;
   font-size: 19px;
   line-height: 1;
   padding: 4px 8px 2px;
@@ -227,7 +226,6 @@
   font-family: var(--xp-sans);
   font-variation-settings: 'wdth' 62;
   font-weight: 900;
-  text-transform: uppercase;
   font-size: 31px;
   line-height: 0.95;
   padding: 6px 10px 3px;
@@ -240,7 +238,7 @@
   flex-direction: column;
   align-items: center;
 }
-.sw-stamp-sub { font-size: 12px; letter-spacing: 0.22em; font-family: var(--xp-mono); font-weight: 600; margin-top: 3px; }
+.sw-stamp-sub { font-size: 12px; font-family: var(--xp-mono); font-weight: 600; margin-top: 3px; }
 .sw-fly { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
 .sw-empty {
   position: absolute;
@@ -269,7 +267,7 @@
   font-size: 12px;
   text-align: center;
 }
-.sw-fc-act { font-family: var(--xp-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
+.sw-fc-act { font-family: var(--xp-mono); font-size: 12px; font-weight: 600; }
 .sw-fc-note { color: var(--xp-ink); font-size: 13.5px; }
 .sw-fc-chip { font-family: var(--xp-mono); font-size: 12px; padding: 1px 7px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
 
@@ -300,7 +298,7 @@
 @media (max-width: 639px) {
   .sw-wrap { gap: 10px; }
   .sw-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; padding: 8px 10px 9px; }
-  .sw-ledger .xp-kicker { font-size: 12px; letter-spacing: 0.1em; }
+  .sw-ledger .xp-kicker { font-size: 12px; }
   .sw-desk { grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 4px 5px; padding: 8px 6px 10px; border-radius: 18px; }
   .sw-deck { height: 236px; }
   .sw-face { padding: 12px 13px 12px; }

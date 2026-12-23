@@ -6,7 +6,7 @@
 export default {
   id: 'text-input-board',
   module: 'text-input',
-  label: 'Contoh · Dewan startup',
+  label: 'Dewan startup',
   kicker: 'Rapat dewan · 18.40',
   title: 'Dewan menunggu jawabanmu.',
 

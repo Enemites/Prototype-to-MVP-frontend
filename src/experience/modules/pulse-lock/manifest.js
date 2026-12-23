@@ -16,7 +16,7 @@ export default {
   doc: 'docs/product/modules/PULSE_LOCK.md',
   platform: [
     'Konsol instrumen hangat: alur kuningan per lajur, manik bercahaya berayun seperti bandul dengan tempo sendiri, jendela target menyala saat manik di dalamnya',
-    'Gestur: amati → tekan pad lajur (atau 1–9) untuk mengunci → "Kunci semua" (L) membekukan semua lajur terbuka sekaligus → tahan untuk mengunci hasil',
+    'Gestur: amati → tekan pad lajur (atau 1–9) untuk mengunci → "Kunci semua" (L) membekukan semua lajur terbuka sekaligus → kunci hasil',
     'Juri adil: toleransi latensi −60…+30 ms, Tepat / Bersih / Nyaris / Meleset, awal vs terlambat dibaca dari arah ayunan',
     'Lampu metronom, sumbu jendela misi (mulai saat kunci pertama; lajur terbuka saat habis = terlewat), meter "Sinkron sekarang"',
     'Aturan antar-lajur tampil sebelum berlaku: coupling (tempo/jendela lajur lain berubah) dan konflik (jeda wajib, cincin hitung mundur di pad)',

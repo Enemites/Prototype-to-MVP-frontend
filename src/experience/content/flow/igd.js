@@ -6,11 +6,11 @@
 export default {
   id: 'flow-igd',
   module: 'flow',
-  label: 'Contoh · Alur pasien IGD',
+  label: 'Alur pasien IGD',
   kicker: 'IGD RS Harapan · malam Minggu',
   title: 'Di mana pasien menumpuk malam ini?',
   prompt:
-    'Ini alur pasien IGD versi AI untuk 30 pasien per jam. Uji jalan dulu untuk melihat apa yang terjadi — lalu ambil alih dan perbaiki strukturnya.',
+    'Ini alur pasien IGD versi AI untuk 30 pasien per jam. Uji jalan dulu untuk melihat apa yang terjadi, lalu ambil alih dan perbaiki strukturnya.',
   parameters: {
     mode: 'output',
     editable: true,

@@ -60,7 +60,7 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
               key={a.id}
               type="button"
               onClick={() => choose(a.id)}
-              className="xp-paper relative text-left px-4 py-3"
+              className="xp-paper relative text-left px-5 py-4 min-h-[150px]"
               animate={{ y: on ? -6 : 0, opacity: pick && !on ? 0.6 : 1 }}
               whileHover={{ y: on ? -6 : -2 }}
               style={{ outline: on ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3 }}
@@ -69,10 +69,10 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
               <span className="relative z-[1] block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                 {a.kicker ?? 'Opsi'}
               </span>
-              <span className="relative z-[1] block text-[16px] font-extrabold leading-tight mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
+              <span className="relative z-[1] block text-[20px] font-extrabold leading-tight mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
                 {a.label}
               </span>
-              <span className="relative z-[1] block xp-serif text-[13px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
+              <span className="relative z-[1] block text-[15px] leading-snug mt-1.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
                 {a.description}
               </span>
               <AnimatePresence>{on && <Whisper key="w" text={a.predicted_effect} onPaper />}</AnimatePresence>
@@ -84,16 +84,16 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
         {cur && (
           <motion.div key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 flex flex-wrap items-center gap-2" role="status">
             <span className="xp-chip" style={{ color: (SEV[cur.severity_hint] ?? SEV.warning)[1], borderColor: (SEV[cur.severity_hint] ?? SEV.warning)[1] }}>
-              ◆ {(SEV[cur.severity_hint] ?? SEV.warning)[0]}
+              {(SEV[cur.severity_hint] ?? SEV.warning)[0]}
             </span>
             {cur.scope?.length > 0 && (
-              <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-                bisa menyentuh: {cur.scope.join(' · ')}
+              <span className="text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
+                Bisa mengenai {cur.scope.join(' dan ').toLowerCase()}.
               </span>
             )}
             {cur.confidence != null && (
-              <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
-                keyakinan {Math.round(cur.confidence * 100)}%
+              <span className="text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
+                Dugaan ini {Math.round(cur.confidence * 100)}% yakin.
               </span>
             )}
           </motion.div>
@@ -104,16 +104,13 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
   if (mode === 'dock') return body;
   return (
     <ModuleStage
-      chip="Bisikan"
-      chipTone="warn"
-      kicker={pack.kicker}
       title={pack.title}
       prompt={pack.context}
       footer={
         <CommitBar
           ready={!!pick}
-          hint="Angkat satu kartu — dengarkan bisikannya"
-          note={revised.current ? 'kamu berubah pikiran setelah bisikan' : null}
+          hint="Ketuk satu kartu untuk melihat dugaan akibatnya"
+          note={revised.current ? 'Kamu berubah pikiran setelah melihat dugaannya.' : null}
           onCommit={() => {
             if (sent.current || !pick) return;
             sent.current = true;

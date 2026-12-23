@@ -4,7 +4,7 @@
 export default {
   id: 'selection-insiden',
   module: 'selection',
-  label: 'Contoh · Insiden produksi',
+  label: 'Insiden produksi',
   kicker: 'Engineering · on-call',
   title: 'Checkout melambat sejak rilis 4.12',
   prompt: 'p95 checkout naik ke 1,8 detik dan uptime turun. Kamu punya 30 menit sebelum promo jam 12. Pilih paling banyak dua langkah mitigasi.',
@@ -25,7 +25,7 @@ export default {
       kicker: 'Kapasitas',
       label: 'Autoscale 3× pod checkout',
       description: 'Tambah replika sampai antrean turun. Cepat, tapi menutupi gejala.',
-      hint: 'Latensi turun dalam lima menit — tagihan cloud naik dan query lambatnya tetap ada.',
+      hint: 'Latensi turun dalam lima menit. Tagihan cloud naik dan query lambatnya tetap ada.',
       tags: ['+Rp 40 jt/hari', '5 menit'],
       glyph: 'server',
     },
@@ -43,7 +43,7 @@ export default {
       kicker: 'Rilis',
       label: 'Rollback ke 4.11',
       description: 'Kembali ke rilis terakhir yang stabil, termasuk migrasi skemanya.',
-      hint: 'Paling bersih untuk latensi — tapi migrasi mundur menyentuh tabel pesanan yang sedang ditulis.',
+      hint: 'Paling bersih untuk latensi, tapi migrasi mundur menyentuh tabel pesanan yang sedang ditulis.',
       tags: ['migrasi mundur', '15 menit'],
       glyph: 'layers',
     },
@@ -72,5 +72,5 @@ export default {
     region: { uptime: 1.4, p95: 180, risk: 6, fatigue: 9 },
     hotfix: { uptime: 2.2, p95: -1200, risk: 8, fatigue: 6 },
   },
-  disabled_state: { hotfix: 'Butuh review dua orang — reviewer kedua sedang menangani insiden lain.' },
+  disabled_state: { hotfix: 'Butuh review dua orang. Reviewer kedua sedang menangani insiden lain.' },
 };

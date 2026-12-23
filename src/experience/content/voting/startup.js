@@ -4,10 +4,10 @@
 export default {
   id: 'voting-startup',
   module: 'voting',
-  label: 'Contoh · Startup',
+  label: 'Startup',
   kicker: 'Startup · rapat arah kuartal',
-  title: 'Channel mana yang didanai kuartal ini?',
-  prompt: 'Runway tujuh bulan, hanya cukup untuk dua channel. Tim pendiri mengurutkan pilihan; poin Borda menentukan. Urutanmu sebagai CEO juga dihitung — dan Raka biasanya mengikuti pilihan pertamamu.',
+  title: 'Jalur penjualan mana yang didanai kuartal ini?',
+  prompt: 'Uangnya cukup untuk dua jalur. Kamu mengurutkan pilihan bersama tim. Raka biasanya mengikuti pilihan pertamamu.',
 
   ballot_type: 'ranked',
   rank_depth: 3,
@@ -17,10 +17,10 @@ export default {
 
   user: { id: 'ceo', name: 'Kamu', role: 'CEO' },
   options: [
-    { id: 'ch_content', kicker: 'Channel', label: 'Konten & SEO' },
-    { id: 'ch_partner', kicker: 'Channel', label: 'Kemitraan distributor' },
-    { id: 'ch_ads', kicker: 'Channel', label: 'Iklan berbayar' },
-    { id: 'ch_sales', kicker: 'Channel', label: 'Sales langsung', status_quo: true },
+    { id: 'ch_content', label: 'Konten & SEO' },
+    { id: 'ch_partner', label: 'Kemitraan distributor' },
+    { id: 'ch_ads', label: 'Iklan berbayar' },
+    { id: 'ch_sales', label: 'Penjualan langsung', status_quo: true },
   ],
   actors: [
     { id: 'cto', name: 'Dimas', presents: 'm', role: 'CTO', initials: 'DM', lean: ['ch_content', 'ch_partner', 'ch_sales'], certainty: 0.8 },
@@ -31,10 +31,10 @@ export default {
   ],
   discussion_state: {
     arguments: [
-      { actor_id: 'cto', option_id: 'ch_content', text: 'Konten murah dan menumpuk. Butuh tiga bulan, tapi biaya per pelanggan turun terus.' },
-      { actor_id: 'cmo', option_id: 'ch_ads', text: 'Iklan memberi angka minggu depan. Dewan butuh traksi sebelum rapat.' },
+      { actor_id: 'cto', option_id: 'ch_content', text: 'Konten murah. Butuh tiga bulan, tapi setelah itu biaya per pelanggan turun terus.' },
+      { actor_id: 'cmo', option_id: 'ch_ads', text: 'Iklan memberi pelanggan minggu depan, sebelum rapat dengan investor.' },
       { actor_id: 'coo', text: 'Saya condong ke distributor, tapi saya ikut prioritas CEO kalau sudah jelas.' },
-      { actor_id: 'cfo', option_id: 'ch_sales', text: 'Sales langsung paling terukur. Distributor memotong margin 18%.' },
+      { actor_id: 'cfo', option_id: 'ch_sales', text: 'Penjualan langsung paling mudah diukur. Distributor meminta potongan 18%.' },
       { actor_id: 'adv', option_id: 'ch_partner', text: 'Distributor membuka tiga kota sekaligus tanpa menambah tim.' },
     ],
   },

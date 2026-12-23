@@ -17,8 +17,8 @@ export default {
   platform: [
       'Peta meja arsitektural Obsidian-Slate yang tenang: elevasi lembut, teras dataran tinggi, kanopi hutan organik, air teal gelap, dan jalan satin (tanpa tekstur ramai/trafik palsu)',
       'Wilayah sebagai sapuan halus (garis tipis putus saat bebas; sapuan tipis + tepi rapi saat dipegang; arsir lembut saat diperebutkan)',
-      'Token situs obsidian-slate dengan emblem arsitektural, busur kekuatan radial, papan nama pil bersih + pip nilai SVG; counter unit satu-bagian dengan glyph peran dan cincin siaga — ikonografi Swiss/kartografi khusus (tanpa ikon stok klise)',
-      'Grammar aksi universal 4 arketipe (Kuasai / Tekan / Jaga / Dukung) dari op.kind — konsisten lintas konten dinamis',
+      'Token situs obsidian-slate dengan emblem arsitektural, busur kekuatan radial, papan nama pil bersih + pip nilai SVG; counter unit satu-bagian dengan glyph peran dan cincin siaga. Ikonografi Swiss/kartografi khusus (tanpa ikon stok klise)',
+      'Grammar aksi universal 4 arketipe (Kuasai / Tekan / Jaga / Dukung) dari op.kind. Konsisten lintas konten dinamis',
       'Tiga cara perintah intuitif: Target-First Smart Dispatch (ketuk tempat → pilih aksi 1-ketuk), Unit-Aiming / Deploy-Aiming (ketuk-ketuk), dan seret-lepas',
       'Anggaran perhatian (≤1 ancaman + ≤2 peluang diegetik di peta) & penanda tepi layar untuk ancaman di luar kamera',
       'Pembukaan tanpa dinding tutorial (waktu mulai otomatis saat aksi pertama) + jeda taktis otomatis saat memilih perintah',

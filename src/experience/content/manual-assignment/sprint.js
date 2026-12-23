@@ -4,7 +4,7 @@
 export default {
   id: 'manual-assignment-sprint',
   module: 'manual-assignment',
-  label: 'Contoh · Sprint tim produk',
+  label: 'Sprint tim produk',
   kicker: 'Tim produk · H-2 demo',
   title: 'Raka memegang setengah sprint',
   prompt: 'Demo ke investor hari Jumat. Raka kewalahan dan me-review migrasinya sendiri, Rilis Jumat jatuh ke Dina yang cuti. Bagi ulang tiket sebelum stand-up selesai.',

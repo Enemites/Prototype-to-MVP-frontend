@@ -464,13 +464,13 @@ export function Decree({ model, st, done, onRejectAll, onDefer }) {
   const syn = d === 'synthesize' ? synthesisFor(model, st.followed[0], st.followed[1]) : null;
   const text =
     d === 'follow_advisor'
-      ? `Ikuti ${A?.name} — ${A?.action || A?.stance}`
+      ? `Ikuti ${A?.name}: ${A?.action || A?.stance}`
       : d === 'synthesize'
-        ? `Gabungkan ${A?.name} + ${B?.name} — ${syn?.label}`
+        ? `Gabungkan ${A?.name} + ${B?.name}: ${syn?.label}`
         : d === 'reject_all'
-          ? 'Tolak semua saran — kamu menentukan arah sendiri'
+          ? 'Tolak semua saran. Kamu menentukan arah sendiri'
           : d === 'defer'
-            ? 'Tunda putusan — dewan berkumpul lagi nanti'
+            ? 'Tunda putusan. Dewan berkumpul lagi nanti'
             : 'Belum ada putusan';
   const allow = model.rules.allowed;
   return (

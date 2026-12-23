@@ -5,10 +5,10 @@
 export default {
   id: 'drag-drop-logistik',
   module: 'drag-drop',
-  label: 'Contoh · Logistik bencana',
+  label: 'Logistik bencana',
   kicker: 'Banjir hari ke-2 · 13 muatan',
   title: 'Muat bantuan sebelum air naik lagi',
-  prompt: 'Gudang, truk, perahu, posko — masing-masing punya batas. Bagi muatan supaya kebutuhan terpenuhi tanpa menghabiskan anggaran angkut.',
+  prompt: 'Gudang, truk, perahu, posko. Masing-masing punya batas. Bagi muatan supaya kebutuhan terpenuhi tanpa menghabiskan anggaran angkut.',
 
   // ── Parameters ───────────────────────────────────────────────────────
   parameters: { snap_rule: 'slot' },

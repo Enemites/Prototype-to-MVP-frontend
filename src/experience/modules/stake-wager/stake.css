@@ -44,8 +44,6 @@
 .stk-band:first-child { border-top: none; }
 .stk-gold {
   font-family: var(--xp-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
   color: rgba(217, 181, 106, 0.6);
 }
 .stk-band[data-on='true'] .stk-gold { color: #f0cf86; }
@@ -98,8 +96,6 @@
   border-radius: 8px;
   font-family: var(--xp-mono);
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   transform: rotate(-6deg);
   background: rgba(243, 236, 223, 0.94);
 }

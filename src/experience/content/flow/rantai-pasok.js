@@ -6,11 +6,11 @@
 export default {
   id: 'flow-rantai-pasok',
   module: 'flow',
-  label: 'Contoh · Rantai pasok',
+  label: 'Rantai pasok',
   kicker: 'Distribusi Lebaran · H-10',
   title: 'Isi rak Jakarta dan Bandung sebelum mudik',
   prompt:
-    'Jaringan dari AI macet di sortir manual, rute Bandung berakhir di jembatan yang ditutup, dan QC belum dipasang sebelum toko. Rakit ulang jaringannya — lalu uji jalan satu hari distribusi.',
+    'Jaringan dari AI macet di sortir manual, rute Bandung berakhir di jembatan yang ditutup, dan QC belum dipasang sebelum toko. Rakit ulang jaringannya, lalu uji jalan satu hari distribusi.',
   parameters: {
     mode: 'input',
     editable: true,

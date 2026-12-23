@@ -4,10 +4,10 @@
 export default {
   id: 'bot-council-payment',
   module: 'bot-council',
-  label: 'Contoh · Migrasi gateway pembayaran',
+  label: 'Migrasi gateway pembayaran',
   kicker: 'Rapat teknis · Kamis 16.00',
   title: 'Migrasi gateway pembayaran: Jumat ini, atau tunda?',
-  prompt: 'Gateway baru 80% siap dan kontrak gateway lama habis 30 hari lagi. Empat kepala tim memberi saran berbeda. Pilih siapa yang kamu ikuti — dan kenapa.',
+  prompt: 'Gateway baru 80% siap dan kontrak gateway lama habis 30 hari lagi. Empat kepala tim memberi saran berbeda. Pilih siapa yang kamu ikuti, dan kenapa.',
   parameters: {
     show_confidence: true,
     show_track_record: true,

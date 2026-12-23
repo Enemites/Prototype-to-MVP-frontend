@@ -4,7 +4,7 @@
 export default {
   id: 'crisis-interrupt-reviewer',
   module: 'crisis-interrupt',
-  label: 'Contoh · Produk & tim',
+  label: 'Produk & tim',
   kicker: 'Sprint 4 · tim produk',
   title: 'Reviewer minta bukti sekarang',
   prompt: 'Tim sedang mengejar demo. Tiba-tiba reviewer menolak menunggu: ia ingin bukti hari ini. Pilih satu reaksi sebelum pesan berikutnya datang.',
@@ -13,7 +13,7 @@ export default {
   urgency: {
     level: 'high',
     seconds: 20,
-    escalations: [{ after: 10, level: 'critical', cue: 'Pesan kedua masuk: "Ada update?" — kepercayaan reviewer turun.', bleed: { trust: -8 } }],
+    escalations: [{ after: 10, level: 'critical', cue: 'Pesan kedua masuk: "Ada update?". Kepercayaan reviewer turun.', bleed: { trust: -8 } }],
   },
   inject_after: 2.6,
   default_response_id: 'push-on',
@@ -67,14 +67,14 @@ export default {
   deferred_effect: {
     'freeze-scope': { id: 'scope-backlog', label: 'Fitur tertunda menumpuk', text: 'Dua fitur yang dibekukan muncul lagi saat uji pengguna.', at_station: 3, effect: { speed: -5 } },
     'split-team': { id: 'context-switch', label: 'Konteks terpecah', text: 'Dua jalur harus disatukan lagi sebelum uji pengguna.', at_station: 3, effect: { focus: -6, morale: -3 } },
-    'ask-constraint': { id: 'clear-bar', label: 'Batas lulus jelas', text: 'Reviewer menyebut satu metrik — demo bisa dibidik tepat.', at_station: 2, effect: { trust: 6, focus: 4 } },
+    'ask-constraint': { id: 'clear-bar', label: 'Batas lulus jelas', text: 'Reviewer menyebut satu metrik. Demo bisa dibidik tepat.', at_station: 2, effect: { trust: 6, focus: 4 } },
     'push-on': { id: 'surprise-review', label: 'Review mendadak kedua', text: 'Reviewer datang sendiri tanpa kabar di tahap uji.', at_station: 3, effect: { trust: -10, morale: -6 } },
   },
   outcome: {
     'freeze-scope': { tone: 'good', text: 'Satu bukti siap sore ini. Reviewer menunggu demo.' },
     'split-team': { tone: 'warn', text: 'Bukti setengah jadi terkirim; tim berjalan di dua jalur.' },
     'ask-constraint': { tone: 'warn', text: 'Reviewer memberi batas: satu metrik, lusa.' },
-    'push-on': { tone: 'bad', text: 'Reviewer menilai sendiri — tanpa konteks dari tim.' },
+    'push-on': { tone: 'bad', text: 'Reviewer menilai sendiri, tanpa konteks dari tim.' },
   },
   disabled_state: {},
 };

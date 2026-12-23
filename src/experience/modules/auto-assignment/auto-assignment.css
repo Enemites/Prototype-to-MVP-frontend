@@ -34,8 +34,6 @@
 .aa-zone {
   font-family: var(--xp-mono);
   font-size: 12px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
   color: rgba(237, 232, 221, 0.36);
 }
 
@@ -151,8 +149,6 @@
   border-radius: 999px;
   font-family: var(--xp-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #1a1915;
   box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.7);
 }
@@ -232,8 +228,6 @@
   border: 1.5px dashed rgba(237, 232, 221, 0.13);
   font-family: var(--xp-mono);
   font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: rgba(237, 232, 221, 0.28);
 }
 
@@ -262,8 +256,6 @@
   border-radius: 999px;
   font-family: var(--xp-mono);
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   border: 1px solid currentColor;
   white-space: nowrap;
 }
@@ -309,7 +301,6 @@
   font-family: var(--xp-mono);
   font-weight: 600;
   font-size: 12px;
-  letter-spacing: 0.2em;
   transform: translateY(-50%) rotate(-7deg);
   z-index: 2;
   pointer-events: none;

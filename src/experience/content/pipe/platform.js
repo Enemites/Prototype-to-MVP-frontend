@@ -71,7 +71,7 @@ export default {
           kicker: 'Anggaran',
           label: 'Bayar pembersihan darurat',
           description: '−90 anggaran: kemurnian Sumber B dipulihkan ke 70%.',
-          hint: 'Masalah selesai di hulu — tapi anggaran makin tipis.',
+          hint: 'Masalah selesai di hulu, tapi anggaran makin tipis.',
           effects: [
             { kind: 'budget', value: -90 },
             { kind: 'purity', node: 'sb', value: 0.7 },

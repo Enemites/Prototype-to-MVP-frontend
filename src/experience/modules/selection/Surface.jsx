@@ -420,7 +420,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
     <CommitBar
       ready={ok}
       hint={hintOf(m, ids)}
-      label={ids.length ? (m.mode === 'single' ? 'Tahan untuk memainkan' : `Tahan untuk memainkan ${ids.length} kartu`) : 'Tahan untuk melewati'}
+      label={ids.length ? (m.mode === 'single' ? 'Mainkan' : `Mainkan ${ids.length} kartu`) : 'Lewati'}
       onCommit={commit}
       note={!ok && ids.length > 0 && m.mode !== 'single' ? `${ids.length}/${m.min} terisi` : null}
     />
@@ -513,7 +513,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
                       {i + 1}
                     </span>
                   )}
-                  <span className="sel-zone" style={{ letterSpacing: '0.2em' }}>
+                  <span className="sel-zone">
                     {slotLabel(m, i)}
                   </span>
                 </div>

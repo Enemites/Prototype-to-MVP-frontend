@@ -28,7 +28,7 @@ const STRENGTH = {
   strong: { marks: '▲▲▲', color: '#0a7a4b', word: 'kuat' },
   medium: { marks: '▲▲', color: '#6b5a2a', word: 'sedang' },
   weak: { marks: '▲', color: '#8a7a5a', word: 'lemah' },
-  against: { marks: '▼', color: '#c23a0c', word: 'melawan' },
+  against: { marks: '▼', color: '#c23a0c', word: 'menentang' },
 };
 
 function useCompact() {
@@ -50,7 +50,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const reduce = useReducedMotion();
   const compact = useCompact() || dock;
   const [c, setC] = useState(m.conf.start);
-  const [touched, setTouched] = useState(m.started);
+  const [touched, setTouched] = useState(false); // a preset is a starting place, never an answer
   const [revisions, setRevisions] = useState(0);
   const [reason, setReason] = useState(null);
   const [locked, setLocked] = useState(false);
@@ -61,7 +61,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const just = m.justification.options.find((o) => o.id === reason)?.label ?? null;
   const wRef = useRef(w);
   wRef.current = w;
-  const settled = useRef(m.started ? w.tier.id : null);
+  const settled = useRef(null);
   // a revision = a settled stake (release, tap, key) that differs from the previous settled one
   const settle = useCallback(() => {
     setTimeout(() => {
@@ -119,7 +119,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const payoff = <Payoff m={m} w={w} locked={locked} compact={compact} touched={touched} />;
   const reasons = m.justification.options.length > 0 && (
     <div className="mt-4">
-      <div className="xp-kicker text-center">Alasan {m.justification.required ? '(wajib)' : '(opsional)'}</div>
+      <div className="text-[14px] text-center" style={{ color: 'var(--xp-ink-2)' }}>Bukti mana yang paling kamu andalkan?{m.justification.required ? '' : ' Boleh dilewati.'}</div>
       <div className="mt-2 flex flex-wrap justify-center gap-1.5" role="radiogroup" aria-label="Alasan keyakinan">
         {m.justification.options.map((o) => (
           <button
@@ -127,7 +127,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
             type="button"
             role="radio"
             aria-checked={reason === o.id}
-            className="xp-chip stk-reason h-auto min-h-[30px] py-1 text-left normal-case tracking-normal text-[12px]"
+            className="xp-chip stk-reason h-auto min-h-[40px] py-1.5 text-left text-[14px]"
             data-on={reason === o.id ? 'true' : 'false'}
             data-testid={`reason-${o.id}`}
             disabled={locked}
@@ -172,7 +172,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   );
   const evidence = m.evidence.length > 0 && (
     <div className="mt-3">
-      <div className="xp-kicker">Bukti di meja</div>
+      <div className="text-[14px] font-semibold">Yang kamu tahu</div>
       <ul className={`mt-2 ${compact ? 'flex gap-2 overflow-x-auto xp-noscroll -mx-3 px-3 pb-1' : 'grid gap-2'}`}>
         {m.evidence.map((e, i) => {
           const s = STRENGTH[e.strength];
@@ -186,8 +186,8 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[13px] font-semibold leading-snug">{e.label}</span>
-                <span className="xp-mono text-[12px] flex-none mt-0.5" style={{ color: s.color }} aria-label={`bukti ${s.word}`}>
-                  {s.marks}
+                <span className="text-[12px] font-semibold flex-none mt-px" style={{ color: s.color }}>
+                  {s.word}
                 </span>
               </div>
               {e.detail && (
@@ -205,9 +205,9 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const footer = locked ? (
     <motion.div className="mx-auto w-full max-w-[640px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">Taruhan dipasang · data kalibrasi tercatat</div>
+        <div className="xp-kicker">Keyakinanmu dicatat</div>
         <div className="xp-mono text-[12px] mt-1" style={{ color: 'var(--xp-ink-2)' }}>
-          {w.tier.label} · {w.confidence}% · {fmt(m, w.risk)} {m.budget.unit} · <span style={{ color: 'var(--xp-stable)' }}>+{fmt(m, w.reward)}</span> / <span style={{ color: 'var(--xp-signal)' }}>−{fmt(m, w.penalty)}</span>
+          {w.confidence}% yakin, {fmt(m, w.risk)} {m.budget.unit} dipertaruhkan. Kalau benar <span style={{ color: 'var(--xp-stable)' }}>+{fmt(m, w.reward)}</span>, kalau salah <span style={{ color: 'var(--xp-signal)' }}>−{fmt(m, w.penalty)}</span>
         </div>
       </div>
       {onReplay && (
@@ -219,15 +219,15 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   ) : (
     <CommitBar
       ready={ready}
-      hint={!touched ? 'Dorong tumpukan chip ke depan' : 'Pilih satu alasan dulu'}
-      label={touched ? `Tahan untuk memasang · ${w.tier.label} ${w.confidence}%` : 'Tahan untuk memasang'}
+      hint={!touched ? 'Geser penanda ke tingkat keyakinanmu' : 'Pilih bukti yang kamu andalkan'}
+      label={touched ? `Aku ${w.confidence}% yakin` : 'Pasang'}
       onCommit={commit}
-      note={touched && m.revisable && revisions > 0 ? `direvisi ${revisions}× sebelum dipasang` : null}
+      note={null}
     />
   );
 
   return (
-    <ModuleStage chip="Taruhan" chipTone="warn" kicker={pack?.kicker} title={pack?.title ?? m.title} prompt={pack?.prompt ?? m.prompt} meta={<span className="xp-chip">{m.budget.label}</span>} wide footer={footer}>
+    <ModuleStage title={pack?.title ?? m.title} prompt={pack?.prompt ?? m.prompt} wide footer={footer}>
       {compact ? (
         <div className="grid gap-3 grid-cols-[minmax(0,1fr)]">
           {decision}
@@ -326,7 +326,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
   return (
     <div className="stk-felt" style={{ height: H }}>
       <div className="absolute inset-x-0 top-0 z-[1] flex justify-center pt-[18px] pointer-events-none">
-        <span className="stk-gold text-[12px]">{m.timing === 'after' ? 'Seberapa yakin kamu pada keputusan itu?' : 'Seberapa yakin kamu sebelum memutuskan?'}</span>
+        <span className="stk-gold text-[12px]">{m.timing === 'after' ? 'Seberapa yakin kamu ini berhasil?' : 'Seberapa yakin kamu prediksimu benar?'}</span>
       </div>
       <div
         ref={ref}
@@ -341,10 +341,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
         {/* bands */}
         {m.tiers.map((t) => (
           <div key={t.id} className="stk-band" data-on={t.id === w.tier.id ? 'true' : 'false'} style={{ bottom: `${pct(t.conf[0])}%`, height: `${pct(t.conf[1]) - pct(t.conf[0])}%` }} data-testid={`band-${t.id}`}>
-            <span className={`stk-gold absolute left-2 top-1.5 ${compact ? 'text-[12px]' : 'text-[12px]'}`}>{t.label}</span>
-            <span className={`absolute xp-mono ${compact ? 'left-2 top-[18px] text-[12px]' : 'right-2 top-1.5 text-[12px]'}`} style={{ color: t.id === w.tier.id ? '#f0cf86' : 'rgba(217,181,106,0.5)' }}>
-              <span style={{ color: t.id === w.tier.id ? '#62ffb6' : undefined }}>{fmtX(t.reward_multiplier)}</span> / <span style={{ color: t.id === w.tier.id ? '#ff8a4c' : undefined }}>{fmtX(t.penalty_multiplier)}</span>
-            </span>
+            <span className={`stk-gold absolute left-2 top-1.5 text-[13px]`}>{t.label}</span>
           </div>
         ))}
         {/* scale */}
@@ -361,7 +358,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
         {touched && w.breakEven >= m.conf.min && w.breakEven <= m.conf.max && (
           <motion.div className="stk-even" initial={false} animate={{ bottom: `${pct(w.breakEven)}%` }} transition={spring}>
             <span className="absolute right-1 -top-[15px] text-[12px]" style={{ color: '#8fb3ff' }}>
-              impas {Math.round(w.breakEven)}%
+              baru sepadan di {Math.round(w.breakEven)}%
             </span>
           </motion.div>
         )}
@@ -395,7 +392,7 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
           ))}
           {!touched && !locked && (
             <span className="absolute left-1/2 -translate-x-1/2 text-[12px] whitespace-nowrap xp-breathe" style={{ top: chipH + 8, color: 'rgba(240,207,134,0.85)' }}>
-              ▲ dorong
+              geser ke atas
             </span>
           )}
           <span className="stk-tab" style={{ left: chipW + 10, bottom: (n - 1) * off - 4 }}>
@@ -409,13 +406,13 @@ function Felt({ m, c, w, set, settle, locked, compact, reduce, dragging, setDrag
         </motion.div>
       </div>
       <div className="absolute inset-x-0 bottom-0 z-[1] flex justify-center pb-[16px] pointer-events-none">
-        <span className="stk-gold text-[12px]">{compact ? '' : `Tepi pemain · ${m.budget.label} `}maks {fmt(m, m.budget.max)} {m.budget.unit}</span>
+        <span className="stk-gold text-[12px]">{m.budget.label}: paling banyak {fmt(m, m.budget.max)} {m.budget.unit}</span>
       </div>
       <AnimatePresence>
         {locked && (
           <motion.div className="absolute inset-0 z-[6] grid place-items-center pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <motion.div className="stk-stamp px-4 py-2 text-center" initial={reduce ? false : { scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.12 }}>
-              <div className="text-[13px]">Dipasang</div>
+              <div className="text-[13px]">Dicatat</div>
               <div className="text-[12px] mt-0.5">
                 {w.tier.label} · {w.confidence}%
               </div>
@@ -446,46 +443,39 @@ function Payoff({ m, w, locked, compact, touched }) {
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-2xl px-3 py-2.5 flex items-end justify-between gap-2" style={{ background: 'rgba(98,255,182,0.06)', border: '1px solid rgba(98,255,182,0.25)' }} data-testid="if-right">
           <div className="min-w-0">
-            <div className="xp-kicker">Jika benar</div>
+            <div className="text-[14px]">Kalau benar</div>
             <div className="text-[19px] sm:text-[22px] leading-tight mt-1" style={{ color: 'var(--xp-stable)' }}>
               +{fmt(m, w.reward)}
             </div>
             <div className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-              {m.budget.unit} · {fmtX(w.tier.reward_multiplier)}
+              {m.budget.unit}
             </div>
           </div>
           {pile(w.reward, '#3fbf85')}
         </div>
         <div className="rounded-2xl px-3 py-2.5 flex items-end justify-between gap-2" style={{ background: 'rgba(255,91,31,0.06)', border: '1px solid rgba(255,91,31,0.28)' }} data-testid="if-wrong">
           <div className="min-w-0">
-            <div className="xp-kicker">Jika salah</div>
+            <div className="text-[14px]">Kalau salah</div>
             <div className="text-[19px] sm:text-[22px] leading-tight mt-1" style={{ color: 'var(--xp-signal)' }}>
               −{fmt(m, w.penalty)}
             </div>
             <div className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-              {m.budget.unit} · {fmtX(w.tier.penalty_multiplier)}
+              {m.budget.unit}
             </div>
           </div>
           {pile(w.penalty, '#d4562a')}
         </div>
       </div>
       <div className="rounded-2xl px-3 py-2.5" style={{ background: 'rgba(143,179,255,0.05)', border: '1px dashed rgba(143,179,255,0.4)' }}>
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="xp-kicker">Nilai harapan @ {w.confidence}%</span>
-          <span className="text-[15px]" style={{ color: evGood ? '#8fb3ff' : 'var(--xp-signal)' }}>
-            {evGood ? '+' : '−'}
-            {fmt(m, Math.abs(w.ev))}
-          </span>
-        </div>
-        <p className="xp-serif text-[12.5px] leading-snug mt-1" style={{ color: 'var(--xp-ink-2)' }}>
+        <p className="text-[14px] leading-[1.45]" style={{ color: 'var(--xp-ink)' }}>
           {locked ? (
             <span className="inline-flex gap-1.5">
-              <Lock className="h-3.5 w-3.5 mt-0.5 flex-none" aria-hidden /> Terkunci. Akibat nanti akan dibandingkan dengan keyakinan ini.
+              <Lock className="h-3.5 w-3.5 mt-0.5 flex-none" aria-hidden /> Hasilnya nanti dibandingkan dengan keyakinan ini.
             </span>
           ) : evGood ? (
-            `Level ${w.tier.label} impas di ${Math.round(w.breakEven)}%. Keyakinanmu di atasnya — taruhan masuk akal menurut perkiraanmu sendiri.`
+            `Kalau kamu memang ${w.confidence}% yakin, pilihan ini sepadan. Batasnya ${Math.round(w.breakEven)}%.`
           ) : (
-            `Di bawah garis impas ${Math.round(w.breakEven)}%: menurut keyakinanmu sendiri, taruhan ini merugi.`
+            `Dengan keyakinan ${w.confidence}%, kamu lebih mungkin rugi. Pilihan ini baru sepadan di atas ${Math.round(w.breakEven)}%.`
           )}
         </p>
       </div>

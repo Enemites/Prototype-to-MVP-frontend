@@ -24,10 +24,13 @@ export function toBars(p) {
     mode: p.budget_rule?.type === 'sum' && limit ? 'linked' : 'free',
     total: limit,
     unit: p.unit,
+    require_touch: true,
+    proposal: p.proposal ?? 'usulan tim',
     bars: vars.map((v) => ({
       id: v.id,
       label: v.label,
       hint: v.hint,
+      levels: v.levels,
       min: v.min ?? 0,
       max: v.max ?? limit ?? 100,
       step: v.step ?? 1,
@@ -59,7 +62,7 @@ export function outputOf(p, values) {
 
 export default function Surface({ pack, mode = 'lab', onComplete, onChange, onPreview }) {
   const payload = useMemo(() => toBars(pack), [pack]);
-  const module = useMemo(() => ({ module_type: 'adjustable_bar', payload }), [payload]);
+  const module = useMemo(() => ({ module_type: 'adjustable_bar', payload: mode === 'lab' ? { ...payload, prompt: undefined } : payload }), [payload, mode]);
   const [values, setValues] = useState(null);
   const sent = useRef(false);
   const warn = values ? outputOf(pack, values).action_data.threshold_warnings : [];
@@ -76,15 +79,13 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange, onPr
   if (mode === 'dock') return bar;
   return (
     <ModuleStage
-      chip="Takaran"
-      kicker={pack.kicker}
       title={pack.title}
       prompt={pack.context}
       footer={
         <CommitBar
           ready={!!values}
-          hint="Geser pembatas dulu"
-          note={warn.length ? `${warn.length} nilai di zona ${warn.some((w) => w.zone === 'critical') ? 'kritis' : 'tegang'}` : null}
+          hint="Geser pembatasnya, atau pakai usulannya"
+          note={warn.length ? `${warn.map((w) => payload.bars.find((b) => b.id === w.variable_id)?.label).join(', ')}: ${warn.some((w) => w.zone === 'critical') ? 'sudah berbahaya' : 'mendekati batas'}` : null}
           onCommit={() => {
             if (sent.current || !values) return;
             sent.current = true;

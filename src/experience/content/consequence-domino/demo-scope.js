@@ -4,10 +4,10 @@
 export default {
   id: 'consequence-domino-demo-scope',
   module: 'consequence-domino',
-  label: 'Contoh · Tim produk',
+  label: 'Tim produk',
   kicker: 'Produk · dua minggu ke demo investor',
   title: 'Scope dibekukan hari ini',
-  prompt: 'PM membekukan scope rilis 2.0 — tidak ada fitur baru sampai demo. Apa yang bergerak setelahnya, dan dalam urutan apa?',
+  prompt: 'PM membekukan scope rilis 2.0. Tidak ada fitur baru sampai demo. Apa yang bergerak setelahnya, dan dalam urutan apa?',
 
   chain_length: 4,
   partial_feedback: false,
@@ -19,7 +19,7 @@ export default {
     detail: 'Backlog dikunci; tiga fitur setengah jadi ditunda ke kuartal depan.',
   },
   domino_cards: [
-    { id: 'demo_narrows', kicker: 'Demo', label: 'Cerita demo menyempit', detail: 'Demo hanya memamerkan alur inti — tidak ada lagi slide "segera hadir".', tag: 'narasi' },
+    { id: 'demo_narrows', kicker: 'Demo', label: 'Cerita demo menyempit', detail: 'Demo hanya memamerkan alur inti. Tidak ada lagi slide "segera hadir".', tag: 'narasi' },
     { id: 'velocity_up', kicker: 'Tim', label: 'Velocity sprint melonjak', detail: 'Tim terlihat lebih cepat karena ada lebih sedikit pekerjaan.', tag: 'ilusi' },
     { id: 'scope_trimmed', kicker: 'Backlog', label: 'Tiket aktif dipangkas 40%', detail: 'Tiket fitur ditunda; yang tersisa hanya perbaikan dan polesan.', tag: 'langsung' },
     { id: 'confidence_recovers', kicker: 'Stakeholder', label: 'Kepercayaan investor pulih', detail: 'Demo yang stabil dan jujur membuat investor percaya pada tanggal rilis.', tag: 'ujung' },
@@ -30,11 +30,11 @@ export default {
   hidden_rule: {
     expected_order: ['scope_trimmed', 'qa_stabilizes', 'demo_narrows', 'confidence_recovers'],
     why: {
-      scope_trimmed: 'Pembekuan langsung memangkas tiket aktif — inilah domino yang pertama tersentuh.',
+      scope_trimmed: 'Pembekuan langsung memangkas tiket aktif, jadi inilah akibat pertama.',
       qa_stabilizes: 'Dengan tiket lebih sedikit, QA bisa menguji ulang alur inti; bug kritis turun.',
       demo_narrows: 'Karena hanya alur yang stabil yang aman ditampilkan, cerita demo ikut menyempit.',
       confidence_recovers: 'Demo sempit yang tidak pernah crash lebih meyakinkan daripada demo lebar yang goyah.',
-      velocity_up: 'Velocity naik di papan, tapi itu efek pengukuran — tidak menggerakkan domino berikutnya.',
+      velocity_up: 'Velocity naik di papan karena tiketnya berkurang. Angka itu tidak menyebabkan akibat berikutnya.',
       churn_drops: 'Churn tidak tersentuh dalam dua minggu: rilisnya bahkan belum sampai ke pengguna.',
     },
   },
@@ -42,7 +42,7 @@ export default {
   impact_summary: {
     kicker: 'Hari demo',
     title: 'Demo stabil, ronde lanjutan dijadwalkan',
-    text: 'Tanpa fitur baru, demo berjalan 12 menit tanpa crash. Investor meminta data retensi — bukan fitur.',
+    text: 'Tanpa fitur baru, demo berjalan 12 menit tanpa crash. Investor lalu meminta data retensi.',
     chips: [
       { label: 'Bug kritis', delta: '14 → 3', tone: 'good' },
       { label: 'Fitur didemokan', delta: '9 → 5', tone: 'bad' },

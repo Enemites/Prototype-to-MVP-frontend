@@ -5,10 +5,10 @@
 export default {
   id: 'swipe-keamanan',
   module: 'swipe',
-  label: 'Contoh · Triase keamanan',
+  label: 'Triase keamanan',
   kicker: 'Pusat Operasi Keamanan · 03.12',
   title: 'Tujuh permintaan menunggu di gerbang.',
-  prompt: 'Firewall menahan mereka. Kamu yang memutuskan — dan di gerbang ini, keputusan langsung berlaku.',
+  prompt: 'Firewall menahan mereka sampai kamu memutuskan. Tiap keputusan langsung berlaku dan tidak bisa diurungkan.',
 
   direction_map: { right: 'izinkan', left: 'blokir', down: 'karantina' },
   reversibility: false,
@@ -41,7 +41,7 @@ export default {
       id: 'webhook',
       label: 'Webhook mitra pembayaran',
       meta: 'API · tanda tangan valid',
-      description: 'Notifikasi settlement dari mitra resmi — tapi datang jam tiga pagi, di luar jadwal biasanya.',
+      description: 'Notifikasi settlement dari mitra resmi, tapi datang jam tiga pagi, di luar jadwal biasanya.',
       facts: [
         { label: 'Tanda tangan', value: 'HMAC cocok' },
         { label: 'Nilai', value: 'Rp 1,2 M' },
@@ -114,7 +114,7 @@ export default {
       karantina: { effects: { service: -3, load: 1 }, note: 'Ditahan untuk diverifikasi.' },
     },
     pdf: {
-      izinkan: { effects: { risk: 14, service: 2 }, note: 'HR senang — makro ikut masuk.' },
+      izinkan: { effects: { risk: 14, service: 2 }, note: 'HR senang. Makro ikut masuk.' },
       blokir: { effects: { service: -3, risk: -4 }, note: 'Kandidat harus kirim ulang.' },
       karantina: { effects: { risk: -5, load: 2 }, note: 'Dibuka di sandbox dulu.' },
     },

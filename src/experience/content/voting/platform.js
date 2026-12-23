@@ -9,7 +9,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Ruang Sidang',
-  prompt: 'Semua nama adalah placeholder. Baca sikap tiap kursi, jatuhkan tokenmu ke satu kotak, lalu buka kotak suara — yang diucapkan belum tentu yang dipilih.',
+  prompt: 'Semua nama adalah placeholder. Baca sikap tiap kursi, jatuhkan tokenmu ke satu kotak, lalu buka kotak suara. Yang diucapkan belum tentu yang dipilih.',
 
   // Parameters
   ballot_type: 'weighted', // single | ranked | weighted | veto | approval
@@ -37,9 +37,9 @@ export default {
   // Rules: arguments said before the vote
   discussion_state: {
     arguments: [
-      { actor_id: 'a1', option_id: 'opt_a', text: 'Argumen Aktor 1 untuk Opsi A — konten mengisi alasan di sini.' },
+      { actor_id: 'a1', option_id: 'opt_a', text: 'Argumen Aktor 1 untuk Opsi A. Konten mengisi alasan di sini.' },
       { actor_id: 'a2', option_id: 'opt_b', text: 'Argumen Aktor 2: Opsi B lebih aman untuk kelompoknya.' },
-      { actor_id: 'a3', text: 'Aktor 3 belum memutuskan — ia akan mengikuti ke mana ketua menjatuhkan suara.' },
+      { actor_id: 'a3', text: 'Aktor 3 belum memutuskan. Ia akan mengikuti ke mana ketua menjatuhkan suara.' },
       { actor_id: 'a4', option_id: 'opt_b', text: 'Aktor 4 berkata mendukung B, tetapi keyakinannya tipis.' },
       { actor_id: 'a5', text: 'Aktor 5 tidak mengungkapkan sikap sebelum kotak dibuka.' },
     ],

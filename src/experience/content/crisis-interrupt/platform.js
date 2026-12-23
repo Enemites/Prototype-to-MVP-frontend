@@ -7,7 +7,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Sirene',
-  prompt: 'Semua nama adalah placeholder. Misi sedang berjalan — lalu sesuatu berubah. Pilih satu respons sebelum waktunya habis; realm di atas menunjukkan apa yang akan bergeser.',
+  prompt: 'Semua nama adalah placeholder. Misi sedang berjalan, lalu sesuatu berubah. Pilih satu respons sebelum waktunya habis; realm di atas menunjukkan apa yang akan bergeser.',
 
   // Parameters
   urgency: {
@@ -48,7 +48,7 @@ export default {
     { id: 'resp_a', kicker: 'Respons A', label: 'Respons A', description: 'Langkah tegas: menahan peristiwa sekarang.', hint: 'Akibat cepat A: α naik, β turun.', glyph: 'shield' },
     { id: 'resp_b', kicker: 'Respons B', label: 'Respons B', description: 'Langkah lunak: membagi beban.', hint: 'Akibat cepat B: seimbang, ada harga nanti.', glyph: 'workflow' },
     { id: 'resp_c', kicker: 'Respons C', label: 'Respons C', description: 'Langkah mahal: butuh sumber yang tidak cukup.', hint: 'Akibat cepat C: semuanya naik.', glyph: 'rocket' },
-    { id: 'resp_d', kicker: 'Respons D', label: 'Respons D', description: 'Tidak bereaksi — juga sebuah pilihan.', hint: 'Akibat cepat D: murah sekarang, mahal nanti.', glyph: 'circle' },
+    { id: 'resp_d', kicker: 'Respons D', label: 'Respons D', description: 'Tidak bereaksi dulu.', hint: 'Akibat cepat D: murah sekarang, mahal nanti.', glyph: 'circle' },
   ],
 
   // Rules: cost, immediate and deferred consequence of each response

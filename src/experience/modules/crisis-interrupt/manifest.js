@@ -11,7 +11,7 @@ export default {
   types: ['crisis_interrupt'],
   label: 'Crisis Interrupt',
   name: 'Sirene',
-  summary: 'Misi sedang berjalan, lalu dunia berubah: satu peristiwa mendadak, jam yang terkuras, kartu respons terbatas — arena meramal akibatnya, tahan untuk mengunci.',
+  summary: 'Misi sedang berjalan, lalu dunia berubah: satu peristiwa mendadak, jam yang terkuras, kartu respons terbatas. Arena meramal akibatnya, kunci.',
   confluence: { title: 'Crisis Interrupt', url: 'https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354485/Crisis+Interrupt' },
   doc: 'docs/product/modules/CRISIS_INTERRUPT.md',
   platform: [
@@ -21,7 +21,7 @@ export default {
     'Urgensi: tingkat (rendah · sedang · tinggi · kritis) dengan eskalasi di timer; ragu = urgensi naik dan vital terkikis (bleed) di depan mata',
     'Lihat sebelum memutuskan (hover / fokus / ketuk / tombol 1–N): jarum biru + segmen ramalan di meter, koin yang dipertaruhkan terangkat, nasib rintangan, penanda “nanti” di stasiun berikut',
     'Biaya melebihi sumber daya → kartu terkunci otomatis dengan alasan; ditolak dengan getar + bunyi',
-    'Tahan untuk mengunci (zona jempol, ⏎/spasi); waktu habis → respons bawaan konten dijalankan dan ditandai timed_out',
+    'Kunci (zona jempol, ⏎/spasi); waktu habis → respons bawaan konten dijalankan dan ditandai timed_out',
     'Setelah dikunci: cap, meter bergerak, koin terpakai, token lanjut/tertahan/mundur sesuai nada akibat, tiket reaksi meneruskan akibat tertunda ke modul berikut',
     'Keluaran crisis_interrupt sesuai Confluence + waktu respons, eskalasi, deliberasi; mode arena/dock: dok saja dengan onChange/onPreview',
   ],

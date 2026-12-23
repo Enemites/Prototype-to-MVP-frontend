@@ -23,7 +23,7 @@ export default {
     'Setelah lepas: angka akibat naik dari petak, kaki petak merangkum akibat petak itu, bonus ambang (min_units) menyala, bentrok menyetrum kedua pion',
     'Penolakan fisik: petak penuh / tidak cocok mengguncang dan pion terbang kembali ke asalnya',
     'Ketuk-ketuk, papan kunci 1–9 / Enter / Esc / Hapus / Z, aria-live; prefers-reduced-motion',
-    'Urungkan, kosongkan, tahan untuk mengunci; keluaran sesuai skema drag_and_drop (placements, invalid_placements, moves_count, confirmed)',
+    'Urungkan, kosongkan, kunci; keluaran sesuai skema drag_and_drop (placements, invalid_placements, moves_count, confirmed)',
   ],
   content: [
     'Butir (items): label, meta, inisial, quantity, tag',

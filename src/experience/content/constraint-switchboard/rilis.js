@@ -4,10 +4,10 @@
 export default {
   id: 'constraint-switchboard-rilis',
   module: 'constraint-switchboard',
-  label: 'Contoh · Rilis produk',
+  label: 'Rilis produk',
   kicker: 'Tim produk · 12 hari kerja sebelum demo investor',
-  title: 'Batasan apa yang kamu pegang untuk rilis v2?',
-  prompt: 'Lima engineer, satu demo investor, dan daftar fitur yang terlalu panjang. Nyalakan batasan yang wajib dihormati — lihat apa yang masih bisa dikirim, lalu kunci rencana sprint.',
+  title: 'Batasan mana yang kamu pasang untuk rilis v2?',
+  prompt: 'Demo investor hari Jumat. Capai kualitas 60 dan kecepatan 55. Tiap batasan membuka sebagian rencana dan menutup yang lain.',
 
   // Parameters
   conflict_policy: 'block',
@@ -22,15 +22,15 @@ export default {
     ],
   },
   metrics: [
-    { id: 'speed', label: 'Kecepatan', short: 'Kec', unit: 'idx', base: 52, good: 'up', danger: { below: 30 } },
-    { id: 'quality', label: 'Kualitas', short: 'Kual', unit: 'idx', base: 44, good: 'up', danger: { below: 35 } },
+    { id: 'speed', label: 'Kecepatan', short: 'Kec', unit: '', base: 52, good: 'up', danger: { below: 30 } },
+    { id: 'quality', label: 'Kualitas', short: 'Kual', unit: '', base: 44, good: 'up', danger: { below: 35 } },
     { id: 'scope', label: 'Cakupan fitur', short: 'Cak', unit: 'fitur', base: 12, min: 0, max: 16, good: 'up' },
-    { id: 'load', label: 'Beban tim', short: 'Beban', unit: 'idx', base: 50, good: 'down', danger: { above: 75 } },
+    { id: 'load', label: 'Beban tim', short: 'Beban', unit: '', base: 50, good: 'down', danger: { above: 75 } },
   ],
   constraints: [
     { id: 'time_box', kicker: 'Waktu', label: 'Time box 10 hari', on_text: 'Sprint dikunci 10 hari kerja. Tiga fitur kecil keluar dari rencana demo.', off_text: 'Tanpa batas waktu: semua fitur masuk, tapi tanggal demo bisa bergeser.' },
-    { id: 'quality_gate', kicker: 'Kualitas', label: 'QA gate wajib', on_text: 'Tiap build harus lolos 140 tes regresi sebelum masuk cabang rilis.', off_text: 'Build langsung masuk cabang rilis — lebih cepat, lebih rapuh.' },
-    { id: 'stakeholder_review', kicker: 'Tata kelola', label: 'Review pemangku', on_text: 'Kepala penjualan dan legal meninjau tiap layar demo — antrean dua hari.', off_text: 'Tim memutuskan sendiri isi demo.' },
+    { id: 'quality_gate', kicker: 'Kualitas', label: 'QA gate wajib', on_text: 'Tiap build harus lolos 140 tes regresi sebelum masuk cabang rilis.', off_text: 'Build langsung masuk cabang rilis. Lebih cepat, lebih rapuh.' },
+    { id: 'stakeholder_review', kicker: 'Tata kelola', label: 'Review pemangku', on_text: 'Kepala penjualan dan legal meninjau tiap layar demo. Antrean dua hari.', off_text: 'Tim memutuskan sendiri isi demo.' },
     { id: 'no_overtime', kicker: 'Kapasitas', label: 'Tanpa lembur', on_text: 'Lima orang, 40 jam per minggu. Tidak ada kerja akhir pekan.', off_text: 'Lembur akhir pekan kembali jadi pilihan.' },
     { id: 'security_audit', kicker: 'Kepatuhan', label: 'Audit keamanan' },
     { id: 'canary', kicker: 'Infrastruktur', label: 'Rilis canary 5%' },
@@ -48,7 +48,7 @@ export default {
   // Rules
   toggle_state: {
     security_audit: { state: 'forced', reason: 'Kebijakan perusahaan: setiap rilis publik wajib diaudit keamanan.' },
-    canary: { state: 'locked', reason: 'Infrastruktur canary belum siap — tiket OPS-212 masih terbuka.' },
+    canary: { state: 'locked', reason: 'Infrastruktur canary belum siap. Tiket OPS-212 masih terbuka.' },
   },
   effects: {
     time_box: { speed: 16, scope: -3, load: 10 },

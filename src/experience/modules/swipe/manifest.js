@@ -22,7 +22,7 @@ export default {
     'Kartu yang mendarat tetap terlihat di dalam objeknya; kapasitas sebagai pip, laci penuh memantulkan kartu',
     'Neraca: satu tabung per metrik, isi = sesudah kartu mendarat, arsir = pratinjau, garis = titik awal; baik/buruk dihitung dari arah `better`',
     'Urungkan menarik kartu terakhir keluar dari lacinya; mode irreversibel menandai setiap lemparan final',
-    'Tahan untuk mengunci batch; papan pintas ← → ↑ ↓ / I / Z; prefers-reduced-motion',
+    'Kunci batch; papan pintas ← → ↑ ↓ / I / Z; prefers-reduced-motion',
     'Keluaran sesuai skema swipe (processed_items, undo_count, confirmed)',
   ],
   content: [

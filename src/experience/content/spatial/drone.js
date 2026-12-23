@@ -7,21 +7,21 @@ const OPS = {
   serang: { label: 'Serang presisi', icon: 'crosshair', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 5, cost: 30, power: 16, range: 110, default: true },
   jamming: { label: 'Jamming', icon: 'wifi', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 8, cost: 6, power: 5, range: 150 },
   amankan: { label: 'Amankan', icon: 'flag', kind: 'capture', targets: ['free_site'], duration: 6, cost: 20, default: true, done: '{unit} mengamankan {site}.' },
-  koridor: { label: 'Buka koridor', icon: 'users', kind: 'partner', targets: ['npc_site'], duration: 6, cost: 15, chance: 0.8, default: true, done: '{site} membuka koridor aman.', fail: '{site} belum percaya — koridor ditolak.' },
+  koridor: { label: 'Buka koridor', icon: 'users', kind: 'partner', targets: ['npc_site'], duration: 6, cost: 15, chance: 0.8, default: true, done: '{site} membuka koridor aman.', fail: '{site} belum percaya. Koridor ditolak.' },
   kawal: { label: 'Kawal', icon: 'shield', kind: 'defend', targets: ['own_site'], duration: 8, cost: 8, power: 5, default: true },
   pulih: { label: 'Pulihkan', icon: 'battery', kind: 'repair', targets: ['own_site'], duration: 5, cost: 10, power: 8 },
-  relay: { label: 'Pasang relay', icon: 'antenna', kind: 'build', targets: ['slot'], duration: 7, cost: 60, default: true, becomes: { kind: 'hub', supplier: true, glyph: 'antenna', sensor: 200, value: 1.5 }, done: 'Relay aktif di {site} — jangkauan sensor melebar.' },
+  relay: { label: 'Pasang relay', icon: 'antenna', kind: 'build', targets: ['slot'], duration: 7, cost: 60, default: true, becomes: { kind: 'hub', supplier: true, glyph: 'antenna', sensor: 200, value: 1.5 }, done: 'Relay aktif di {site}. Jangkauan sensor melebar.' },
 };
 
 export default {
   id: 'spatial-drone',
   module: 'spatial',
-  label: 'Contoh · Front drone',
+  label: 'Front drone',
   kicker: 'Perang drone & kendali selat',
   title: 'Selat Kabut',
   mission: 'Kuasai lembah perbatasan sebelum matahari tinggi.',
   brief:
-    'Fajar belum naik. Kawanan drone lawan bersiap di seberang selat. Pegang Mercusuar Kabut di tengah selat, jaga pangkalan, dan buka koridor aman untuk desa — sensor adalah nyawamu, yang tak terlihat tak bisa dihadapi.',
+    'Fajar belum naik. Kawanan drone lawan bersiap di seberang selat. Pegang Mercusuar Kabut di tengah selat, jaga pangkalan, dan buka koridor aman untuk desa. Drone yang tidak terdeteksi sensor tidak bisa dihadapi.',
   seed: 77,
   world: {
     width: 1600,
@@ -128,7 +128,7 @@ export default {
     { id: 'o2', kind: 'protect', site: 'elang', label: 'Pangkalan Elang utuh' },
     { id: 'o3', kind: 'share', value: 0.4, label: 'Kendali ≥ 40%' },
   ],
-  text: { deploy: '{unit} lepas landas dari {site}.', unitDown: '{target} kehilangan daya dan jatuh dari peta.', siteDown: '{target} lumpuh — {side} kehilangan kendali.' },
+  text: { deploy: '{unit} lepas landas dari {site}.', unitDown: '{target} kehilangan daya dan jatuh dari peta.', siteDown: '{target} lumpuh, {side} kehilangan kendali.' },
   script: [
     {
       t: 40,
@@ -174,7 +174,7 @@ export default {
         },
       ],
     },
-    { t: 26, lead: 6, kind: 'weather', at: [420, 560], r: 200, v: [9, -1], duration: 34, name: 'Kabut lembah', warnText: 'Kabut pagi mulai naik dari lembah — jarak pandang akan menyempit.', after: 'Kabut menutup lembah.', tone: 'caution' },
+    { t: 26, lead: 6, kind: 'weather', at: [420, 560], r: 200, v: [9, -1], duration: 34, name: 'Kabut lembah', warnText: 'Kabut pagi mulai naik dari lembah. Jarak pandang akan menyempit.', after: 'Kabut menutup lembah.', tone: 'caution' },
     { t: 18, lead: 7, kind: 'spawn', at: 'merah', unit: { id: 'm3', name: 'Kawanan Merah II', side: 'enemy', glyph: 'plane', power: 0.6, mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 24, range: 100 }, warnText: 'Sinyal peluncuran terdeteksi di Pangkalan Merah.', after: 'Kawanan kedua mengudara.', warn: true },
     { t: 55, lead: 8, kind: 'site', site: 'mercu', patch: { value: 4 }, warnText: 'Komando: mercusuar jadi titik kunci perundingan.', after: 'Mercusuar Kabut kini bernilai ganda.', tone: 'info' },
   ],

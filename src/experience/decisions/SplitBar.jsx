@@ -11,6 +11,9 @@ const HATCH_CRIT = 'repeating-linear-gradient(-45deg, rgba(255,91,31,0.42) 0 5px
 
 const fmt = (n) => Number(n).toLocaleString('id-ID');
 
+/** What this amount buys right now: `levels: [[from, text], …]`, lowest first. */
+const levelOf = (b, v) => b.levels?.reduce((t, [from, text]) => (v >= from ? text : t), b.levels[0][1]) ?? b.hint;
+
 function zoneOf(th, v) {
   if (!th) return null;
   if (th.critical && (v <= th.critical[0] || v >= th.critical[1])) return 'critical';
@@ -356,7 +359,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
       <div className="h-6 mt-2 flex items-center justify-center">
         {(drag ?? hover) != null && bars[drag ?? hover] && (
           <span className="text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
-            {drag != null ? `${bars[drag].label} ⟷ ${bars[drag + 1]?.label}` : `${bars[hover].label}${bars[hover].hint ? ` · ${bars[hover].hint}` : ''}`}
+            {drag != null ? `${bars[drag].label} ⟷ ${bars[drag + 1]?.label}` : bars[hover].label}
           </span>
         )}
       </div>
@@ -417,9 +420,9 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
                 <span className="text-[14px] font-semibold leading-snug break-words">{b.label}</span>
                 {isCrit && <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: '#ff6a3d' }} aria-label="Zona kritis" />}
                 {isTense && !isCrit && <span className="h-2 w-2 rounded-full shrink-0" style={{ background: '#ffc24b' }} aria-label="Zona tegang" />}
-                {(b.hint || b.keep != null) && (
-                  <span className="basis-full text-[12px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
-                    {b.hint}
+                {(levelOf(b, curVal) || b.keep != null) && (
+                  <span className="basis-full text-[13px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+                    {levelOf(b, curVal)}
                     {b.keep != null && `${b.hint ? ' · ' : ''}tetap di ${fmt(b.keep)}`}
                   </span>
                 )}

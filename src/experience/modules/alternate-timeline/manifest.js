@@ -16,7 +16,7 @@ export default {
   doc: 'docs/product/modules/ALTERNATE_TIMELINE.md',
   platform: [
     'Meja survei hangat: pilihanmu = kartu krem berstempel "Dipilih"; jalan yang tak diambil = kartu cetak-biru biru putus-putus',
-    'Rel kembar: satu jalur bersama (masa lalu), satu wesel (keputusan), dua rel — kenyataan (krem, jendela menyala) dan dunia lain (biru, garis berjalan)',
+    'Rel kembar: satu jalur bersama (masa lalu), satu wesel (keputusan), dua rel. Kenyataan (krem, jendela menyala) dan dunia lain (biru, garis berjalan)',
     'Jarak antar-rel = selisih dua dunia pada saat itu; berlian kuning = titik pisah bernomor; bendera = penanda pelajaran',
     'Kabut di sekitar rel biru melebar seiring waktu dan makin tebal bila kepastian rendah (certainty_level)',
     'Gestur: ketuk jalan lain → tuas wesel berpindah, dunia lain diputar otomatis dan berhenti di tiap titik pisah; seret rel / ← → Home End untuk menggeser waktu',

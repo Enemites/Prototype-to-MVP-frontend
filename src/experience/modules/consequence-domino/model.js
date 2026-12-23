@@ -99,7 +99,7 @@ export function evaluate(m, chain, pins) {
 export const JOINT_WORD = { strong: 'kuat', reversed: 'terbalik', missing: 'ada yang terlewat', unsupported: 'tak didukung' };
 export const POS_WORD = { hit: 'tepat', shift: 'posisi lain', false: 'tak didukung' };
 export const CAL_WORD = {
-  over: 'Terlalu yakin — pinmu lebih banyak dari yang terbukti.',
-  under: 'Kurang yakin — ramalanmu lebih baik dari pin yang kamu pasang.',
-  even: 'Terkalibrasi — keyakinanmu sebanding dengan ketepatanmu.',
+  over: 'Terlalu yakin. Pinmu lebih banyak dari yang terbukti.',
+  under: 'Kurang yakin. Ramalanmu lebih baik dari pin yang kamu pasang.',
+  even: 'Terkalibrasi. Keyakinanmu sebanding dengan ketepatanmu.',
 };

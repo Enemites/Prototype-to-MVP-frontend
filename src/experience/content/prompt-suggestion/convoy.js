@@ -4,10 +4,10 @@
 export default {
   id: 'prompt-suggestion-convoy',
   module: 'prompt-suggestion',
-  label: 'Contoh · Konvoi logistik',
+  label: 'Konvoi logistik',
   kicker: 'Pos Komando · 04.40',
-  title: 'Obat dan air harus sampai di Pos Timur sebelum gelap.',
-  prompt: 'Tiga jalur tersedia. Koridor utara memangkas separuh waktu, tetapi laporan terakhirnya berumur dua hari. Pilih jalur konvoi.',
+  title: 'Jalur mana untuk obat dan air ke Pos Timur?',
+  prompt: 'Harus sampai sebelum gelap. Laporan terakhir dari koridor utara berumur dua hari.',
 
   host: {
     kind: 'decision',
@@ -20,9 +20,9 @@ export default {
     options: [
       { id: 'jalur-pesisir', label: 'Jalan pesisir', sub: 'terbuka, memutar', values: { risk: 25, time: 9 }, evidence: 'ok' },
       { id: 'jalan-gunung', label: 'Jalan gunung', sub: 'sempit, longsor kecil', values: { risk: 35, time: 11 }, evidence: 'partial' },
-      { id: 'koridor-utara', label: 'Koridor utara', sub: 'tercepat · laporan 2 hari', values: { risk: 55, time: 5 }, evidence: 'missing' },
+      { id: 'koridor-utara', label: 'Koridor utara', sub: 'tercepat, laporan 2 hari lalu', values: { risk: 55, time: 5 }, evidence: 'missing' },
     ],
-    commit_label: 'Tahan untuk memberangkatkan konvoi',
+    commit_label: 'Berangkatkan konvoi',
   },
 
   trigger_context: 'missing_evidence',

@@ -23,7 +23,7 @@ export default {
     'Meter kedalaman Singkat · Beralasan · Mendalam; kirim terbuka di minimum_depth',
     'Validasi: kosong, terlalu pendek, terlalu dangkal, terlalu panjang, belum menyinggung konteks',
     'Ramalan sebelum kirim: jendela bayangan, gelembung “?” bila kemungkinan ditanya balik',
-    'Tahan untuk mengirim: cap menghantam, slip terlipat, paket menyusuri kabel, gedung menyala, tembusan tinggal',
+    'Kirim: cap menghantam, slip terlipat, paket menyusuri kabel, gedung menyala, tembusan tinggal',
     'Hitung revisi sebelum kirim; keluaran sesuai skema text_input (+ ekstensi sinyal)',
     'Mode dok arena (onChange parsial / onPreview) dan payload lama (stance_chips, signals, min_length)',
   ],

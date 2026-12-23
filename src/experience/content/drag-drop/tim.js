@@ -7,7 +7,7 @@
 export default {
   id: 'drag-drop-tim',
   module: 'drag-drop',
-  label: 'Contoh · Operasi tim',
+  label: 'Operasi tim',
   kicker: 'Jumat 22.40 · dua api sekaligus',
   title: 'Server mati, deal terbesar menggantung',
   prompt: 'Enam orang, tiga tempat. Siapa turun ke ruang server, siapa menemani klien, siapa tidur supaya Senin masih ada yang segar?',

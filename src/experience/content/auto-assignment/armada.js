@@ -5,7 +5,7 @@
 export default {
   id: 'auto-assignment-armada',
   module: 'auto-assignment',
-  label: 'Contoh · Rantai pasok',
+  label: 'Rantai pasok',
   kicker: 'Rantai pasok · dispatch 04.30',
   title: 'Armada subuh, Gudang Cikarang',
   prompt: 'Sistem dispatch membagi sepuluh rute ke empat sopir. Tonton pembagiannya, baca alasannya, lalu terima atau pertanyakan rute yang menurutmu salah tempat.',

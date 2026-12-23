@@ -73,7 +73,7 @@ export const Whisper = forwardRef(function Whisper(
         animate={{ rotateY: 0, opacity: 1, scale: overTarget ? 0.56 : 1 }}
         transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 22 }}
         role="dialog"
-        aria-label={`Bisikan: ${s.suggestion}`}
+        aria-label={`Saran: ${s.suggestion}`}
       >
         {/* FRONT */}
         {!flipped && (
@@ -81,7 +81,7 @@ export const Whisper = forwardRef(function Whisper(
           <span ref={pinRef} className="ps-pin" aria-hidden />
           <div className="flex items-center gap-2 pl-5">
             <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              Bisikan · {trigger.short}
+              Saran: {trigger.short}
             </span>
             {n > 1 && (
               <span className="ml-auto flex items-center gap-0.5" role="group" aria-label="Saran lain">
@@ -102,7 +102,7 @@ export const Whisper = forwardRef(function Whisper(
           </motion.p>
           {s.cost && (
             <p className="ps-cost">
-              <span className="ps-cost-tag">harga</span> {s.cost}
+              <b>Harganya:</b> {s.cost}
             </p>
           )}
           {preview}
@@ -129,7 +129,7 @@ export const Whisper = forwardRef(function Whisper(
             </button>
           </div>
           <p className="ps-hint xp-mono" aria-hidden>
-            {overTarget ? `lepas untuk memakai di ${targetLabel}` : narrow ? 'seret ↑ ke sasaran = pakai · lempar ↔ = buang' : `seret ke ${targetLabel} untuk memakai · lempar ke samping untuk membuang`}
+            {overTarget ? `Lepas untuk memakai di ${targetLabel}` : `Bisa juga diseret ke ${targetLabel}`}
           </p>
         </div>
         )}
@@ -139,7 +139,7 @@ export const Whisper = forwardRef(function Whisper(
         <div className="ps-face ps-back">
           <span ref={pinRef} className="ps-pin" aria-hidden />
           <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            Kenapa bisikan ini muncul
+            Kenapa saran ini muncul
           </div>
           <p className="mt-1.5 text-[13px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
             Di <b style={{ color: 'var(--xp-paper-ink)' }}>{targetLabel}</b>, {trigger.label}.
@@ -147,11 +147,11 @@ export const Whisper = forwardRef(function Whisper(
           {s.rationale && <p className="xp-serif text-[16px] leading-snug mt-2">{s.rationale}</p>}
           {s.cost && (
             <p className="ps-cost mt-2">
-              <span className="ps-cost-tag">yang kamu lepas</span> {s.cost}
+              <b>Harganya:</b> {s.cost}
             </p>
           )}
           <p className="mt-2.5 xp-mono text-[12px] leading-relaxed" style={{ color: '#0f7a4d' }}>
-            ✓ Tetap keputusanmu: memakai bisikan tidak memutuskan apa pun — kamu yang menahan untuk berkomitmen.
+            Memakai saran belum memutuskan apa pun.
           </p>
           <div className="ps-actions">
             <button type="button" className="ps-act" onClick={() => onFlip(false)}>

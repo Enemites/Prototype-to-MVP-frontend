@@ -21,6 +21,7 @@ import { ModuleStage, CommitBar } from '../kit/Frame';
 import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
+import { prefs } from '../../sim/store';
 import { normalize, payloadOf, pressureAt, valuesWith, actionData, levelLabel, fmtDelta, isGood } from './model';
 import { Scene } from './Scene';
 import { Dock, Ticket, Severity } from './Dock';
@@ -176,6 +177,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
   useEffect(() => {
     if (phase !== 'interrupt') return undefined;
     t0.current = Math.max(performance.now(), landAt.current + (hold.current ?? 0));
+    if (prefs.noTimer) return undefined; // "tanpa batas waktu" holds in a crisis too
     const iv = setInterval(() => {
       const now = performance.now();
       // voice: the title started late (a line faded first, the clip loaded slowly):
@@ -235,7 +237,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
       setPick(id);
       setConsidered((c) => (c.includes(id) ? c : [...c, id]));
       sfx.lift?.();
-      setSay(`${o.label} dipilih. ${o.hint ?? ''} Tahan untuk mengunci.`);
+      setSay(`${o.label} dipilih. ${o.hint ?? ''} Kunci.`);
     },
     [opt],
   );
@@ -279,7 +281,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
     <Dock m={m} left={left} pressure={pressure} pick={pick} preview={preview} onPick={choose} onLook={setLook} shakeId={shakeId} canHover={canHover} compact={compact} reduce={reduce} dockRef={dockRef}>
       {inline && (
         <div className="mt-3">
-          <HoldToCommit ready={!!pick} label={pickOpt ? `Tahan: ${pickOpt.label}` : 'Tahan untuk merespons'} hint="Pilih satu respons" onCommit={() => commit(live.current.pick)} global={false} />
+          <HoldToCommit ready={!!pick} label={pickOpt ? `Pilih ${pickOpt.label}` : 'Pilih respons'} hint="Pilih satu respons" onCommit={() => commit(live.current.pick)} global={false} />
         </div>
       )}
     </Dock>
@@ -307,19 +309,16 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
     ) : (
       <CommitBar
         ready={phase === 'interrupt' && !!pick}
-        hint={phase === 'calm' ? 'Misi berjalan — tetap waspada' : def ? `Pilih satu respons · waktu habis = ${def.label}` : 'Pilih satu respons'}
-        label={pickOpt ? `Tahan: ${pickOpt.label}` : 'Tahan untuk merespons'}
+        hint={phase === 'calm' ? 'Semua berjalan sesuai rencana' : def ? `Pilih satu respons. Kalau waktunya habis: ${def.label}` : 'Pilih satu respons'}
+        label={pickOpt ? `Pilih ${pickOpt.label}` : 'Pilih respons'}
         onCommit={() => commit(live.current.pick)}
       />
     );
 
   return (
     <ModuleStage
-      chip={phase === 'calm' ? m.mission.label : phase === 'interrupt' ? 'Interupsi' : 'Reaksi tercatat'}
-      chipTone={phase === 'calm' ? 'good' : phase === 'interrupt' ? 'signal' : 'info'}
-      kicker={m.kicker}
-      title={m.title}
-      prompt={m.prompt}
+      title={phase === 'calm' ? m.mission.objective : m.title}
+      prompt={phase === 'calm' ? null : m.prompt}
       meta={phase !== 'calm' ? <Severity level={result?.level ?? pressure.level} compact /> : null}
       wide
       footer={footer}
@@ -340,7 +339,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
       />
       <div className="relative z-[6] mx-1 sm:mx-5" style={{ marginTop: -overlap }}>
         <AnimatePresence mode="wait">
-          {phase === 'calm' && <Calm key="calm" m={m} reduce={reduce} onSkip={inject} />}
+          {phase === 'calm' && <Calm key="calm" m={m} reduce={reduce} />}
           {phase === 'interrupt' && <div key="dock">{dock(false)}</div>}
           {phase === 'done' && <Ticket key="ticket" m={m} result={result} reduce={reduce} />}
         </AnimatePresence>
@@ -351,23 +350,11 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
 }
 
 /* ── the plan you were following before the world changed ──────────── */
-function Calm({ m, reduce, onSkip }) {
+function Calm({ m, reduce }) {
   return (
-    <motion.section className="rounded-[16px] border px-4 py-3 flex items-center gap-3 flex-wrap" style={{ background: 'rgba(14,14,13,0.92)', borderColor: 'var(--xp-line-2)' }} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.98 }}>
-      <div className="min-w-0 flex-1">
-        <div className="xp-kicker">Rencana berjalan</div>
-        <p className="xp-serif text-[15px] leading-snug mt-0.5">{m.mission.objective || m.mission.label}</p>
-      </div>
-      <span className="flex items-center gap-1.5 xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: 'var(--xp-stable)', animationDelay: `${i * 0.3}s` }} />
-        ))}
-        semua normal
-      </span>
-      <button type="button" className="xp-btn xp-btn-ghost h-8 text-[12px]" onClick={onSkip}>
-        Picu sekarang
-      </button>
-    </motion.section>
+    <motion.p className="rounded-[14px] border px-4 py-3 text-[15px]" style={{ background: 'rgba(14,14,13,0.92)', borderColor: 'var(--xp-line-2)' }} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+      {m.mission.label}. Belum ada yang perlu diputuskan.
+    </motion.p>
   );
 }
 
@@ -378,7 +365,7 @@ function Done({ m, result, valuesNow, valuesFinal, onReplay }) {
   return (
     <motion.div className="mx-auto w-full max-w-[860px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">{result?.timedOut ? 'Waktu habis · respons bawaan dijalankan' : 'Reaksi terkunci · akibat langsung'}</div>
+        <div className="xp-kicker">{result?.timedOut ? 'Waktunya habis. Yang berjalan adalah pilihan bawaan.' : 'Akibat langsung'}</div>
         <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
           {moved.map((v) => {
             const d = valuesFinal[v.id] - valuesNow[v.id];

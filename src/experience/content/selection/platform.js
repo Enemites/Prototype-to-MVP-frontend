@@ -7,7 +7,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Meja Kartu',
-  prompt: 'Semua nama adalah placeholder. Angkat satu kartu ke meja — papan akibat menunjukkan apa yang akan bergeser sebelum kamu memutuskan.',
+  prompt: 'Semua nama adalah placeholder. Angkat satu kartu ke meja. Papan akibat menunjukkan apa yang akan bergeser sebelum kamu memutuskan.',
 
   // Parameters
   selection_mode: 'single',
@@ -25,7 +25,7 @@ export default {
     { id: 'opt_a', kicker: 'Opsi A', label: 'Opsi A', description: 'Teks singkat yang menjelaskan apa yang dilakukan opsi ini.', hint: 'Akibat cepat opsi A muncul di sini sebelum kamu memutuskan.', tags: ['biaya 3', 'durasi 2'], glyph: 'diamond' },
     { id: 'opt_b', kicker: 'Opsi B', label: 'Opsi B', description: 'Teks singkat yang menjelaskan apa yang dilakukan opsi ini.', hint: 'Akibat cepat opsi B: naik di satu sisi, turun di sisi lain.', tags: ['biaya 1', 'durasi 4'], glyph: 'circle' },
     { id: 'opt_c', kicker: 'Opsi C', label: 'Opsi C', description: 'Teks singkat yang menjelaskan apa yang dilakukan opsi ini.', hint: 'Akibat cepat opsi C: aman sekarang, mahal nanti.', tags: ['biaya 2', 'durasi 1'], glyph: 'triangle' },
-    { id: 'opt_d', kicker: 'Opsi D', label: 'Opsi D', description: 'Opsi yang belum terbuka — alasannya ditulis konten.', tags: ['syarat X'], glyph: 'square' },
+    { id: 'opt_d', kicker: 'Opsi D', label: 'Opsi D', description: 'Opsi yang belum terbuka. Alasannya ditulis konten.', tags: ['syarat X'], glyph: 'square' },
   ],
 
   // Rules: consequence attached to each option, and why an option is closed

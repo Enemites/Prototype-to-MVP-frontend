@@ -356,7 +356,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
     <CommitBar
       ready={done}
       hint="Sistem sedang membagi…"
-      label={nContest ? `Tahan: terima ${steps.filter((s) => s.actor).length - nContest}, pertanyakan ${nContest}` : 'Tahan untuk menerima pembagian'}
+      label={nContest ? `Terima ${steps.filter((s) => s.actor).length - nContest}, pertanyakan ${nContest}` : 'Terima pembagian'}
       onCommit={commit}
       note={done && nContest && wide ? `${nContest} penugasan → Penugasan Manual` : null}
     />

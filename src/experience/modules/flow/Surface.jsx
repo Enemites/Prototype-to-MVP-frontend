@@ -286,7 +286,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
     haptic(10);
     setEditing(true);
     setSay('Struktur diambil alih: sekarang bisa diubah.');
-    setToast({ t: 'Kamu memegang kendali — ubah strukturnya', tone: 'ok', k: Date.now() });
+    setToast({ t: 'Kamu memegang kendali. Ubah strukturnya', tone: 'ok', k: Date.now() });
   };
 
   const nameOf = (id) => g.nodes.find((n) => n.id === id)?.label ?? id;
@@ -1017,7 +1017,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
 
         {armed && (
           <div className="flow-armed" role="status">
-            {armed.kind === 'part' ? `${armed.part.label} di tangan — ketuk pipa, stasiun, atau lantai` : armed.kind === 'move' ? `Memindahkan ${nameOf(armed.id)} — ketuk pipa tujuan` : `Menyambung dari ${nameOf(armed.from)} — ketuk stasiun tujuan`}
+            {armed.kind === 'part' ? `${armed.part.label} di tangan, ketuk pipa, stasiun, atau lantai` : armed.kind === 'move' ? `Memindahkan ${nameOf(armed.id)}, ketuk pipa tujuan` : `Menyambung dari ${nameOf(armed.from)}, ketuk stasiun tujuan`}
             <button type="button" onClick={() => setArmed(null)} className="flow-armed-x">
               Batal
             </button>
@@ -1107,7 +1107,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
       </div>
     );
 
-  const hint = done ? 'Struktur terkunci' : running ? 'Mesin sedang diuji…' : !ran ? 'Uji jalan dulu struktur terakhirmu' : ev.pass ? 'Struktur bekerja — tahan untuk mengunci' : 'Struktur belum lulus uji — tetap bisa dikunci';
+  const hint = done ? 'Struktur terkunci' : running ? 'Mesin sedang diuji…' : !ran ? 'Uji jalan dulu struktur terakhirmu' : ev.pass ? 'Struktur bekerja. Kunci' : 'Struktur belum lulus uji. Tetap bisa dikunci';
   return (
     <ModuleStage
       chip={m.mode === 'output' && !editing ? 'Struktur AI' : 'Rakit struktur'}
@@ -1131,9 +1131,9 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
               <CommitBar
               ready={ready}
               hint={hint}
-              label={editing ? 'Tahan untuk mengunci struktur' : 'Tahan untuk mengonfirmasi struktur'}
+              label={editing ? 'Kunci struktur' : 'Konfirmasi struktur'}
               onCommit={commit}
-              note={ran && !ev.valid ? 'Aturan dilanggar — akan tercatat valid: false' : undefined}
+              note={ran && !ev.valid ? 'Aturan dilanggar. Akan tercatat valid: false' : undefined}
               />
             </div>
           </div>

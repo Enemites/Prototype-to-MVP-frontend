@@ -4,7 +4,7 @@
 export default {
   id: 'alternate-timeline-konvoi',
   module: 'alternate-timeline',
-  label: 'Contoh · Konvoi logistik',
+  label: 'Konvoi logistik',
   kicker: 'Logistik · konvoi obat pascabanjir',
   title: 'Konvoi memutar lewat pesisir. Bagaimana kalau lewat gunung?',
   prompt: 'Enam desa menunggu obat dan vaksin. Kamu memilih jalur pesisir yang 140 km lebih jauh. Putar dunia yang tak terjadi, cari titik pisahnya, dan simpan satu pelajaran.',
@@ -70,7 +70,7 @@ export default {
       summary: 'Parkir di gudang sampai prakiraan cuaca jelas, lalu pilih rute.',
       certainty_level: 'speculative',
       segments: [
-        { title: 'Konvoi parkir', text: 'Truk menunggu di gudang; desa-desa menunggu lebih lama.', metrics: { fuel: 98, hazard: 8, cargo: 100, villages: 0 }, divergence: 'Menunggu membeli informasi cuaca — dibayar dengan waktu desa.' },
+        { title: 'Konvoi parkir', text: 'Truk menunggu di gudang; desa-desa menunggu lebih lama.', metrics: { fuel: 98, hazard: 8, cargo: 100, villages: 0 }, divergence: 'Menunggu memberi kepastian cuaca, dan desa menunggu lebih lama.' },
         { title: 'Cuaca terbaca', text: 'Prakiraan: celah gunung kering mulai sore.', metrics: { fuel: 96, hazard: 8, cargo: 100, villages: 0 } },
         { title: 'Berangkat lewat gunung', text: 'Konvoi naik saat tanah sudah mengering.', metrics: { fuel: 88, hazard: 16, cargo: 100, villages: 1 } },
         { title: 'Celah kering', text: 'Tidak ada longsor. Tiga desa terlayani berturut-turut.', metrics: { fuel: 80, hazard: 18, cargo: 100, villages: 3 } },

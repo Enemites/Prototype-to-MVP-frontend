@@ -4,7 +4,7 @@
 export default {
   id: 'voting-kota',
   module: 'voting',
-  label: 'Contoh · Tata kelola kota',
+  label: 'Tata kelola kota',
   kicker: 'Simulasi tata kelola · sidang darurat banjir',
   title: 'Kebijakan banjir sebelum musim hujan',
   prompt: 'Enam fraksi dewan kota, satu suara masing-masing, dan setiap fraksi memegang satu veto. Opsi yang diveto gugur. Kamu memimpin sidang: suaramu dan vetomu juga dihitung.',
@@ -34,7 +34,7 @@ export default {
       { actor_id: 'warga', option_id: 'drainase', text: 'Kampung kami tergenang dari hujan, bukan laut. Drainase bisa jalan bulan ini.' },
       { actor_id: 'hijau', option_id: 'relokasi', text: 'Tanggul memindahkan banjir ke kampung sebelah. Kami akan memveto tanggul.' },
       { actor_id: 'pedagang', text: 'Pasar butuh kepastian. Kalau ketua mendukung tanggul, kami ikut tanggul.' },
-      { actor_id: 'akademisi', option_id: 'drainase', text: 'Data menunjukkan drainase menutup 60% genangan — tetapi permukaan tanah turun 8 cm per tahun.' },
+      { actor_id: 'akademisi', option_id: 'drainase', text: 'Data menunjukkan drainase menutup 60% genangan, tetapi permukaan tanah turun 8 cm per tahun.' },
       { actor_id: 'oposisi', text: 'Oposisi menunggu sampai kotak dibuka.' },
     ],
   },

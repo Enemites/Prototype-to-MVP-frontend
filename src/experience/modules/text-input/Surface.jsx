@@ -49,7 +49,7 @@ function Lamp({ t, i, lit, onAdd, onFlash, row }) {
       data-lit={lit || undefined}
       style={{ '--c': c }}
       onClick={() => (lit ? onFlash(i) : onAdd(t))}
-      aria-label={`${t.label}: ${lit ? 'sudah terbaca di tulisanmu — tunjukkan' : `belum terbaca${t.scaffold ? ` — tambah pembuka “${t.scaffold.trim()}”` : ''}`}`}
+      aria-label={`${t.label}: ${lit ? 'sudah terbaca di tulisanmu. Tunjukkan' : `belum terbaca${t.scaffold ? `. Tambah pembuka “${t.scaffold.trim()}”` : ''}`}`}
       aria-pressed={lit}
     >
       <span className="ti-bulb" aria-hidden />
@@ -283,7 +283,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
     >
       {r.offType && stage === 0 && (
         <div className="relative z-[1] mx-4 sm:mx-5 mt-1 text-[12px]" style={{ color: '#9a6200' }}>
-          ◆ Terbaca sebagai {typeLabel.toLowerCase()} — yang diminta {TYPE_LABEL[model.expected].toLowerCase()}. {model.follow.allowed ? 'Penerima mungkin bertanya balik.' : ''}
+          ◆ Terbaca sebagai {typeLabel.toLowerCase()}. Yang diminta {TYPE_LABEL[model.expected].toLowerCase()}. {model.follow.allowed ? 'Penerima mungkin bertanya balik.' : ''}
         </div>
       )}
       {r.offTopic && stage === 0 && (
@@ -372,7 +372,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
               <p className="text-center text-[12px] leading-snug max-w-[620px] mx-auto" style={{ color: r.block && text.trim() ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }} aria-live="polite">
                 {forecast}
               </p>
-              <CommitBar ready={r.ready && stage === 0} hint={r.block?.text ?? 'Tulis jawabanmu dulu'} label={`Tahan untuk mengirim ${model.slip.kind.toLowerCase()}`} onCommit={commit} />
+              <CommitBar ready={r.ready && stage === 0} hint={r.block?.text ?? 'Tulis jawabanmu dulu'} label={`Kirim ${model.slip.kind.toLowerCase()}`} onCommit={commit} />
             </div>
           )
         }

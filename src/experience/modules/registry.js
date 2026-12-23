@@ -24,8 +24,36 @@ export const moduleForType = (type) => MODULES.find((m) => m.types?.includes(typ
 export const ALL_PACKS = MODULES.flatMap((m) => m.packs);
 
 export const KIND_LABEL = {
-  live: 'Live (dunia berjalan)',
-  input: 'Input',
-  output: 'Output',
-  overlay: 'Overlay & peristiwa',
+  live: 'Dunia yang berjalan',
+  input: 'Memutuskan',
+  output: 'Membaca akibat',
+  overlay: 'Kejadian di tengah jalan',
 };
+
+/** What a person does in each module, in their words. One name per module on screen; `label` stays the spec name. */
+const TASK = {
+  spatial: 'Berebut wilayah',
+  pipe: 'Jaga aliran',
+  selection: 'Pilih satu',
+  swipe: 'Sortir satu per satu',
+  'drag-drop': 'Tempatkan orang',
+  'adjustable-bar': 'Bagi anggaran',
+  voting: 'Ambil suara',
+  'stake-wager': 'Ukur keyakinan',
+  'constraint-switchboard': 'Atur batasan',
+  'manual-assignment': 'Bagi tugas',
+  'auto-assignment': 'Periksa pembagian mesin',
+  'text-input': 'Tulis jawaban',
+  flow: 'Susun alur kerja',
+  'consequence-domino': 'Rangkai akibat',
+  'pulse-lock': 'Pilih waktu bertindak',
+  'bot-council': 'Timbang nasihat',
+  data: 'Baca data',
+  implication: 'Lihat akibat',
+  'fast-implication': 'Kabar singkat',
+  'prompt-suggestion': 'Saran saat ragu',
+  'crisis-interrupt': 'Tangani krisis',
+  'alternate-timeline': 'Bandingkan dua jalan',
+  'mission-board': 'Pimpin operasi',
+};
+export const taskOf = (m) => TASK[m.id] ?? m.label;

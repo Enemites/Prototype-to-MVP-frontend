@@ -184,7 +184,7 @@ export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, lo
   const lit = lean || armed;
   const [mx, my] = MOUTH[action.verb] ?? MOUTH.keep;
   const cap = action.capacity;
-  const label = `${action.label}${action.hint ? ` — ${action.hint}` : ''}. ${count}${cap ? ` dari ${cap}` : ''} kartu.${full ? ' Penuh.' : ''} Lempar kartu teratas ke sini.`;
+  const label = `${action.label}${action.hint ? `: ${action.hint}` : ''}. ${count}${cap ? ` dari ${cap}` : ''} kartu.${full ? ' Penuh.' : ''} Lempar kartu teratas ke sini.`;
   return (
     <button
       type="button"

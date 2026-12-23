@@ -4,7 +4,7 @@
 export default {
   id: 'mission-board-rilis',
   module: 'mission-board',
-  label: 'Contoh · Rilis produk',
+  label: 'Rilis produk',
   module_type: 'visual_mission_board',
   kicker: 'Startup · tim produk',
   title: 'Rilis v3 keluar pukul 17.00',
@@ -52,8 +52,8 @@ export default {
         detail: 'Klien enterprise akan menuntut demo fitur baru besok pagi.',
         on_land: { delta: { focus: -10, risk: 6 }, text: 'Demo dadakan menyedot Tim Inti dari rilis.' },
       },
-      { id: 'cert', label: 'Ketergantungan tak tercatat', kind: 'dependency', actor_id: 'pay-gw', severity: 3, hidden: true, detail: 'Sertifikat TLS gateway kedaluwarsa Jumat — checkout v3 akan gagal total.' },
-      { id: 'early-win', label: 'Ekspor CSV siap lebih awal', kind: 'opportunity', actor_id: 'squad-core', severity: 1, eta: 1, detail: 'Fitur ekspor yang diminta klien sudah lulus uji. Bisa ikut rilis — bila diambil sekarang.' },
+      { id: 'cert', label: 'Ketergantungan tak tercatat', kind: 'dependency', actor_id: 'pay-gw', severity: 3, hidden: true, detail: 'Sertifikat TLS gateway kedaluwarsa Jumat. Checkout v3 akan gagal total.' },
+      { id: 'early-win', label: 'Ekspor CSV siap lebih awal', kind: 'opportunity', actor_id: 'squad-core', severity: 1, eta: 1, detail: 'Fitur ekspor yang diminta klien sudah lulus uji. Bisa ikut rilis, bila diambil sekarang.' },
     ],
     tokens: [
       { id: 'qa-shield', label: 'QA Shield', glyph: 'shieldcheck', count: 1, hint: 'Gerbang uji tambahan' },

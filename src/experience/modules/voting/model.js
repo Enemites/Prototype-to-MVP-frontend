@@ -208,12 +208,12 @@ export function actionData(m, ballots, d, confirmed, challenged) {
 }
 
 export const RULE_LABEL = {
-  single: 'Suara terbanyak',
-  weighted: 'Mayoritas berbobot',
-  approval: 'Persetujuan',
-  ranked: 'Peringkat (poin Borda)',
-  veto: 'Mayoritas dengan veto',
+  single: 'Satu orang satu suara. Suara terbanyak menang.',
+  weighted: 'Bobot suara tiap orang berbeda. Jumlah terbesar menang.',
+  approval: 'Setiap orang boleh menyetujui beberapa pilihan.',
+  ranked: 'Tiap orang mengurutkan pilihannya. Urutan pertama bernilai paling besar.',
+  veto: 'Satu orang satu suara, dan satu kesempatan menolak.',
 };
-export const TIE_LABEL = { chair: 'ketua memutus', status_quo: 'status quo menang', weight: 'bobot terbesar', revote: 'putaran ulang', first: 'opsi pertama' };
+export const TIE_LABEL = { chair: 'ketua memutus', status_quo: 'keadaan sekarang bertahan', weight: 'suara terbesar menang', revote: 'harus diulang', first: 'pilihan pertama menang' };
 
 export const fmtN = (x) => Number(x).toLocaleString('id-ID', { maximumFractionDigits: 1 });

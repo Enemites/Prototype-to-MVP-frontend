@@ -8,7 +8,7 @@ export default {
   kicker: 'Desain interaksi murni',
   title: 'Konsol Denyut',
   prompt:
-    'Semua nama adalah placeholder. Tiap lajur berdenyut dengan tempo sendiri. Kunci denyut saat ia berada di jendela terang — tombol 1–3, atau tekan pad di bawah. Jendela misi baru berjalan setelah kunci pertama.',
+    'Semua nama adalah placeholder. Tiap lajur berdenyut dengan tempo sendiri. Kunci denyut saat ia berada di jendela terang. Tombol 1–3, atau tekan pad di bawah. Jendela misi baru berjalan setelah kunci pertama.',
 
   // Parameters
   tempo_bpm: 60, // 1 ketukan = 1 detik pada mode Normal
@@ -64,7 +64,7 @@ export default {
   // Downstream: what the lock feeds into, per outcome
   stake: { label: 'Metrik risiko', unit: 'idx', value: 50, invert: true },
   outcomes: {
-    clean: { text: 'Semua lajur selaras di tengah jendela — akibat hilir paling ringan.', delta: -14 },
+    clean: { text: 'Semua lajur selaras di tengah jendela. Akibat hilir paling ringan.', delta: -14 },
     rough: { text: 'Selaras, tapi di tepi jendela. Lolos dengan gesekan.', delta: -5 },
     early: { text: 'Dikunci sebelum lajurnya siap. Hilir menunggu yang belum matang.', delta: 8 },
     late: { text: 'Dikunci setelah momennya lewat. Hilir mengejar ketertinggalan.', delta: 9 },

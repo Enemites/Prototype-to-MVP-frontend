@@ -5,7 +5,7 @@
 export default {
   id: 'swipe-produk',
   module: 'swipe',
-  label: 'Contoh · Potong rilis produk',
+  label: 'Potong rilis produk',
   kicker: 'Perencanaan rilis · 6 minggu',
   title: 'Rilis ini hanya muat tiga fitur.',
   prompt: 'Delapan fitur, satu tim. Pertahankan yang menggerakkan pengguna, buang yang tidak, tukar yang terlalu mahal dengan versi ringan.',
@@ -113,7 +113,7 @@ export default {
 
   consequence_map: {
     onboarding: {
-      tahan: { effects: { value: 14, effort: 6, risk: 3 }, note: 'Aktivasi naik — tim penuh.' },
+      tahan: { effects: { value: 14, effort: 6, risk: 3 }, note: 'Aktivasi naik. Tim penuh.' },
       buang: { effects: { value: -6 }, note: 'Pengguna baru tetap tersesat.' },
       ringan: { effects: { value: 7, effort: 2 }, note: 'Checklist 3 langkah, separuh dampak.' },
       nanti: { effects: { value: -2 }, note: 'Kebocoran aktivasi berlanjut 6 minggu.' },

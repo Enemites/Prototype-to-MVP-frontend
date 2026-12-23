@@ -1183,7 +1183,7 @@ export function SquadDock({ pack, s, aimUnit, aimDeploy, onPickUnit, onDragUnit,
               className={`h-full px-1.5 grid place-items-center rounded-r-[11px] transition-opacity ${u.doctrine ? 'opacity-100' : 'opacity-55 hover:opacity-100'}`}
               style={u.doctrine ? { color: '#ffd27d' } : undefined}
               aria-label={`Otomasi ${u.name}`}
-              title={u.doctrine ? 'Otomasi aktif — klik untuk ubah/hentikan' : 'Otomasi / hentikan'}
+              title={u.doctrine ? 'Otomasi aktif. Klik untuk ubah/hentikan' : 'Otomasi / hentikan'}
             >
               <AutoLoopIcon className="h-3.5 w-3.5" />
             </button>

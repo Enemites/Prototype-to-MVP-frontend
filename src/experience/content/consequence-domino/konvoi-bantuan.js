@@ -4,10 +4,10 @@
 export default {
   id: 'consequence-domino-konvoi-bantuan',
   module: 'consequence-domino',
-  label: 'Contoh · Logistik bencana',
+  label: 'Logistik bencana',
   kicker: 'Logistik · tanggap darurat banjir',
   title: 'Konvoi dialihkan lewat jalur gunung',
-  prompt: 'Jembatan utama ke Posko Lembah putus. Koordinator mengalihkan 12 truk bantuan lewat jalur pegunungan. Susun lima akibat yang menyusul — domino yang tidak bersambung akan goyah.',
+  prompt: 'Jembatan utama ke Posko Lembah putus. Koordinator mengalihkan 12 truk bantuan lewat jalur pegunungan. Susun lima akibat yang menyusul. Domino yang tidak bersambung akan goyah.',
 
   chain_length: 5,
   partial_feedback: true,
@@ -31,12 +31,12 @@ export default {
   hidden_rule: {
     expected_order: ['fuel_drops', 'delay_rises', 'reserve_depot', 'water_short', 'airdrop_called'],
     why: {
-      fuel_drops: 'Tanjakan panjang dengan muatan penuh langsung menguras solar — akibat pertama yang terukur.',
+      fuel_drops: 'Tanjakan panjang dengan muatan penuh langsung menguras solar. Akibat pertama yang terukur.',
       delay_rises: 'Truk harus berhenti hemat bahan bakar dan bergantian di jalur sempit; jadwal mundur sembilan jam.',
       reserve_depot: 'Solar menipis dan jarak bertambah: tanpa depo cadangan, konvoi tidak sampai.',
-      water_short: 'Selama konvoi tertahan, posko terus memakai air — stok jatuh di bawah satu hari.',
+      water_short: 'Selama konvoi tertahan, posko terus memakai air. Stok jatuh di bawah satu hari.',
       airdrop_called: 'Celah air hanya bisa ditutup dari udara sampai truk tiba.',
-      donor_surge: 'Donasi memang naik, tapi karena berita — bukan karena konvoi dialihkan.',
+      donor_surge: 'Donasi memang naik, tetapi penyebabnya liputan berita.',
       bridge_fixed: 'Perbaikan jembatan adalah keputusan lain; ia tidak ditimbulkan oleh pengalihan.',
     },
   },

@@ -186,7 +186,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
       const cur = st.current.chain;
       if (cur.includes(id)) return removeId(id);
       const at = cur.indexOf(null);
-      if (at < 0) return reject('track', 'Rantai penuh — ketuk domino di rantai untuk mengembalikannya, atau seret untuk menukar.');
+      if (at < 0) return reject('track', 'Rantai penuh, ketuk domino di rantai untuk mengembalikannya, atau seret untuk menukar.');
       sfx.lift();
       placeAt(id, at);
     },
@@ -409,7 +409,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
       animate={phase !== 'build' && k >= 1 ? (wide ? { rotate: 13 } : { rotateX: 50 }) : { rotate: 0, rotateX: 0 }}
       style={wide ? { originX: 1, originY: 1 } : { originY: 1, transformPerspective: 700 }}
       transition={spring}
-      aria-label={`Domino pertama — ${m.source.kicker}: ${m.source.label}. ${m.source.detail}`}
+      aria-label={`Domino pertama: ${m.source.kicker}: ${m.source.label}. ${m.source.detail}`}
       role="img"
     >
       {wide ? (
@@ -532,7 +532,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
               <span className="xp-mono text-[22px] leading-none" style={{ color: 'rgba(237,232,221,0.16)' }}>
                 {i + 1}
               </span>
-              <span className="cd-zone" style={{ letterSpacing: '0.18em' }}>
+              <span className="cd-zone">
                 {i === nextFree ? 'berikutnya' : 'akibat'}
               </span>
             </div>
@@ -701,7 +701,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
 
   const meter = (
     <div className="flex items-center gap-2.5 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={conf} aria-label={`Keyakinan rantai, dibaca dari ${links.length} pin`}>
-      <span className="uppercase tracking-[0.16em]">Keyakinan</span>
+      <span className="uppercase">Keyakinan</span>
       <span className="relative h-1.5 w-24 rounded-full overflow-hidden" style={{ background: 'rgba(237,232,221,0.1)' }}>
         <motion.span className="absolute inset-y-0 left-0 rounded-full" animate={{ width: `${conf}%` }} style={{ background: 'linear-gradient(90deg,#a8792f,#f6d48a)' }} />
       </span>
@@ -722,7 +722,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     ) : (
       <div className="flex flex-col items-center gap-2">
         {meter}
-        <CommitBar ready={full} hint={placed === 0 ? 'Tegakkan domino akibat di belakang domino pertama' : `Isi ${m.n - placed} posisi lagi`} label="Tahan untuk menjatuhkan domino pertama" onCommit={commit} />
+        <CommitBar ready={full} hint={placed === 0 ? 'Tegakkan domino akibat di belakang domino pertama' : `Isi ${m.n - placed} posisi lagi`} label="Jatuhkan domino pertama" onCommit={commit} />
       </div>
     );
 
@@ -815,7 +815,7 @@ function Report({ m, ev, chain, card, wide, reduce }) {
                       {real?.label}
                     </span>
                     <span className="text-[12px]" style={{ color: p.verdict === 'hit' ? '#0f6b45' : p.verdict === 'shift' ? '#8a5a00' : '#a8360c' }}>
-                      {p.verdict === 'hit' ? '✓ ramalanmu tepat' : `kamu: ${mine?.label} — ${POS_WORD[p.verdict]}${p.verdict === 'shift' ? ` (#${p.should + 1})` : ''}`}
+                      {p.verdict === 'hit' ? '✓ ramalanmu tepat' : `kamu: ${mine?.label}: ${POS_WORD[p.verdict]}${p.verdict === 'shift' ? ` (#${p.should + 1})` : ''}`}
                     </span>
                   </div>
                   {m.why[id] && (

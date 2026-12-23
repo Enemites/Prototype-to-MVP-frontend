@@ -5,7 +5,7 @@
 export default {
   id: 'text-input-igd',
   module: 'text-input',
-  label: 'Contoh · IGD malam',
+  label: 'IGD malam',
   kicker: 'Catatan jaga · 23.10',
   title: 'Antrean IGD naik tiga kali lipat.',
 

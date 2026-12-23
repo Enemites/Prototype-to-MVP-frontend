@@ -2,7 +2,7 @@
 export default {
   id: 'fast-implication-pertanian',
   module: 'fast-implication',
-  label: 'Contoh · Koperasi tani',
+  label: 'Koperasi tani',
   kicker: 'Koperasi · awal musim tanam',
   title: 'Benih apa untuk 40 hektare?',
   context: 'Ramalan BMKG menyebut kemarau datang lebih awal. Angkat satu kartu untuk mendengar bisikan pasar dan cuaca.',

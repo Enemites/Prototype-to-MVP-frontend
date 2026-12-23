@@ -8,7 +8,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Meja Sortir',
-  prompt: 'Satu kartu, satu nasib. Lempar ke laci — akibatnya tampil sebelum kamu melepas.',
+  prompt: 'Tarik kartu ke salah satu laci. Akibatnya tampil sebelum kamu melepas.',
 
   // ── Parameters ───────────────────────────────────────────────────────
   // direction_map: stable meaning per direction (right/left/up/down → action id)
@@ -111,7 +111,7 @@ export default {
       tunda: { effects: { b: 2 }, note: 'Biaya tetap berjalan.' },
     },
     b3: {
-      simpan: { effects: { b: 4 }, note: 'Ada yang bergantung — aman.' },
+      simpan: { effects: { b: 4 }, note: 'Ada yang bergantung. Aman.' },
       buang: { effects: { a: -2, b: -5, c: -2 }, note: 'Ringan, tapi ada yang patah.' },
       ganti: { effects: { a: 3, b: -2, c: -1 }, note: 'Diganti Butir 3′ yang belum teruji.' },
       tunda: { effects: { b: 1 }, note: 'Tidak berubah.' },

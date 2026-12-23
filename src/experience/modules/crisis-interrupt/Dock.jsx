@@ -106,7 +106,7 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
               {ev.title}
             </h3>
           </div>
-          <p id="ci-body" className="xp-serif text-[13.5px] mt-1.5 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+          <p id="ci-body" className="xp-serif text-[14.5px] mt-1.5 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
             {ev.body}
           </p>
           <AnimatePresence mode="wait">
@@ -164,8 +164,8 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
                   <span className="relative z-[1] block text-[15px] font-extrabold leading-tight mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
                     {o.label}
                   </span>
-                  <span className={`relative z-[1] block xp-serif leading-snug mt-1 ${compact && !on ? 'text-[12px] ci-clamp2' : 'text-[12.5px] ci-clamp3'}`} style={{ color: o.disabled ? '#9a3a12' : 'var(--xp-paper-ink-2)' }}>
-                    {o.disabled ? o.disabled : on && o.hint ? `◆ ${o.hint}` : o.description}
+                  <span className={`relative z-[1] block xp-serif leading-snug mt-1 ${compact && !on ? 'text-[13px] ci-clamp3' : 'text-[13px]'}`} style={{ color: o.disabled ? '#9a3a12' : 'var(--xp-paper-ink-2)' }}>
+                    {o.disabled ? o.disabled : on && o.hint ? o.hint : o.description}
                   </span>
                   <span className="relative z-[1] mt-auto pt-2 flex flex-wrap items-center gap-1">
                     <CostChips m={m} o={o} />
@@ -180,7 +180,7 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
             <AnimatePresence mode="wait">
               {preview ? (
                 <motion.div key={preview.id} className="flex flex-wrap items-center gap-1.5" initial={reduce ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-                  <span className="xp-kicker mr-1">{pick === preview.id ? 'Dipilih' : 'Dilihat'} · {preview.label}</span>
+                  <span className="xp-kicker mr-1">{preview.label}</span>
                   {Object.entries(preview.effect).map(([k, d]) => {
                     const v = m.vitals.find((x) => x.id === k);
                     if (!v) return null;
@@ -193,7 +193,7 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
                   })}
                   {preview.deferred && (
                     <span className="xp-chip" style={{ color: TONE[preview.deferred.tone] ?? 'var(--xp-info)', borderStyle: 'dashed', borderColor: 'currentColor' }}>
-                      <Clock className="h-3 w-3" aria-hidden /> nanti · {preview.deferred.label}
+                      <Clock className="h-3 w-3" aria-hidden /> Nanti: {preview.deferred.label.toLowerCase()}
                     </span>
                   )}
                   {preview.risk && (
@@ -204,10 +204,10 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
                 </motion.div>
               ) : (
                 <motion.p key="none" className="text-[12px] leading-snug" style={{ color: 'var(--xp-ink-3)' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  {canHover ? `Arahkan atau tekan 1–${m.options.length} untuk melihat akibatnya di realm.` : 'Ketuk satu kartu — realm di atas meramal akibatnya.'}{' '}
+                  {canHover ? 'Arahkan ke satu respons untuk melihat akibatnya.' : 'Ketuk satu respons untuk melihat akibatnya.'}{' '}
                   {def && (
                     <span style={{ color: 'var(--xp-caution)' }}>
-                      Waktu habis = <b>{def.label}</b>.
+                      Kalau waktunya habis: <b>{def.label}</b>.
                     </span>
                   )}
                 </motion.p>
@@ -225,8 +225,7 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
 export function Ticket({ m, result, reduce }) {
   const o = result.opt;
   const tone = o?.outcome?.tone;
-  const level = result.level;
-  return (
+    return (
     <motion.section
       className="xp-paper relative px-4 py-3.5 sm:px-5"
       initial={reduce ? false : { y: 26, opacity: 0, rotate: -0.8 }}
@@ -242,10 +241,10 @@ export function Ticket({ m, result, reduce }) {
         animate={{ scale: 1, opacity: 0.9 }}
         transition={{ delay: reduce ? 0 : 0.12, type: 'spring', stiffness: 500, damping: 18 }}
       >
-        {result.timedOut ? 'Waktu habis' : 'Terkunci'}
+        {result.timedOut ? 'Waktu habis' : 'Diputuskan'}
       </motion.span>
       <div className="relative z-[1] text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-        Reaksi tercatat di realm · {m.event.tag}
+        Kamu memilih
       </div>
       <div className="relative z-[1] mt-1 flex items-baseline gap-2 flex-wrap pr-24">
         <span className="xp-serif text-[22px] sm:text-[24px] leading-tight">{o?.label ?? 'Tidak ada respons'}</span>
@@ -256,19 +255,11 @@ export function Ticket({ m, result, reduce }) {
           {o.outcome.text}
         </p>
       )}
-      <div className="relative z-[1] mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
-        <span>urgensi {levelLabel(level).toLowerCase()}</span>
-        <span>
-          {result.elapsed.toFixed(1).replace('.', ',')} / {m.seconds} dtk
-        </span>
-        {result.escalations > 0 && <span style={{ color: '#b8380a' }}>{result.escalations}× eskalasi</span>}
-        {result.changes > 0 && <span>berganti pilihan {result.changes}×</span>}
-      </div>
       {o?.deferred && (
         <div className="relative z-[1] mt-2 pt-2 border-t flex items-center gap-1.5 text-[12px]" style={{ borderColor: 'var(--xp-paper-line)' }}>
           <Clock className="h-3.5 w-3.5 flex-none" aria-hidden />
           <span>
-            Diteruskan ke modul berikut: <b>{o.deferred.label}</b> — {o.deferred.text || `di ${m.mission.stations[o.deferred.at_station]}`}
+            <b>Nanti.</b> {o.deferred.text || `di ${m.mission.stations[o.deferred.at_station]}`}
           </span>
         </div>
       )}

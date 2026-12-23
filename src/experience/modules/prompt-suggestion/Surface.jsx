@@ -467,7 +467,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
           {sug.effect?.evidence && sug.effect.evidence !== target.evidence && <span>bukti: {EVIDENCE[sug.effect.evidence].label}</span>}
         </span>
       ) : (
-        <span className="italic">“{sug.effect?.insert ?? sug.suggestion}…” — sisanya kamu tulis</span>
+        <span className="italic">“{sug.effect?.insert ?? sug.suggestion}…”. Sisanya kamu tulis</span>
       )}
     </div>
   );
@@ -626,10 +626,10 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
           <motion.div className="ps-own ps-own-inline" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
             <Check size={12} />
             <span>
-              <span className="ps-own-k">Pembuka dari bisikan</span> sisanya kalimatmu · {Math.round(ownRatio * 100)}% milikmu
+              <span className="ps-own-k">Pembuka dari saran</span> sisanya kalimatmu · {Math.round(ownRatio * 100)}% milikmu
             </span>
             {phase === 0 && (
-              <button type="button" className="ps-own-x" aria-label="Hapus pembuka dari bisikan" onClick={undo}>
+              <button type="button" className="ps-own-x" aria-label="Hapus pembuka dari saran" onClick={undo}>
                 <X size={12} />
               </button>
             )}
@@ -637,7 +637,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
         )}
         {status === 'deferred' && phase === 0 && (
           <button type="button" className="ps-tab ps-tab-inline" onClick={reopen}>
-            <MessageSquareDashed size={12} /> 1 bisikan disimpan · buka
+            <MessageSquareDashed size={12} /> Buka saran yang disimpan
           </button>
         )}
       </div>
@@ -649,11 +649,11 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
   const forecast =
     model.kind === 'decision'
       ? chosen
-        ? `Bila diputuskan: ${chosen.label} · ${model.metrics.map((m) => `${m.label.toLowerCase()} ${fmtVal(m, chosen.values[m.id] ?? '—')}${m.unit !== '%' ? ` ${m.unit}` : ''}`).join(' · ')}${status === 'accepted' && choice === model.target.id ? ` · dengan langkahmu: ${acceptedSug?.suggestion.toLowerCase()}` : ''}`
-        : 'Pilih satu cabang — bisikan hanya muncul bila situasinya memintanya.'
+        ? `${chosen.label}: ${model.metrics.map((m) => `${m.label.toLowerCase()} ${fmtVal(m, chosen.values[m.id] ?? '—')}${m.unit !== '%' ? ` ${m.unit}` : ''}`).join(', ')}${status === 'accepted' && choice === model.target.id ? `, setelah: ${acceptedSug?.suggestion.toLowerCase()}` : ''}`
+        : ''
       : r?.depth.words
         ? `Bila dikirim: ${textModel.recipient.name} menerima pertanyaanmu · ${r.depth.words} kata · ${Math.round(ownRatio * 100)}% kalimatmu sendiri`
-        : 'Tulis dengan kalimatmu sendiri — bisikan hanya muncul bila kamu tertahan.';
+        : '';
 
   const verdict =
     phase === 2 &&
@@ -666,7 +666,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
       <div className="flex items-center justify-center gap-3 flex-wrap">
         <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
           <Check size={13} className="inline -mt-0.5 mr-1" />
-          {model.kind === 'decision' ? 'Diputuskan olehmu' : 'Terkirim olehmu'} · bisikan: {labelOf(final.current?.action_data.user_response)}
+          {model.kind === 'decision' ? 'Diputuskan' : 'Terkirim'}. Saran {labelOf(final.current?.action_data.user_response)}.
         </span>
         {onReplay && (
           <button type="button" className="xp-btn" onClick={onReplay}>
@@ -679,7 +679,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
         <p className="text-center xp-mono text-[12px] leading-relaxed max-w-[640px] mx-auto" style={{ color: 'var(--xp-ink-3)' }}>
           {forecast}
         </p>
-        <CommitBar ready={ready} hint={model.kind === 'decision' ? 'Pilih satu cabang dulu' : r?.block?.text ?? 'Tulis dulu'} label={model.commitLabel} onCommit={commit} />
+        <CommitBar ready={ready} hint={model.kind === 'decision' ? 'Pilih satu jalan' : r?.block?.text ?? 'Tulis dulu'} label={model.commitLabel} onCommit={commit} />
       </div>
     );
 
@@ -690,38 +690,9 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
     </span>
   );
 
-  const aside = !narrow && (
-    <div className="ps-rules">
-      <div className="xp-kicker">Aturan bisikan</div>
-      <ul>
-        <li>
-          Muncul hanya bila <b>{trig.label}</b> di <b>{model.target.label}</b>.
-        </li>
-        <li>Satu bisikan, menempel di sasaran — bukan panel samping.</li>
-        <li>Dibuang = tidak diulang, kecuali situasi berubah.</li>
-        <li>Dipakai = jadi langkahmu; kamu tetap yang memutuskan.</li>
-      </ul>
-      <div className="xp-kicker mt-4">Gestur</div>
-      <ul className="ps-legend">
-        <li>
-          <b>Seret ke sasaran</b> pakai
-        </li>
-        <li>
-          <b>Lempar ke samping</b> buang
-        </li>
-        <li>
-          <b>Nanti / Esc</b> simpan jadi tab
-        </li>
-        <li>
-          <b>Kenapa?</b> balik kartu
-        </li>
-      </ul>
-    </div>
-  );
-
   return (
     <div ref={root} className="h-full" onPointerDown={poke} onKeyDown={poke}>
-      <ModuleStage chip={phase === 2 ? 'Diputuskan' : 'Putuskan'} chipTone={phase === 2 ? 'good' : 'signal'} kicker={model.kicker} title={model.title} prompt={model.prompt} meta={meta} aside={aside} footer={footer}>
+      <ModuleStage title={model.title} prompt={model.prompt} meta={status === 'open' ? meta : null} footer={footer}>
         <div ref={host} className="ps-host relative">
           {decision}
           {textHost}
@@ -729,8 +700,8 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
           <Thread host={host} live={status === 'open' && phase === 0} />
           <AnimatePresence>
             {verdict && (
-              <motion.p key="v" className="xp-serif text-center text-[16px] mt-3 italic" style={{ color: 'var(--xp-ink-2)' }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                “{verdict}”
+              <motion.p key="v" className="xp-serif text-center text-[17px] mt-3" style={{ color: 'var(--xp-ink-2)' }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+                {verdict}
               </motion.p>
             )}
           </AnimatePresence>

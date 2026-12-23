@@ -279,7 +279,7 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
   ) : (
     <div className="mx-auto w-full max-w-[720px] flex flex-col gap-2">
       <Decree model={model} st={st} done={done} onRejectAll={rejectAll} onDefer={defer} />
-      <CommitBar ready={ready} hint={hint} label="Tahan untuk memutuskan" onCommit={commit} />
+      <CommitBar ready={ready} hint={hint} label="Putuskan" onCommit={commit} />
     </div>
   );
 

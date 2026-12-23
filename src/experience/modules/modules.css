@@ -8,6 +8,8 @@
    Fonts come from the experience system (Archivo / IBM Plex Mono).
    ===================================================================== */
 
+/* one voice for words and numbers; digits keep their columns */
+.mod-root { --xp-mono: var(--xp-sans); font-variant-numeric: tabular-nums; }
 .mod-root {
   --th-bg: #0b0e12;
   --th-panel: #111418;
@@ -56,15 +58,13 @@
 }
 
 .mod-mono {
-  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-family: var(--xp-sans);
   font-variant-numeric: tabular-nums;
 }
 
 .mod-cap {
-  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-family: var(--xp-sans);
   font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--th-text-3);
 }
 

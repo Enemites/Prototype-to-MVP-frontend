@@ -4,10 +4,10 @@
 export default {
   id: 'bot-council-convoy',
   module: 'bot-council',
-  label: 'Contoh · Konvoi bantuan banjir',
+  label: 'Konvoi bantuan banjir',
   kicker: 'Posko lapangan · 05.40',
   title: 'Konvoi berangkat 06.00. Lewat mana?',
-  prompt: 'Dua belas truk logistik menuju tiga desa yang terisolasi banjir. Jembatan utama retak semalam. Penasihat posko punya jalur favorit masing-masing — kamu yang memberi perintah.',
+  prompt: 'Dua belas truk logistik menuju tiga desa yang terisolasi banjir. Jembatan utama retak semalam. Penasihat posko punya jalur favorit masing-masing. Kamu yang memberi perintah.',
   parameters: {
     show_confidence: true,
     show_track_record: true,
@@ -116,7 +116,7 @@ export default {
         bias_or_priority: 'Ketepatan waktu',
         evidence: [
           { id: 'cm-e1', text: 'Puskesmas desa melaporkan stok obat tinggal 1 hari.', kind: 'support' },
-          { id: 'cm-e2', text: 'Tidak memberi arah jalur — hanya tenggat.', kind: 'weakness' },
+          { id: 'cm-e2', text: 'Tidak memberi arah jalur, hanya tenggat.', kind: 'weakness' },
         ],
         risk_note: 'Jika diabaikan: posko kehilangan ritme komando.',
         suggested_action: 'Pilih jalur tercepat yang siap jam 06.00',

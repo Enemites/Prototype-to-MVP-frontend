@@ -225,7 +225,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
   const lesson = alt?.lessons.find((l) => l.id === pick) ?? null;
   const takeaway = pick === 'custom' ? custom.trim() : lesson?.text ?? '';
   const ready = !!alt && (!m.requireFull || full) && takeaway.length > 0 && !landed;
-  const hint = !alt ? 'Pilih jalan yang tak diambil' : m.requireFull && !full ? 'Putar dunia lain sampai akhir' : pick === 'custom' && !takeaway ? 'Tulis pelajaranmu' : 'Pilih satu pelajaran';
+  const hint = !alt ? 'Pilih satu jalan lain' : m.requireFull && !full ? 'Lihat dulu sampai akhir' : pick === 'custom' && !takeaway ? 'Tulis pelajaranmu' : 'Pilih satu pelajaran';
 
   const pickLesson = (id) => {
     if (landed) return;
@@ -279,18 +279,14 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
           “{takeaway}”
         </div>
       )}
-      <CommitBar ready={ready} hint={hint} label="Tahan untuk menyimpan pelajaran" onCommit={commit} note={alt && m.requireFull && !full ? `diputar ${reachedTick}/${m.N}` : null} />
+      <CommitBar ready={ready} hint={hint} label="Simpan pelajaran" onCommit={commit} />
     </div>
   );
 
   return (
     <ModuleStage
-      chip={copy.chip}
-      chipTone="info"
-      kicker={pack?.kicker}
       title={pack?.title ?? m.title}
       prompt={pack?.prompt ?? m.prompt}
-      meta={<span className="xp-chip">{m.alternates.length} jalan lain</span>}
       wide
       footer={footer}
     >
@@ -308,7 +304,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
                 <line x1="0" y1="3" x2="22" y2="3" stroke="#ede8dd" strokeWidth="2.6" />
               </svg>
               <span className="truncate">
-                {copy.real} · <b className="font-semibold">{m.committed.label}</b>
+                {copy.real}: <b className="font-semibold">{m.committed.label}</b>
               </span>
             </span>
             <span className="inline-flex items-center gap-2 text-[12px] min-w-0" style={{ color: alt ? 'var(--xp-info)' : 'var(--xp-ink-4)' }}>
@@ -316,11 +312,8 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
                 <line x1="0" y1="3" x2="22" y2="3" stroke="#8fb3ff" strokeWidth="2.6" strokeDasharray="5 4" />
               </svg>
               <span className="truncate">
-                Dunia lain · <b className="font-semibold">{alt?.label ?? '—'}</b>
+                {alt ? 'Jalan lain: ' : 'Pilih satu jalan lain di atas'}<b className="font-semibold">{alt?.label}</b>
               </span>
-            </span>
-            <span className="hidden sm:inline ml-auto xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
-              geser rel · <span className="xp-kbd">←</span> <span className="xp-kbd">→</span>
             </span>
           </div>
           <div className="mt-3 -mx-1">
@@ -350,11 +343,11 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
           </div>
         </div>
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        {alt && <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
           <Board m={m} alt={alt} t={t} landed={landed} className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:pl-6 lg:border-l at-board" />
           <Readout m={m} alt={alt} k={k} copy={copy} className="lg:col-start-1 lg:row-start-1 min-w-0" />
           <Lessons m={m} alt={alt} reached={reached} pick={pick} onPick={pickLesson} custom={custom} setCustom={setCustom} landed={landed} reduce={reduce} className="lg:col-start-1 lg:row-start-2 min-w-0" />
-        </div>
+        </div>}
       </div>
       <span className="sr-only" aria-live="polite">
         {say}
@@ -369,7 +362,7 @@ function Landed({ m, alt, takeaway, onReplay }) {
   return (
     <motion.div className="mx-auto w-full max-w-[820px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">Pelajaran disimpan · {alt?.label}</div>
+        <div className="xp-kicker">Pelajaran disimpan</div>
         <div className="xp-serif text-[14px] leading-snug mt-0.5 truncate" style={{ color: 'var(--xp-ink)' }}>
           “{takeaway}”
         </div>

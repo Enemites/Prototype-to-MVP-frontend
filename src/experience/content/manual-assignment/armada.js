@@ -4,10 +4,10 @@
 export default {
   id: 'manual-assignment-armada',
   module: 'manual-assignment',
-  label: 'Contoh · Armada pengiriman',
+  label: 'Armada pengiriman',
   kicker: 'Rantai pasok · 04.40 pagi',
   title: 'Truk berpendingin mogok di tol',
-  prompt: 'B 9055 mogok di KM 34 dengan vaksin dan daging beku di manifest. Armada berangkat 05.30. Pindahkan muatannya — rantai dingin dan larangan masuk kota tidak bisa ditawar.',
+  prompt: 'B 9055 mogok di KM 34 dengan vaksin dan daging beku di manifest. Armada berangkat 05.30. Pindahkan muatannya. Rantai dingin dan larangan masuk kota tidak bisa ditawar.',
 
   unit: 'ton',
   require_all: true,

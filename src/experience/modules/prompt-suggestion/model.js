@@ -63,7 +63,7 @@ export function normalize(raw = {}) {
     metrics,
     options,
     textHost: kind === 'text' ? h : null,
-    commitLabel: h.commit_label ?? (kind === 'text' ? 'Tahan untuk mengirim' : 'Tahan untuk memutuskan'),
+    commitLabel: h.commit_label ?? (kind === 'text' ? 'Kirim' : 'Putuskan'),
     trigger_context,
     trigger: {
       on: [].concat(trig.on ?? (kind === 'text' ? ['idle', 'rewrite'] : ['select_target', 'idle'])),

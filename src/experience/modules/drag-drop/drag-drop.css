@@ -32,7 +32,7 @@
 .dd-say { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; min-height: 30px; padding: 0 4px; font-size: 13px; color: var(--xp-ink-2); }
 .dd-say-head { color: var(--cream); font-weight: 650; }
 .dd-say-text { font-family: var(--xp-serif, Georgia, serif); font-style: italic; color: var(--xp-ink-2); }
-.dd-chip, .dd-fit { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font: 600 10px/1 var(--xp-mono, ui-monospace, monospace); letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid currentColor; color: var(--cream); background: rgba(13, 13, 12, 0.6); }
+.dd-chip, .dd-fit { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font: 600 12px/1 var(--xp-mono, ui-monospace, monospace); border: 1px solid currentColor; color: var(--cream); background: rgba(13, 13, 12, 0.6); }
 [data-tone='good'].dd-chip, [data-tone='good'].dd-fit { color: var(--good); }
 [data-tone='warn'].dd-chip, [data-tone='warn'].dd-fit { color: var(--warn); }
 [data-tone='bad'].dd-chip, [data-tone='bad'].dd-fit { color: var(--bad); }
@@ -140,7 +140,7 @@
 
 .dd-free { position: relative; min-height: 128px; background-image: radial-gradient(rgba(237, 232, 221, 0.07) 1px, transparent 1.4px); background-size: 14px 14px; border-radius: inherit; }
 .dd-free-spot { position: absolute; transform: translate(-50%, -50%); }
-.dd-free-empty { position: absolute; inset: 0; display: grid; place-items: center; font: 10px var(--xp-mono, monospace); letter-spacing: 0.12em; text-transform: uppercase; color: rgba(237, 232, 221, 0.22); }
+.dd-free-empty { position: absolute; inset: 0; display: grid; place-items: center; font: 12px var(--xp-mono, monospace); color: rgba(237, 232, 221, 0.22); }
 .dd-pad[data-hover='y'] .dd-free { background-image: radial-gradient(rgba(237, 232, 221, 0.16) 1px, transparent 1.4px); }
 
 /* ── pad foot: consequence in place ─────────────────────────────────── */
@@ -148,12 +148,12 @@
 .dd-foot-fx { padding: 1px 6px; border-radius: 999px; font-size: 12px; border: 1px solid; }
 .dd-foot-fx[data-good='y'] { color: var(--good); border-color: rgba(98, 255, 182, 0.35); }
 .dd-foot-fx[data-good='n'] { color: var(--bad); border-color: rgba(255, 91, 31, 0.35); }
-.dd-foot-idle { font: 10px var(--xp-mono, monospace); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(237, 232, 221, 0.25); }
+.dd-foot-idle { font: 12px var(--xp-mono, monospace); color: rgba(237, 232, 221, 0.25); }
 .dd-foot-bad { display: inline-flex; align-items: center; gap: 4px; color: var(--bad); font-weight: 600; }
 .dd-bonus { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; font-size: 12px; color: rgba(237, 232, 221, 0.55); border: 1px dashed rgba(237, 232, 221, 0.22); }
 .dd-bonus[data-on='y'] { color: #0f2219; background: var(--good); border: 1px solid var(--good); font-weight: 650; }
 
-.dd-bump { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 4; font: 800 22px/1 var(--xp-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bad); text-shadow: 0 2px 0 rgba(10, 10, 9, 0.9), 0 0 16px rgba(255, 91, 31, 0.5); }
+.dd-bump { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 4; font: 800 22px/1 var(--xp-sans); color: var(--bad); text-shadow: 0 2px 0 rgba(10, 10, 9, 0.9), 0 0 16px rgba(255, 91, 31, 0.5); }
 .dd-pulse { position: absolute; left: 0; right: 0; top: 46%; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; z-index: 5; }
 .dd-pulse span { font-size: 14px; font-weight: 700; opacity: 0; paint-order: stroke; -webkit-text-stroke: 3px rgba(10, 10, 9, 0.85); }
 .dd-pulse span[data-good='y'] { color: var(--good); }
@@ -218,14 +218,14 @@
 .dd-ghost-in[data-tone='warn'] .dd-coin-lifted { box-shadow: 0 4px 0 #a89d86, 0 22px 26px rgba(0, 0, 0, 0.55), 0 0 0 2.5px var(--warn); }
 .dd-ghost-in[data-tone='bad'] .dd-coin-lifted, .dd-ghost-in[data-tone='off'] .dd-coin-lifted { box-shadow: 0 4px 0 #a89d86, 0 22px 26px rgba(0, 0, 0, 0.55), 0 0 0 2.5px var(--bad); }
 .dd-ghost-tag { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 650; color: #1a1915; background: var(--xp-paper, #ece6d8); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
-.dd-ghost-tag em { font: 700 9.5px/1 var(--xp-mono, monospace); letter-spacing: 0.08em; text-transform: uppercase; font-style: normal; padding: 3px 5px; border-radius: 4px; color: #fff; background: #4b463d; }
+.dd-ghost-tag em { font: 700 12px/1 var(--xp-mono, monospace); font-style: normal; padding: 3px 5px; border-radius: 4px; color: #fff; background: #4b463d; }
 .dd-ghost-tag em[data-tone='good'] { background: #0a7a4b; }
 .dd-ghost-tag em[data-tone='warn'] { background: #9a6200; }
 .dd-ghost-tag em[data-tone='bad'], .dd-ghost-tag em[data-tone='off'] { background: #c23a0c; }
 .dd-ghost-tag em[data-tone='info'] { background: #2c4fa8; }
 
 /* ── locked ─────────────────────────────────────────────────────────── */
-.dd-stamp { position: absolute; right: 22px; top: 12px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 2.5px solid var(--good); color: var(--good); font: 800 15px/1 var(--xp-sans); letter-spacing: 0.1em; text-transform: uppercase; background: rgba(13, 13, 12, 0.7); }
+.dd-stamp { position: absolute; right: 22px; top: 12px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 2.5px solid var(--good); color: var(--good); font: 800 15px/1 var(--xp-sans); background: rgba(13, 13, 12, 0.7); }
 .is-locked .dd-token { cursor: default; }
 
 /* ── phone ──────────────────────────────────────────────────────────── */
@@ -262,7 +262,7 @@
   .dd-stack-meta { display: none; }
   .dd-hud { gap: 4px; }
   .dd-gauge-top { flex-direction: column; align-items: flex-start; gap: 3px; }
-  .dd-gauge-label { white-space: normal; font-size: 12px; letter-spacing: 0.08em; line-height: 1.2; min-height: 2.4em; display: flex; align-items: flex-end; }
+  .dd-gauge-label { white-space: normal; font-size: 12px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: flex-end; }
   .dd-gauge-track { margin-top: 5px; }
   .dd-say-text { flex-basis: 100%; font-size: 12px; }
   .dd-bonus { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; }

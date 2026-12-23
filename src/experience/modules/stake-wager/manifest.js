@@ -16,12 +16,12 @@ export default {
   doc: 'docs/product/modules/STAKE_WAGER.md',
   platform: [
     'Meja taruhan: kain hijau botol dalam bingkai kayu di bawah satu lampu, pita level dicetak emas',
-    'Satu gestur: dorong tumpukan chip ke depan — jarak = keyakinan, pita = level taruhan (pengali), tinggi tumpukan = risk budget',
+    'Satu gestur: dorong tumpukan chip ke depan. Jarak = keyakinan, pita = level taruhan (pengali), tinggi tumpukan = risk budget',
     'Ketuk pita untuk melompat; panah / PageUp / PageDown / Home / End untuk keyboard; detent bunyi + getar saat melewati pita',
     'Ramalan langsung: tumpukan "jika benar" dan "jika salah", nilai harapan pada keyakinanmu, garis impas putus-putus biru',
     'Peringatan kalibrasi saat keyakinan di bawah garis impas level yang dipilih',
     'Chip alasan (opsional / wajib) dari konten; tidak ada kolom teks sebagai interaksi utama',
-    'Tahan untuk memasang: tumpukan dihentak, cap "Dipasang", nilai terkunci; skor tidak diubah (data kalibrasi)',
+    'Pasang: tumpukan dihentak, cap "Dipasang", nilai terkunci; skor tidak diubah (data kalibrasi)',
     'Mode dok arena: kain + untung-rugi saja, onChange/onPreview tanpa tombol sendiri',
   ],
   content: [

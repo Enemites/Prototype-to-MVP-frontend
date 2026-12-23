@@ -4,7 +4,7 @@
 export default {
   id: 'alternate-timeline-rilis',
   module: 'alternate-timeline',
-  label: 'Contoh · Tim produk',
+  label: 'Tim produk',
   kicker: 'Produk · dua minggu sebelum rilis',
   title: 'Kamu membekukan scope. Bagaimana kalau tim dipecah?',
   prompt: 'Rilis 2.0 sudah jalan tepat waktu. Putar ulang dua minggu itu di dunia lain, lihat di mana jalannya berpisah, lalu ambil satu pelajaran untuk rilis berikutnya.',
@@ -51,7 +51,7 @@ export default {
       summary: 'Tim A mengejar fitur, tim B menjaga inti produk.',
       certainty_level: 'likely',
       segments: [
-        { title: 'Dua tim, dua papan', text: 'Tim A langsung mengambil tiga fitur tertunda. Kecepatan melonjak.', metrics: { speed: 62, stability: 78, scope: 60, morale: 66 }, divergence: 'Pemecahan menggandakan jalur kerja paralel — dan juga titik integrasinya.' },
+        { title: 'Dua tim, dua papan', text: 'Tim A langsung mengambil tiga fitur tertunda. Kecepatan melonjak.', metrics: { speed: 62, stability: 78, scope: 60, morale: 66 }, divergence: 'Pemecahan menggandakan jalur kerja paralel, dan juga titik integrasinya.' },
         { title: 'Fitur menumpuk', text: 'Tiga fitur tambahan masuk; tim B tertinggal me-review.', metrics: { speed: 68, stability: 74, scope: 64, morale: 64 } },
         { title: 'Bug lolos integrasi', text: 'Bug pembayaran yang sama muncul, tapi baru terlihat saat dua cabang digabung.', metrics: { speed: 70, stability: 66, scope: 66, morale: 60 }, divergence: 'Tanpa satu papan, bug di batas dua tim lolos dua hari lebih lama.' },
         { title: 'Dua malam lembur', text: 'Konflik merge diselesaikan lembur. Satu orang izin sakit.', metrics: { speed: 73, stability: 64, scope: 68, morale: 55 } },
@@ -73,7 +73,7 @@ export default {
         { title: 'Onboarding', text: 'Dua senior menghabiskan dua hari menjelaskan basis kode.', metrics: { speed: 46, stability: 78, scope: 60, morale: 60 }, divergence: 'Orang baru memperlambat dulu: waktu senior pindah ke onboarding.' },
         { title: 'Akses & review', text: 'Kontraktor mulai mengirim PR; antrean review memanjang.', metrics: { speed: 52, stability: 76, scope: 62, morale: 60 } },
         { title: 'Kecepatan pulih', text: 'Kontraktor mulai menutup tiket kecil sendiri.', metrics: { speed: 60, stability: 76, scope: 64, morale: 62 } },
-        { title: 'Pengetahuan bocor', text: 'Satu modul pembayaran ditulis ulang tanpa konteks lama.', metrics: { speed: 63, stability: 72, scope: 66, morale: 61 }, divergence: 'Kode ditulis tanpa sejarahnya — bug lama kembali dalam bentuk baru.' },
+        { title: 'Pengetahuan bocor', text: 'Satu modul pembayaran ditulis ulang tanpa konteks lama.', metrics: { speed: 63, stability: 72, scope: 66, morale: 61 }, divergence: 'Kode ditulis tanpa catatan lama, jadi bug yang pernah diperbaiki muncul lagi.' },
         { title: 'Rilis mundur sehari', text: 'Rilis mundur satu hari untuk menambal modul pembayaran.', metrics: { speed: 64, stability: 80, scope: 68, morale: 62 } },
       ],
       lesson_markers: [

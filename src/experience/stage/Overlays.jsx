@@ -98,7 +98,7 @@ export function ExperienceLayer({ events = [], paused, advisor, onDone, onRender
 
 /* ── a sheet: from the bottom on a phone, from the side on a wide screen ─ */
 
-export function Sheet({ open, onClose, title, children }) {
+export function Sheet({ open, onClose, title, wide, children }) {
   const box = useRef(null);
   const back = useRef(null);
   useEffect(() => {
@@ -132,7 +132,7 @@ export function Sheet({ open, onClose, title, children }) {
       {open && (
         <motion.div className="xp-sheet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
           <div className="xp-sheet-back" onClick={onClose} />
-          <div ref={box} className="xp-sheet-box xp-scroll" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+          <div ref={box} className="xp-sheet-box xp-scroll" data-wide={wide || undefined} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
             <div className="xp-sheet-head">
               <h2>{title}</h2>
               <button type="button" className="xp-btn xp-btn-ghost xp-icon-btn" onClick={onClose} aria-label="Tutup">
