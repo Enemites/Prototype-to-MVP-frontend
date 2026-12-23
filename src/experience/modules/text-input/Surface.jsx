@@ -23,7 +23,6 @@ import { normalize, readText, outputOf, wordsOf, TYPE_LABEL, DEPTH } from './rea
 import { Scene, LAMP, iconOf } from './Scene';
 import { Slip, Stamp } from './Slip';
 import './text-input.css';
-import { useSayOnShow } from '../../voice/useVoice';
 
 function useNarrow(ref, at = 640) {
   const [narrow, setNarrow] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < at : false));
@@ -224,9 +223,10 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       : null;
   const extraOpeners = model.scaffolds.filter((s) => !lampTargets.some((t) => t.scaffold.trim() === s.trim()));
   const typeLabel = TYPE_LABEL[r.type];
-  const tierLine = sent ? model.reception[r.tier] : null;
-  // after send, the reception line the slip earned is heard as it appears (voice plan: reception.*, narrator, P1)
-  useSayOnShow(tierLine, { by: 'narrator', pri: 1, delay: 420 }, sent);
+  // A word search can tell that a part is missing. It cannot tell that a part is good,
+  // so the line after sending claims nothing about what was found.
+  const names = (list) => list.map((t) => t.label.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' dan $1');
+  const tierLine = !sent ? null : `${r.missing.length ? `Belum ketemu di tulisanmu: ${names(r.missing)}. ` : ''}Isinya belum dinilai.`;
 
   // one line: what is still missing for the reader, or what they will do with it
   const forecast = !text.trim()
@@ -235,7 +235,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       ? ''
       : r.followUp
         ? `${model.recipient.name} mungkin bertanya balik${firstMissing ? ` soal ${firstMissing.label.toLowerCase()}` : ''}.`
-        : `${model.recipient.name} bisa langsung menindaklanjuti ini.`;
+        : '';
 
   /* ── pieces ─────────────────────────────────────────────────────── */
   const over = r.chars > model.maxChars;
@@ -322,7 +322,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
         <p className="ti-carbon mt-3">{final.current?.action_data.text}</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
           <span>
-            {r.covered} dari {lampTargets.length} hal terbaca
+            {lampTargets.length} bagian diminta{r.missing.length ? `, ${r.missing.length} belum ketemu` : ''}
           </span>
           <span style={{ color: final.current?.action_data.follow_up_expected ? '#2f5fa8' : '#0f7a4d' }}>{final.current?.action_data.follow_up_expected ? 'Akan bertanya balik' : 'Tidak perlu bertanya balik'}</span>
         </div>

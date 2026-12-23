@@ -5255,33 +5255,6 @@
   "path": "title"
  },
  {
-  "key": "1oerv3cj33r",
-  "text": "Ketua dewan mengangguk. Rapat lanjut ke pelaksanaan.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-board",
-  "path": "reception.strong"
- },
- {
-  "key": "0nk1snr4opw",
-  "text": "Dewan mencatat. Satu orang masih ragu dan akan bertanya.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-board",
-  "path": "reception.partial"
- },
- {
-  "key": "0ogvptysopz",
-  "text": "Dewan belum tahu apa yang akan kamu kerjakan.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-board",
-  "path": "reception.thin"
- },
- {
   "key": "0giy2ol3nkv",
   "text": "Apa prioritasmu 90 hari ke depan?",
   "by": "narrator",
@@ -5291,33 +5264,6 @@
   "path": "title"
  },
  {
-  "key": "2ftls2iuuj7",
-  "text": "Kepala perawat membacakan dugaanmu di nurse station. Dua perawat langsung mengecek log lab.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-igd",
-  "path": "reception.strong"
- },
- {
-  "key": "17hkgdv913u",
-  "text": "Tim jaga menerima catatanmu dan menunggu satu detail lagi.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-igd",
-  "path": "reception.partial"
- },
- {
-  "key": "1fj7inc0fik",
-  "text": "Catatanmu ditempel di papan, belum ada yang bergerak.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-igd",
-  "path": "reception.thin"
- },
- {
   "key": "0mcyvpv3wcn",
   "text": "Kenapa antrean IGD naik tiga kali lipat?",
   "by": "narrator",
@@ -5325,33 +5271,6 @@
   "module": "text-input",
   "pack": "text-input-igd",
   "path": "title"
- },
- {
-  "key": "03088t9q0k0",
-  "text": "Penerima A membaca sampai habis, lalu menyalakan lampu: diterima.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-platform",
-  "path": "reception.strong"
- },
- {
-  "key": "00b0p3x98s6",
-  "text": "Penerima A menerima kawatmu, tapi menandai satu bagian yang kosong.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-platform",
-  "path": "reception.partial"
- },
- {
-  "key": "1rs9eoygnko",
-  "text": "Penerima A menerima kawatmu dengan dahi berkerut.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "text-input",
-  "pack": "text-input-platform",
-  "path": "reception.thin"
  },
  {
   "key": "1xv0emdfng3",

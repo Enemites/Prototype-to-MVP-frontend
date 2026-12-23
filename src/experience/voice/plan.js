@@ -140,9 +140,6 @@ export const MODULE_VOICE = {
   },
   'text-input': {
     lines: [
-      { path: 'reception.strong', by: N, pri: 1, when: 'after send' },
-      { path: 'reception.partial', by: N, pri: 1, when: 'after send' },
-      { path: 'reception.thin', by: N, pri: 1, when: 'after send' },
     ],
   },
   voting: {

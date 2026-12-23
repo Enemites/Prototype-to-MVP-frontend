@@ -35,9 +35,4 @@ export default {
 
   // ── Content: optional scaffolds and how the recipient reacts ──────────
   scaffolds: ['Opsi A lebih tepat karena ', 'Risiko terbesarnya: '],
-  reception: {
-    strong: 'Penerima A membaca sampai habis, lalu menyalakan lampu: diterima.',
-    partial: 'Penerima A menerima kawatmu, tapi menandai satu bagian yang kosong.',
-    thin: 'Penerima A menerima kawatmu dengan dahi berkerut.',
-  },
 };

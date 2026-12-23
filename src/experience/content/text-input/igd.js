@@ -30,9 +30,4 @@ export default {
   follow_up_policy: { allowed: true, max_questions: 1 },
 
   scaffolds: ['Bisa jadi bukan soal jumlah pasien, tapi ', 'Saya tidak yakin tentang '],
-  reception: {
-    strong: 'Kepala perawat membacakan dugaanmu di nurse station. Dua perawat langsung mengecek log lab.',
-    partial: 'Tim jaga menerima catatanmu dan menunggu satu detail lagi.',
-    thin: 'Catatanmu ditempel di papan, belum ada yang bergerak.',
-  },
 };

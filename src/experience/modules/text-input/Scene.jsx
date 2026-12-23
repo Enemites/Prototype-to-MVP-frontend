@@ -374,7 +374,6 @@ export const Scene = memo(function Scene({ recipient, sender = 'Kamu', narrow, d
         <circle cx={L.mast} cy={L.mastTop} r="2.4" fill="#ff5b1f" className="wm-blink" />
         {/* you, at your post: talking while you type */}
         <Figure who={{ id: 'sender', name: sender, role: 'pengirim', presents: 'f' }} mood={0.2} talking={typing} size={narrow ? 52 : 46} x={L.you - 34 - (narrow ? 50 : 44)} y={L.base - (narrow ? 50 : 44)} />
-        <Label x={L.you} y={L.base + 31} name={sender} sub="pengirim" size={narrow ? 15 : 14} />
       </g>
 
       {/* poles */}
@@ -433,7 +432,6 @@ export const Scene = memo(function Scene({ recipient, sender = 'Kamu', narrow, d
           </g>
         )}
         {bubble && <Bubble x={bx} y={by} Icon={bubble.icon === 'check' ? Check : bubble.icon === 'ask' ? HelpCircle : bubble.icon ?? Lightbulb} tone={bubble.tone} label={bubble.label} ghost={bubble.ghost} pop={bubble.pop} />}
-        <Label x={L.rx} y={L.base + 31} name={recipient.name} sub={recipient.role} size={narrow ? 15 : 14} />
       </g>
     </svg>
   );

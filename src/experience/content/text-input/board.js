@@ -31,9 +31,4 @@ export default {
   stance_chips: ['Prioritas saya adalah ', 'Yang saya hentikan: ', 'Dalam 30 hari kita akan ', 'Risiko terbesar: ', 'Ukurannya: '],
   signals: ['Angka konkret', 'Trade-off yang jujur', 'Garis waktu'],
 
-  reception: {
-    strong: 'Ketua dewan mengangguk. Rapat lanjut ke pelaksanaan.',
-    partial: 'Dewan mencatat. Satu orang masih ragu dan akan bertanya.',
-    thin: 'Dewan belum tahu apa yang akan kamu kerjakan.',
-  },
 };

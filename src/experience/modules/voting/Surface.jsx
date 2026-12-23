@@ -350,7 +350,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
               score={sc}
               ghost={gsc}
               unit={unit}
-              sub={counting ? unitWord(m, sc) : `kira-kira ${fmtN(gsc)}`}
+              sub={counting ? unitWord(m, sc) : `≈ ${fmtN(gsc)}`}
               label={counting ? unitWord(m, sc) : `Ramalan ${unitWord(m, gsc)}`}
               mine={mineOf(o.id)}
               vetoMine={ub.veto === o.id && !counting}

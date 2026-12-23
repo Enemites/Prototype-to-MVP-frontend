@@ -1,7 +1,7 @@
 ---
 created: 2026-11-13
-last_updated: 2026-11-15
-version: 5
+last_updated: 2026-12-23
+version: 6
 ---
 
 # Voice: a voice-over and a reader
@@ -12,10 +12,10 @@ Text costs most people effort. The arena has two separate voices, each with one 
 |---|---|---|
 | What it is | The flow of a realm, heard: one narrator carries it, people in the world speak in their own voices | The device's text-to-speech reading what a screen needs read |
 | When | At the seams of the flow only (see §2) | When a screen appears, if the player switched it on |
-| Words | Written for the ear, in context; never a reading of the screen | The screen's own text, in reading order |
-| Voices | Kokoro-82M, generated locally, English (§5) | The device's Indonesian voice (Edge/Chrome natural voices, Apple Damayanti, Android) |
+| Words | The one sentence of a situation, said as it is written; radio lines are written for the ear | The screen's own text, in reading order |
+| Voices | Supertonic 3, generated locally, Indonesian (§5) | The device's Indonesian voice (Edge/Chrome natural voices, Apple Damayanti, Android) |
 | Control | HUD button: **Semua → Penting → Mati** (long-press: speed, replay) | Book button: on / off (off by default), remembered |
-| Together | Has the floor, but waits for the reader to finish its sentence | Never starts a sentence while the voice-over has something to say; skips what the voice-over says word for word, so nothing is heard twice (with an English voice-over and an Indonesian screen nothing is word for word, so the reader reads the screen in full) |
+| Together | Has the floor, but waits for the reader to finish its sentence | Never starts a sentence while the voice-over has something to say; skips what the voice-over says word for word, so nothing is heard twice |
 
 Both are part of the **platform**. Content packs stay pure text: no audio, no voice ids, no timing.
 
@@ -24,8 +24,8 @@ Both are part of the **platform**. Content packs stay pure text: no audio, no vo
 | Rule | What it means here |
 |---|---|
 | Text is the floor | Everything works on mute. A missing clip, blocked audio or the iOS silent switch is silent, never an error. Nothing waits for a line to end. |
-| Speak at the seams, never over a decision | The voice-over speaks when the player is not reading or deciding: a realm opening, the cut between two beats, a consequence landing, a person cutting in, the ending. On the decision screen itself it is silent (except a character asking the question, the mentor after a long idle, and "Sepuluh detik."). |
-| Context, not a reading | A line says what the moment means ("The board wants growth. The team wants time to fix the foundation. You can only give one."), not the headline on screen ("Tujuh bulan."). The chip at the top shows its words. |
+| Speak at the seams, never over a decision | The voice-over speaks when a situation opens, when the live world reports by radio, and at the ending. The decision and its consequence are silent (except "Sepuluh detik."). |
+| Same sentence, or silence | A situation has one sentence of news beside its picture, and the voice says that sentence. Hearing one thing while reading another splits attention, so a page that has to be read (a decision, a consequence) has no voice-over at all. |
 | One narrator, many people | Everything that is not a person is the same narrator voice. A person (a mentor, the board chair, a field crew on the radio, a reporter) always has a voice of their own, kept for the whole realm. |
 | **Never cut mid-sentence** | A voice that stops mid-sentence sounds broken: the pitch is left hanging, a phrase like "ini berdasarkan…" dangles. So a line that has started only ever ends **at the end of a sentence**. Whatever ends it early (its moment is over, a more urgent line, leaving the page) waits for the sentence being said to finish and fades out inside the pause after it, where nothing is heard. In its last sentence it just plays out. Each clip carries the times its sentences end (`b`, measured from the clip's own pauses at build time). The read-aloud follows the same rule (§3). Only the player's own skip (the chip's ✕, closing the mentor's card) and a hidden tab stop a line at once. |
 | Taps don't silence | A tap on the world (choosing, pressing "Lanjut", dragging) never fades the voice-over. A tap only stops a framing *chain* from going on to its next line. |
@@ -40,21 +40,20 @@ Both are part of the **platform**. Content packs stay pure text: no audio, no vo
 
 The platform fires an **anchor** at each moment: the text on screen at that moment (`voice/plan.js` lists them per
 module; `scripts/voice/anchors.json` is the generated list). The **voice track** (`scripts/voice/track.json`) decides
-which anchors speak, the words, and the voice. Today the track covers the two realms; Lab modules fire their anchors but
-have no lines, so the Lab is quiet and the read-aloud carries it.
+which anchors speak, the words, and the voice. Today it covers the four realms in 48 lines; Lab modules fire their
+anchors but have no lines, so the Lab is quiet and the read-aloud carries it.
 
 | Moment in a realm | Anchor | Who | Example |
 |---|---|---|---|
-| Realm opens (dossier) | first brief line | narrator | "Sebelas juta pelanggan, satu ruang kendali. Malam ini, denyut jaringan Jawa Bali ada di tanganmu." |
-| Cut between beats | beat headline | narrator | "Matahari turun, beban naik. Cadangan cuma cukup untuk satu gangguan, tidak untuk dua." |
-| A person asks the question | beat title | that person | Ketua dewan: "…kenapa kami harus percaya rencana sembilan puluh harimu?" |
-| Consequence lands | outcome headline (patterns for runtime numbers) | narrator, or the person who reacts | "Pelanggan tetap tinggal, tapi setiap order kini menggerus runway." · Ketua dewan: "Itu terdengar seperti harapan, bukan rencana." |
-| The live world reports | live script lead / event / crisis title | field crew, reporter (radio) | "Pusat, darurat! Genset Rumah Sakit Harapan mati…" |
-| Mentor | advisor good / bad / idle | the realm's mentor | Bu Ratna, Pak Hendro |
-| Clock | "Sepuluh detik.", time out | narrator | "Waktu habis. Keadaan memilih untukmu." |
-| Ending | ending title | narrator | "Uangnya habis lebih dulu. Coba lihat lagi, di titik mana runway mulai bocor." |
+| A situation opens | its headline | narrator | "Uang cukup untuk tujuh bulan. Rival baru dapat dana tiga kali lipat." |
+| The live world reports | live script lead / event / crisis title | field crew, field team (radio) | "Pusat, darurat! Genset Rumah Sakit Harapan mati. Mereka butuh daya sekarang!" |
+| Clock | "Sepuluh detik." (only on a beat with a clock) | narrator | "Sepuluh detik." |
+| Ending | ending title (a pattern when it names the goals missed) | narrator | "Kirimin bertahan, tapi belum semua sasaran tercapai." |
 
-Never voiced: option cards, prompts, the dispatch prose, swipe cards, numbers, the chatter feed (the read-aloud
+The sentence is on the page already, so those lines show no caption chip; radio lines show who is speaking in the
+header, never over the board.
+
+Never voiced: consequences, option cards, prompts, the story, swipe cards, the chatter feed (the read-aloud
 covers what of these a screen needs).
 
 ## 3. Read-aloud: what a screen reads
@@ -63,10 +62,10 @@ Hosts register the text a screen needs, in reading order, with `useReadAloud(tex
 
 | Screen | Read |
 |---|---|
-| Dossier | realm title, role, brief |
-| Beat | question, dispatch, narrative notes |
-| Outcome | headline, why |
-| Ending | title, reason |
+| Situation | your role (first one only), headline, story |
+| Decision | question, the one line needed to answer it |
+| Consequence | headline, whether the guess was right, why, the mentor's note |
+| Debrief | title, reason, the lesson and where to use it |
 | Lab module (`ModuleStage`) | title, prompt |
 | Live module | the coach card (situation + tips), a crisis card (title + body) |
 | Swipe | the card on top (who, what), card by card |
@@ -99,29 +98,25 @@ tab) stops the device voice at once.
 
 ## 5. Voices and model
 
-**Voice-over:** Kokoro-82M (open weights, Apache-2.0), run locally by `scripts/voice/kokoro.py`: no script text
-leaves the machine and nothing is billed per character. Kokoro speaks English, so the voice-over is **English** while
-the screen stays Indonesian: it adds context in a second language and never repeats the screen (each track line keeps
-its Indonesian wording as `say_id`, ready for an Indonesian voice model). Clips ship as small MP3s
-(`public/voice/<line id>.mp3`, mono 44.1 kHz 64 kb/s, levelled to −16 LUFS, silence trimmed) plus `manifest.json`,
-which carries each clip's length, mouth envelope and sentence ends (`b`). Lines are written in short sentences, so a
-sentence end is never far. Numbers are written out in words.
+**Voice-over:** Supertonic 3, run locally by `scripts/voice/supertonic.py`: no script text leaves the machine and
+nothing is billed per character. Clips ship as small MP3s (`public/voice/<line id>.mp3`, mono 44.1 kHz 64 kb/s,
+levelled to −16 LUFS, silence trimmed) plus `manifest.json`, which carries each clip's length, mouth envelope and
+sentence ends (`b`). Numbers are written out in words. The whole track is 1.7 MB; a realm fetches only its own lines.
 
-| Track voice | Kokoro voice | Speaks for |
+| Track voice | Supertonic `sid` | Speaks for |
 |---|---|---|
-| `narrator` | `af_heart` (warm, clear; Kokoro's best-rated voice) | the one voice-over |
-| `ratna` | `af_bella` | Bu Ratna, mentor, Runway |
-| `hendro` | `am_fenrir` (a little slower) | Pak Hendro, mentor, Grid Senja |
-| `chair` | `am_michael` | Ketua dewan, Runway |
-| `reporter` | `am_puck` (radio) | Tim lapangan Kirimin, Runway |
-| `crew` | `af_kore` (radio) | Regu lapangan, Grid Senja |
-| `sekar` | `bf_emma` | Bu Sekar, mediator, Pelabuhan Mogok |
-| `journalist` | `af_sarah` | Wartawan at the press conference, Pelabuhan Mogok |
-| `johan` | `bm_george` (a little slower) | Pak Johan, eks-auditor, Kas Bocor |
-| `commissioner` | `bm_fable` | Ketua komisaris, Kas Bocor |
+| `narrator` | 4 | situations, endings, platform calls |
+| `crew` | 8 (radio) | Regu lapangan, Grid Senja |
+| `reporter` | 5 (radio) | Tim lapangan Kirimin, Runway |
 
-**Check.** Every take is transcribed back locally (Whisper `base.en`) and compared with `say`: the whole track reads
-back at about 1.5% word difference, almost all of it numbers written as digits.
+**Check.** Every take is transcribed back locally (Whisper `small`, Indonesian) and compared with `say`. The only
+differences left are numbers written as digits and spacing. Nobody has judged the takes by ear yet.
+
+**License.** The code is MIT; the model weights carry their own terms (an OpenRAIL-M licence with use limits). Read
+them before a commercial release.
+
+**Before.** The track was English (Kokoro-82M) under an Indonesian screen. Its words are kept in
+`scripts/voice/track.en.json`, and `kokoro.py` still speaks them.
 
 **Read-aloud:** the browser's `speechSynthesis`, Indonesian voice picked in this order: natural/online voices (Edge),
 Google (Chrome), Damayanti / Gadis / Ardi, then any `id-ID` voice. No voice on the device: the button is disabled with
@@ -132,6 +127,6 @@ a reason.
 1. Make sure the moment fires an anchor (`voice/plan.js`, and `voice.say(screenText, …)` at that moment in the code).
 2. Add a line to `scripts/voice/track.json`: `id`, `on` (anchor texts) or `match` (regex for runtime text), `say`,
    `voice`, `by`, and `who` for a person. Check it: `node scripts/voice/build.mjs --check`.
-3. Generate the take (`python3 scripts/voice/kokoro.py --models <dir> --out <raw> --only <id>`, see
+3. Generate the take (`python3 scripts/voice/supertonic.py --model <dir> --out <raw> --only <id>`, see
    `scripts/voice/README.md`), then `node scripts/voice/build.mjs --raw <raw> --only <id>`.
    An anchor whose text is edited in the content goes silent until the track follows (`--check` names it).

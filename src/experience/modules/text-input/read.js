@@ -126,7 +126,6 @@ export function normalize(raw = {}) {
     slip: { kind: p.slip?.kind ?? 'Kawat', from: p.slip?.from ?? 'Kamu', number: p.slip?.number ?? '0427' },
     placeholder: p.placeholder ?? 'Tulis dengan kalimatmu sendiri…',
     scaffolds: (p.scaffolds ?? p.stance_chips ?? []).slice(0, 6),
-    reception: p.reception ?? {},
     clock: p.clock ?? null,
   };
 }
@@ -204,9 +203,8 @@ export function readText(text, model, chosenType) {
   const missing = model.targets.filter((_, i) => !hits[i]);
   const offType = type !== model.expected;
   const followUp = model.follow.allowed && !block && (missing.length > 0 || offType || depth.level < need.i);
-  const tier = block ? 'none' : coverage >= 0.999 && depth.level >= need.i ? 'strong' : coverage >= 0.5 ? 'partial' : 'thin';
 
-  return { depth, hits, marks: clean, detected, type, covered, coverage, chars, offTopic, block, ready: !block, missing, offType, followUp, tier };
+  return { depth, hits, marks: clean, detected, type, covered, coverage, chars, offTopic, block, ready: !block, missing, offType, followUp };
 }
 
 /** Confluence output for Text Input (+ optional platform extensions). */
