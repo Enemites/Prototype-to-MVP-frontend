@@ -154,7 +154,7 @@ function Mirror({ text, marks, flash }) {
  * flash, sealed, readOnly, footer, compact, ariaLabel, minRows
  */
 export const Slip = forwardRef(function Slip(
-  { kind = 'Kawat', number = '0001', to, from, ask, type, auto = true, expected, onPickType, value, onChange, onKeyDown, placeholder, maxChars = 600, marks = [], flash, sealed, readOnly, footer, compact, ariaLabel, minRows = 3, children },
+  { kind = 'Kawat', number, to, from, ask, type, auto = true, expected, onPickType, value, onChange, onKeyDown, placeholder, maxChars = 600, marks = [], flash, sealed, readOnly, footer, compact, ariaLabel, minRows = 3, children },
   ref
 ) {
   const ta = useRef(null);
@@ -176,7 +176,7 @@ export const Slip = forwardRef(function Slip(
       <header className="relative z-[1] flex items-start justify-between gap-3 px-4 sm:px-5 pt-3">
         <div className="min-w-0 leading-tight">
           <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            {kind} · No. {number}
+            {kind}{number ? ` · No. ${number}` : ''}
           </div>
           <div className="mt-1 text-[12.5px] flex flex-wrap gap-x-3 gap-y-0.5">
             {to && (

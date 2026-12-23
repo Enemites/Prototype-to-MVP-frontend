@@ -16,10 +16,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { RotateCcw, Check, HelpCircle, Undo2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
-import { normalize, readText, outputOf, wordsOf, TYPE_LABEL, DEPTH } from './read';
+import { normalize, readText, outputOf, wordsOf, TYPE_LABEL } from './read';
 import { Scene, LAMP, iconOf } from './Scene';
 import { Slip, Stamp } from './Slip';
 import './text-input.css';
@@ -67,36 +67,73 @@ function Lamp({ t, i, lit, onAdd, onFlash, row }) {
   );
 }
 
-function DepthMeter({ r, model }) {
-  const need = DEPTH[model.depth];
-  const ok = r.depth.level >= need.i;
-  const levels = Object.values(DEPTH);
+/**
+ * What the reader is waiting for, one question at a time. Every question comes
+ * with sentences that can be sent as they are: writing is the dearest thing a
+ * screen can ask for, so it is offered, never required.
+ */
+function Ask({ targets, hits, picks, onPick, onFlash }) {
+  const [open, setOpen] = useState(null);
+  const at = open ?? hits.findIndex((h) => !h);
+  const t = targets[at];
   return (
-    <div className="flex-1 min-w-0">
-      <div className="ti-depth" role="meter" aria-label="Kedalaman tulisan" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.depth.score * 100)} aria-valuetext={r.depth.level >= 0 ? levels[r.depth.level].label : 'belum'}>
-        <div className="ti-depth-fill" style={{ width: `${r.depth.score * 100}%`, background: ok ? '#0f7a4d' : 'var(--xp-paper-ink)' }} />
-        <span className="ti-depth-tick" style={{ left: '33.3%' }} />
-        <span className="ti-depth-tick" style={{ left: '66.6%' }} />
-      </div>
-      <div className="mt-1 grid grid-cols-3 text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-        {levels.map((l) => (
-          <span key={l.label} className={l.i === 1 ? 'text-center' : l.i === 2 ? 'text-right' : ''} style={{ color: l.i === need.i ? (ok ? '#0f7a4d' : 'var(--xp-paper-ink)') : undefined, fontWeight: l.i === need.i ? 700 : 400 }}>
-            {l.i === need.i ? '▲ ' : ''}
-            {l.label}
-          </span>
+    <div className="ti-ask" data-testid="ti-ask">
+      <div className="ti-parts" role="group" aria-label="Yang ditunggu pembacanya">
+        {targets.map((x, i) => (
+          <button
+            key={x.id}
+            type="button"
+            className="ti-part"
+            data-lit={hits[i] || undefined}
+            data-on={i === at || undefined}
+            style={{ '--c': LAMP[i % LAMP.length] }}
+            onClick={() => {
+              if (hits[i]) onFlash(i);
+              setOpen(i === open ? null : i);
+            }}
+          >
+            {hits[i] ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <span className="ti-part-dot" aria-hidden />}
+            {x.label}
+          </button>
         ))}
       </div>
+      <AnimatePresence mode="wait" initial={false}>
+        {t && (
+          <motion.div key={t.id} initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -14 }} transition={{ duration: 0.18 }}>
+            <p className="ti-ask-q">{t.ask}</p>
+            <div className="ti-ideas">
+              {t.ideas.map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  className="ti-idea"
+                  data-on={picks[t.id] === x || undefined}
+                  data-testid="ti-idea"
+                  onClick={() => {
+                    onPick(t, x);
+                    setOpen(null);
+                  }}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-export default function TextInputSurface({ pack, mode = 'lab', onComplete, onReplay, onChange, onPreview }) {
+export default function TextInputSurface({ pack, mode = 'lab', onComplete, onChange, onPreview }) {
   const model = useMemo(() => normalize(pack), [pack]);
   const root = useRef(null);
   const ta = useRef(null);
   const narrow = useNarrow(root);
   const reduced = useReducedMotion();
   const dock = mode === 'dock';
+  const guided = !dock && model.targets.length > 0 && model.targets.every((t) => t.ideas.length);
+  const [picks, setPicks] = useState({});
 
   const [text, setText] = useState('');
   const [chosen, setChosen] = useState(null);
@@ -171,6 +208,18 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
     [stage, write]
   );
 
+  // a ready sentence lands on the slip; choosing another for the same question swaps it
+  const pick = (t, sentence) => {
+    if (stage) return;
+    const value = textRef.current;
+    const old = picks[t.id];
+    const next = old && value.includes(old) ? value.replace(old, sentence) : `${value.trim()}${value.trim() ? (/[.!?…]$/.test(value.trim()) ? ' ' : '. ') : ''}${sentence}`;
+    setPicks((p) => ({ ...p, [t.id]: sentence }));
+    write(next, true);
+    sfx.lift();
+    haptic(6);
+  };
+
   const flashTarget = (i) => {
     sfx.tick();
     setFlash(i);
@@ -193,15 +242,15 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
     setTimeout(() => {
       sfx.whoosh();
       setStage(2);
-    }, 520);
-    setTimeout(() => setStage(3), 980);
+    }, 380);
+    setTimeout(() => setStage(3), 720);
   };
 
   const arrive = useCallback(() => {
     setStage(4);
     sfx.lights();
     haptic(10);
-    setTimeout(() => onComplete?.(final.current), 1250);
+    setTimeout(() => onComplete?.(final.current), 500);
   }, [onComplete]);
 
   /* ── derived view state ──────────────────────────────────────────── */
@@ -212,48 +261,30 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
   const forecastLit = r.ready ? 0.25 + 0.75 * (0.35 * Math.min(1, r.depth.score / 0.66) + 0.65 * r.coverage) : 0.06;
   const bubble = sent
     ? final.current?.action_data.follow_up_expected
-      ? { icon: 'ask', tone: 'info', label: 'Penerima akan bertanya balik', pop: true }
+      ? { icon: 'ask', tone: 'info', label: 'Ada yang mau ditanyakan', pop: true }
       : { icon: 'check', tone: 'good', label: 'Diterima', pop: true }
-    : stage === 0 && text.trim()
-      ? r.offType
-        ? { icon: 'ask', tone: 'caution', label: `Yang diminta ${TYPE_LABEL[model.expected].toLowerCase()}`, ghost: true }
-        : firstMissing
-          ? { icon: iconOf(firstMissing), tone: 'caution', label: `Belum ada: ${firstMissing.label}`, ghost: true }
-          : null
-      : null;
+    : null;
   const extraOpeners = model.scaffolds.filter((s) => !lampTargets.some((t) => t.scaffold.trim() === s.trim()));
   const typeLabel = TYPE_LABEL[r.type];
-  // A word search can tell that a part is missing. It cannot tell that a part is good,
-  // so the line after sending claims nothing about what was found.
-  const names = (list) => list.map((t) => t.label.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' dan $1');
-  const tierLine = !sent ? null : `${r.missing.length ? `Belum ketemu di tulisanmu: ${names(r.missing)}. ` : ''}Isinya belum dinilai.`;
-
-  // one line: what is still missing for the reader, or what they will do with it
-  const forecast = !text.trim()
-    ? ''
-    : r.block
-      ? ''
-      : r.followUp
-        ? `${model.recipient.name} mungkin bertanya balik${firstMissing ? ` soal ${firstMissing.label.toLowerCase()}` : ''}.`
-        : '';
+  // one line for the dock: what the reader will still ask about
+  const forecast = !text.trim() || r.block || !r.followUp ? '' : `${model.recipient.name} mungkin bertanya balik${firstMissing ? ` soal ${firstMissing.label.toLowerCase()}` : ''}.`;
 
   /* ── pieces ─────────────────────────────────────────────────────── */
   const over = r.chars > model.maxChars;
-  const slipFooter = (
-    <div className="text-[13px] tabular-nums" style={{ color: over ? '#b8432a' : 'var(--xp-paper-ink-2)' }}>
-      {over ? `Kelebihan ${r.chars - model.maxChars} huruf` : `${r.depth.words} kata`}
+  const slipFooter = over ? (
+    <div className="text-[13px] tabular-nums" style={{ color: '#b8432a' }}>
+      Kelebihan {r.chars - model.maxChars} huruf
     </div>
-  );
+  ) : null;
 
   const slip = (
     <Slip
       ref={ta}
       kind={model.slip.kind}
-      number={model.slip.number}
       to={model.recipient.name}
       from={model.slip.from}
       ask=""
-      type={r.type}
+      type={dock ? r.type : null}
       auto={!chosen}
       expected={model.expected}
       onPickType={(t) => setChosen(t)}
@@ -266,15 +297,15 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       sealed={stage >= 1}
       footer={slipFooter}
       compact={dock}
-      minRows={narrow || dock ? 3 : 4}
+      minRows={3}
       ariaLabel={model.prompt || 'Tulisanmu'}
     >
-      {r.offType && stage === 0 && (
+      {dock && r.offType && stage === 0 && (
         <div className="relative z-[1] mx-4 sm:mx-5 mt-1 text-[12px]" style={{ color: '#9a6200' }}>
           Ini terbaca sebagai {typeLabel.toLowerCase()}. Yang diminta {TYPE_LABEL[model.expected].toLowerCase()}.
         </div>
       )}
-      {r.offTopic && stage === 0 && (
+      {dock && r.offTopic && stage === 0 && (
         <div className="relative z-[1] mx-4 sm:mx-5 mt-1 text-[12px]" style={{ color: '#9a6200' }}>
           Belum menyinggung {model.relevance.terms.slice(0, 3).join(', ')}.
         </div>
@@ -317,15 +348,9 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
               {model.slip.kind} untuk {model.recipient.name}
             </div>
           </div>
-          <Stamp type={final.current?.action_data.response_type ?? r.type} size="lg" slam />
+<Stamp type={final.current?.action_data.response_type ?? r.type} size="lg" slam />
         </div>
         <p className="ti-carbon mt-3">{final.current?.action_data.text}</p>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
-          <span>
-            {lampTargets.length} bagian diminta{r.missing.length ? `, ${r.missing.length} belum ketemu` : ''}
-          </span>
-          <span style={{ color: final.current?.action_data.follow_up_expected ? '#2f5fa8' : '#0f7a4d' }}>{final.current?.action_data.follow_up_expected ? 'Akan bertanya balik' : 'Tidak perlu bertanya balik'}</span>
-        </div>
       </div>
     </motion.div>
   );
@@ -335,27 +360,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       <ModuleStage
         title={pack.title}
         prompt={model.prompt}
-        footer={
-          sent ? (
-            <div className="mx-auto w-full max-w-[560px] flex items-center justify-center gap-3">
-              <span className="text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-stable)' }}>
-                <Check className="h-3.5 w-3.5" /> Terkirim ke {model.recipient.name}
-              </span>
-              {onReplay && (
-                <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
-                  <RotateCcw className="h-3.5 w-3.5" /> Tulis ulang
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="grid gap-2">
-              <p className="text-center text-[12px] leading-snug max-w-[620px] mx-auto" style={{ color: r.block && text.trim() ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }} aria-live="polite">
-                {forecast}
-              </p>
-              <CommitBar ready={r.ready && stage === 0} hint={r.block?.text ?? 'Tulis jawabanmu dulu'} label={`Kirim ${model.slip.kind.toLowerCase()}`} onCommit={commit} />
-            </div>
-          )
-        }
+        footer={stage ? null : <CommitBar ready={r.ready} hint={!text.trim() ? 'Pilih kalimat, atau tulis sendiri' : r.block?.text ?? ''} label={`Kirim ${model.slip.kind.toLowerCase()}`} onCommit={commit} />}
       >
         <div className="grid gap-3 sm:gap-4">
           <div className="relative ti-stage" data-small={stage < 3 || undefined}>
@@ -374,22 +379,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
               onArrive={arrive}
             />
           </div>
-          <AnimatePresence>
-            {sent && tierLine && (
-              <motion.p
-                className="text-center xp-serif text-[17px] px-4 leading-snug"
-                style={{ color: 'var(--xp-ink)' }}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
-                role="status"
-              >
-                {tierLine}
-              </motion.p>
-            )}
-          </AnimatePresence>
-
-          <div className={narrow ? 'grid gap-3' : 'grid gap-4 grid-cols-[minmax(0,1fr)_260px] items-start'}>
+          <div className={narrow || stage > 0 ? 'grid gap-3' : `grid gap-5 items-start ${guided ? 'grid-cols-[minmax(0,1fr)_minmax(0,400px)]' : 'grid-cols-[minmax(0,1fr)_260px]'}`}>
             <div className="min-w-0 relative" style={{ perspective: 900 }}>
               <AnimatePresence mode="wait" initial={false}>
                 {stage < 3 ? (
@@ -410,7 +400,9 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
               </AnimatePresence>
             </div>
             {stage === 0 &&
-              (narrow ? (
+              (guided ? (
+                <Ask targets={lampTargets} hits={r.hits} picks={picks} onPick={pick} onFlash={flashTarget} />
+              ) : narrow ? (
                 lamps(true)
               ) : (
                 <div className="grid gap-3">
@@ -430,22 +422,6 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
                   )}
                 </div>
               ))}
-            {stage > 0 && !narrow && (
-              <div className="grid gap-2 content-start">
-                <div className="xp-kicker">{sent ? `Dibaca ${model.recipient.name}` : 'Mengirim…'}</div>
-                {lampTargets.map((t, i) => (
-                  <div key={t.id} className="flex items-center gap-2 text-[12.5px]" style={{ color: r.hits[i] ? 'var(--xp-ink)' : 'var(--xp-ink-3)' }}>
-                    <span className="h-2.5 w-2.5 rounded-full flex-none" style={{ background: r.hits[i] ? LAMP[i % LAMP.length] : '#3a332d', boxShadow: r.hits[i] ? `0 0 10px ${LAMP[i % LAMP.length]}` : 'none' }} />
-                    {t.label}
-                    {!r.hits[i] && model.follow.allowed && (
-                      <span className="ml-auto xp-mono text-[12px] flex items-center gap-1" style={{ color: 'var(--xp-info)' }}>
-                        <HelpCircle className="h-3 w-3" /> ditanya
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       </ModuleStage>

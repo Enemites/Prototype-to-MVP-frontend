@@ -10,7 +10,6 @@
 
 import { memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock } from 'lucide-react';
 import { VERB } from './normalize';
 
 const P = {
@@ -178,7 +177,7 @@ const ART = { keep: Crate, discard: Shredder, replace: Swapper, defer: Rack, rou
  * One destination on the desk. Tap/click = throw the top card here,
  * hover/focus = preview the consequence, the lamp lights while a card leans.
  */
-export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, locked, sealed, reject, bump, floater, onThrow, onHover, mouthRef, disabled }) {
+export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, reject, bump, floater, onThrow, onHover, mouthRef, disabled }) {
   const v = VERB[action.verb] ?? VERB.keep;
   const Art = ART[action.verb] ?? Crate;
   const lit = lean || armed;
@@ -234,7 +233,7 @@ export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, lo
                   </span>
                 ))
               ) : (
-                <span style={{ color: 'var(--xp-ink-2)' }}>tanpa akibat</span>
+                null
               )}
             </motion.span>
           )}
@@ -246,24 +245,12 @@ export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, lo
             {ARROW[pos]}
           </span>
           <span className="sw-bin-text">{action.label}</span>
-          {sealed && (count > 0 || pos === 'up' || pos === 'down') && <Lock className="h-3 w-3 flex-none" style={{ color: 'var(--xp-ink-3)' }} aria-hidden />}
         </span>
-        <span className="sw-bin-count xp-mono">
-          {cap ? (
-            <>
-              <span className="sw-pips" aria-hidden>
-                {Array.from({ length: cap }, (_, i) => (
-                  <span key={i} data-on={i < count ? 'true' : undefined} />
-                ))}
-              </span>
-              <span style={{ color: full ? 'var(--xp-caution)' : undefined }}>
-                {count}/{cap}
-              </span>
-            </>
-          ) : (
-            <span>×{count}</span>
-          )}
-        </span>
+        {(cap || count > 0) && (
+          <span className="sw-bin-count xp-mono" style={{ color: full ? 'var(--xp-caution)' : undefined }}>
+            {cap ? (full ? 'penuh' : `${count} dari ${cap}`) : count}
+          </span>
+        )}
       </span>
     </button>
   );

@@ -8,16 +8,16 @@ export default {
   label: 'Triase keamanan',
   kicker: 'Pusat Operasi Keamanan · 03.12',
   title: 'Mana yang kamu izinkan masuk?',
-  prompt: 'Tujuh permintaan tertahan. Blokir yang salah menghentikan layanan, izin yang salah membuka celah.',
+  prompt: 'Enam permintaan tertahan di gerbang, dan jam kerja mulai tiga jam lagi.',
 
   direction_map: { right: 'izinkan', left: 'blokir', down: 'karantina' },
-  reversibility: false,
+  reversibility: true,
   queue_state: { visible: 3, processed: [] },
   rules: { require_all: true },
   meters: [
-    { id: 'risk', label: 'Risiko terbuka', start: 38, min: 0, max: 100, unit: '%', better: 'down' },
-    { id: 'service', label: 'Layanan sah', start: 92, min: 0, max: 100, unit: '%', better: 'up' },
-    { id: 'load', label: 'Beban analis', start: 2, min: 0, max: 8, unit: 'jam', better: 'down' },
+    { id: 'risk', label: 'Risiko', start: 38, min: 0, max: 100, unit: '%', better: 'down' },
+    { id: 'service', label: 'Layanan', start: 92, min: 0, max: 100, unit: '%', better: 'up' },
+    { id: 'load', label: 'Kerja analis', start: 2, min: 0, max: 8, unit: 'jam', better: 'down' },
   ],
 
   actions: [
@@ -30,7 +30,7 @@ export default {
       id: 'stuffing',
       label: '340 percobaan masuk per menit',
       meta: 'Dari server sewaan',
-      description: 'Satu IP mencoba ratusan pasangan email–sandi. Polanya mirip daftar bocoran bulan lalu.',
+      description: 'Satu alamat mencoba ratusan pasangan email dan sandi. Polanya mirip daftar bocoran bulan lalu.',
       facts: [
         { label: 'Laju', value: '340/mnt' },
         { label: 'Asal', value: 'Pusat data, luar negeri' },
@@ -70,16 +70,6 @@ export default {
       ],
     },
     {
-      id: 'bot',
-      label: '“Googlebot” dari IP rumahan',
-      meta: 'Mengaku mesin pencari',
-      description: 'Mengaku mesin pencari, tetapi alamatnya tidak cocok dengan jaringan mesin pencari mana pun.',
-      facts: [
-        { label: 'Cek alamat', value: 'Gagal' },
-        { label: 'Halaman', value: 'Harga & stok' },
-      ],
-    },
-    {
       id: 'ceo',
       label: 'Login direktur dari Changi',
       meta: 'Perangkat baru',
@@ -104,39 +94,41 @@ export default {
 
   consequence_map: {
     stuffing: {
-      izinkan: { effects: { risk: 22, service: 1 }, note: 'Tiga akun yang bobol makin banyak.' },
+      izinkan: { effects: { risk: 22, service: 1 }, note: 'Akun yang bobol bertambah tiap menit.' },
       blokir: { effects: { risk: -12 }, note: 'Serangan berhenti di gerbang.' },
-      karantina: { effects: { risk: -6, load: 1 }, note: 'Diperlambat, analis mengamati.' },
+      karantina: { effects: { risk: -6, load: 1 }, note: 'Melambat, dan analis mengamatinya.' },
     },
     webhook: {
-      izinkan: { effects: { service: 3, risk: 2 }, note: 'Settlement mitra diproses.' },
+      izinkan: { effects: { service: 3, risk: 2 }, note: 'Uang mitra masuk malam ini juga.' },
       blokir: { effects: { service: -9 }, note: 'Pembayaran mitra macet sampai pagi.' },
-      karantina: { effects: { service: -3, load: 1 }, note: 'Ditahan untuk diverifikasi.' },
+      karantina: { effects: { service: -3, load: 1 }, note: 'Uangnya menunggu dicek pagi nanti.' },
     },
     pdf: {
-      izinkan: { effects: { risk: 14, service: 2 }, note: 'HR senang. Makro ikut masuk.' },
-      blokir: { effects: { service: -3, risk: -4 }, note: 'Kandidat harus kirim ulang.' },
-      karantina: { effects: { risk: -5, load: 2 }, note: 'Dibuka di sandbox dulu.' },
+      izinkan: { effects: { risk: 14, service: 2 }, note: 'HR senang, dan program tersembunyinya ikut masuk.' },
+      blokir: { effects: { service: -3, risk: -4 }, note: 'Pelamar harus kirim ulang.' },
+      karantina: { effects: { risk: -5, load: 2 }, note: 'Dibuka di komputer terpisah dulu.' },
     },
     export: {
-      izinkan: { effects: { risk: 26 }, note: 'Data pelanggan keluar tanpa tiket.' },
-      blokir: { effects: { risk: -10, service: -4 }, note: 'Integrasi mitra berhenti sementara.' },
-      karantina: { effects: { risk: -8, load: 2, service: -1 }, note: 'Ditahan, pemilik akun dihubungi.' },
-    },
-    bot: {
-      izinkan: { effects: { risk: 6 }, note: 'Pesaing mengambil data harga.' },
-      blokir: { effects: { risk: -3 }, note: 'Scraper berhenti.' },
-      karantina: { effects: { load: 1 }, note: 'Pemborosan sandbox.' },
+      izinkan: { effects: { risk: 26 }, note: '80 ribu data pelanggan keluar.' },
+      blokir: { effects: { risk: -10, service: -4 }, note: 'Penarikannya berhenti. Satu mitra menunggu.' },
+      karantina: { effects: { risk: -8, load: 2, service: -1 }, note: 'Ditahan, dan pemilik akunnya ditelepon.' },
     },
     ceo: {
       izinkan: { effects: { service: 2, risk: 3 }, note: 'Direktur bisa bekerja dari bandara.' },
       blokir: { effects: { service: -6 }, note: 'Telepon marah pukul 03.20.' },
-      karantina: { effects: { service: -2, load: 1 }, note: 'Akses terbatas sampai diverifikasi.' },
+      karantina: { effects: { service: -2, load: 1 }, note: 'Direktur menunggu telepon dari analis.' },
     },
     reset: {
-      izinkan: { effects: { risk: -4, service: -7, load: 1 }, note: '1.200 orang terkunci sebelum kerja.' },
-      blokir: { effects: { risk: 8 }, note: 'Akun yang terkena phishing tetap terbuka.' },
-      karantina: { effects: { risk: -2, load: 2 }, note: 'Menunggu persetujuan atasan.' },
+      izinkan: { effects: { risk: -4, service: -7, load: 1 }, note: '1.200 orang tidak bisa masuk kerja.' },
+      blokir: { effects: { risk: 8 }, note: 'Akun yang tertipu tetap terbuka.' },
+      karantina: { effects: { risk: -2, load: 2 }, note: 'Menunggu atasannya bangun.' },
     },
   },
+  after: [
+    { id: 'bocor', if: { 'summary.at': { has: 'export>izinkan' } }, tone: 'bad', say: 'Pukul enam pagi, data 80 ribu pelanggan dijual di forum.', why: 'Penarikan data tanpa izin tertulis kamu loloskan.' },
+    { id: 'masuk', if: { 'summary.at': { any: ['stuffing>izinkan', 'pdf>izinkan'] } }, tone: 'bad', say: 'Pagi ini semua komputer di kantor terkunci dan minta tebusan.', why: 'Salah satu yang kamu izinkan membawa penyusup.' },
+    { id: 'aman', if: { 'summary.risk': { max: 32 }, 'summary.service': { min: 85 } }, tone: 'good', say: 'Jam kerja mulai seperti biasa. Tidak ada yang tahu semalam ada serangan.', why: 'Yang berbahaya tertahan, yang sah tetap lewat.' },
+    { id: 'macet', if: { 'summary.service': { max: 80 } }, tone: 'mixed', say: 'Tidak ada yang bobol. Tapi pagi ini tidak ada yang bisa bekerja.', why: 'Terlalu banyak permintaan sah yang ikut diblokir.' },
+    { id: 'sisa', tone: 'mixed', say: 'Malam lewat tanpa kebobolan. Besok masih ada akun yang harus diperiksa.', why: 'Satu pintu masih setengah terbuka.' },
+  ],
 };

@@ -14,5 +14,15 @@ export default {
   severity: 'high',
   reversibility: 'partial',
   follow_up_pressure: 'Investor meminta rencana menaikkan harga lagi sebelum Jumat.',
+  replies: [
+    { id: 'naik', label: 'Naikkan harga hari Kamis' },
+    { id: 'ongkir', label: 'Harga normal, ongkir gratis' },
+    { id: 'tahan', label: 'Tahan diskon dua pekan lagi' },
+  ],
   why: 'Gudangku punya uang lebih banyak, jadi mereka sanggup menahan harga ini lebih lama darimu.',
+  after: [
+    { id: 'naik', if: { reply: 'naik' }, tone: 'mixed', say: 'Separuh pelanggan pergi lagi, tapi kasmu berhenti bocor.', why: 'Harganya naik sekaligus, tanpa alasan untuk tinggal.' },
+    { id: 'ongkir', if: { reply: 'ongkir' }, tone: 'good', say: 'Pelanggan besar bertahan, dan tiap pesanan untung lagi.', why: 'Mereka menghitung ongkir lebih dulu daripada harga.' },
+    { id: 'tahan', tone: 'bad', say: 'Gudangku juga menahan harganya. Uangmu tinggal untuk tiga bulan.', why: 'Mereka punya uang tiga kali lebih banyak untuk perang ini.' },
+  ],
 };

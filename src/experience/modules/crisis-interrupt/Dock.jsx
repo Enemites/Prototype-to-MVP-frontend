@@ -221,6 +221,74 @@ export function Dock({ m, left, pressure, pick, preview, onPick, onLook, shakeId
   );
 }
 
+/**
+ * The Lab's version: the question is already the page title and the arena above
+ * shows what each answer would do, so all that is left here is the clock and
+ * the answers. The one that happens by itself says so.
+ */
+export function Choices({ m, left, pressure, pick, onPick, onLook, canHover, reduce, dockRef }) {
+  const frac = Math.max(0, left / m.seconds);
+  const low = frac < 0.3;
+  return (
+    <motion.section ref={dockRef} tabIndex={-1} className="ci-choices" initial={reduce ? false : { y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }} data-testid="ci-dock">
+      <div className="flex items-center gap-3">
+        <div className="relative flex-1 h-[5px] rounded-full overflow-hidden" style={{ background: 'var(--xp-line-2)' }} role="timer" aria-label={`${Math.ceil(left)} detik lagi`}>
+          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${frac * 100}%`, background: low ? 'var(--xp-signal)' : 'var(--xp-ink)', transition: 'width 0.1s linear, background 0.3s' }} />
+        </div>
+        <span className="xp-mono text-[14px] tabular-nums w-[2.2em] text-right" style={{ color: low ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }} aria-hidden>
+          {Math.ceil(left)}
+        </span>
+      </div>
+      <AnimatePresence>
+        {pressure.cue && (
+          <motion.p key={pressure.passed.length} className="mt-2 text-[14px] leading-snug font-semibold" style={{ color: 'var(--xp-signal)' }} initial={reduce ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}>
+            {pressure.cue}
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <div className="ci-rows" style={{ '--n': m.options.length }} role="group" aria-label="Pilihan yang tersedia">
+        {m.options.map((o) => {
+          const on = pick === o.id;
+          const I = o.glyph ? glyph(o.glyph) : null;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              className="xp-paper ci-row"
+              data-testid={`ci-opt-${o.id}`}
+              data-on={on || undefined}
+              data-dim={(pick && !on) || undefined}
+              aria-pressed={on}
+              onClick={() => onPick(o.id)}
+              onPointerEnter={() => canHover && onLook(o.id)}
+              onPointerLeave={() => canHover && onLook(null)}
+            >
+              {I && (
+                <span className="ci-row-icon">
+                  <I className="h-[18px] w-[18px]" aria-hidden />
+                </span>
+              )}
+              <span className="relative z-[1] min-w-0">
+                <span className="block text-[17px] font-extrabold leading-tight" style={{ fontVariationSettings: "'wdth' 84" }}>
+                  {o.label}
+                </span>
+                <span className="block text-[14px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
+                  {on && o.hint ? o.hint : o.description}
+                </span>
+                {o.id === m.defaultId && (
+                  <span className="flex items-center gap-1 text-[12.5px] mt-0.5" style={{ color: '#9a3a12' }}>
+                    <Hourglass className="h-3 w-3" aria-hidden /> Terjadi sendiri kalau waktunya habis
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </motion.section>
+  );
+}
+
 /** The committed reaction, as a ticket pinned over the arena. */
 export function Ticket({ m, result, reduce }) {
   const o = result.opt;

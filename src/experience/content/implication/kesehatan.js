@@ -14,5 +14,15 @@ export default {
   severity: 'critical',
   reversibility: 'irreversible',
   follow_up_pressure: 'Keluarga kedua anak meminta bertemu direksi hari ini.',
+  replies: [
+    { id: 'temui', label: 'Temui mereka sekarang' },
+    { id: 'perawat', label: 'Kembalikan dua perawat dulu' },
+    { id: 'surat', label: 'Kirim surat resmi' },
+  ],
   why: 'Perawat yang membantu IGD diambil dari bangsal yang malam itu juga penuh.',
+  after: [
+    { id: 'temui', if: { reply: 'temui' }, tone: 'good', say: 'Mereka marah, lalu mendengarkan. Malam itu juga dua perawat kembali ke bangsal anak.', why: 'Kamu datang sebelum mereka harus mencarimu.' },
+    { id: 'perawat', if: { reply: 'perawat' }, tone: 'mixed', say: 'Bangsal anak terjaga lagi. Keluarganya masih menunggu di lobi sampai malam.', why: 'Masalahnya kamu bereskan, orangnya belum kamu temui.' },
+    { id: 'surat', tone: 'bad', say: 'Suratnya sudah beredar di berita sebelum makan malam.', why: 'Mereka minta bertemu, dan yang datang selembar kertas.' },
+  ],
 };

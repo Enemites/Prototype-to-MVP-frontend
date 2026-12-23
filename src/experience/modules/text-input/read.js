@@ -105,7 +105,7 @@ export function normalize(raw = {}) {
   targets = targets.slice(0, 5).map((t, i) => {
     const o = typeof t === 'string' ? { label: t } : t;
     const detect = [].concat(o.detect ?? []).filter((k) => CUES[k]);
-    return { id: o.id ?? `t${i}`, label: o.label ?? `Sasaran ${i + 1}`, hint: o.hint ?? '', scaffold: o.scaffold ?? '', glyph: o.glyph, detect, cues: o.cues ?? [], re: reOfWords(o.cues) };
+    return { id: o.id ?? `t${i}`, label: o.label ?? `Sasaran ${i + 1}`, hint: o.hint ?? '', scaffold: o.scaffold ?? '', ask: o.ask ?? '', ideas: o.ideas ?? [], glyph: o.glyph, detect, cues: o.cues ?? [], re: reOfWords(o.cues) };
   });
   const fu = p.follow_up_policy;
   const follow = typeof fu === 'string' ? { allowed: fu !== 'never' && fu !== 'none', max_questions: 1 } : { allowed: !!fu?.allowed, max_questions: fu?.max_questions ?? 1, note: fu?.note };
@@ -127,6 +127,7 @@ export function normalize(raw = {}) {
     placeholder: p.placeholder ?? 'Tulis dengan kalimatmu sendiri…',
     scaffolds: (p.scaffolds ?? p.stance_chips ?? []).slice(0, 6),
     clock: p.clock ?? null,
+    topics: (p.topics ?? []).map((t) => ({ id: t.id, re: reOfWords(t.cues) })),
   };
 }
 
@@ -225,6 +226,7 @@ export function outputOf(model, text, r, extra) {
       scaffolds_used: extra.scaffolds,
       follow_up_expected: r.followUp,
     },
+    summary: { topics: model.topics.filter((t) => findAll(t.re, text).length).map((t) => t.id), parts: model.targets.filter((_, i) => r.hits[i]).map((t) => t.id) },
     captured_at: new Date().toISOString(),
   };
 }

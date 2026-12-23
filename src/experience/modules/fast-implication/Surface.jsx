@@ -10,8 +10,6 @@ import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx } from '../../sound';
 import { voice } from '../../voice/engine';
 
-const SEV = { safe: ['aman', 'var(--xp-stable)'], warning: ['waspada', 'var(--xp-caution)'], risky: ['berisiko', 'var(--xp-signal)'], critical: ['kritis', 'var(--xp-signal)'] };
-
 export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
   const actions = pack.pending_actions ?? [];
   const [pick, setPick] = useState(null);
@@ -60,16 +58,13 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
               key={a.id}
               type="button"
               onClick={() => choose(a.id)}
-              className="xp-paper relative text-left px-5 py-4 min-h-[150px]"
+              className="xp-paper relative text-left px-5 py-4 sm:min-h-[170px]"
               animate={{ y: on ? -6 : 0, opacity: pick && !on ? 0.6 : 1 }}
               whileHover={{ y: on ? -6 : -2 }}
               style={{ outline: on ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3 }}
               aria-pressed={on}
             >
-              <span className="relative z-[1] block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                {a.kicker ?? 'Opsi'}
-              </span>
-              <span className="relative z-[1] block text-[20px] font-extrabold leading-tight mt-1" style={{ fontVariationSettings: "'wdth' 80" }}>
+              <span className="relative z-[1] block text-[20px] font-extrabold leading-tight" style={{ fontVariationSettings: "'wdth' 80" }}>
                 {a.label}
               </span>
               <span className="relative z-[1] block text-[15px] leading-snug mt-1.5" style={{ color: 'var(--xp-paper-ink-2)' }}>
@@ -80,25 +75,6 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
           );
         })}
       </div>
-      <AnimatePresence>
-        {cur && (
-          <motion.div key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 flex flex-wrap items-center gap-2" role="status">
-            <span className="xp-chip" style={{ color: (SEV[cur.severity_hint] ?? SEV.warning)[1], borderColor: (SEV[cur.severity_hint] ?? SEV.warning)[1] }}>
-              {(SEV[cur.severity_hint] ?? SEV.warning)[0]}
-            </span>
-            {cur.scope?.length > 0 && (
-              <span className="text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
-                Bisa mengenai {cur.scope.join(' dan ').toLowerCase()}.
-              </span>
-            )}
-            {cur.confidence != null && (
-              <span className="text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
-                Dugaan ini {Math.round(cur.confidence * 100)}% yakin.
-              </span>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
   if (mode === 'dock') return body;
@@ -109,8 +85,8 @@ export default function Surface({ pack, mode = 'lab', onComplete, onChange }) {
       footer={
         <CommitBar
           ready={!!pick}
-          hint="Ketuk satu kartu untuk melihat dugaan akibatnya"
-          note={revised.current ? 'Kamu berubah pikiran setelah melihat dugaannya.' : null}
+          hint="Ketuk satu, dan lihat apa yang mungkin terjadi"
+          label={cur?.label}
           onCommit={() => {
             if (sent.current || !pick) return;
             sent.current = true;

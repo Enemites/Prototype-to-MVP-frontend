@@ -331,3 +331,23 @@
 @media (prefers-reduced-motion: reduce) {
   .sw-fill, .sw-pips span, .sw-bin-pad { transition: none; }
 }
+
+/* the facts carry their own small label; what the last card did sits right under the next one */
+.sw-facts span span { padding: 0; border: 0; background: none; }
+.sw-swap { margin-top: 8px; font-size: 13px; color: var(--xp-paper-ink-2); }
+.sw-swap b { color: var(--xp-paper-ink); font-weight: 650; }
+.sw-forecast { min-height: 44px; font-size: 14.5px; line-height: 1.4; }
+.sw-forecast .sw-fc-note { font-size: 14.5px; color: var(--xp-ink); max-width: 34ch; }
+.sw-undo { margin-left: auto; }
+.sw-undo:disabled { visibility: hidden; }
+.sw-receipt { justify-content: flex-start; }
+.sw-bin-count { min-height: 16px; white-space: nowrap; }
+@media (max-width: 639px) {
+  .sw-ledger .xp-kicker { white-space: nowrap; }
+  .sw-deck { height: 250px; }
+}
+
+@media (max-width: 639px) {
+  .sw-cell-right .sw-floater { left: auto; align-items: flex-end; }
+  .sw-cell-left .sw-floater { right: auto; align-items: flex-start; }
+}

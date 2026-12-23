@@ -141,7 +141,7 @@ function Coins({ r, cost, spent }) {
   );
 }
 
-export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFinal, pressure, compact, reduce, calmFor, padBottom = 16 }) {
+export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFinal, pressure, compact, reduce, calmFor, padBottom = 16, plain }) {
   const n = m.mission.stations.length;
   const X = (i) => 6 + (Math.max(0, Math.min(n - 1, i)) / (n - 1)) * 88;
   const at = m.mission.at;
@@ -150,8 +150,8 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
   const stopAt = Math.min(at + 0.42, hz - 0.2);
   const tone = chosen?.outcome?.tone;
   const pos = phase === 'calm' ? stopAt : phase === 'interrupt' ? stopAt : tone === 'good' ? ev.at_station - 0.12 : tone === 'warn' ? hz - 0.14 : Math.max(at + 0.12, stopAt - 0.18);
-  const H = compact ? 150 : 178;
-  const TY = compact ? 86 : 112;
+  const H = compact ? (plain ? 132 : 150) : plain ? 164 : 178;
+  const TY = compact ? (plain ? 82 : 86) : plain ? 104 : 112;
   const BS = compact ? 30 : 40;
   const TS = compact ? 24 : 30;
   const ahead = phase === 'done' ? chosen : look;
@@ -188,7 +188,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
       <div className="ci-vignette" style={{ opacity: phase === 'interrupt' ? 0.55 + 0.25 * Math.min(2, pressure.passed.length) : phase === 'done' && tone === 'bad' ? 0.35 : 0 }} />
 
       {/* top line: status, mission, objective */}
-      <div className="relative z-[1] flex items-center gap-2 px-3 sm:px-4 pt-3.5 flex-wrap">
+      {!plain && <div className="relative z-[1] flex items-center gap-2 px-3 sm:px-4 pt-3.5 flex-wrap">
         <span className="xp-chip h-[22px] flex-none" style={{ color: status.c, borderColor: status.c }}>
           <span className={`h-1.5 w-1.5 rounded-full ${phase === 'interrupt' ? 'wm-blink' : 'xp-breathe'}`} style={{ background: status.c }} /> {status.text}
         </span>
@@ -205,7 +205,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
             </span>
           </span>
         )}
-      </div>
+      </div>}
 
       {/* the rail */}
       <div className="relative z-[1] mx-1 sm:mx-3" style={{ height: H }} aria-label={`Lintasan misi: ${m.mission.stations.join(', ')}`} role="img">
@@ -304,7 +304,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
 
         {/* a deferred effect waits further down the rail */}
         <AnimatePresence>
-          {deferred && (
+          {deferred && !(plain && compact) && (
             <div
               key={`${ahead.id}-${phase === 'done'}`}
               className="absolute z-[4]"
@@ -332,7 +332,7 @@ export function Scene({ m, phase, look, chosen, valuesNow, valuesLook, valuesFin
       </div>
 
       {/* vitals and resources */}
-      <div className={`relative z-[1] grid gap-x-5 gap-y-3 px-3 sm:px-5 ${compact ? '' : 'pt-1'}`} style={{ paddingBottom: padBottom, gridTemplateColumns: compact ? 'repeat(2, minmax(0,1fr))' : `repeat(${m.vitals.length}, minmax(0,1fr)) ${m.resources.length ? 'auto' : ''}` }}>
+      <div className={`relative z-[1] grid gap-x-5 gap-y-3 px-3 sm:px-5 ${compact ? '' : 'pt-1'}`} style={{ paddingBottom: padBottom, gridTemplateColumns: compact ? `repeat(${plain ? Math.min(3, m.vitals.length) : 2}, minmax(0,1fr))` : `repeat(${m.vitals.length}, minmax(0,1fr)) ${m.resources.length ? 'auto' : ''}` }}>
         {m.vitals.map((v) => (
           <Meter
             key={v.id}

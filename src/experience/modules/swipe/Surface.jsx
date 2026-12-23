@@ -9,12 +9,12 @@
 // stacked, while the next card is already under your thumb.
 // Undo pulls the last card back out. Hold to lock the batch.
 //
-// Props: { pack, mode: 'lab'|'arena'|'dock', onComplete, onReplay, vitals, onChange, onPreview }
+// Props: { pack, mode: 'lab'|'arena'|'dock', onComplete, vitals, onChange, onPreview }
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate, useReducedMotion } from 'framer-motion';
-import { Undo2, Lock, RotateCcw, Info } from 'lucide-react';
-import { ModuleStage, CommitBar } from '../kit/Frame';
+import { Undo2 } from 'lucide-react';
+import { ModuleStage } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import { useReadAloud } from '../../voice/useVoice';
@@ -26,7 +26,6 @@ import { kOf } from '../kit/fit';
 
 const AXIS = { left: 'x', right: 'x', up: 'y', down: 'y' };
 const KEY = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
-const ARROW = { right: '→', left: '←', up: '↑', down: '↓' };
 
 const horizDirOf = (dx, dy) => {
   const ax = Math.abs(dx);
@@ -47,8 +46,6 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const [undoCount, setUndoCount] = useState(0);
   const [inflight, setInflight] = useState([]);
   const [lean, setLean] = useState(null); // {action, armed, src}
-  const [flipped, setFlipped] = useState(false);
-  const thrownAt = useRef(0);
   const [locked, setLocked] = useState(false);
   const [reject, setReject] = useState(null); // {id, n}
   const [bumps, setBumps] = useState({}); // action id -> nonce
@@ -93,11 +90,15 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const output = useCallback(
     (list, u, confirmed = true) => {
       const action_data = { processed_items: list.map(({ item_id, action }) => ({ item_id, action })), undo_count: u, confirmed };
-      const out = { module_type: 'swipe', feature_type: 'swipe', action_data, captured_at: new Date().toISOString() };
+      const summary = Object.fromEntries(meters.map((m) => [m.id, m.start ?? 0]));
+      for (const x of list) for (const [k, d] of Object.entries(consequence(x.item_id, x.action).effects)) if (k in summary) summary[k] += d;
+      summary.at = list.map((x) => `${x.item_id}>${x.action}`);
+      const out = { module_type: 'swipe', feature_type: 'swipe', action_data, summary, captured_at: new Date().toISOString() };
       // the arena's current resolvers read the action data at the top level
       return dock ? { ...out, ...action_data } : out;
     },
-    [dock]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dock, meters]
   );
 
   const emit = useCallback(
@@ -158,8 +159,6 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
       const next = [...procRef.current, { item_id: current.id, action: action.id }];
       procRef.current = next;
       setProcessed(next);
-      setFlipped(false);
-      thrownAt.current = performance.now();
       setEnter('stack');
       leanRef.current = null;
       setLean(null);
@@ -226,7 +225,6 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
     undoRef.current += 1;
     setUndoCount(undoRef.current);
     setProcessed(next);
-    setFlipped(false);
     sfx.lift();
     haptic(6);
     emit(next, undoRef.current);
@@ -303,7 +301,6 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
         e.preventDefault();
         undo();
       }
-      if ((e.key === 'i' || e.key === 'I') && current) setFlipped((f) => !f);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -311,19 +308,23 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
 
   /* ── commit ──────────────────────────────────────────────────────── */
   const ready = !locked && !inflight.length && (requireAll ? !queue.length && processed.length > 0 : processed.length > 0);
-  const commit = () => {
-    if (done.current || !ready) return;
+  // the last card is the last decision: what followed comes on its own, after a
+  // beat long enough to read what the last card did, or to take it back
+  const send = useRef(null);
+  send.current = () => {
+    if (done.current) return;
     done.current = true;
     setLocked(true);
-    sfx.stamp();
-    haptic([10, 30, 14]);
-    const out = output(procRef.current, undoRef.current, true);
-    setTimeout(() => onComplete?.(out), reduce ? 200 : 750);
+    onComplete?.(output(procRef.current, undoRef.current, true));
   };
+  useEffect(() => {
+    if (dock || !ready || queue.length) return undefined;
+    const t = setTimeout(() => send.current(), 1900);
+    return () => clearTimeout(t);
+  }, [dock, ready, queue.length]);
 
   /* ── render ──────────────────────────────────────────────────────── */
   const tally = actions.map((a) => ({ a, n: countOf(a.id) }));
-  const summary = tally.filter((t) => t.n).map((t) => `${t.n} ${t.a.label.toLowerCase()}`).join(' · ');
 
   const bin = (d) => {
     const a = byDir[d];
@@ -341,7 +342,6 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
           armed={lean?.action.id === a.id && lean?.armed}
           full={full}
           locked={locked}
-          sealed={!reversible}
           reject={reject?.id === a.id ? reject.n : null}
           bump={bumps[a.id] ?? 0}
           floater={floaters[a.id]}
@@ -356,51 +356,26 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
     );
   };
 
-  const next = queue[1];
+  // one line under the card: what this lean would do, else what the last card did
   const forecast = (() => {
-    if (locked) return <span style={{ color: 'var(--xp-ink-2)' }}>{summary || 'Tidak ada yang disortir'}</span>;
-    if (!current) return <span style={{ color: 'var(--xp-ink-2)' }}>{reversible ? 'Antrean kosong. Urungkan untuk mengubah, atau kunci.' : 'Antrean kosong. Kunci.'}</span>;
-    if (lean && ghostFx) {
-      const v = VERB[lean.action.verb];
-      const chips = meters.filter((m) => ghostFx.effects[m.id]);
-      const full = lean.action.capacity && countOf(lean.action.id, processed) >= lean.action.capacity;
-      return (
-        <>
-          <span className="sw-fc-act" style={{ color: v.tone }}>
-            {ARROW[lean.action.dir]} {lean.action.label}
-          </span>
-          {full ? (
-            <span style={{ color: 'var(--xp-caution)' }}>Penuh, {lean.action.capacity} dari {lean.action.capacity}. Kosongkan dulu atau pilih laci lain.</span>
-          ) : (
-            <>
-              {lean.action.verb === 'replace' && current.replacement && <span className="xp-serif italic" style={{ color: 'var(--xp-ink-2)' }}>→ {current.replacement.label}</span>}
-              {ghostFx.note && <span className="xp-serif italic sw-fc-note">{ghostFx.note}</span>}
-              {chips.map((m) => {
-                const dd = ghostFx.effects[m.id];
-                const g = goodness(m, dd);
-                return (
-                  <span key={m.id} className="sw-fc-chip" style={{ color: g > 0 ? 'var(--xp-stable)' : 'var(--xp-signal)', borderColor: g > 0 ? 'rgba(98,255,182,0.35)' : 'rgba(255,91,31,0.4)' }}>
-                    {signed(dd)} {m.label}
-                  </span>
-                );
-              })}
-              {!chips.length && !ghostFx.note && <span style={{ color: 'var(--xp-ink-3)' }}>tidak mengubah apa pun</span>}
-            </>
-          )}
-        </>
-      );
-    }
-    return (
-      <span style={{ color: 'var(--xp-ink-3)' }}>
-        {next ? (
-          <>
-            Berikutnya: <span style={{ color: 'var(--xp-ink-2)' }}>{next.label}</span>
-          </>
-        ) : (
-          'Kartu terakhir'
-        )}
-      </span>
+    const line = (a, text) => (
+      <motion.span key={`${a.id}-${text}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="sw-fc-note">
+        <b style={{ color: VERB[a.verb]?.tone }}>{a.label}:</b> {text}
+      </motion.span>
     );
+    if (lean && ghostFx && !locked) {
+      const a = lean.action;
+      if (a.capacity && countOf(a.id, processed) >= a.capacity) return line(a, 'sudah penuh.');
+      const swap = a.verb === 'replace' && current?.replacement?.label;
+      return line(a, ghostFx.note ?? swap ?? a.hint ?? '');
+    }
+    const last = landed.at(-1);
+    if (last) {
+      const a = actions.find((x) => x.id === last.action);
+      const { note } = consequence(last.item_id, last.action);
+      if (note) return line(a, note);
+    }
+    return processed.length ? null : <span className="sw-fc-note" style={{ color: 'var(--xp-ink-2)' }}>Geser kartunya ke kiri atau kanan, atau ketuk tujuannya.</span>;
   })();
 
   const desk = (
@@ -433,13 +408,6 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
                   position={`${items.length - queue.length + 1}/${items.length}`}
                   lean={lean?.src === 'drag' || lean?.src === 'hover' ? lean : null}
                   full={lean ? !!lean.action.capacity && countOf(lean.action.id, processed) >= lean.action.capacity : false}
-                  sealed={!reversible}
-                  flipped={flipped}
-                  onFlip={() => {
-                    if (performance.now() - thrownAt.current < 300) return;
-                    sfx.tick();
-                    setFlipped((f) => !f);
-                  }}
                   onLean={onDragLean}
                   onRelease={onRelease}
                   enter={enter}
@@ -448,24 +416,17 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
                 />
               )}
             {inflight.map((f) => (
-              <FlyingCard key={f.key} f={f} reduce={reduce} onDone={() => onLanded(f.key, f)} sealed={!reversible} />
+              <FlyingCard key={f.key} f={f} reduce={reduce} onDone={() => onLanded(f.key, f)} />
             ))}
             {!current && !inflight.length && (
               <motion.div className="sw-empty" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
-                <div className="xp-kicker">{locked ? 'Selesai' : 'Antrean kosong'}</div>
-                <div className="xp-serif text-[19px] leading-tight mt-1.5">{locked ? 'Triase dikirim.' : `${processed.length} kartu disortir.`}</div>
                 <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
-                  {tally.map(({ a, n }) => (
+                  {tally.filter((t) => t.n).map(({ a, n }) => (
                     <span key={a.id} className="xp-chip" style={{ color: n ? VERB[a.verb].tone : 'var(--xp-ink-4)', borderColor: n ? 'currentColor' : 'var(--xp-line-2)' }}>
-                      {a.label} · {n}
+                      {n} {a.label.toLowerCase()}
                     </span>
                   ))}
                 </div>
-                {locked && onReplay && !dock && (
-                  <button type="button" className="xp-btn h-8 mt-3 text-[12px]" onClick={onReplay}>
-                    <RotateCcw className="h-3.5 w-3.5" /> Ulangi
-                  </button>
-                )}
               </motion.div>
             )}
           </div>
@@ -483,25 +444,18 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
         )}
       </div>
       <div className="sw-rail">
-        <button type="button" className="sw-undo" onClick={undo} disabled={!reversible || locked || !processed.length || !!inflight.length} aria-label={reversible ? `Urungkan lemparan terakhir. ${undoCount} kali diurungkan.` : 'Lemparan bersifat final dan tidak bisa diurungkan'} title={reversible ? 'Urungkan (Z)' : 'Final'} data-testid="swipe-undo">
-          {reversible ? <Undo2 className="h-4 w-4" /> : <Lock className="h-3.5 w-3.5" />}
-          <span className="text-[12px] font-semibold">{reversible ? 'Urungkan' : 'Final'}</span>
-          {reversible && undoCount > 0 && <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>×{undoCount}</span>}
-        </button>
-        <div className="sw-receipt" role="img" aria-label={`${processed.length} dari ${items.length} kartu diproses`}>
-          {items.map((it, i) => {
+        <div className="sw-receipt" role="img" aria-label={`${processed.length} dari ${items.length} kartu diputuskan`}>
+          {items.map((it) => {
             const p = processed.find((x) => x.item_id === it.id);
             const a = p && actions.find((x) => x.id === p.action);
-            const isCur = current?.id === it.id;
-            return <span key={it.id} title={a ? `${it.label}: ${a.label}` : it.label} style={{ background: a ? VERB[a.verb].tone : isCur ? 'var(--xp-ink-2)' : 'var(--xp-line-2)', opacity: a && flyingIds.has(it.id) ? 0.4 : 1 }} data-cur={isCur ? 'true' : undefined} />;
+            return <span key={it.id} title={a ? `${it.label}: ${a.label}` : it.label} style={{ background: a ? VERB[a.verb].tone : current?.id === it.id ? 'var(--xp-ink-2)' : 'var(--xp-line-2)' }} />;
           })}
-          <span className="xp-mono text-[12px] ml-1.5 whitespace-nowrap" style={{ color: 'var(--xp-ink-3)' }}>
-            {queue.length ? `${queue.length} tersisa` : 'selesai'}
-          </span>
         </div>
-        <span className="sw-keys xp-mono" aria-hidden>
-          ← → geser{byDir.up || byDir.down ? ' · ↑ ↓ klik/panah' : ''} · I detail{reversible ? ' · Z urungkan' : ''}
-        </span>
+        {reversible && (
+          <button type="button" className="sw-undo" onClick={undo} disabled={locked || !processed.length || !!inflight.length} aria-label="Urungkan kartu terakhir" data-testid="swipe-undo">
+            <Undo2 className="h-4 w-4" /> <span className="text-[13px] font-semibold">Urungkan</span>
+          </button>
+        )}
       </div>
     </div>
   );
@@ -513,15 +467,6 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
       title={pack.title}
       prompt={pack.prompt}
       wide
-      meta={!reversible ? <span className="xp-chip" style={{ color: 'var(--xp-caution)', borderColor: 'rgba(255,194,75,0.45)' }}><Lock className="h-3 w-3" /> tidak bisa dibatalkan</span> : null}
-      footer={
-        <CommitBar
-          ready={ready}
-          hint={locked ? 'Selesai' : inflight.length ? '' : queue.length ? `${queue.length} lagi` : 'Sortir satu dulu'}
-          label={`Selesai, ${processed.length} diputuskan`}
-          onCommit={commit}
-                  />
-      }
     >
       {desk}
     </ModuleStage>
@@ -532,7 +477,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
 /* The card                                                              */
 /* ────────────────────────────────────────────────────────────────────── */
 
-function CardFront({ item, position, stamp, canFlip }) {
+function CardFront({ item, position, stamp }) {
   return (
     <div className="sw-face">
       <div className="flex items-center justify-between gap-2">
@@ -540,16 +485,16 @@ function CardFront({ item, position, stamp, canFlip }) {
           {item.meta ?? 'Butir'}
         </span>
         <span className="flex items-center gap-1.5 flex-none text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          {canFlip && (
-            <span className="sw-info" aria-hidden>
-              <Info className="h-2.5 w-2.5" />
-            </span>
-          )}
           {position}
         </span>
       </div>
       <h3 className="sw-title">{item.label}</h3>
       <p className="xp-serif sw-desc">{item.description}</p>
+      {item.replacement && (
+        <p className="sw-swap">
+          Versi ringannya: <b>{item.replacement.label}</b>
+        </p>
+      )}
       {item.facts.length > 0 && (
         <div className="sw-facts">
           {item.facts.slice(0, 3).map((f, i) => (
@@ -565,39 +510,7 @@ function CardFront({ item, position, stamp, canFlip }) {
   );
 }
 
-function CardBack({ item }) {
-  return (
-    <div className="sw-face sw-back">
-      <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-        {item.label}
-      </div>
-      <dl className="mt-2 grid gap-1">
-        {item.facts.map((f, i) => (
-          <div key={i} className="flex items-baseline justify-between gap-3 border-b pb-1" style={{ borderColor: 'var(--xp-paper-line)' }}>
-            <dt className="text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
-              {f.label ?? '•'}
-            </dt>
-            <dd className="text-[12px] font-medium text-right">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-      {item.replacement && (
-        <div className="mt-2.5 text-[12px] leading-snug">
-          <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            Alternatif
-          </span>
-          <div className="font-semibold">{item.replacement.label}</div>
-          {item.replacement.description && <div className="xp-serif" style={{ color: 'var(--xp-paper-ink-2)' }}>{item.replacement.description}</div>}
-        </div>
-      )}
-      <div className="mt-auto pt-2 text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-        Ketuk lagi untuk kembali
-      </div>
-    </div>
-  );
-}
-
-function Stamp({ lean, full, sealed }) {
+function Stamp({ lean, full }) {
   if (!lean) return null;
   const v = VERB[lean.action.verb] ?? VERB.keep;
   const d = lean.action.dir;
@@ -618,19 +531,17 @@ function Stamp({ lean, full, sealed }) {
       aria-hidden
     >
       {full ? 'Penuh' : lean.action.label}
-      {sealed && !full && <span className="sw-stamp-sub">final</span>}
     </motion.span>
   );
 }
 
-function TopCard({ item, position, lean, full, sealed, flipped, onFlip, onLean, onRelease, enter, reduce, cardRef }) {
+function TopCard({ item, position, lean, full, onLean, onRelease, enter, reduce, cardRef }) {
   const fromBin = enter && typeof enter === 'object';
   const x = useMotionValue(fromBin ? enter.dx : 0);
   const y = useMotionValue(fromBin ? enter.dy : 0);
   const s = useMotionValue(fromBin ? 0.3 : 1);
   const rotate = useTransform(x, [-320, 0, 320], reduce ? [0, 0, 0] : [-16, 0, 16]);
   const dragging = useRef(false);
-  const endedAt = useRef(0); // onTap fires after onDragEnd on the same pointer-up
 
   useEffect(() => {
     if (!fromBin) return;
@@ -670,38 +581,24 @@ function TopCard({ item, position, lean, full, sealed, flipped, onFlip, onLean, 
         onDrag={(e, info) => onLean(info.offset)}
         onDragEnd={(e, info) => {
           dragging.current = false;
-          endedAt.current = performance.now();
           const ok = onRelease(info.offset, info.velocity, { x: x.get(), y: y.get(), rot: rotate.get() });
           if (!ok) back();
         }}
-        onTap={() => !dragging.current && performance.now() - endedAt.current > 250 && onFlip()}
         tabIndex={0}
         role="button"
         aria-roledescription="kartu yang bisa digeser ke kiri atau kanan"
-        aria-label={`${item.label}. ${item.meta ?? ''}. ${item.description}. Geser kiri atau kanan, atau pilih laci. Enter untuk detail.`}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.stopPropagation();
-            onFlip();
-          }
-        }}
+        aria-label={`${item.label}. ${item.meta ?? ''}. ${item.description}. Geser kiri atau kanan, atau pilih tujuannya.`}
         data-testid="swipe-card"
       >
-        <motion.div className="sw-flip" animate={{ rotateY: flipped ? 180 : 0 }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 26 }}>
-          <div className="xp-paper sw-side sw-side-front">
-            <CardFront item={item} position={position} canFlip={item.facts.length > 0 || !!item.replacement} stamp={<AnimatePresence>{lean && <Stamp lean={lean} full={full} sealed={sealed} />}</AnimatePresence>} />
-          </div>
-          <div className="xp-paper sw-side sw-side-back">
-            <CardBack item={item} />
-          </div>
-        </motion.div>
+        <div className="xp-paper sw-side">
+          <CardFront item={item} position={position} stamp={<AnimatePresence>{lean && <Stamp lean={lean} full={full} />}</AnimatePresence>} />
+        </div>
       </motion.div>
     </motion.div>
   );
 }
 
-function FlyingCard({ f, reduce, onDone, sealed }) {
+function FlyingCard({ f, reduce, onDone }) {
   const { from, to } = f;
   const horizontal = AXIS[f.action.dir] === 'x';
   const peak = horizontal ? Math.min(from.y, to.dy) - 70 : (from.y + to.dy) / 2;
@@ -720,7 +617,7 @@ function FlyingCard({ f, reduce, onDone, sealed }) {
       onAnimationComplete={onDone}
       aria-hidden
     >
-      <div className="xp-paper sw-side sw-side-front" style={{ position: 'absolute', inset: 0 }}>
+      <div className="xp-paper sw-side" style={{ position: 'absolute', inset: 0 }}>
         <CardFront item={f.item} position="" stamp={<span className="sw-stamp" style={{ left: '50%', top: '42%', transform: 'translate(-50%,-50%) rotate(-8deg)', color: v.ink }}>{f.action.label}</span>} />
       </div>
     </motion.div>

@@ -16,15 +16,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import { prefs } from '../../sim/store';
-import { normalize, payloadOf, pressureAt, valuesWith, actionData, levelLabel, fmtDelta, isGood } from './model';
+import { normalize, payloadOf, pressureAt, valuesWith, actionData, levelLabel } from './model';
 import { Scene } from './Scene';
-import { Dock, Ticket, Severity } from './Dock';
+import { Dock, Ticket, Choices } from './Dock';
 import { useVoiceRun } from '../../voice/useVoiceRun';
 import '../modules.css';
 import './crisis-interrupt.css';
@@ -48,7 +47,7 @@ const useMedia = (q) => {
   return on;
 };
 
-export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vitalsProp, onComplete, onReplay, onChange, onPreview }) {
+export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vitalsProp, onComplete, onChange, onPreview }) {
   const m = useMemo(() => normalize(pack, vitalsProp), [pack, vitalsProp]);
   const reduce = useReducedMotion();
   const lab = mode === 'lab';
@@ -96,11 +95,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
     sfx.alarm?.();
     buzz([20, 40, 20]);
     setSay(`Interupsi: ${m.event.title}. ${m.seconds} detik untuk merespons.`);
-    setTimeout(() => {
-      const el = dockRef.current;
-      el?.focus?.({ preventScroll: true });
-      el?.scrollIntoView?.({ block: compactRef.current ? 'start' : 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-    }, reduce ? 50 : 420);
+    setTimeout(() => dockRef.current?.focus?.({ preventScroll: true }), reduce ? 50 : 420);
   }, [m, reduce]);
   useEffect(() => {
     if (phase !== 'calm') return undefined;
@@ -143,9 +138,9 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
         action_data: actionData(m, chosen, { elapsed: el, timedOut, changes: ch, considered: cons }),
         captured_at: new Date().toISOString(),
       };
-      setTimeout(() => done.current?.(out), reduce ? 300 : 1800);
+      setTimeout(() => done.current?.(out), reduce ? 300 : lab ? 1300 : 1800);
     },
-    [m, opt, reduce, talk],
+    [m, opt, reduce, talk, lab],
   );
 
   /* ── 3 · the clock: drains, escalates, closes ─────────────────────── */
@@ -227,6 +222,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
         return;
       }
       const prev = live.current.pick;
+      if (prev === id && lab) return;
       if (prev === id) {
         setPick(null);
         sfx.drop?.();
@@ -239,7 +235,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
       sfx.lift?.();
       setSay(`${o.label} dipilih. ${o.hint ?? ''} Kunci.`);
     },
-    [opt],
+    [opt, lab],
   );
   useEffect(() => {
     const down = (e) => {
@@ -276,7 +272,6 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
   const valuesFinal = useMemo(() => (result ? valuesWith(m, result.bleed, result.opt) : null), [m, result]);
 
   const pickOpt = opt(pick);
-  const def = opt(m.defaultId);
   const dock = (inline) => (
     <Dock m={m} left={left} pressure={pressure} pick={pick} preview={preview} onPick={choose} onLook={setLook} shakeId={shakeId} canHover={canHover} compact={compact} reduce={reduce} dockRef={dockRef}>
       {inline && (
@@ -302,26 +297,11 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
     );
   }
 
-  const overlap = compact ? 18 : 30;
-  const footer =
-    phase === 'done' ? (
-      <Done m={m} result={result} valuesNow={valuesNow} valuesFinal={valuesFinal} onReplay={onReplay} />
-    ) : (
-      <CommitBar
-        ready={phase === 'interrupt' && !!pick}
-        hint={phase === 'calm' ? 'Semua berjalan sesuai rencana' : def ? `Pilih satu respons. Kalau waktunya habis: ${def.label}` : 'Pilih satu respons'}
-        label={pickOpt ? `Pilih ${pickOpt.label}` : 'Pilih respons'}
-        onCommit={() => commit(live.current.pick)}
-      />
-    );
-
   return (
     <ModuleStage
       title={phase === 'calm' ? m.mission.objective : m.title}
-      prompt={phase === 'calm' ? null : m.prompt}
-      meta={phase !== 'calm' ? <Severity level={result?.level ?? pressure.level} compact /> : null}
-      wide
-      footer={footer}
+      prompt={phase === 'calm' ? null : m.event.body}
+      footer={phase === 'interrupt' ? <CommitBar ready={!!pick} hint="Pilih satu" label={pickOpt?.label} onCommit={() => commit(live.current.pick)} /> : null}
     >
       <Scene
         m={m}
@@ -335,59 +315,10 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
         compact={compact}
         reduce={reduce}
         calmFor={m.injectAfter}
-        padBottom={16 + overlap}
+        plain
       />
-      <div className="relative z-[6] mx-1 sm:mx-5" style={{ marginTop: -overlap }}>
-        <AnimatePresence mode="wait">
-          {phase === 'calm' && <Calm key="calm" m={m} reduce={reduce} />}
-          {phase === 'interrupt' && <div key="dock">{dock(false)}</div>}
-          {phase === 'done' && <Ticket key="ticket" m={m} result={result} reduce={reduce} />}
-        </AnimatePresence>
-      </div>
+      {phase === 'interrupt' && <Choices m={m} left={left} pressure={pressure} pick={pick} onPick={choose} onLook={setLook} canHover={canHover} reduce={reduce} dockRef={dockRef} />}
       {sr}
     </ModuleStage>
-  );
-}
-
-/* ── the plan you were following before the world changed ──────────── */
-function Calm({ m, reduce }) {
-  return (
-    <motion.p className="rounded-[14px] border px-4 py-3 text-[15px]" style={{ background: 'rgba(14,14,13,0.92)', borderColor: 'var(--xp-line-2)' }} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-      {m.mission.label}. Belum ada yang perlu diputuskan.
-    </motion.p>
-  );
-}
-
-/* ── footer after the commit: what moved, and replay ───────────────── */
-function Done({ m, result, valuesNow, valuesFinal, onReplay }) {
-  const moved = m.vitals.filter((v) => Math.abs((valuesFinal?.[v.id] ?? 0) - (valuesNow?.[v.id] ?? 0)) > 1e-9);
-  const cost = Object.entries(result?.opt?.cost ?? {});
-  return (
-    <motion.div className="mx-auto w-full max-w-[860px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">{result?.timedOut ? 'Waktunya habis. Yang berjalan adalah pilihan bawaan.' : 'Akibat langsung'}</div>
-        <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
-          {moved.map((v) => {
-            const d = valuesFinal[v.id] - valuesNow[v.id];
-            const good = isGood(v, d);
-            return (
-              <span key={v.id} className="xp-chip wm-pop" style={{ color: good ? 'var(--xp-stable)' : 'var(--xp-signal)', borderColor: good ? 'rgba(98,255,182,0.35)' : 'rgba(255,91,31,0.4)' }}>
-                {v.label} {fmtDelta(v, d)}
-              </span>
-            );
-          })}
-          {cost.map(([k, n]) => (
-            <span key={k} className="xp-chip wm-pop" style={{ color: 'var(--xp-ink-2)' }}>
-              {m.resources.find((r) => r.id === k)?.label ?? k} −{n}
-            </span>
-          ))}
-        </div>
-      </div>
-      {onReplay && (
-        <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
-          <RotateCcw className="h-3.5 w-3.5" /> Main lagi
-        </button>
-      )}
-    </motion.div>
   );
 }
