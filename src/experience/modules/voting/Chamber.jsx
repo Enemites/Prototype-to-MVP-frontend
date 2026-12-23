@@ -30,7 +30,7 @@ export function geometry(nA, nO, compact) {
   const urnW = compact ? (nO > 3 ? 66 : 76) : 100;
   const urnTop = H - (compact ? 118 : 126);
   const urns = Array.from({ length: nO }, (_, j) => ({ x: nO === 1 ? 50 : 50 - span / 2 + (span * j) / (nO - 1), y: urnTop }));
-  return { H, seats, urns, urnW, urnTop, colMax: compact ? 108 : 150, rx, cy, ry, a0 };
+  return { H, seats, urns, urnW, urnTop, colMax: compact ? 58 : 96, rx, cy, ry, a0 };
 }
 
 /** The room: floor rug, the wooden hemicycle desk under the seats, the chair's lectern. */
@@ -223,11 +223,8 @@ export function Urn({ o, pos, w, score, ghost, unit, label, mine, vetoMine, veto
           <path d="M8 8 L32 32 M32 8 L8 32" stroke={vetoed ? '#ff5b1f' : 'rgba(255,91,31,0.6)'} strokeWidth="6" strokeLinecap="round" />
         </svg>
       )}
-      <span className="vot-tag" style={{ width: compact ? w + 8 : w + 14 }}>
-        <span className="block text-[12px] truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          {o.kicker}
-        </span>
-        <span className={`block font-extrabold leading-[1.05] ${compact ? 'text-[12px]' : 'text-[13.5px]'} line-clamp-2`} style={{ fontVariationSettings: "'wdth' 82" }}>
+      <span className="vot-tag" style={{ width: compact ? w + 16 : w + 24 }}>
+        <span className={`block font-extrabold leading-[1.12] ${compact ? 'text-[13px]' : 'text-[14.5px]'} line-clamp-3`} style={{ fontVariationSettings: "'wdth' 76" }}>
           {o.label}
         </span>
       </span>

@@ -83,7 +83,7 @@ export default {
   ],
   after: [
     { id: 'gunung', if: { next_choice_id: 'mountain_pass' }, tone: 'bad', say: 'Konvoi berikutnya lebih cepat enam jam, dengan dua peti vaksin pecah.', why: 'Rute pendek menukar waktu dengan risiko longsor.' },
-    { id: 'tunda', if: { next_choice_id: 'wait_weather' }, tone: 'mixed', say: 'Muatan berikutnya utuh semua. Dua desa menunggu semalam lagi.', why: 'Menunggu memberi jalan yang kering, dan desalah yang menanggung waktunya.' },
+    { id: 'tunda', if: { next_choice_id: 'wait_weather' }, tone: 'mixed', say: 'Muatan berikutnya utuh semua. Dua desa menunggu semalam lagi.', why: 'Menunggu memberi jalan yang kering, dan desa yang menanggung waktunya.' },
     { id: 'pesisir', tone: 'good', say: 'Konvoi berikutnya memutar lagi, dan enam desa terlayani.', why: 'Sembilan jam lebih lama, tanpa satu truk pun tergelincir.' },
   ],
 };

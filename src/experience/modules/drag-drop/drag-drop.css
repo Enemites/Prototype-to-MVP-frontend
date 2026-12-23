@@ -282,3 +282,31 @@
 @media (pointer: coarse), (max-width: 699px) {
   .dd-tool { width: 40px; height: 40px; }
 }
+
+/* what is in hand is asked by name; each pad answers with its own reason */
+.dd-tray-count { font-size: 14.5px; }
+.dd-tray-count b { color: var(--cream); }
+.dd-fit b { font-weight: 700; }
+.dd-pad-hint[data-note] { color: rgba(237, 232, 221, 0.85); }
+.dd-pad-foot:empty { display: none; }
+@media (max-width: 640px) {
+  .dd-hud { position: static; }
+  .dd-gauge-label { min-height: 0; white-space: nowrap; }
+  .dd-pads { gap: 26px 8px; }
+  .dd-pad-head { padding-top: 16px; }
+  .dd-prop { top: -32px; }
+  .dd-bed { margin-top: 7px; }
+  .dd-sockets { gap: 4px; padding: 5px; }
+  .dd-socket { width: 31px; height: 31px; }
+  .dd-coin:not(.dd-coin-big) { width: 27px; height: 27px; }
+  .dd-coin:not(.dd-coin-big) svg { width: 14px; height: 14px; }
+  .dd-free { min-height: 92px; }
+}
+
+.dd-tray-row[hidden] { display: none; }
+@media (max-width: 640px) {
+  .dd-stack { flex: 1 1 0; width: auto; min-width: 50px; }
+  .dd-free { min-height: 74px; }
+}
+
+@media (max-width: 640px) { .dd-bonus { display: inline-flex; } .dd-bonus svg { flex: none; } }

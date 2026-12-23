@@ -25,11 +25,12 @@ import { Prop, TONE } from './Props';
 import './drag-drop.css';
 import { kOf } from '../kit/fit';
 import { Person as Figure } from '../../people/Person';
+import { glyph } from '../kit/glyphs';
 
 const empty = (initial) => ({ where: { ...initial }, order: Object.keys(initial), pos: {} });
 const isTouch = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
 
-export default function DragDropSurface({ pack, mode = 'lab', onComplete, onReplay, onChange, onPreview }) {
+export default function DragDropSurface({ pack, mode = 'lab', onComplete, onChange, onPreview }) {
   const model = useMemo(() => normalize(pack), [pack]);
   const { units, targets, meters, snap, rules, unitByKey, targetById } = model;
   const reduce = useReducedMotion();
@@ -135,7 +136,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
       const placements = model.placementsOf(b.where);
       const invalid_placements = model.invalidOf(b.where).map(({ item_id, target_id, quantity, reason }) => ({ item_id, target_id, quantity, reason }));
       const action_data = { placements, invalid_placements, moves_count: movesRef.current, confirmed };
-      const out = { module_type: 'drag_and_drop', feature_type: 'drag_and_drop', action_data, captured_at: new Date().toISOString() };
+      const out = { module_type: 'drag_and_drop', feature_type: 'drag_and_drop', action_data, summary: { ...model.metersFor(b.where), clash: invalid_placements.length, at: placements.map((x) => `${x.item_id}>${x.target_id}`) }, captured_at: new Date().toISOString() };
       // the arena's resolvers read {assignments:[{item_id, zone_id, quantity}]} at the top level
       return dock ? { ...out, ...action_data, assignments: placements.map((p) => ({ item_id: p.item_id, zone_id: p.target_id, quantity: p.quantity })) } : out;
     },
@@ -238,12 +239,13 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
       }
       const where = { ...b.where, [key]: tid };
       const order = [...b.order.filter((k) => k !== key), key];
-      const pos = snap === 'free' ? { ...b.pos, [key]: freePos(tid, point, key) ?? autoPos(order.filter((k) => where[k] === tid).length - 1) } : b.pos;
+      const pos = snap === 'free' ? { ...b.pos, [key]: (handRef.current?.via === 'tap' ? null : freePos(tid, point, key)) ?? autoPos(order.filter((k) => where[k] === tid).length - 1) } : b.pos;
       const before = model.metersFor(b.where);
       const after = model.metersFor(where);
       const fx = Object.fromEntries(meters.map((m) => [m.id, after[m.id] - before[m.id]]).filter(([, d]) => Math.abs(d) > 1e-9));
       const parts = meters.filter((m) => fx[m.id]).map((m) => `${signed(fx[m.id], m.digits)} ${m.label}`);
       commitBoard({ where, order, pos }, `${u.item.label} → ${t.label}${a.k === 'clash' ? ' · bentrok!' : ''}${parts.length ? ` · ${parts.join(', ')}` : ''}`);
+      lastItem.current = u.item.id;
       if (point) setLanding({ key, x: point.x, y: point.y });
       setPulse({ target: tid, fx, n: Date.now() });
       if (a.k === 'clash') {
@@ -313,6 +315,16 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
     setHand(null);
     sfx.whoosh();
   }, [locked, placed, commitBoard]);
+
+  // the next one is already in hand: every placement is one tap on a target.
+  // Same kind first, so a stack goes out without looking back at the tray
+  const lastItem = useRef(null);
+  useEffect(() => {
+    if (dock || locked || hand || returning) return;
+    const free = units.filter((u) => !board.where[u.key]);
+    const next = free.find((u) => u.item.id === lastItem.current) ?? free[0];
+    if (next) setHand({ key: next.key, from: null, via: 'tap', auto: true });
+  }, [dock, locked, hand, returning, units, board.where]);
 
   /* ── pointer drag ────────────────────────────────────────────────── */
   const gx = useMotionValue(0);
@@ -461,7 +473,10 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
   /* ── tap / keyboard ──────────────────────────────────────────────── */
   const tapToken = (key) => {
     if (locked) return;
-    if (handRef.current?.key === key) {
+    // something from the tray is in hand: a tap on a placed coin means its pad
+    const on = boardRef.current.where[key];
+    if (on && handRef.current?.auto) return void tapPad(on);
+    if (handRef.current?.key === key && !handRef.current.auto) {
       setHand(null);
       setHover(null);
       setSay('Batal mengangkat');
@@ -471,7 +486,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
     haptic(6);
     const u = unitByKey[key];
     setSay(`${u.item.label} terangkat. Pilih petak${targets.length < 10 ? ` (1–${targets.length})` : ''}, Esc untuk batal.`);
-    setHand({ key, from: boardRef.current.where[key] ?? null, via: 'tap' });
+    setHand({ key, from: boardRef.current.where[key] ?? null, via: 'tap', auto: !boardRef.current.where[key] });
   };
 
   const padCenter = (tid) => {
@@ -569,7 +584,8 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
         </div>
       )}
 
-      <div className="dd-say" aria-live="polite" data-tone={fl.tone}>
+      {!dock && <span className="sr-only" aria-live="polite">{say}</span>}
+      {dock && <div className="dd-say" aria-live="polite" data-tone={fl.tone}>
         {fl.head && <span className="dd-say-head">{fl.head}</span>}
         {fl.chip && (
           <span className="dd-chip" data-tone={fl.tone}>
@@ -582,7 +598,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
           </span>
         ))}
         {fl.text && <span className="dd-say-text">{fl.text}</span>}
-      </div>
+      </div>}
       </div>
 
       <div className="dd-table">
@@ -590,6 +606,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
           {targets.map((t, i) => (
             <Pad
               key={t.id}
+              dock={dock}
               t={t}
               index={i}
               model={model}
@@ -618,7 +635,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
 
         <div ref={trayRef} className="dd-tray" data-hover={hover === 'tray' ? 'y' : undefined} data-armed={hand && board.where[hand.key] ? 'y' : undefined} onClick={tapTray}>
           <div className="dd-tray-head">
-                        <span className="xp-mono dd-tray-count">{left ? `${left} belum ditempatkan` : 'Semua sudah ditempatkan'}</span>
+            <span className="dd-tray-count">{dock ? (left ? `${left} belum ditempatkan` : 'Semua sudah ditempatkan') : hand?.via === 'tap' ? <><b>{inHand.item.label}</b> ditaruh di mana?</> : left ? '' : 'Ada yang mau dipindah? Ketuk dulu.'}</span>
             <span className="dd-tray-tools">
               <button type="button" className="dd-tool" onClick={(e) => (e.stopPropagation(), undo())} disabled={!history.length || locked} aria-label="Urungkan langkah terakhir (Z)" data-testid="dd-undo">
                 <Undo2 size={14} /> <span>Urungkan</span>
@@ -628,7 +645,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
               </button>
             </span>
           </div>
-          <div className="dd-tray-row">
+          <div className="dd-tray-row" hidden={!dock && !left}>
             {trayItems.map(({ item, free }) => (
               <div key={item.id} className="dd-stack" data-empty={free.length ? undefined : 'y'}>
                 <div className="dd-stack-coins">
@@ -663,13 +680,6 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
           </div>
         </div>
 
-        <AnimatePresence>
-          {locked && (
-            <motion.div className="dd-stamp" initial={{ scale: 1.6, opacity: 0, rotate: -14 }} animate={{ scale: 1, opacity: 1, rotate: -8 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }}>
-              <Check size={16} /> Diputuskan
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {typeof document !== 'undefined' &&
@@ -679,7 +689,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
               <motion.div className="dd-ghost" style={{ x: sx, y: sy, rotate: tilt }} initial={{ scale: 1, opacity: 1 }} animate={{ scale: returning ? 1 : 1.14, opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
                 <div className="dd-ghost-in" data-tone={ghost?.a?.tone ?? (hover === 'tray' ? 'ink' : undefined)}>
                   <span className="dd-coin dd-coin-big dd-coin-lifted">
-                    <span className="dd-coin-ink">{inHand.item.initials}</span>
+                    <Ink it={inHand.item} size={21} />
                   </span>
                   <span className="dd-ghost-tag">
                     {inHand.item.label}
@@ -696,7 +706,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
 
   if (dock) return table;
 
-  const hint = rules.require_all ? (left ? `${left} lagi belum ditempatkan` : '') : placed < minPlaced ? `Tempatkan ${minPlaced - placed} lagi` : '';
+  const hint = rules.require_all ? (left ? `${left} lagi` : '') : placed < minPlaced ? `${minPlaced - placed} lagi` : '';
   const nInvalid = new Set(invalid.map((x) => `${x.item_id}|${x.target_id}`)).size;
   return (
     <ModuleStage
@@ -704,19 +714,8 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
       prompt={pack?.prompt ?? model.prompt}
       wide
       footer={
-        locked ? (
-          <div className="mx-auto max-w-[560px] flex items-center justify-center gap-3 py-2">
-            <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
-              {placed} ditempatkan
-            </span>
-            {onReplay && (
-              <button type="button" className="xp-btn" onClick={onReplay}>
-                <RotateCcw size={14} /> Ulangi
-              </button>
-            )}
-          </div>
-        ) : (
-          <CommitBar ready={ready} hint={hint} label={`Putuskan ${placed} penempatan`} onCommit={commit} note={nInvalid ? `${nInvalid} penempatan bentrok` : undefined} />
+        locked ? null : (
+          <CommitBar ready={ready} hint={hint} label={pack?.commit ?? 'Putuskan'} onCommit={commit} note={nInvalid ? `${nInvalid} penempatan bentrok` : undefined} />
         )
       }
     >
@@ -763,7 +762,7 @@ function Gauge({ m, value, ghost }) {
 }
 
 /* ── target pad ─────────────────────────────────────────────────────── */
-function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashItems, bump, pulse, meters, landing, onLanded, onTokenDown, onTokenKey, onTap, onHover, padRef, reduce, locked }) {
+function Pad({ dock, t, index, model, board, hand, hover, assess, snap, clash, clashItems, bump, pulse, meters, landing, onLanded, onTokenDown, onTokenKey, onTap, onHover, padRef, reduce, locked }) {
   const here = board.order.filter((k) => board.where[k] === t.id).map((k) => model.unitByKey[k]);
   const n = here.length;
   const a = hand ? assess(hand.key, t.id) : null;
@@ -777,6 +776,14 @@ function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashIt
   const bonuses = model.bonuses(t.id);
   const lampTone = a ? TONE[a.tone] ?? TONE.ink : clash ? TONE.bad : n ? TONE.good : TONE.ink;
   const lit = Boolean(a) || n > 0 || clash;
+  // what this one coin would do here, before it is put down: the first dial it moves
+  const gain = (() => {
+    if (!a?.ok || a.k === 'here') return null;
+    const v0 = model.metersFor(board.where);
+    const v1 = model.metersFor({ ...board.where, [hand.key]: t.id });
+    const m = meters.find((x) => Math.abs(v1[x.id] - v0[x.id]) > 1e-9);
+    return m ? <b>{`${signed(v1[m.id] - v0[m.id], m.digits)}${m.unit === '%' ? '%' : m.unit ? ` ${m.unit}` : ''}`}</b> : null;
+  })();
   const tapMode = hand?.via === 'tap';
   const state = a ? a.k : clash ? 'clash' : n ? 'busy' : 'idle';
 
@@ -809,7 +816,7 @@ function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashIt
             </span>
             {t.label}
           </div>
-          {t.hint && <div className="dd-pad-hint">{t.hint}</div>}
+          {(a?.note || t.hint) && <div className="dd-pad-hint" data-note={a?.note ? 'y' : undefined}>{a?.note || t.hint}</div>}
         </div>
         <div className="dd-cap xp-mono" data-full={finite && n >= cap ? 'y' : undefined}>
           {n}
@@ -822,15 +829,10 @@ function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashIt
           <motion.div className="dd-fit" data-tone={a.tone} initial={{ opacity: 0, y: -4, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.14 }}>
             {a.k === 'clash' && <Zap size={11} />}
             {a.label}
+            {gain}
           </motion.div>
         )}
       </AnimatePresence>
-
-      {t.urgent && n === 0 && !a && (
-        <div className="dd-bubble" aria-hidden="true">
-          <span>!</span>
-        </div>
-      )}
 
       <div className="dd-bed" data-snap={snap}>
         {snap === 'slot' ? (
@@ -893,14 +895,14 @@ function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashIt
           <span className="dd-foot-bad">
             <Zap size={11} /> {model.conflictsIn(board.where, t.id)[0]?.note || 'Bentrok'}
           </span>
-        ) : fxParts.length ? (
+        ) : dock && fxParts.length ? (
           fxParts.map(({ m, d }) => (
             <span key={m.id} className="xp-mono dd-foot-fx" data-good={(m.better === 'up') === d > 0 ? 'y' : 'n'}>
               {signed(d, m.digits)} {m.label}
             </span>
           ))
         ) : (
-          <span className="dd-foot-idle" aria-hidden />
+          null
         )}
         {bonuses.map((b, i) => (
           <span key={i} className="dd-bonus" data-on={n >= b.min_units ? 'y' : undefined} title={b.note}>
@@ -936,6 +938,11 @@ function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashIt
 // a token that is a person (content says kind:'person', or its meta is a role) wears a face
 const ROLE = /backend|frontend|devops|sales|support|ceo|cto|cfo|manager|koordinator|relawan|dokter|perawat|sopir|kurir|teknisi|analis|staf|engineer|designer|desainer|operator|guru|petugas|pm\b|qa\b/i;
 const isPerson = (it) => it.kind === 'person' || (it.kind == null && (ROLE.test(it.meta ?? '') || it.label === 'Kamu'));
+
+function Ink({ it, size }) {
+  const G = it.glyph && glyph(it.glyph);
+  return G ? <G size={size} strokeWidth={2} color="#1a1915" aria-hidden /> : <span className="dd-coin-ink">{it.initials}</span>;
+}
 
 function Token({ unit, big, count, held, dragging, clash, landing, onLanded, onDown, onKey, reduce, locked, where, named }) {
   const ref = useRef(null);
@@ -977,7 +984,7 @@ function Token({ unit, big, count, held, dragging, clash, landing, onLanded, onD
             <Figure who={{ id: it.id, name: it.label, role: it.meta }} mood={clash ? -0.5 : held || dragging ? 0.45 : 0.15} size={big ? 46 : 36} round />
           </span>
         ) : (
-          <span className="dd-coin-ink">{it.initials}</span>
+          <Ink it={it} size={big ? 21 : 16} />
         )}
         {clash && (
           <span className="dd-coin-zap">

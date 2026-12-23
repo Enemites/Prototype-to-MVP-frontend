@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Gavel, Flag, RotateCcw, Check } from 'lucide-react';
+import { Flag, Check } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { normalize, allBallots, decide, poolOf, actionData, userReady, RULE_LABEL, TIE_LABEL, fmtN } from './model';
@@ -24,7 +24,6 @@ import { geometry, Room, Seat, Urn, colorOf } from './Chamber';
 import './voting.css';
 import { voice } from '../../voice/engine';
 import { whoKey } from '../../voice/cast';
-import { Person as Figure } from '../../people/Person';
 
 function useCompact() {
   const q = '(max-width: 640px)';
@@ -39,7 +38,6 @@ function useCompact() {
   return c;
 }
 
-const certWord = (c) => (c >= 0.8 ? 'yakin' : c >= 0.55 ? 'condong' : 'ragu');
 
 function unitWord(m, n) {
   if (m.ballot === 'ranked') return `${fmtN(n)} poin`;
@@ -55,14 +53,14 @@ function castHint(m, ub) {
   return 'Ketuk satu pilihan';
 }
 
-export default function VotingSurface({ pack, onComplete, onReplay }) {
+export default function VotingSurface({ pack, onComplete }) {
   const m = useMemo(() => normalize(pack), [pack]);
   const reduce = useReducedMotion();
   const compact = useCompact();
   const g = useMemo(() => geometry(m.actors.length, m.options.length, compact), [m, compact]);
   const [ub, setUb] = useState({ picks: [], veto: null });
   const [active, setActive] = useState('vote');
-  const [look, setLook] = useState(() => (m.actors.find((a) => a.args.length || a.stance) ?? m.actors[0])?.id ?? null);
+  const [look, setLook] = useState(() => (m.actors.find((a) => Object.keys(a.sway).length) ?? m.actors.find((a) => a.args.length || a.stance) ?? m.actors[0])?.id ?? null);
   const [phase, setPhase] = useState('ballot');
   const [revealed, setRevealed] = useState(0);
   const [flash, setFlash] = useState({});
@@ -246,7 +244,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
         }
         setRevealed((r) => r + 1);
       },
-      reduce ? 40 : actual[revealed]?.present ? 430 : 60
+      reduce ? 40 : actual[revealed]?.present ? 360 : 40
     );
     return () => clearTimeout(t);
   }, [phase, revealed, actual, projected, final, opt, reduce]);
@@ -264,6 +262,13 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
     setTimeout(() => onComplete?.(out), reduce ? 200 : 700);
   };
 
+  // nothing to contest: the result stands on its own, then what came of it
+  useEffect(() => {
+    if (phase !== 'result' || m.challenge) return undefined;
+    const t = setTimeout(() => finish(false), 1100);
+    return () => clearTimeout(t);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* ── derived view ─────────────────────────────────────────────── */
   const counting = phase !== 'ballot';
   const d = counting ? (phase === 'count' ? live : final) : null;
@@ -275,7 +280,6 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
     return ub.picks[0] === id ? '●' : null;
   };
   const lookA = m.actors.find((a) => a.id === look);
-  const lookIdx = lookA ? m.actors.indexOf(lookA) + 1 : -1;
   const seatOpt = (a, i) => {
     const pj = projected[i + 1];
     const ac = actual[i + 1];
@@ -288,30 +292,23 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
   const flyB = flyIdx >= 0 ? actual[flyIdx] : null;
   const flyFrom = flyB ? (flyB.user ? { x: 50, y: g.H + 30 } : g.seats[flyIdx - 1]) : null;
   const flyTo = flyB?.picks[0] ? g.urns[opt(flyB.picks[0]).index] : null;
-  const majLine = (m.ballot === 'single' || m.ballot === 'weighted' || m.ballot === 'veto') && m.options.length > 1;
 
   const stage = (
-    <div className={`vot-room ${shake ? 'vot-shake' : ''}`}>
-      <p className="vot-stage text-center text-[13px] px-3 pt-3 sm:pt-4" style={{ color: '#e6c690' }}>
-        {RULE_LABEL[m.ballot]}
-        {m.quorum.need > 0 && !ghost.quorum_met && ` Butuh ${m.quorum.need} orang hadir, sekarang ${m.actors.filter((a) => a.present).length + 1}.`}
-      </p>
+    <div className={`vot-room pt-4 ${shake ? 'vot-shake' : ''}`}>
+      {(!pack?.prompt || (m.quorum.need > 0 && !ghost.quorum_met)) && (
+        <p className="vot-stage text-center text-[13px] px-3 pt-3 sm:pt-4" style={{ color: '#e6c690' }}>
+          {!pack?.prompt && RULE_LABEL[m.ballot]}
+          {m.quorum.need > 0 && !ghost.quorum_met && ` Butuh ${m.quorum.need} orang hadir, sekarang ${m.actors.filter((a) => a.present).length + 1}.`}
+        </p>
+      )}
       <div className="vot-stage relative mx-auto" style={{ height: g.H, maxWidth: 1000 }}>
         <Room g={g} />
-        {majLine && (
-          <div
-            className="absolute z-[1] pointer-events-none"
-            style={{
-              left: `calc(${g.urns[0].x}% - ${g.urnW / 2 + 10}px)`,
-              right: `calc(${100 - g.urns.at(-1).x}% - ${g.urnW / 2 + 10}px)`,
-              top: g.urnTop + (compact ? 9 : 12) - (pool / 2) * unit,
-              borderTop: '1.5px dashed rgba(255,194,75,0.55)',
-            }}
-            aria-hidden
-          >
-            <span className="absolute -top-[15px] right-0 text-[12px]" style={{ color: 'rgba(255,194,75,0.85)' }}>
-              mayoritas &gt; {fmtN(pool / 2)}
-            </span>
+        {lookA && phase !== 'result' && phase !== 'done' && (
+          <div className="vot-quote" style={{ top: compact ? 98 : 146 }} aria-live="polite" data-testid="stance">
+            <motion.div key={lookA.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.16 }}>
+              <b>{lookA.name}</b>
+              <p>{lookA.present ? lookA.args[0]?.text ?? lookA.stance ?? 'Belum mengatakan apa pun.' : 'Tidak hadir.'}</p>
+            </motion.div>
           </div>
         )}
         {m.actors.map((a, i) => {
@@ -350,7 +347,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
               score={sc}
               ghost={gsc}
               unit={unit}
-              sub={counting ? unitWord(m, sc) : `≈ ${fmtN(gsc)}`}
+              sub={counting ? unitWord(m, sc) : fmtN(gsc)}
               label={counting ? unitWord(m, sc) : `Ramalan ${unitWord(m, gsc)}`}
               mine={mineOf(o.id)}
               vetoMine={ub.veto === o.id && !counting}
@@ -387,7 +384,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
           {(phase === 'result' || phase === 'done') && (
             <motion.div className="vot-ribbon" style={{ top: compact ? '34%' : '36%', x: '-50%', y: '-50%', rotate: -3 }} initial={reduce ? false : { scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }} data-testid="vote-result">
               <div className="text-[12px]" style={{ color: '#c23a0c' }}>
-                {final.result ? (final.tied ? `Seri, ${TIE_LABEL[m.tie.rule] ?? m.tie.rule}` : final.majority === false ? 'Diputuskan tanpa mayoritas' : 'Diputuskan') : 'Tanpa keputusan'}
+                {final.result ? (final.tied ? `Seri, ${TIE_LABEL[m.tie.rule] ?? m.tie.rule}` : 'Diputuskan') : 'Tanpa keputusan'}
               </div>
               <div className={`xp-serif ${compact ? 'text-[19px]' : 'text-[24px]'} leading-tight mt-0.5`}>
                 {final.result ? opt(final.result)?.label : final.reason === 'quorum' ? 'Yang hadir tidak cukup' : final.reason === 'all_vetoed' ? 'Semua opsi diveto' : 'Putaran ulang'}
@@ -404,53 +401,6 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
     </div>
   );
 
-  /* the inspected seat: what it said, and what would move it */
-  const stance = lookA && (
-    <AnimatePresence mode="wait">
-      <motion.div key={lookA.id} className="vot-bubble mt-3 px-4 py-3" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }} aria-live="polite" data-testid="stance">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            {lookA.role || 'Aktor'} · {lookA.name}
-          </span>
-          {lookA.present ? (
-            (() => {
-              const s = seatOpt(lookA, lookIdx - 1);
-              const o = s.o;
-              return (
-                <span className="xp-mono text-[12px] px-1.5 rounded" style={{ background: o ? `${colorOf(o)}33` : 'rgba(0,0,0,0.06)', color: 'var(--xp-paper-ink)' }}>
-                  {s.voted ? `memilih ${o?.label ?? '—'}${s.flipped ? ', berbeda dari ucapannya' : ''}` : o ? `${certWord(lookA.certainty)} pilih ${o.label}` : 'menyimpan sikap'}
-                </span>
-              );
-            })()
-          ) : (
-            <span className="xp-mono text-[12px]" style={{ color: '#c23a0c' }}>
-              tidak hadir
-            </span>
-          )}
-        </div>
-        {(lookA.stance || lookA.args.length > 0) && (
-          <p className="xp-serif text-[14px] sm:text-[15px] leading-snug mt-1">
-            {lookA.args[0]?.text ?? lookA.stance}
-          </p>
-        )}
-        {lookA.args.slice(1).map((x, k) => (
-          <p key={k} className="xp-serif text-[13px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
-            {x.text}
-          </p>
-        ))}
-        {Object.keys(lookA.sway).length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {Object.entries(lookA.sway).map(([k, v]) => (
-              <span key={k} className="xp-mono text-[12px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
-                Kalau kamu pilih {opt(k)?.label}, ikut {opt(v)?.label}
-              </span>
-            ))}
-          </div>
-        )}
-      </motion.div>
-    </AnimatePresence>
-  );
-
   /* your seat: the tokens */
   const tokens = (() => {
     const T = [];
@@ -463,18 +413,7 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
     return T;
   })();
   const tray = (
-    <div className="flex items-center gap-3 justify-center" data-testid="tray">
-      <div className="flex items-center gap-2 min-w-0">
-        <span className="vot-medal flex-none overflow-hidden" style={{ width: compact ? 34 : 40, height: compact ? 34 : 40 }}>
-          <Figure who={{ id: 'you', name: m.user.name, role: m.user.role }} mood={0.2} size={compact ? 34 : 40} round />
-        </span>
-        <span className="min-w-0 leading-tight">
-          <span className="block text-[12.5px] font-semibold truncate">{m.user.name}</span>
-          <span className="block xp-mono text-[12px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
-            {m.user.role}
-          </span>
-        </span>
-      </div>
+    <div className="mx-auto w-full max-w-[560px] flex items-center gap-3" data-testid="tray">
       <div className="flex items-center gap-1.5" role="group" aria-label="Token suaramu">
         {tokens.map((t) => (
           <motion.button
@@ -498,19 +437,16 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
           </motion.button>
         ))}
       </div>
-    </div>
-  );
-
-  const forecast = (
-    <div className="mt-2 text-center xp-mono text-[12px] leading-snug" style={{ color: counting ? 'var(--xp-ink-2)' : '#8fb3ff' }} aria-live="polite">
-      {!counting &&
-        (ghost.result
-          ? `Kalau semua memilih sesuai ucapannya, ${opt(ghost.result)?.label} menang dengan ${unitWord(m, ghost.score[ghost.result])}${ghost.tied ? `. Nilainya seri: ${TIE_LABEL[m.tie.rule] ?? ''}` : ''}.`
-          : ghost.reason === 'quorum'
-            ? 'Yang hadir belum cukup untuk memutuskan.'
-            : 'Belum ada yang unggul.')}
-      {phase === 'count' && `Menghitung… ${Math.min(revealed, actual.length)}/${actual.length}`}
-      {(phase === 'result' || phase === 'done') && (Object.keys(flash).length === 0 ? `${actual.filter((b, i) => i > 0 && b.present && b.picks[0] !== projected[i].picks[0]).length} orang memilih berbeda dari ucapannya` : '')}
+      <p className="vot-now" aria-live="polite">
+        {ghost.result ? (
+          <>
+            <b>{opt(ghost.result)?.label}</b> {ub.picks.length ? 'akan menang' : 'sedang unggul'}
+            {ghost.tied ? ` karena seri dan ${TIE_LABEL[m.tie.rule] ?? ''}` : ''}, kalau semua sesuai ucapannya.
+          </>
+        ) : (
+          'Belum ada yang unggul.'
+        )}
+      </p>
     </div>
   );
 
@@ -521,32 +457,17 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
       <div className="h-[52px] grid place-items-center xp-mono text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
         Menghitung {Math.min(revealed, actual.length)} dari {actual.length}
       </div>
-    ) : (
+    ) : phase === 'result' && m.challenge ? (
       <motion.div className="mx-auto w-full max-w-[560px] flex items-center gap-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        {phase === 'result' ? (
-          <>
-            {m.challenge && (
-              <button type="button" className="xp-btn h-12 flex-1 text-[13px]" onClick={() => finish(true)} data-testid="challenge">
-                <Flag className="h-4 w-4" /> Gugat hasil
-              </button>
-            )}
-            <button type="button" className="xp-btn xp-btn-solid h-12 flex-[2] text-[13.5px]" onClick={() => finish(false)} data-testid="accept">
-              <Check className="h-4 w-4" /> Terima hasil
-            </button>
-          </>
-        ) : (
-          <>
-            <span className="flex-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
-              Hasil dicatat.
-            </span>
-            {onReplay && (
-              <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
-                <RotateCcw className="h-3.5 w-3.5" /> Ulangi
-              </button>
-            )}
-          </>
-        )}
+        <button type="button" className="xp-btn h-12 flex-1 text-[14px]" onClick={() => finish(true)} data-testid="challenge">
+          <Flag className="h-4 w-4" /> Gugat hasil
+        </button>
+        <button type="button" className="xp-btn xp-btn-solid h-12 flex-[2] text-[15px]" onClick={() => finish(false)} data-testid="accept">
+          <Check className="h-4 w-4" /> Terima hasil
+        </button>
       </motion.div>
+    ) : (
+      <div className="h-[52px]" />
     );
 
   return (
@@ -562,8 +483,6 @@ export default function VotingSurface({ pack, onComplete, onReplay }) {
       }
     >
       {stage}
-      {forecast}
-      <div className="mx-auto max-w-[760px]">{stance}</div>
       {drag && (
         <span className="vot-float vot-chip" style={{ left: drag.x - 20, top: drag.y - 20, width: 40, height: 40, background: drag.as === 'veto' ? '#ff5b1f' : '#f3ecdf', fontSize: 12 }} aria-hidden>
           {drag.as === 'veto' ? '✕' : '●'}

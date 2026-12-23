@@ -14,6 +14,44 @@ const fmt = (n) => Number(n).toLocaleString('id-ID');
 /** What this amount buys right now: `levels: [[from, text], …]`, lowest first. */
 const levelOf = (b, v) => b.levels?.reduce((t, [from, text]) => (v >= from ? text : t), b.levels[0][1]) ?? b.hint;
 
+/** Where the level `v` stands on begins, and where the next one begins (null at the top). */
+const floorOf = (b, v) => b.levels.reduce((f, [from]) => (v >= from ? from : f), b.min ?? 0);
+const nextOf = (b, v) => b.levels.find(([from]) => from > v)?.[0] ?? null;
+
+/**
+ * Content that says what each amount buys moves from one consequence to the
+ * next: a tap that changes nothing but a number is a wasted tap. The money
+ * comes first from whoever holds more than their own level needs.
+ */
+function jump(bars, values, id, dir) {
+  const me = bars.find((b) => b.id === id);
+  const others = bars.filter((b) => b.id !== id);
+  const lo = (b) => b.min ?? 0;
+  const v = { ...values };
+  if (dir > 0) {
+    let need = (nextOf(me, v[id]) ?? v[id] + (me.step ?? 1)) - v[id];
+    const take = (b, max) => {
+      const n = Math.max(0, Math.min(need, max));
+      v[b.id] -= n;
+      v[id] += n;
+      need -= n;
+    };
+    for (const b of others) take(b, v[b.id] - Math.max(lo(b), floorOf(b, v[b.id])));
+    for (const b of [...others].sort((x, y) => v[y.id] - v[x.id])) take(b, v[b.id] - lo(b));
+    return v;
+  }
+  const f = floorOf(me, v[id]);
+  const to = Math.max(lo(me), v[id] > f ? f : floorOf(me, f - 1));
+  const free = v[id] - to;
+  if (free <= 0) return v;
+  // it goes where it buys something, else to whoever has least
+  const gap = (b) => (nextOf(b, v[b.id]) ?? Infinity) - v[b.id];
+  const best = [...others].filter((b) => gap(b) <= free).sort((x, y) => gap(y) - gap(x))[0] ?? [...others].sort((x, y) => v[x.id] - v[y.id])[0];
+  v[id] = to;
+  v[best.id] += free;
+  return v;
+}
+
 function zoneOf(th, v) {
   if (!th) return null;
   if (th.critical && (v <= th.critical[0] || v >= th.critical[1])) return 'critical';
@@ -63,7 +101,7 @@ export function SplitBar({ module, onChange, onPreview }) {
   }, []);
 
   return (
-    <div className="w-full max-w-[760px] mx-auto px-0.5 sm:px-4">
+    <div className={`w-full mx-auto px-0.5 ${p.quiet ? '' : 'max-w-[760px] sm:px-4'}`}>
       {p.prompt && <p className="xp-kicker text-center mb-3">{p.prompt}</p>}
       {p.require_touch && !touched && (
         <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
@@ -73,12 +111,12 @@ export function SplitBar({ module, onChange, onPreview }) {
           </button>
         </p>
       )}
-      {linked ? <Linked bars={bars} values={values} initial={initialValues} total={p.total} unit={p.unit} onChange={publish} touched={touched} /> : <Faders bars={bars} values={values} initial={initialValues} unit={p.unit} onChange={publish} />}
+      {linked ? <Linked quiet={p.quiet} bars={bars} values={values} initial={initialValues} total={p.total} unit={p.unit} onChange={publish} touched={touched} /> : <Faders bars={bars} values={values} initial={initialValues} unit={p.unit} onChange={publish} />}
     </div>
   );
 }
 
-function Linked({ bars, values, initial, total, unit, onChange, touched }) {
+function Linked({ quiet, bars, values, initial, total, unit, onChange, touched }) {
   const track = useRef(null);
   const [drag, setDrag] = useState(null);
   const [hover, setHover] = useState(null);
@@ -163,6 +201,15 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
 
   function nudge(i, dir) {
     const id = bars[i].id;
+    if (bars.every((b) => b.levels)) {
+      const next = jump(bars, values, id, dir);
+      if (next[id] === values[id]) return;
+      const other = bars.filter((b) => b.id !== id).sort((x, y) => Math.abs(next[y.id] - values[y.id]) - Math.abs(next[x.id] - values[x.id]))[0];
+      pulsePair(id, dir, other.id, 650);
+      onChange(next);
+      sfx.tick();
+      return;
+    }
     const others = bars.filter((b) => b.id !== id);
     if (dir > 0) {
       const donor = [...others].sort((a, b) => values[b.id] - values[a.id])[0];
@@ -188,11 +235,11 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-5">
+      {!quiet && <div className="flex items-baseline justify-between mb-5">
         <span className="xp-mono text-[12px] ml-auto" style={{ color: 'var(--xp-ink-2)' }}>
           total {fmt(total)} {unit}
         </span>
-      </div>
+      </div>}
       <div ref={track} className="relative h-[66px] sm:h-[70px] rounded-[12px] flex overflow-visible select-none" style={{ background: 'var(--xp-bg-3)' }}>
         {bars.map((b, i) => {
           const w = ((values[b.id] ?? 0) / total) * 100;
@@ -357,7 +404,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
         ))}
       </div>
       <div className="h-6 mt-2 flex items-center justify-center">
-        {(drag ?? hover) != null && bars[drag ?? hover] && (
+        {!quiet && (drag ?? hover) != null && bars[drag ?? hover] && (
           <span className="text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
             {drag != null ? `${bars[drag].label} ⟷ ${bars[drag + 1]?.label}` : bars[hover].label}
           </span>
@@ -421,8 +468,10 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
                 {isCrit && <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: '#ff6a3d' }} aria-label="Zona kritis" />}
                 {isTense && !isCrit && <span className="h-2 w-2 rounded-full shrink-0" style={{ background: '#ffc24b' }} aria-label="Zona tegang" />}
                 {(levelOf(b, curVal) || b.keep != null) && (
-                  <span className="basis-full text-[13px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
-                    {levelOf(b, curVal)}
+                  <span className="basis-full text-[13.5px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+                    <motion.span key={levelOf(b, curVal)} initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="inline-block">
+                      {levelOf(b, curVal)}
+                    </motion.span>
                     {b.keep != null && `${b.hint ? ' · ' : ''}tetap di ${fmt(b.keep)}`}
                   </span>
                 )}
@@ -438,6 +487,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
                 </button>
                 <span className="xp-mono text-[13px] font-semibold tabular-nums min-w-[34px] text-center" style={{ color: 'var(--xp-ink)' }}>
                   {fmt(curVal)}
+                  {quiet && unit && <small className="block text-[12px] font-normal" style={{ color: 'var(--xp-ink-3)' }}>{unit}</small>}
                 </span>
                 <button
                   type="button"

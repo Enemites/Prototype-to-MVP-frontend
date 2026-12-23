@@ -10,14 +10,14 @@ export default {
   label: 'Operasi tim',
   kicker: 'Jumat 22.40 · dua api sekaligus',
   title: 'Siapa mengerjakan apa malam ini?',
-  prompt: 'Server mati dan kontrak terbesar belum dijawab. Enam orang, tiga tempat. Yang tidur malam ini segar hari Senin.',
+  prompt: 'Server mati, dan klien terbesar menunggu di Zoom. Yang tidur malam ini segar hari Senin.',
 
   // ── Parameters ───────────────────────────────────────────────────────
   parameters: { snap_rule: 'free' },
   meters: [
-    { id: 'pemulihan', label: 'Pemulihan server', unit: '%', start: 10, min: 0, max: 100, better: 'up' },
+    { id: 'pemulihan', label: 'Server pulih', unit: '%', start: 10, min: 0, max: 100, better: 'up' },
     { id: 'deal', label: 'Peluang deal', unit: '%', start: 30, min: 0, max: 100, better: 'up' },
-    { id: 'moral', label: 'Moral tim', start: 58, min: 0, max: 100, better: 'up' },
+    { id: 'moral', label: 'Tenaga tim', start: 58, min: 0, max: 100, better: 'up' },
   ],
 
   // ── Content ──────────────────────────────────────────────────────────
@@ -51,7 +51,14 @@ export default {
     { target_id: 'deal', effects: { deal: 5, moral: -3 } },
     { target_id: 'rest', effects: { moral: 6 }, note: 'Satu orang segar untuk Senin' },
     { target_id: 'rest', min_units: 2, effects: { moral: 6 }, note: 'Shift pagi terisi' },
-    { target_id: 'outage', min_units: 3, effects: { pemulihan: 12 }, note: 'Ada yang menjaga log sementara yang lain memperbaiki' },
+    { target_id: 'outage', min_units: 3, effects: { pemulihan: 12 }, note: 'Ada yang menjaga log' },
   ],
   rules: { require_all: true, block_incompatible: true },
+  after: [
+    { id: 'semua', if: { 'summary.pemulihan': { min: 78 }, 'summary.deal': { min: 80 } }, tone: 'mixed', say: 'Server hidup dan kontraknya ditandatangani. Hari Senin, tiga orang minta cuti.', why: 'Hampir semua orang bekerja sampai pagi.' },
+    { id: 'cukup', if: { 'summary.pemulihan': { min: 78 }, 'summary.deal': { min: 50 } }, tone: 'good', say: 'Server hidup pukul 02.00, kliennya bertahan, dan hari Senin masih ada yang segar.', why: 'Yang paham database di server, yang kenal klien di Zoom, sisanya tidur.' },
+    { id: 'server', if: { 'summary.pemulihan': { min: 60 } }, tone: 'mixed', say: 'Server hidup pukul 02.00. Kliennya sudah menutup Zoom.', why: 'Tidak ada yang cukup kuat menahan klien itu.' },
+    { id: 'deal', if: { 'summary.deal': { min: 50 } }, tone: 'mixed', say: 'Kontraknya aman. Servernya baru hidup Sabtu siang.', why: 'Orang yang paham database tidak ada di ruang server.' },
+    { id: 'jatuh', tone: 'bad', say: 'Servernya mati sampai Sabtu, dan kliennya pindah ke pesaing.', why: 'Orangnya terbagi rata, jadi tidak ada yang selesai.' },
+  ],
 };

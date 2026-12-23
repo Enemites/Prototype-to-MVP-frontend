@@ -54,6 +54,7 @@ export function normalize(pack = {}) {
     label: it.label ?? it.name ?? `Item ${i + 1}`,
     meta: it.meta ?? it.role ?? '',
     note: it.note ?? it.description ?? '',
+    glyph: it.glyph ?? null,
     initials: it.initials ?? initialsOf(it.label ?? it.name),
     quantity: Math.max(1, Math.round(Number(it.quantity ?? 1)) || 1),
     unit: it.unit ?? '',

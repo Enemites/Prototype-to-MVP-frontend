@@ -114,8 +114,8 @@ export default {
   ],
   costs: { connect: 40, overclock: 3 },
   script: [
-    { t: 16, lead: 10, mark: 'crosstalk', kind: 'purity', node: 'din', value: 0.45, text: 'Kabel di sebelah mulai mengganggu sinyal masuk.', after: 'Crosstalk di DIN[31:0]. Integritas sinyal pad turun ke 45%.', tone: 'caution', warn: true },
-    { t: 30, lead: 8, mark: 'jitter', kind: 'purity', node: 'pll', value: 0.8, text: 'Daya untuk pengatur detak mulai tidak stabil.', after: 'Jitter PLL naik: integritas clock turun ke 80%.', tone: 'caution', warn: true },
+    { t: 16, lead: 10, mark: 'crosstalk', kind: 'purity', node: 'din', value: 0.45, text: 'Kabel di sebelah mulai mengganggu sinyal masuk.', after: 'Sinyal masuk terganggu. Kebersihannya tinggal 45%.', tone: 'caution', warn: true },
+    { t: 30, lead: 8, mark: 'jitter', kind: 'purity', node: 'pll', value: 0.8, text: 'Daya untuk pengatur detak mulai tidak stabil.', after: 'Detaknya goyah. Kebersihannya turun ke 80%.', tone: 'caution', warn: true },
     // the world model stops the clock and asks one question
     {
       t: 46,
@@ -159,10 +159,10 @@ export default {
         },
       ],
     },
-    { t: 62, kind: 'purity', node: 'pll', value: 0.9, after: 'Filter suplai PLL dipasang. Jitter kembali normal.', tone: 'good' },
-    { t: 70, lead: 10, mark: 'CTS', kind: 'need', node: 'ffs', need: { purity: 0.9 }, text: 'Detaknya sebentar lagi harus lebih bersih.', after: 'Flip-flop kini menuntut integritas clock ≥ 90%.', tone: 'bad', warn: true },
-    { t: 86, lead: 6, mark: 're-lock', kind: 'outage', node: 'pll', duration: 6, text: 'Pengatur detak akan berhenti sebentar.', after: 'PLL re-lock: clock berhenti 6 langkah.', warn: true, critical: true, sound: 'thud' },
-    { t: 104, mark: 'freeze', kind: 'need', node: 'dout', need: { speed: 0.82 }, after: 'ECO freeze. Netlist dibekukan.', tone: 'good' },
+    { t: 62, kind: 'purity', node: 'pll', value: 0.9, after: 'Detaknya stabil lagi.', tone: 'good' },
+    { t: 70, lead: 10, mark: 'CTS', kind: 'need', node: 'ffs', need: { purity: 0.9 }, text: 'Detaknya sebentar lagi harus lebih bersih.', after: 'Sekarang detaknya harus 90% bersih.', tone: 'bad', warn: true },
+    { t: 86, lead: 6, mark: 're-lock', kind: 'outage', node: 'pll', duration: 6, text: 'Pengatur detak akan berhenti sebentar.', after: 'Detaknya berhenti sebentar.', warn: true, critical: true, sound: 'thud' },
+    { t: 104, mark: 'freeze', kind: 'need', node: 'dout', need: { speed: 0.82 }, after: 'Desainnya dikunci.', tone: 'good' },
   ],
   objectives: [
     { id: 'o1', kind: 'service', value: 0.8, label: 'Pin lolos ≥ 80%' },
