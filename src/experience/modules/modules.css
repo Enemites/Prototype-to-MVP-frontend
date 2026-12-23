@@ -272,3 +272,24 @@
 .sel-float, .ma-float, .mb-float, .cd-float, .vot-float { zoom: calc(1 / var(--fit, 1)); }
 /* …and their contents take the stage's zoom again, so the lifted card looks like the one on the table */
 .sel-float > *, .ma-float > *, .mb-float > *, .cd-float > * { zoom: var(--fit, 1); }
+
+/* spatial: one-tap orders for idle units, near the thumb */
+.sp-orders { position: absolute; z-index: 25; left: 8px; right: 8px; bottom: 8px; max-width: 920px; margin: 0 auto; padding: 12px; border-radius: 16px; background: rgba(13, 17, 24, 0.95); border: 1px solid rgba(90, 168, 255, 0.3); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); animation: sp-rise 0.25s ease-out; }
+@keyframes sp-rise { from { opacity: 0; transform: translateY(12px); } }
+.sp-orders p { font-size: 14.5px; line-height: 1.35; color: var(--xp-ink-2); }
+.sp-orders p b { color: var(--xp-ink); }
+.sp-orders > div { display: grid; gap: 6px; margin-top: 8px; }
+.sp-orders button { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 6px 13px; border-radius: 11px; text-align: left; background: #e9eef6; color: #131a26; transition: transform 0.12s; }
+.sp-orders button:active { transform: scale(0.985); }
+.sp-orders button[data-threat] { box-shadow: inset 4px 0 0 #e5482f; }
+.sp-orders button svg { flex: none; color: #2f6fc0; }
+.sp-orders button[data-threat] svg { color: #c93a22; }
+.sp-orders button > span { flex: 1; min-width: 0; }
+.sp-orders button > span b { display: block; font-size: 14.5px; line-height: 1.2; }
+.sp-orders button small { display: block; margin-top: 1px; font-size: 12.5px; color: #4b586b; }
+.sp-orders button i { flex: none; font-style: normal; font-size: 15px; font-weight: 700; color: #12683f; }
+@media (min-width: 640px) {
+  .sp-orders > div[data-n='2'] { grid-template-columns: 1fr 1fr; }
+  .sp-orders > div[data-n='3'] { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .sp-orders { animation: none; } }

@@ -129,12 +129,12 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = f
     return () => window.removeEventListener('keydown', onKey);
   }, [togglePause]);
 
-  /** Answer the open crisis: an option id applies its orders and resumes; null leaves the world paused for hand control. */
+  /** Answer the open crisis: an option id applies its orders; null is what happens when nobody answers. Time goes on either way. */
   const choose = useCallback(
     (option) => {
       if (!ref.current.crisis) return;
       act({ type: 'crisis', option });
-      if (option) setPaused(false);
+      setPaused(false);
       sfx.commit();
     },
     [act]

@@ -21,7 +21,7 @@ export default {
   title: 'Selat Kabut',
   mission: 'Kuasai lembah perbatasan sebelum matahari tinggi.',
   brief:
-    'Fajar belum naik. Kawanan drone lawan bersiap di seberang selat. Pegang Mercusuar Kabut di tengah selat, jaga pangkalan, dan buka koridor aman untuk desa. Drone yang tidak terdeteksi sensor tidak bisa dihadapi.',
+    'Fajar belum naik. Kawanan drone lawan bersiap di seberang selat. Pegang Menara Kabut di tengah selat, jaga pangkalan, dan buka koridor aman untuk desa. Drone yang tidak terdeteksi sensor tidak bisa dihadapi.',
   seed: 77,
   world: {
     width: 1600,
@@ -90,14 +90,14 @@ export default {
   units: [
     { id: 'e1', name: 'Elang-1', side: 'player', glyph: 'plane', at: 'elang', mobility: 'air', ops: ['intai', 'jamming'], speed: 26, sensor: 200, range: 120 },
     { id: 'e2', name: 'Elang-2', side: 'player', glyph: 'crosshair', at: 'radar', mobility: 'air', ops: ['serang', 'kawal'], speed: 24, sensor: 140, range: 110 },
-    { id: 'regu', name: 'Regu Darat', side: 'player', glyph: 'users', at: 'elang', ops: ['amankan', 'koridor', 'kawal', 'pulih', 'relay'], speed: 20, sensor: 110 },
+    { id: 'regu', name: 'Regu Darat', side: 'player', glyph: 'users', at: 'elang', ops: ['amankan', 'koridor', 'kawal', 'pulih', 'relay'], speed: 32, sensor: 110 },
     { id: 'm1', name: 'Kawanan Merah', side: 'enemy', glyph: 'plane', power: 0.6, at: 'merah', mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 22, range: 100 },
     { id: 'm2', name: 'Regu Merah', side: 'enemy', glyph: 'users', power: 0.6, at: 'sam', ops: ['amankan', 'serang'], behaviour: { kind: 'expand' }, speed: 18 },
     { id: 'n1', name: 'Kapal nelayan', side: 'npc', glyph: 'ship', at: 'nelayan', ops: [], behaviour: { kind: 'trade', sites: ['nelayan', 'mercu', 'desa'] }, speed: 14 },
   ],
   pool: [
     { id: 'e3', name: 'Elang-3', glyph: 'plane', cost: 90, mobility: 'air', ops: ['serang', 'intai'], speed: 26, sensor: 170, range: 110 },
-    { id: 'regu2', name: 'Regu Teknik', glyph: 'battery', cost: 50, ops: ['pulih', 'kawal', 'relay'], speed: 20 },
+    { id: 'regu2', name: 'Regu Teknik', glyph: 'battery', cost: 50, ops: ['amankan', 'pulih', 'kawal', 'relay'], speed: 30 },
   ],
   relations: [
     { type: 'alliance', a: 'merah', b: 'sam', label: 'Satu komando' },
@@ -124,7 +124,7 @@ export default {
     ],
   },
   objectives: [
-    { id: 'o1', kind: 'hold', sites: ['mercu'], label: 'Pegang Mercusuar Kabut' },
+    { id: 'o1', kind: 'hold', sites: ['mercu'], label: 'Pegang Menara Kabut' },
     { id: 'o2', kind: 'protect', site: 'elang', label: 'Pangkalan Elang utuh' },
     { id: 'o3', kind: 'share', value: 0.4, label: 'Kendali ≥ 40%' },
   ],
@@ -176,6 +176,12 @@ export default {
     },
     { t: 26, lead: 6, kind: 'weather', at: [420, 560], r: 200, v: [9, -1], duration: 34, name: 'Kabut lembah', warnText: 'Kabut pagi mulai naik dari lembah. Jarak pandang akan menyempit.', after: 'Kabut menutup lembah.', tone: 'caution' },
     { t: 18, lead: 7, kind: 'spawn', at: 'merah', unit: { id: 'm3', name: 'Kawanan Merah II', side: 'enemy', glyph: 'plane', power: 0.6, mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 24, range: 100 }, warnText: 'Sinyal peluncuran terdeteksi di Pangkalan Merah.', after: 'Kawanan kedua mengudara.', warn: true },
-    { t: 55, lead: 8, kind: 'site', site: 'mercu', patch: { value: 4 }, warnText: 'Komando: mercusuar jadi titik kunci perundingan.', after: 'Mercusuar Kabut kini bernilai ganda.', tone: 'info' },
+    { t: 55, lead: 8, kind: 'site', site: 'mercu', patch: { value: 4 }, warnText: 'Komando: menara itu jadi titik kunci perundingan.', after: 'Menara Kabut kini bernilai ganda.', tone: 'info' },
+  ],
+  after: [
+    { id: 'jatuh', if: { 'summary.done': { not: { has: 'o2' } } }, tone: 'bad', say: 'Pangkalan Elang lumpuh. Semua drone yang tersisa mendarat darurat.', why: 'Pangkalannya dibiarkan tanpa pengawal.' },
+    { id: 'selat', if: { 'summary.done': { has: 'o1' }, 'summary.lead': { min: 1 } }, tone: 'good', say: 'Matahari naik, dan kapal desa menyeberang tanpa ditembaki.', why: 'Menaranya kamu pegang, jadi seluruh selat terlihat.' },
+    { id: 'seimbang', if: { 'summary.lead': { min: 1 } }, tone: 'mixed', say: 'Lembah tetap milikmu, tapi Menara Kabut mereka yang pegang.', why: 'Setiap kapal yang lewat kini terlihat oleh lawan.' },
+    { id: 'mundur', tone: 'bad', say: 'Lawan menguasai lembah sebelum matahari tinggi. Desa di seberang mengungsi.', why: 'Terlalu banyak titik yang dibiarkan kosong.' },
   ],
 };

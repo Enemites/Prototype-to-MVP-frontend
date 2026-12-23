@@ -213,7 +213,11 @@ const GAIN_KINDS = ['capture', 'partner', 'build', 'attack'];
  * most 2 top opportunities (total ≤ 3 beacons) so the map stays calm even on
  * large dynamic boards.
  */
-export function triageHotspots(pack, s, intents = []) {
+export function triageHotspots(pack, world, intents = []) {
+  // money and places already promised to a unit on its way are taken
+  const mine = Object.values(world.units).filter((u) => u.side === 'player' && !u.dead);
+  const s = { ...world, res: { ...world.res, player: freeRes(pack, world) } };
+  const taken = new Set(mine.flatMap((u) => [u.task?.target, ...(u.plan ?? []).map((p) => p.target)]).filter(Boolean));
   const objIds = objectiveSiteIds(pack);
   const reach = (u, siteId) => {
     if (u.at === siteId && !u.leg && !u.airTo) return 0;
@@ -276,7 +280,7 @@ export function triageHotspots(pack, s, intents = []) {
     for (const u of idleUnits) {
       for (const site of Object.values(s.sites)) {
         if (site.owner === 'player') continue;
-        if (threat && site.id === threat.site.id) continue;
+        if (taken.has(site.id) || (threat && site.id === threat.site.id)) continue;
         const op = opsFor(pack, s, u.id, site.id).find((o) => o.afford && GAIN_KINDS.includes(o.kind));
         if (!op) continue;
         const eta = reach(u, site.id);
@@ -314,6 +318,52 @@ export function triageHotspots(pack, s, intents = []) {
     opportunities,
     all: [...(threat ? [threat] : []), ...opportunities],
   };
+}
+
+/** Resources not yet promised to an order under way. */
+export function freeRes(pack, s) {
+  const due = Object.values(s.units).filter((u) => u.side === 'player' && !u.dead).flatMap((u) => u.plan ?? []);
+  return s.res.player - due.reduce((n, p) => n + (pack.ops?.[p.op]?.cost ?? 0), 0);
+}
+
+const HOLD_KINDS = ['defend', 'repair'];
+
+/**
+ * What the player could order right now, ready to tap (≤ 3): answer the threat,
+ * take the best places, bring in a reserve, or put an idle unit to work at home.
+ */
+export function ordersNow(pack, world, hotspots) {
+  const s = { ...world, res: { ...world.res, player: freeRes(pack, world) } };
+  const out = [];
+  const t = hotspots.threat;
+  if (t) {
+    const cands = [];
+    for (const u of Object.values(s.units)) {
+      if (u.side !== 'player' || u.dead || u.task?.target === t.site.id || u.plan?.[0]?.target === t.site.id) continue;
+      const op = opsFor(pack, s, u.id, t.site.id).find((o) => o.afford && HOLD_KINDS.includes(o.kind));
+      const eta = op && (u.at === t.site.id && !u.leg && !u.airTo ? 0 : previewRoute(pack, s, u.id, t.site.id)?.ticks);
+      if (op && eta != null) cands.push({ unit: u, op, eta, busy: isUnitBusy(u) });
+    }
+    cands.sort((a, b) => a.busy - b.busy || a.eta - b.eta);
+    if (cands[0]) out.push({ ...cands[0], key: t.key, kind: 'threat', site: t.site, gain: 0 });
+  }
+  for (const o of hotspots.opportunities) out.push(o);
+  const home = Object.values(s.sites).filter((x) => x.owner === 'player');
+  const pool = (s.pool ?? []).find((p) => !p.used && s.res.player >= (p.cost ?? 0));
+  const base = pool && (home.find((x) => x.entry || x.supplier) ?? home[0]);
+  if (base) out.push({ key: `pool:${pool.id}`, kind: 'reserve', pool, site: base, gain: 0 });
+  if (out.length < 3) {
+    for (const u of Object.values(s.units)) {
+      if (u.side !== 'player' || u.dead || isUnitBusy(u) || out.some((o) => o.unit?.id === u.id)) continue;
+      const best = home
+        .map((site) => ({ site, op: opsFor(pack, s, u.id, site.id).find((o) => o.afford && (o.kind === 'collect' || HOLD_KINDS.includes(o.kind))) }))
+        .filter((x) => x.op && (x.op.kind === 'collect' || (x.site.strength ?? 100) < 90))
+        .sort((a, b) => (a.site.strength ?? 100) - (b.site.strength ?? 100))[0];
+      const eta = best && (u.at === best.site.id ? 0 : previewRoute(pack, s, u.id, best.site.id)?.ticks);
+      if (best && eta != null) out.push({ key: `home:${u.id}`, kind: 'home', unit: u, op: best.op, site: best.site, eta, gain: 0 });
+    }
+  }
+  return out.slice(0, 3);
 }
 
 /**

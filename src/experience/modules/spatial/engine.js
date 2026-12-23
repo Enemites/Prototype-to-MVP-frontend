@@ -916,6 +916,8 @@ export function summarizeSpatial(pack, s) {
     lostUnits,
     objectives: (s.objectives ?? []).map((o) => ({ id: o.id, label: o.label, done: !!o.done })),
     shareStart: s.hist[0]?.share ?? s.share,
+    lead: Math.round((s.share - s.enemyShare) * 100),
+    done: (s.objectives ?? []).filter((o) => o.done).map((o) => o.id),
   };
 }
 

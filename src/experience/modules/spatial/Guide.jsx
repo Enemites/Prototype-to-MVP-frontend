@@ -1,116 +1,63 @@
 // PLATFORM · spatial: diegetic, non-blocking guidance & attention triage.
 //
-// OpeningInvite  — compact mission pill at the top of the live map (never dims
-//                  or blocks the board). Points directly to the top opportunity
-//                  so the player tastes their first order within seconds.
+// OrderBar       — what idle units could do now, at the bottom near the thumb.
+//                  One tap gives the order; the first one starts the clock.
 // HotspotBeacons — ≤ 3 pulsing, clickable badges directly on the map (≤ 1
 //                  threat, ≤ 2 opportunities) plus a subtle guide arc on the
 //                  very first move before time starts.
 // OffscreenPings — viewport-edge arrows for urgent threats/crisis targets that
 //                  lie outside the current camera frame (tap to pan).
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   AlertDiamondIcon,
-  ArrowRightIcon,
   ClaimIcon,
-  CloseIcon,
   DirectionArrow,
-  FactionSwatch,
-  InfoIcon,
   ObjectiveMark,
-  PlayIcon,
+  ReserveIcon,
   opIcon,
 } from './icons';
 import { padOf } from './Entities';
 import { useSayOnShow, useReadAloud } from '../../voice/useVoice';
 
-/** Non-blocking opening strip anchored cleanly at the top-center of the map. */
-export function OpeningInvite({ pack, topOpportunity, onStart, onQuickPick }) {
-  const [infoOpen, setInfoOpen] = useState(false);
-  const me = pack.sides?.player?.label ?? 'Kamu';
-  const them = pack.sides?.enemy?.label ?? 'Lawan';
-  const TopOpIcon = topOpportunity?.isObj ? ObjectiveMark : opIcon(topOpportunity?.op) ?? ClaimIcon;
+/** What the idle units could do now, one tap each. The first tap also starts the clock. */
+export function OrderBar({ pack, orders, threat, started, clock, cost, onPick }) {
   useSayOnShow(pack.mission, { by: 'narrator', pri: 2, delay: 400 });
   useReadAloud([pack.mission, pack.brief]);
-
+  const free = [...new Set(orders.filter((o) => o.unit && !o.busy).map((o) => o.unit.name))];
   return (
-    <div className="absolute inset-x-0 top-12 sm:top-3 z-30 flex justify-center px-2.5 pointer-events-none">
-      <motion.div
-        className="w-[min(520px,100%)] pointer-events-auto rounded-[16px] border px-3.5 py-2.5 shadow-2xl"
-        style={{ background: 'rgba(13,17,24,0.92)', borderColor: 'rgba(90,168,255,0.38)', backdropFilter: 'blur(8px)' }}
-        initial={{ opacity: 0, y: -12, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -10, scale: 0.98 }}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start gap-2.5">
-          <div className="min-w-0 flex-1">
-            <p className="xp-serif text-[15px] sm:text-[16px] leading-snug mt-0.5">{pack.mission}</p>
-            {topOpportunity && (
-              <p className="text-[13px] mt-1 leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
-                Ketuk titik berkilau <b style={{ color: '#8fd3ff' }}>{topOpportunity.site.name}</b> untuk memberi perintah pertama.
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 flex-none">
-            <button
-              type="button"
-              onClick={() => setInfoOpen((v) => !v)}
-              className="mod-icon h-8 w-8"
-              aria-expanded={infoOpen}
-              aria-label="Ringkasan singkat"
-              title="Info singkat"
-            >
-              {infoOpen ? <CloseIcon className="h-3.5 w-3.5" /> : <InfoIcon className="h-3.5 w-3.5" />}
-            </button>
-            <button type="button" autoFocus className="xp-btn xp-btn-solid h-8 px-3 text-[12.5px] whitespace-nowrap" onClick={onStart}>
-              <PlayIcon className="h-3 w-3" /> Mulai
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {topOpportunity && (
-            <button
-              type="button"
-              onClick={() => onQuickPick?.(topOpportunity.site.id)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold transition-transform active:scale-95"
-              style={{ background: 'rgba(90,168,255,0.14)', color: '#d5e6ff', border: '1px solid rgba(90,168,255,0.48)' }}
-            >
-              <TopOpIcon className="h-3 w-3" style={{ color: topOpportunity.isObj ? '#ffd27d' : '#8fb3ff' }} />
-              Sorot {topOpportunity.site.name}
-              {topOpportunity.gain >= 0.01 && (
-                <span className="xp-mono text-[12px]" style={{ color: '#62ffb6' }}>
-                  +{Math.round(topOpportunity.gain * 100)}%
-                </span>
-              )}
-              <ArrowRightIcon className="h-3 w-3" />
-            </button>
-          )}
-          <span className="inline-flex items-center gap-2.5 ml-auto text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-            <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-player)' }}>
-              <FactionSwatch side="player" size={9} /> {me}
-            </span>
-            <span className="inline-flex items-center gap-1" style={{ color: 'var(--side-enemy)' }}>
-              <FactionSwatch side="enemy" size={9} /> {them}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <FactionSwatch side="free" size={9} /> Bebas
-            </span>
-          </span>
-        </div>
-
-        {infoOpen && (
-          <div className="mt-2 pt-2 border-t text-[12px] leading-relaxed space-y-1" style={{ borderColor: 'var(--xp-line-2)', color: 'var(--xp-ink-2)' }}>
-            {pack.brief && <p>{pack.brief}</p>}
-            <p className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-              Ketuk <b>titik</b> untuk memilih aksi (sistem memilihkan {pack.vocab?.unit?.toLowerCase() ?? 'unit'} terbaik), atau ketuk <b>kartu unit</b> di bawah untuk membidik manual. Waktu berhenti otomatis saat kamu memilih.
-            </p>
-          </div>
+    <div className="sp-orders" role="group" aria-label="Perintah yang tersedia" onPointerDown={(e) => e.stopPropagation()}>
+      <p>
+        {!started ? (
+          pack.mission
+        ) : threat ? (
+          <>
+            <b>{threat.site.name}</b> {threat.enemy ? `diincar ${threat.enemy.name}.` : 'hampir lepas.'}
+          </>
+        ) : free.length ? (
+          <>
+            <b>{free.join(' dan ')}</b> menunggu perintah.
+          </>
+        ) : (
+          'Bantuan bisa didatangkan sekarang.'
         )}
-      </motion.div>
+      </p>
+      <div data-n={orders.length}>
+        {orders.map((o) => {
+          const Icon = o.pool ? ReserveIcon : opIcon(o.op) ?? ClaimIcon;
+          return (
+            <button key={o.key} type="button" onClick={() => onPick(o)} data-threat={o.kind === 'threat' || undefined} data-testid="spatial-order">
+              <Icon className="h-5 w-5" aria-hidden />
+              <span>
+                <b>{o.pool ? `Tambah ${o.pool.name}` : `${o.op.label}, ${o.site.name}`}</b>
+                <small>
+                  {o.pool ? `${cost(o.pool.cost ?? 0)}, mulai dari ${o.site.name}` : `${o.unit.name}${o.busy ? ' ditarik' : ''}${o.eta ? `, tiba ${clock(o.eta)}` : ', sudah di tempat'}`}
+                </small>
+              </span>
+              {o.gain >= 0.01 && <i>+{Math.round(o.gain * 100)}%</i>}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

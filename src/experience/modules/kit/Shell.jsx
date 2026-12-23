@@ -11,9 +11,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Pause, Play, Sun, Moon, ArrowRight } from 'lucide-react';
-import { HoldToCommit } from '../../decisions/HoldToCommit';
 import { clockLabel } from './Hud';
-import { useFitZoom, fitStyle } from './fit';
 import { sfx, haptic } from '../../sound';
 import { prefs } from '../../sim/store';
 import { voice } from '../../voice/engine';
@@ -345,11 +343,11 @@ export function Toolbox({ items, onDragStart, onTap, onHover }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Crisis: the world stops, three big cards, a hold to commit           */
+/* Crisis: the world stops. Tap an answer to see it, tap again to order  */
 /* it {key, kicker, title, body, seconds, options:[{id,kicker,label,     */
 /*     description, hint}]}                                              */
 /* ------------------------------------------------------------------ */
-export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di peta' }) {
+export function Crisis({ it, onChoose, onHover }) {
   const [pick, setPick] = useState(null);
   const total = it.seconds ?? 25;
   const [left, setLeft] = useState(total);
@@ -416,7 +414,7 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
               </p>
               {it.unhandled?.text && (
                 <p className="text-[13px] mt-1 leading-snug" style={{ color: 'var(--xp-caution)' }}>
-                  Kalau dibiarkan: {it.unhandled.text.replace(/^./, (c) => c.toLowerCase())}.
+                  Kalau dibiarkan: {it.unhandled.text}.
                 </p>
               )}
             </div>
@@ -426,8 +424,9 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
                   key={o.id}
                   type="button"
                   onClick={() => {
+                    if (pick === o.id) return choose(o.id);
                     sfx.lift();
-                    setPick(pick === o.id ? null : o.id);
+                    return setPick(o.id);
                   }}
                   aria-pressed={pick === o.id}
                   className="xp-paper relative text-left px-3 py-2.5"
@@ -438,25 +437,17 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
                   <span className="relative z-[1] block text-[15px] font-bold leading-tight" style={{ fontVariationSettings: "'wdth' 86" }}>
                     {o.label}
                   </span>
-                  <span className="relative z-[1] block text-[13px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
-                    {o.description}
+                  <span className="relative z-[1] block text-[13.5px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
+                    {pick === o.id ? o.description : o.hint ?? o.description}
                   </span>
-                  {pick === o.id && o.hint && (
-                    <span className="relative z-[1] block text-[13px] font-semibold leading-snug mt-1.5" style={{ color: 'var(--xp-paper-ink)' }}>
-                      {o.hint}
+                  {pick === o.id && (
+                    <span className="relative z-[1] mt-2 flex items-center justify-center h-11 rounded-[9px] text-[15px] font-bold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }} data-testid="crisis-go">
+                      Perintahkan
                     </span>
                   )}
                 </motion.button>
               ))}
             </div>
-          </div>
-          <div className="mt-2.5 flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
-            <div className="flex-1 w-full">
-              <HoldToCommit ready={!!pick} label={`Perintahkan: ${it.options.find((o) => o.id === pick)?.label ?? ''}`} hint="Pilih satu perintah" onCommit={() => choose(pick)} global={false} />
-            </div>
-            <button className="xp-btn xp-btn-ghost h-11 text-[14px]" onClick={() => choose(null)}>
-              {selfLabel}
-            </button>
           </div>
         </div>
       </div>
@@ -478,61 +469,6 @@ export function Coach({ line, how, onStart, startLabel = 'Mulai' }) {
         <Play className="h-4 w-4" /> {startLabel}
       </button>
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* End card in the shell's voice                                        */
-/* ------------------------------------------------------------------ */
-export function Verdict({ kicker, title, tone, line, rows = [], objectives = [], onCommit, commitLabel = 'Lihat akibatnya', onReplay }) {
-  // the card fits the field (zoomed down when the field is short), never cut at the top
-  const box = useRef(null);
-  const card = useRef(null);
-  const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 32 });
-  // focus without scrolling: the card is still being fitted when it lands
-  const go = useRef(null);
-  useEffect(() => go.current?.focus({ preventScroll: true }), []);
-  // `line` (a pack verdict, verbatim; omitted = silent) is heard as the card lands
-  useSayOnShow(line, { by: 'narrator', pri: 1, delay: 450 });
-  return (
-    <motion.div ref={box} className="absolute inset-0 z-40 grid place-items-center p-4 overflow-y-auto xp-noscroll" style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(8,8,7,0.55), rgba(8,8,7,0.85))' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <motion.div ref={card} className="w-full max-w-[480px] rounded-[18px] border p-4 sm:p-6 text-center" style={{ background: 'rgba(14,14,13,0.97)', borderColor: tone === 'bad' ? 'var(--xp-signal)' : 'var(--xp-line-2)', ...fitStyle(zoom) }} initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}>
-        <div className="xp-kicker">{kicker}</div>
-        <h3 className="xp-serif text-[24px] sm:text-[32px] leading-tight mt-1.5">{title}</h3>
-        <dl className="mt-4 grid grid-cols-3 gap-3 text-left">
-          {rows.map((r) => (
-            <div key={r.label}>
-              <dt className="xp-kicker">{r.label}</dt>
-              <dd className="xp-mono text-[16px] mt-0.5" style={{ color: r.tone === 'bad' ? 'var(--xp-signal)' : r.tone === 'good' ? 'var(--xp-stable)' : 'var(--xp-ink)' }}>
-                {r.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {objectives.length > 0 && (
-          <ul className="mt-4 grid gap-1 text-left">
-            {objectives.map((o) => (
-              <li key={o.id} className="flex items-center gap-2 text-[13px]">
-                <span className="xp-mono text-[12px]" style={{ color: o.done ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>
-                  {o.done ? '✓' : '✕'}
-                </span>
-                {o.label}
-              </li>
-            ))}
-          </ul>
-        )}
-        {onCommit && (
-          <button ref={go} className="xp-btn xp-btn-solid w-full h-12 mt-5 text-[15px]" onClick={onCommit}>
-            {commitLabel} <ArrowRight className="h-4 w-4" />
-          </button>
-        )}
-        {onReplay && (
-          <button className="xp-btn xp-btn-ghost w-full h-10 mt-2 text-[12.5px]" onClick={onReplay}>
-            Ulangi
-          </button>
-        )}
-      </motion.div>
-    </motion.div>
   );
 }
 

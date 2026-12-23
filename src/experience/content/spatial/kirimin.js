@@ -194,4 +194,10 @@ export default {
     { t: 62, lead: 8, kind: 'site', site: 'simpang', patch: { value: 4.5, yield: 10 }, warnText: 'Kawasan pabrik baru di Simpang Tiga mulai beroperasi minggu depan.', after: 'Simpang Tiga kini pasar terbesar di papan.', tone: 'info' },
   ],
   variants: {},
+  after: [
+    { id: 'lepas', if: { 'summary.done': { not: { has: 'o2' } } }, tone: 'bad', say: 'Kota Raya jatuh ke Gudangku. Pelanggan terbesarmu ikut pindah.', why: 'Perang harga di Kota Raya tidak kamu balas.' },
+    { id: 'besar', if: { 'summary.share': { min: 0.45 } }, tone: 'good', say: 'Hari 30: hampir separuh pasar memakai Kirimin. Gudangku mencari kota lain.', why: 'Cabangmu berdiri lebih dulu di titik yang ramai.' },
+    { id: 'unggul', if: { 'summary.lead': { min: 1 } }, tone: 'mixed', say: 'Hari 30: kamu masih yang terbesar, dan Gudangku tinggal selangkah di belakang.', why: 'Beberapa titik bebas mereka ambil lebih dulu.' },
+    { id: 'disalip', tone: 'bad', say: 'Hari 30: Gudangku yang terbesar. Investormu minta penjelasan.', why: 'Mereka membuka cabang lebih cepat daripada kamu.' },
+  ],
 };

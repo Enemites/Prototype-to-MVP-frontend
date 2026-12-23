@@ -39,14 +39,14 @@ import {
 } from './icons';
 import { useRuntime } from '../kit/useRuntime';
 import { Notice, StampToast, SoundToggle, clockLabel } from '../kit/Hud';
-import { LiveTitle, Horizon, Crisis, Verdict, PausedBadge } from '../kit/Shell';
+import { LiveTitle, Horizon, Crisis, PausedBadge } from '../kit/Shell';
 import { optionView } from '../kit/crisis';
 import { setupSpatial, tickSpatial, applySpatial, geographyOf, opsFor, previewRoute, outputOfSpatial, summarizeSpatial } from './engine';
-import { smartDispatchFor, targetsForUnit, triageHotspots, isUnitBusy, objectiveSiteIds, archetypeOf } from './tactics';
+import { smartDispatchFor, targetsForUnit, triageHotspots, ordersNow, isUnitBusy, objectiveSiteIds, archetypeOf } from './tactics';
 import { Defs, LandCanvas, Sheet, WaterLife, Contours, LandLabels, Zones, RegionLabels, RoadBeds, Bridges, Weather, Fog } from './MapLayers';
 import { SiteMark, UnitMark, GhostContact, Links, Intents, Plans, DragPreview, Bursts, SIDE_C, LINK_C, padOf } from './Entities';
 import { Legend, IntelLog, OpRadial, TugOfWarBar, TargetActionCard, UnitControlCard, SquadDock } from './Panels';
-import { OpeningInvite, HotspotBeacons, OffscreenPings } from './Guide';
+import { OrderBar, HotspotBeacons, OffscreenPings } from './Guide';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import '../modules.css';
@@ -213,6 +213,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
   const [size, setSize] = useState({ w: 1000, h: 640 });
   const [view, setView] = useState(null);
   const viewRef = useRef(null);
+  const firstSite = useRef(null);
   viewRef.current = view;
   useEffect(() => {
     const el = wrap.current;
@@ -241,9 +242,11 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
         w = h * A;
       }
       const home = Object.values(s.sites).find((x) => x.owner === 'player' && x.entry)?.pos ?? { x: geo.W / 2, y: geo.H / 2 };
+      const at = !full && size.w < 640 && s.sites[firstSite.current]?.pos;
+      if (at) return setView(clampView({ x: at.x - w * 0.5, y: at.y - h * 0.28, w, h }, geo, { left: 80, right: 80, top: 80, bottom: Math.round(h * 0.58) }));
       const cx = A > 1.05 ? (geo.W / 2) * 0.62 + home.x * 0.38 : home.x + 60;
-      const cy = (geo.H / 2) * 0.65 + home.y * 0.35;
-      setView(clampView({ x: cx - w / 2, y: cy - h / 2, w, h }, geo));
+      const cy = (geo.H / 2) * 0.65 + home.y * 0.35 + (full ? 0 : h * 0.09); // the order bar covers the bottom
+      return setView(clampView({ x: cx - w / 2, y: cy - h / 2, w, h }, geo));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [size.w, size.h, geo, cancelPan]
@@ -420,7 +423,8 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [guideOn, s.ended, Math.floor(s.t / 3), busyKey, intents.map((u) => u.id + u.intent.target).join(), s.res.player >= 30, Object.values(s.sites).map((x) => `${x.id}:${x.owner ?? ''}:${x.strength < 40 ? 1 : 0}`).join()]
   );
-  const topOpportunity = hotspots.opportunities[0] ?? null;
+  // the same few places, as orders: one tap each while someone is idle
+  const orders = useMemo(() => ordersNow(pack, s, hotspots), [hotspots, s.res.player >= 60, s.res.player >= 90]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── smart dispatch & unit-aim maps ─────────────────────────────────────
   const threatened = useMemo(() => new Set(intents.map((u) => u.intent.target)), [intents]);
@@ -904,7 +908,27 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
     return c;
   }, [s, pack]);
 
-  const summary = s.ended ? summarizeSpatial(pack, s) : null;
+  useEffect(() => {
+    if (!s.ended) return undefined;
+    const id = setTimeout(() => onComplete?.(outputOfSpatial(pack, rt.state)), 900);
+    return () => clearTimeout(id);
+  }, [s.ended]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // after an order the map is yours for a moment: watch it start
+  const [watch, setWatch] = useState(false);
+  useEffect(() => {
+    if (!watch) return undefined;
+    const id = setTimeout(() => setWatch(false), 1500);
+    return () => clearTimeout(id);
+  }, [watch]);
+
+  const barOn = orders.length > 0 && !watch && !focusTarget && !aimUnit && !aimDeploy && !unitDetail && !radial && !drag?.live && !crisis && !s.ended;
+  // phones: the place the first order is about sits above the bar
+  const barSite = barOn ? orders[0].site.id : null;
+  firstSite.current = barSite;
+  useEffect(() => {
+    if (barSite && size.w < 640) panToPos(s.sites[barSite]?.pos, { mobileSheet: true });
+  }, [barSite]); // eslint-disable-line react-hooks/exhaustive-deps
   const lensLegend = [...new Set([...shownLinks, ...previewLinks].map((l) => l.type))];
   if (intents.length && !lensLegend.includes('threat')) lensLegend.push('threat');
 
@@ -1084,7 +1108,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
       <div className="flex-1 min-h-[380px] lg:min-h-0 flex gap-3">
         <div
           ref={wrap}
-          className={`relative flex-1 min-w-0 min-h-[320px] rounded-[18px] border overflow-hidden ${rt.paused && rt.started ? 'mod-paused' : ''} ${rt.held ? 'th-tactical-hold' : ''}`}
+          className={`relative flex-1 min-w-0 min-h-[320px] rounded-[18px] border overflow-clip ${rt.paused && rt.started ? 'mod-paused' : ''} ${rt.held ? 'th-tactical-hold' : ''}`}
           style={{ borderColor: rt.held ? 'rgba(255,194,75,0.55)' : rt.paused && rt.started && !crisis ? 'rgba(255,194,75,0.45)' : 'var(--xp-line-2)', background: '#11161f' }}
         >
           {view && <LandCanvas land={geo.land} tf={tf} night={s.night ?? 0} />}
@@ -1305,22 +1329,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
             )}
           </AnimatePresence>
 
-          {/* Non-blocking opening invite strip (disappears on start or first interaction) */}
-          <AnimatePresence>
-            {!rt.started && !focusTarget && !aimUnit && !aimDeploy && !unitDetail && !drag?.live && (
-              <OpeningInvite
-                key="invite"
-                pack={pack}
-                topOpportunity={topOpportunity}
-                onStart={rt.start}
-                onQuickPick={(siteId) => {
-                  const pos = s.sites[siteId]?.pos;
-                  if (pos) panTo(pos);
-                  handleSiteTap(siteId);
-                }}
-              />
-            )}
-          </AnimatePresence>
+          {barOn && <OrderBar pack={pack} orders={orders} threat={hotspots.threat} started={rt.started} clock={(n) => clockLabel(pack.clock, s.t + n)} onPick={(o) => { setWatch(true); panToPos(o.site.pos); if (o.pool)  doDeploy(o.pool.id, o.site.id); else issue(o.unit.id, [{ to: o.site.id, op: o.op.id, target: o.site.id }]); }} cost={(n) => `${n} ${pack.vocab?.resourceUnit ?? pack.resource?.unit ?? ''}`.trim()} />}
 
           {drag?.live && drag.screen && wrap.current && <DragChip drag={drag} s={s} pack={pack} box={wrap.current.getBoundingClientRect()} />}
 
@@ -1329,7 +1338,7 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
               <Legend pack={pack} types={lensLegend} roads={false} />
             </div>
           )}
-          <div className="absolute right-2 bottom-2 z-10 flex flex-col gap-1">
+          <div className="sp-zoom absolute right-2 top-2 sm:top-auto sm:bottom-2 z-10 flex flex-col gap-1">
             <button type="button" className="mod-icon" onClick={() => zoomBy(1 / 1.25)} aria-label="Perbesar">
               <ZoomInIcon className="h-3.5 w-3.5" />
             </button>
@@ -1439,25 +1448,6 @@ export function Theatre({ pack, mode = 'lab', onComplete, onFeed, onExperience, 
                   setCrisisHover(null);
                   rt.choose(id);
                 }}
-              />
-            )}
-          </AnimatePresence>
-          <AnimatePresence>
-            {summary && (
-              <Verdict
-                key="end"
-                kicker={`${clockLabel(pack.clock, s.t)} · ${pack.vocab?.score ?? 'Kendali'} akhir`}
-                title={summary.share >= summary.enemyShare ? `${sideLabel('player')} menguasai wilayah.` : `${sideLabel('enemy')} menguasai wilayah.`}
-                tone={summary.share >= summary.enemyShare ? 'good' : 'bad'}
-                rows={[
-                  { label: pack.vocab?.score ?? 'Kendali', value: pct(summary.share), tone: summary.share >= summary.enemyShare ? 'good' : 'bad' },
-                  { label: sideLabel('enemy'), value: pct(summary.enemyShare) },
-                  { label: `${pack.vocab?.site ?? 'Titik'} dipegang`, value: summary.sites },
-                ]}
-                objectives={summary.objectives}
-                onCommit={onComplete ? () => onComplete(outputOfSpatial(pack, s)) : undefined}
-                commitLabel={mode === 'arena' ? 'Lihat akibatnya' : 'Simpan hasil'}
-                onReplay={onReplay}
               />
             )}
           </AnimatePresence>
