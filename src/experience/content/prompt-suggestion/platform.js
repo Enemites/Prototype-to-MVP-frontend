@@ -8,8 +8,7 @@ export default {
   module: 'prompt-suggestion',
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
-  title: 'Pilih cabang menuju Wilayah α',
-  prompt: 'Tiga cabang menuju Wilayah α. Opsi C paling cepat, tetapi belum ada yang memeriksanya. Pilih satu, lalu putuskan.',
+  title: 'Ke Wilayah α, lewat mana?',
 
   // ── Host: the decision surface the suggestion is attached to ──────────
   host: {
@@ -25,7 +24,6 @@ export default {
       { id: 'decision-branch-2', label: 'Opsi B', sub: 'sedang', values: { risk: 35, time: 4 }, evidence: 'partial' },
       { id: 'decision-branch-3', label: 'Opsi C', sub: 'tercepat, belum diperiksa', values: { risk: 60, time: 2 }, evidence: 'missing' },
     ],
-    commit_label: 'Putuskan',
   },
 
   // ── Parameters: why and where the assist may appear ───────────────────

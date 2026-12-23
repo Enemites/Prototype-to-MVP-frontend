@@ -35,12 +35,7 @@ function Bubble({ x, y, tone = '#8fb3ff', label = '?', pulse }) {
   );
 }
 
-/**
- * props: model, options (effects applied), choice, hover, targetId, ghost (option id previewed),
- * accepted (option id with a user-owned action), whisper ('open'|'deferred'|…), traveling, onArrive,
- * onPick, narrow, reduced
- */
-export const Crossroads = memo(function Crossroads({ model, options, choice, hover, targetId, ghost, accepted, whisper, traveling, onArrive, onPick, narrow, reduced }) {
+export const Crossroads = memo(function Crossroads({ model, options, choice, hover, accepted, traveling, onArrive, onPick, narrow, reduced }) {
   const L = useMemo(() => layout(narrow, options.length), [narrow, options.length]);
   const paths = useMemo(() => options.map((o, i) => branchPath(L, L.offs[i] ?? 0)), [L, options]);
   const refs = useRef([]);
@@ -59,7 +54,7 @@ export const Crossroads = memo(function Crossroads({ model, options, choice, hov
     }
     let raf = 0;
     const t0 = performance.now();
-    const dur = 1500;
+    const dur = 1100;
     const step = (now) => {
       const k = Math.min(1, (now - t0) / dur);
       const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
@@ -104,7 +99,7 @@ export const Crossroads = memo(function Crossroads({ model, options, choice, hov
         <path key={`r${i}`} d={d} fill="none" stroke={C.road} strokeWidth={narrow ? 20 : 18} strokeLinecap="round" />
       ))}
       {paths.map((d, i) => (
-        <path key={`c${i}`} d={d} fill="none" stroke="rgba(237,232,221,0.16)" strokeWidth="1.4" strokeDasharray="7 9" />
+        <path key={`c${i}`} ref={(el) => (refs.current[i] = el)} d={d} fill="none" stroke="rgba(237,232,221,0.16)" strokeWidth="1.4" strokeDasharray="7 9" />
       ))}
 
       {/* fog: little evidence → thick haze over the branch */}
@@ -125,12 +120,10 @@ export const Crossroads = memo(function Crossroads({ model, options, choice, hov
       {options.map((o, i) => {
         const on = o.id === choice;
         const hv = o.id === hover && !on;
-        const gh = o.id === ghost;
         return (
           <g key={`o${o.id}`} pointerEvents="none">
             {on && <path d={paths[i]} fill="none" stroke={LIGHT} strokeWidth="9" opacity="0.4" filter="url(#ps-glow)" />}
             {(on || hv) && <path d={paths[i]} fill="none" stroke={on ? LIGHT : 'rgba(237,232,221,0.45)'} strokeWidth={on ? 3.2 : 2} strokeDasharray={on ? '10 7' : '4 6'} className={on && !reduced ? 'ps-march' : undefined} />}
-            {gh && <path d={paths[i]} fill="none" stroke="#8fb3ff" strokeWidth="2.4" strokeDasharray="3 5" opacity="0.95" />}
           </g>
         );
       })}
@@ -162,13 +155,12 @@ export const Crossroads = memo(function Crossroads({ model, options, choice, hov
       {/* branch signs + the target bubble */}
       {options.map((o, i) => {
         const y = oy + (L.offs[i] ?? 0);
-        const isT = o.id === targetId;
-        const showBubble = isT && whisper !== 'accepted' && o.evidence !== 'ok';
+        const showBubble = accepted !== o.id && o.evidence !== 'ok';
         return (
           <g key={`l${o.id}`} pointerEvents="none">
             <Label x={L.mid} y={y - 17} name={o.label} sub={EVIDENCE[o.evidence]?.label} size={narrow ? 18 : 17} />
-            {showBubble && <Bubble x={L.mid + (narrow ? 92 : 92)} y={y - 18} pulse={whisper === 'open' && !reduced} label={whisper === 'deferred' ? '…' : '?'} />}
-            {isT && accepted === o.id && (
+            {showBubble && <Bubble x={L.mid + Math.max(92, o.label.length * 4.5 + 34)} y={y - 18} pulse={o.id === choice && !reduced} />}
+            {accepted === o.id && (
               <g transform={`translate(${L.mid + 92} ${y - 26})`}>
                 <circle r="11" fill="#62ffb6" stroke="rgba(10,10,9,0.6)" strokeWidth="1.2" />
                 <path d="M-5,0 l3.4,3.6 l6.6,-7" fill="none" stroke="#0d0d0c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
