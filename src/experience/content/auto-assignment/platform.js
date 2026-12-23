@@ -7,8 +7,7 @@ export default {
   module: 'auto-assignment',
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
-  title: 'Mesin Bagi',
-  prompt: 'Semua nama adalah placeholder. Sistem membagi delapan item ke empat aktor. Tonton pembagiannya, ketuk tiket untuk melihat alasannya, lalu terima atau pertanyakan.',
+  title: 'Sistem sudah membagi. Bantu yang ia ragu.',
 
   // Parameters
   capacity_model: { unit: 'unit', label: 'Kapasitas', risk_at: 0.85, hard: false },

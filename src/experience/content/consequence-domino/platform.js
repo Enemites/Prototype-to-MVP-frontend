@@ -7,11 +7,10 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Rantai Domino',
-  prompt: 'Semua nama adalah placeholder. Susun domino akibat di belakang keputusan pertama, pasang pin di sambungan yang kamu yakini, lalu jatuhkan domino pertama untuk melihat rantai yang sebenarnya.',
 
   // Parameters
+  quiz: true,
   chain_length: 4,
-  partial_feedback: false,
 
   // Content: the cause that starts the chain, and the tiles on the table (true + decoys, shuffled)
   source_action: { id: 'src_x', kicker: 'Keputusan', label: 'Keputusan X', detail: 'Peristiwa atau keputusan yang memulai rantai.' },

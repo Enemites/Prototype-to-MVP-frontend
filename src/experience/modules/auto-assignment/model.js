@@ -104,6 +104,7 @@ export function normalize(pack = {}) {
     contest: pack.contest_reasons ?? CONTEST,
     given: pack.assignment ?? pack.generated_assignments ?? null,
     confidence: pack.confidence ?? null,
+    asks: pack.asks ?? null,
   };
 }
 
@@ -265,37 +266,60 @@ export function measure(m, steps, upto = steps.length, drop = {}) {
 
 export const levelOf = (m, ratio) => (ratio > 1 + 1e-9 ? 'over' : ratio >= m.cap.risk_at ? 'risk' : ratio > 0 ? 'ok' : 'idle');
 
-/** The Confluence output object. `review` = { assignable_id: contest_reason }. */
-export function output(m, steps, review, inspected) {
-  const all = measure(m, steps);
-  const contested = steps.filter((s) => s.actor && review[s.item]);
+/**
+ * What the machine is unsure about: at most three questions. The pack may word
+ * them; otherwise whatever nobody holds comes first, then the shakiest cards.
+ */
+export function asksOf(m, steps) {
+  if (m.asks) return m.asks.filter((q) => m.items.some((t) => t.id === q.item));
+  const item = (id) => m.items.find((t) => t.id === id);
+  const actor = (id) => m.actors.find((a) => a.id === id);
+  const load = Object.fromEntries(m.actors.map((a) => [a.id, a.base]));
+  steps.forEach((s) => s.actor && (load[s.actor] += item(s.item).load));
+  const roomy = (t, not) =>
+    m.actors
+      .filter((a) => a.id !== not && !t.not.includes(a.id))
+      .sort((a, b) => b.capacity - load[b.id] - (a.capacity - load[a.id]))
+      .map((a) => a.id);
+  const open = steps
+    .filter((s) => !s.actor)
+    .map((s) => ({ item: s.item, say: 'Belum ada yang pegang. Kasih ke siapa?', options: [...roomy(item(s.item)).slice(0, 2).map((to) => ({ to })), { to: null, label: 'Lewati dulu' }] }));
+  const shaky = steps
+    .filter((s) => s.actor)
+    .map((s) => ({ s, w: (s.violation ? 3 : 0) + (s.signals.some((g) => g.ok === false) ? 2 : 0) + (load[s.actor] / actor(s.actor).capacity >= m.cap.risk_at ? 1.5 : 0) + Math.max(0, 0.8 - (s.confidence ?? 0.8)) }))
+    .filter((x) => x.w > 0.05)
+    .sort((a, b) => b.w - a.w)
+    .map(({ s }) => ({ item: s.item, say: `${item(s.item).label} sekarang di ${actor(s.actor).name}. Tetap?`, options: [{ to: s.actor }, ...roomy(item(s.item), s.actor).slice(0, 1).map((to) => ({ to }))] }));
+  const list = [...open, ...shaky].slice(0, 3);
+  if (list.length) return list;
+  const s = steps.find((x) => x.actor);
+  return s ? [{ item: s.item, say: `${item(s.item).label} sekarang di ${actor(s.actor).name}. Tetap?`, options: [{ to: s.actor }, ...roomy(item(s.item), s.actor).slice(0, 1).map((to) => ({ to }))] }] : [];
+}
+
+/** The output object: the machine's deal with the player's `answers` on top. */
+export function output(m, steps, answers) {
+  const at = Object.fromEntries(steps.map((s) => [s.item, s.actor ?? null]));
+  answers.forEach((x) => (at[x.item] = x.to ?? null));
+  const load = Object.fromEntries(m.actors.map((a) => [a.id, a.base]));
+  m.items.forEach((t) => at[t.id] && (load[at[t.id]] += t.load));
+  const ratio = (a) => load[a.id] / a.capacity;
+  const moved = steps.filter((s) => at[s.item] !== (s.actor ?? null));
   return {
     module_type: 'auto_assignment',
     feature_type: 'auto_assignment',
     action_data: {
-      generated_assignments: steps
-        .filter((s) => s.actor)
-        .map((s) => ({
-          actor_id: s.actor,
-          assignable_id: s.item,
-          reason: s.reason,
-          confidence: round2(s.confidence ?? 0),
-          review: review[s.item] ? 'contested' : 'accepted',
-          ...(review[s.item] ? { contest_reason: review[s.item] } : {}),
-          ...(s.violation ? { violates_constraint: true } : {}),
-        })),
-      unassigned_items: steps.filter((s) => !s.actor).map((s) => ({ assignable_id: s.item, reason: s.reason })),
-      overload_risks: all.risks,
-      accepted_by_user: contested.length === 0,
-      contested_assignments: contested.map((s) => ({ actor_id: s.actor, assignable_id: s.item, reason: review[s.item] })),
-      handoff: contested.length ? 'manual_assignment' : null,
+      generated_assignments: steps.filter((s) => at[s.item]).map((s) => ({ actor_id: at[s.item], assignable_id: s.item, reason: s.reason, confidence: round2(s.confidence ?? 0), review: at[s.item] === s.actor ? 'accepted' : 'moved' })),
+      unassigned_items: steps.filter((s) => !at[s.item]).map((s) => ({ assignable_id: s.item, reason: s.reason })),
+      overload_risks: m.actors.filter((a) => ratio(a) >= m.cap.risk_at).map((a) => ({ actor_id: a.id, load: round2(load[a.id]), capacity: a.capacity, ratio: round2(ratio(a)), level: ratio(a) > 1 + 1e-9 ? 'over' : 'risk' })),
+      accepted_by_user: moved.length === 0,
+      moved_assignments: moved.map((s) => ({ assignable_id: s.item, from: s.actor ?? null, to: at[s.item] })),
       objective: m.objective.id,
-      coverage: { assigned: all.assigned, total: all.total },
-      fairness_index: round2(all.fairness),
-      load_spread: round2(all.spread),
-      system_confidence: round2(all.confidence),
-      inspected_ids: [...inspected],
       source: Array.isArray(m.given) ? 'content' : 'platform_solver',
+      summary: {
+        at: answers.map((x) => `${x.item}>${x.to ?? 'luar'}`),
+        over: m.actors.filter((a) => ratio(a) > 1 + 1e-9).map((a) => a.id),
+        full: m.actors.filter((a) => ratio(a) >= m.cap.risk_at).map((a) => a.id),
+      },
     },
     captured_at: new Date().toISOString(),
   };
