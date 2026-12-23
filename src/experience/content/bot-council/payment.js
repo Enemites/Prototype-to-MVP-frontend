@@ -132,7 +132,14 @@ export default {
   },
   rules: {
     allowed_decisions: ['follow_advisor', 'synthesize', 'reject_all', 'defer'],
-    require_reason: true,
-    min_inspected: 2,
   },
+  after: [
+    { id: 'bertahap', if: { synthesis_id: 'canary-plus-rollback' }, tone: 'good', say: 'Di hari ketiga ada satu gangguan. Tidak ada yang menyadarinya.', why: 'Hanya 5% pelanggan yang terkena, dan jalan pulangnya sudah dilatih Rabu.' },
+    { id: 'promo-dua', if: { synthesis_id: 'promo-on-canary' }, tone: 'mixed', say: 'Promo ramai. Tagihan sistem lama ikut naik.', why: 'Pembayaran tidak pernah berhenti, tetapi biaya murahnya baru terasa bulan depan.' },
+    { id: 'berhenti', if: { selected_advisor_id: 'growth-lead' }, tone: 'bad', say: 'Jam 20.14, di puncak promo, pembayaran berhenti 47 menit.', why: 'Cara kembali ke sistem lama belum pernah dicoba, jadi semua orang mencobanya malam itu.' },
+    { id: 'latihan', if: { selected_advisor_id: 'sre-lead' }, tone: 'mixed', say: 'Pindah tanggal 24, tanpa satu pun keluhan.', why: 'Promo 11.11 keburu lewat dengan biaya lama.' },
+    { id: 'lima-persen', if: { selected_advisor_id: 'security-lead' }, tone: 'mixed', say: 'Lima persen pertama lancar. Lalu pemeriksaan menahannya dua pekan.', why: 'Rani sudah menduga itu. Yang belum disiapkan adalah cara mundurnya.' },
+    { id: 'kontrak', if: { selected_advisor_id: 'finance-lead' }, tone: 'mixed', say: 'Kontrak lama diperpanjang, diskon 15%.', why: 'Bulan depan perdebatan yang sama dimulai lagi, dengan orang yang sama.' },
+    { id: 'diam', tone: 'bad', say: 'Senin lewat. Diskon perpanjangan hangus.', why: 'Tanpa keputusan, kontrak lama tetap berjalan mendekati habis.' },
+  ],
 };

@@ -9,6 +9,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { sfx } from '../../sound';
 import { Readout } from '../../stage/Readout';
 import { ModuleStage } from '../kit/Frame';
+import './data.css';
 
 const STATE = {
   stable: ['stabil', 'var(--xp-stable)'],
@@ -17,13 +18,13 @@ const STATE = {
   unknown: ['belum pasti', 'var(--xp-ink-3)'],
   predicted: ['ramalan', 'var(--xp-info)'],
 };
-const SOURCE = { arena: 'keadaan realm', ai: 'inferensi AI', simulation: 'simulasi', history: 'riwayat' };
 
 /** Confluence data point → the Readout payload. */
 const toReadout = (d) => ({
-  title: d.title ?? d.label,
+  title: d.series && d.unit && d.unit !== '%' ? `${d.title ?? d.label} (${d.unit})` : d.title ?? d.label,
   visualization_type: d.display_mode === 'meter' ? 'metric' : d.display_mode,
-  unit: d.unit,
+  unit: d.series && d.unit !== '%' ? undefined : d.unit,
+  unit_in_rows: true,
   value: d.value,
   delta: d.delta,
   tone: d.state_label === 'critical' ? 'bad' : d.state_label === 'stable' ? 'good' : d.tone,
@@ -37,20 +38,25 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
   const q = pack.question;
   const [said, setSaid] = useState(null);
   const [open, setOpen] = useState(null);
-  const answer = (id) => {
-    setSaid(id);
-    setOpen(q.look ?? null);
-    (id === q.answer ? sfx.good : sfx.tick)?.();
-  };
   const touched = useRef(false);
   const sent = useRef(false);
-  const done = () => {
+  // answering is finishing: the chart that holds the answer lights up, and the
+  // explanation follows without another button
+  const answer = (id) => {
+    if (said != null) return;
+    setSaid(id);
+    setOpen(q.look ?? null);
+    document.getElementById(`data-${q.look}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    (id === q.answer ? sfx.good : sfx.tick)?.();
+    setTimeout(() => done(id), 900);
+  };
+  const done = (id = said) => {
     if (sent.current) return;
     sent.current = true;
     onComplete?.({
       module_type: 'data',
       feature_type: 'data',
-      action_data: { displayed_data_ids: points.map((d) => d.id), display_mode: pack.display_mode ?? (points.length > 1 ? 'custom' : points[0]?.display_mode ?? 'metric'), user_interacted: touched.current || said != null, ...(q && { answer: { option_id: said, correct: said === q.answer } }) },
+      action_data: { displayed_data_ids: points.map((d) => d.id), display_mode: pack.display_mode ?? (points.length > 1 ? 'custom' : points[0]?.display_mode ?? 'metric'), user_interacted: touched.current || id != null, ...(q && { answer: { option_id: id, correct: id === q.answer } }) },
       captured_at: new Date().toISOString(),
     });
   };
@@ -61,6 +67,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
         return (
           <motion.button
             key={d.id}
+            id={`data-${d.id}`}
             type="button"
             className="text-left min-w-0"
             initial={{ opacity: 0, y: 12 }}
@@ -82,7 +89,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="px-1 pt-2 text-[14px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
                 {d.note && <p>{d.note}</p>}
                 <p className="text-[13px] mt-1" style={{ color: 'var(--xp-ink-2)' }}>
-                  Dari {SOURCE[d.source] ?? d.source ?? 'sumber lain'}, {d.freshness ?? 'baru saja'}
+                  Data {d.freshness ?? 'baru saja'}
                 </p>
               </motion.div>
             )}
@@ -97,44 +104,29 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
       title={pack.title}
       prompt={pack.context}
       footer={
-        <div className="flex justify-center">
-          <button className={`xp-btn ${q && said == null ? 'xp-btn-ghost' : 'xp-btn-solid'} min-h-[50px] px-6 text-[15px]`} onClick={done}>
-            {q && said == null ? 'Lewati pertanyaan' : 'Lanjut'} <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+        q ? (
+          <div className="dt-ask">
+            <h2>{q.ask}</h2>
+            <div>
+              {q.options.map((o) => (
+                <button key={o.id} type="button" disabled={said != null} onClick={() => answer(o.id)} data-right={(said != null && o.id === q.answer) || undefined} data-off={(said != null && o.id !== q.answer && o.id !== said) || undefined}>
+                  {o.label}
+                  {said != null && o.id === q.answer && <Check className="h-5 w-5 flex-none" aria-label="Benar" />}
+                  {said === o.id && o.id !== q.answer && <small>jawabanmu</small>}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="flex justify-center">
+            <button type="button" className="xp-btn xp-btn-solid min-h-[50px] px-6 text-[15px]" onClick={() => done()}>
+              Lanjut <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        )
       }
     >
       {grid}
-      {q && (
-        <section className="mt-6" aria-live="polite">
-          <h2 className="text-[17px] font-bold">{q.ask}</h2>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {q.options.map((o) => {
-              const right = said != null && o.id === q.answer;
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  disabled={said != null}
-                  onClick={() => answer(o.id)}
-                  className="min-h-[52px] rounded-[12px] border px-4 py-2 text-left text-[15px] font-semibold flex items-center gap-2"
-                  style={{ borderColor: right ? 'var(--xp-stable)' : 'var(--xp-line-3)', opacity: said != null && !right && said !== o.id ? 0.55 : 1 }}
-                >
-                  <span className="flex-1">{o.label}</span>
-                  {right && <Check className="h-4 w-4 flex-none" style={{ color: 'var(--xp-stable)' }} aria-label="Benar" />}
-                  {said === o.id && !right && <span className="text-[13px] font-normal" style={{ color: 'var(--xp-ink-2)' }}>jawabanmu</span>}
-                </button>
-              );
-            })}
-          </div>
-          {said != null && (
-            <p className="mt-3 max-w-[640px] text-[15px] leading-[1.5]">
-              <b>{said === q.answer ? 'Betul. ' : 'Belum tepat. '}</b>
-              {q.why}
-            </p>
-          )}
-        </section>
-      )}
     </ModuleStage>
   );
 }

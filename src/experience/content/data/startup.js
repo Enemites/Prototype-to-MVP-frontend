@@ -22,4 +22,9 @@ export default {
     look: 'signup',
     why: 'Pendaftar berhenti di 140 pada pekan kelima, lalu turun tiga pekan berturut-turut sampai 124.',
   },
+  quiz: true,
+  after: [
+    { id: 'tepat', if: { 'answer.correct': true }, tone: 'good', say: 'Betul, pendaftarnya turun 11%.', why: 'Pendaftar berhenti di 140 pada pekan kelima, lalu turun tiga pekan berturut-turut sampai 124.' },
+    { id: 'meleset', tone: 'mixed', say: 'Bukan itu, pendaftarnya turun 11%.', why: 'Pendaftar berhenti di 140 pada pekan kelima, lalu turun tiga pekan berturut-turut sampai 124.' },
+  ],
 };

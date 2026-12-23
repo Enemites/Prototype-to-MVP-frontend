@@ -361,7 +361,7 @@ export function Chamber({ model, st, narrow, ghost, dragOver, setDragOver, done,
         aria-label={st.followed.length ? 'Stempel mandat ada di meja penasihat yang kamu ikuti. Seret keluar untuk menariknya kembali.' : 'Stempel mandat. Seret ke meja penasihat yang ingin kamu ikuti.'}
       >
         <SealArt />
-        {!st.followed.length && !drag && !done && <span className="bc-seal-hint">{narrow ? 'seret ke penasihat' : 'seret stempel ke meja penasihat'}</span>}
+        {!st.followed.length && !drag && !done && <span className="bc-seal-hint">{narrow ? 'seret ke penasihat' : 'klik orang yang sarannya kamu ikuti'}</span>}
       </motion.div>
       {st.deferred && !drag && (
         <div className="bc-defer" style={{ left: pct(L.home.x, L.W), top: pct(L.home.y - (narrow ? 44 : 58), L.H) }}>

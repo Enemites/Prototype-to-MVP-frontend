@@ -1,0 +1,9 @@
+.dt-ask { max-width: 860px; margin: 0 auto; }
+.dt-ask h2 { font-size: 16px; font-weight: 700; margin-bottom: 9px; }
+.dt-ask > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dt-ask button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 6px 16px; border-radius: 13px; font-size: 15.5px; font-weight: 600; text-align: left; background: var(--xp-paper); color: var(--xp-paper-ink); transition: transform 0.12s, opacity 0.2s; }
+.dt-ask button:not(:disabled):hover { transform: translateY(-2px); }
+.dt-ask button[data-right] { background: var(--xp-stable); color: #06281a; }
+.dt-ask button[data-off] { opacity: 0.4; }
+.dt-ask small { font-size: 13px; font-weight: 500; opacity: 0.75; }
+@media (max-width: 640px) { .dt-ask > div { grid-template-columns: 1fr; gap: 6px; } .dt-ask button { min-height: 48px; } }

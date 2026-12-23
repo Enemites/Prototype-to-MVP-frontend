@@ -21,7 +21,7 @@ export function Readout({ module }) {
     >
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="xp-kicker truncate">{p.title ?? p.label ?? 'Data'}</span>
-        {p.unit && kind !== 'metric' && (
+        {p.unit && !p.unit_in_rows && kind !== 'metric' && (
           <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
             {p.unit}
           </span>

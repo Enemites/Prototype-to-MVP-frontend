@@ -126,7 +126,7 @@ export default function Lab() {
               <div className="xs-lab-after">
                 <p className="xs-lab-say">{ending.say}</p>
                 {ending.why && <p className="xs-lab-why">{ending.why}</p>}
-                {ending.total > 1 && (
+                {ending.total > 1 && !pack.quiz && (
                   <p className="xs-lab-found">
                     <span aria-hidden>
                       {pack.after.map((e, i) => (
@@ -142,7 +142,7 @@ export default function Lab() {
             )}
             <div className="xs-lab-go">
               <button type="button" className="xp-btn" onClick={replay}>
-                <RotateCcw className="h-4 w-4" /> {ending && ending.found.length < ending.total ? 'Coba cara lain' : 'Ulangi'}
+                <RotateCcw className="h-4 w-4" /> {ending && !pack.quiz && ending.found.length < ending.total ? 'Coba cara lain' : 'Ulangi'}
               </button>
               <button type="button" className="xp-btn xp-btn-solid" onClick={() => go(next.id)}>
                 {taskOf(next)} <ArrowRight className="h-4 w-4" />
@@ -215,7 +215,7 @@ export default function Lab() {
 
 /** How many of a module's endings this browser has seen. */
 function Progress({ packs }) {
-  const withEnd = packs.filter((p) => p.after?.length);
+  const withEnd = packs.filter((p) => p.after?.length && !p.quiz);
   const total = withEnd.reduce((n, p) => n + p.after.length, 0);
   const found = withEnd.reduce((n, p) => n + Math.min(p.after.length, foundIn(p.id).length), 0);
   if (!total) return null;

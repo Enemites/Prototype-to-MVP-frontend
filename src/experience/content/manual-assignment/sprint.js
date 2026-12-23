@@ -43,4 +43,11 @@ export default {
   ],
   assignment_state: { raka: ['api', 'migr', 'rev', 'oncall'], dina: ['ui', 'rilis'], ci: ['flaky'] },
   locked_ids: ['oncall'],
+  after: [
+    { id: 'raka', if: { over_capacity_actor_ids: { has: 'raka' } }, tone: 'bad', say: 'Raka sakit hari Kamis.', why: 'Bebannya masih di atas batas, dan layanan pembayaran berhenti bersamanya.' },
+    { id: 'lembur', if: { over_capacity_actor_ids: { min: 1 } }, tone: 'mixed', say: 'Demo jalan. Satu orang tidak tidur malam sebelumnya.', why: 'Bebannya hanya berpindah tempat.' },
+    { id: 'tanya', if: { violations: { min: 1 } }, tone: 'mixed', say: 'Demo jalan, dengan dua kali "sebentar, saya tanya dulu".', why: 'Ada tugas yang dipegang orang yang belum mengenalnya.' },
+    { id: 'ringan', if: { fairness_index: { min: 0.8 } }, tone: 'good', say: 'Demo selesai jam tiga, dan Raka sempat menonton.', why: 'Tidak ada yang kelebihan beban, dan perubahan databasenya diperiksa orang lain.' },
+    { id: 'timpang', tone: 'mixed', say: 'Demo jalan. Sebagian tim baru tahu tugasnya hari Kamis.', why: 'Semua tugas ada yang pegang, tetapi sebagian orang hampir tidak kebagian.' },
+  ],
 };

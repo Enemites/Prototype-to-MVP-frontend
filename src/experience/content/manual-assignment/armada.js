@@ -39,4 +39,10 @@ export default {
     { type: 'together', ids: ['daging', 'sayur'], reason: 'Dua drop Cikarang: satu truk, sekali bongkar' },
   ],
   assignment_state: { b9055: ['vaksin', 'daging'], b9123: ['sayur', 'part'], b7781: ['semen'], b4410: ['galon'] },
+  after: [
+    { id: 'timbang', if: { over_capacity_actor_ids: { min: 1 } }, tone: 'bad', say: 'Satu truk ditahan di jembatan timbang.', why: 'Muatannya melebihi batas, jadi sebagian diturunkan di pinggir jalan.' },
+    { id: 'dua-kali', if: { violations: { min: 1 } }, tone: 'mixed', say: 'Dua truk ke Cikarang, dua kali bongkar.', why: 'Semua sampai. Satu sopir pulang dua jam lebih lambat.' },
+    { id: 'semen', if: { split_ids: { has: 'semen' } }, tone: 'good', say: 'Semennya tiba dalam dua truk, berselisih sepuluh menit.', why: 'Membagi palet memberi ruang untuk muatan yang harus tetap dingin.' },
+    { id: 'dingin', tone: 'good', say: 'Vaksin tiba di suhu 5 derajat, jam 07.20.', why: 'Truk dinginnya hanya membawa yang memang harus dingin.' },
+  ],
 };

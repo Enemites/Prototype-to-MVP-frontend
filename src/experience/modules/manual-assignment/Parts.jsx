@@ -106,12 +106,10 @@ export function FitBadge({ fit, cap, unit }) {
 }
 
 /* ── HUD: skyline of every station + fairness level + counters ────── */
-export function Hud({ m, d, pv, counts, compact }) {
+export function Hud({ m, d, pv, compact }) {
   const f = d.fairness;
   const pf = pv ? pv.fairness : null;
   const showPf = pv && pf != null && f != null ? Math.round(pf * 100) !== Math.round(f * 100) : pv && pf != null && f == null;
-  const hardN = d.hard.length;
-  const softN = d.violations.length - hardN;
   const top = 1.5;
   return (
     <div className={`ma-hud ${compact ? 'ma-hud-sm' : ''}`}>
@@ -130,8 +128,8 @@ export function Hud({ m, d, pv, counts, compact }) {
         <span className="ma-sky-cap" style={{ bottom: `${(1 / top) * 100}%` }} />
       </div>
       <div className="min-w-0">
-        <div className="ma-zone">Seberapa rata bebannya</div>
-        <div className="flex items-baseline gap-2 mt-0.5">
+        <div className="flex items-baseline gap-2">
+          <span className="text-[14px] mr-auto" style={{ color: 'var(--xp-ink-2)' }}>Pembagian beban</span>
           <span className="xp-mono text-[22px] leading-none" style={{ color: f == null ? 'var(--xp-ink-3)' : f >= 0.9 ? 'var(--xp-stable)' : f >= 0.75 ? 'var(--xp-caution)' : 'var(--xp-signal)' }}>
             {f == null ? '—' : `${Math.round(f * 100)}%`}
           </span>
@@ -140,7 +138,7 @@ export function Hud({ m, d, pv, counts, compact }) {
               → {Math.round(pf * 100)}%
             </span>
           )}
-          <span className="text-[12px] truncate" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
             {fairnessWord(showPf ? pf : f)}
           </span>
         </div>
@@ -149,25 +147,6 @@ export function Hud({ m, d, pv, counts, compact }) {
           {showPf && <span className="ma-level-ghost" style={{ left: `${pf * 100}%` }} />}
           {m.fairnessMin != null && <span className="ma-level-target" style={{ left: `${m.fairnessMin * 100}%` }} />}
         </div>
-      </div>
-      <div className="ma-counts">
-        <Count label="Belum dibagi" n={d.pool.length} tone={d.pool.length && m.requireAll ? 'warn' : null} />
-        <Count label="Kelebihan" n={d.over.length} tone={d.over.length ? 'bad' : null} />
-        <Count label="Pelanggaran" n={hardN + softN} tone={hardN ? 'bad' : softN ? 'warn' : null} />
-      </div>
-    </div>
-  );
-}
-
-function Count({ label, n, tone }) {
-  const c = tone === 'bad' ? 'var(--xp-signal)' : tone === 'warn' ? 'var(--xp-caution)' : n ? 'var(--xp-ink)' : 'var(--xp-ink-3)';
-  return (
-    <div className="leading-tight min-w-0">
-      <div className="ma-zone truncate">
-        {label}
-      </div>
-      <div className="xp-mono text-[17px] mt-0.5" style={{ color: c }}>
-        {n}
       </div>
     </div>
   );

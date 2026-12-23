@@ -145,7 +145,15 @@ export default {
   },
   rules: {
     allowed_decisions: ['follow_advisor', 'synthesize', 'reject_all', 'defer'],
-    require_reason: true,
-    min_inspected: 2,
   },
+  after: [
+    { id: 'bagi-cek', if: { synthesis_id: 'split-with-check' }, tone: 'good', say: 'Empat truk menyeberang, delapan memutar. Semua desa terisi sebelum sore.', why: 'Pemeriksaan 20 menit itu memastikan satu lajur masih aman.' },
+    { id: 'bukit-pantau', if: { synthesis_id: 'hill-after-scout' }, tone: 'mixed', say: 'Longsornya kecil dan sempat dibersihkan. Konvoi tiba menjelang malam.', why: 'Tidak ada truk yang terjebak, tetapi desa terjauh menunggu lebih lama.' },
+    { id: 'pilar', if: { selected_advisor_id: 'navigator' }, tone: 'bad', say: 'Di truk ketiga, pilar jembatan turun sepuluh senti.', why: 'Semua kru selamat. Sembilan truk tertahan sampai insinyur datang.' },
+    { id: 'km14', if: { selected_advisor_id: 'quartermaster' }, tone: 'bad', say: 'Konvoi berhenti di km 14, di depan longsor.', why: 'Gilang sempat menyebutnya, tetapi belum ada yang memeriksa.' },
+    { id: 'motor', if: { selected_advisor_id: 'scout' }, tone: 'good', say: 'Tiga puluh menit itu menghemat empat jam.', why: 'Longsor di km 14 dibersihkan sebelum truk pertama lewat.' },
+    { id: 'bagi', if: { selected_advisor_id: 'risk-officer' }, tone: 'mixed', say: 'Rombongan jembatan sampai. Rombongan bukit tertahan longsor.', why: 'Desa terdekat aman, dua desa lain menunggu sampai besok.' },
+    { id: 'klakson', if: { selected_advisor_id: 'commander' }, tone: 'mixed', say: 'Jam enam tepat, klakson berbunyi. Dua truk salah jalur.', why: 'Tenggatnya jelas, tetapi jalurnya tidak pernah disebut.' },
+    { id: 'diam', tone: 'bad', say: 'Jam sembilan, truknya masih di posko.', why: 'Puskesmas desa kehabisan obat sore itu.' },
+  ],
 };

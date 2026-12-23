@@ -311,3 +311,13 @@
 @media (pointer: coarse), (max-width: 699px) {
   .ma-head { min-height: 40px; }
 }
+
+/* ── phones: a task in hand folds the board to one row per person ── */
+.ma-board[data-picking] .ma-tray, .ma-board[data-picking] .ma-skill, .ma-board[data-picking] .ma-bubble { display: none; }
+.ma-board[data-picking] .ma-station { padding-block: 9px; animation: ma-fold 0.22s ease-out; }
+@keyframes ma-fold { from { opacity: 0.35; } }
+@media (max-width: 1023px) {
+  .ma-skill { display: none; }
+  .ma-board[data-picking] .ma-note { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .ma-board[data-picking] .ma-station { animation: none; } }

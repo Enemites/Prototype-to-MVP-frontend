@@ -60,6 +60,12 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
   const d = useMemo(() => derive(m, pieces), [m, pieces]);
   const pieceOf = useCallback((pid) => live.current.pieces.find((x) => x.pid === pid), []);
   const activePid = drag?.pid ?? held;
+  // phones: with a task in hand the board folds to one row per person, so every
+  // place it could go is in view at once
+  const boardRef = useRef(null);
+  useEffect(() => {
+    if (held && !wide) boardRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [held, wide]);
   const active = activePid ? pieces.find((x) => x.pid === activePid) : null;
 
   /* ── feedback ─────────────────────────────────────────────────── */
@@ -372,7 +378,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
       action_data: actionData(m, pieces, counts, true),
       captured_at: new Date().toISOString(),
     };
-    setTimeout(() => onComplete?.(out), reduce ? 300 : 1500);
+    setTimeout(() => onComplete?.(out), reduce ? 300 : 900);
   };
 
   /* ── render ───────────────────────────────────────────────────── */
@@ -402,7 +408,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
   });
 
   const board = (
-    <div className={`grid ${compact ? 'gap-2.5' : 'gap-3'}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+    <div ref={boardRef} data-picking={(compact && !!held) || undefined} className={`ma-board grid ${compact ? 'gap-2.5' : 'gap-3'}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {m.actors.map((a, i) => (
         <Station
           key={a.id}
@@ -456,8 +462,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
           </div>
         ) : (
           <>
-            <span className="ma-zone">Belum dibagi: {d.pool.length}</span>
-            {!landed && <span className="ma-hint ml-auto truncate">{fine ? 'Bisa juga diseret' : ''}</span>}
+            <span className="ma-zone">{d.pool.length ? `${d.pool.length} tugas belum ada yang pegang` : 'Semua tugas sudah ada yang pegang'}</span>
           </>
         )}
       </div>
@@ -467,14 +472,15 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
             <Token {...tokenProps(p, true)} />
           </div>
         ))}
-        {d.pool.length === 0 && <span className="ma-hint self-center">{active?.at ? 'lepas di sini untuk mengembalikan ke rak' : 'Semua tugas sudah punya pemegang.'}</span>}
+        {d.pool.length === 0 && <span className="ma-hint self-center">{active?.at ? 'lepas di sini untuk mengembalikan ke rak' : 'Ketuk tugas mana pun untuk memindahkannya.'}</span>}
       </div>
     </div>
   );
 
-  const ticker = (
-    <div className="ma-ticker" data-tone={story?.tone ?? 'info'} aria-live="polite">
-      {story?.text ?? (pack?.hint || 'Ketuk satu tugas, lalu ketuk orang yang akan memegangnya.')}
+  // the commit bar says what is missing; this line only answers what was just done
+  const ticker = story && (
+    <div className="ma-ticker" data-tone={story.tone ?? 'info'} aria-live="polite">
+      {story.text}
     </div>
   );
 
@@ -490,7 +496,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
   if (dock) {
     return (
       <div className="w-full grid gap-2.5">
-        <Hud m={m} d={d} pv={pv} counts={counts} compact />
+        <Hud m={m} d={d} pv={pv} compact />
         {board}
         {rack}
         {ticker}
@@ -499,7 +505,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
     );
   }
 
-  const hint = d.hard.length ? `Selesaikan ${d.hard.length} pelanggaran wajib` : m.requireAll && d.pool.length ? `Bagi ${d.pool.length} tugas lagi` : !m.allowOverload && d.over.length ? `Kurangi beban ${d.over.map((id) => m.actor[id].name).join(', ')}` : 'Bagi minimal satu tugas';
+  const hint = d.hard.length ? d.hard[0].reason : m.requireAll && d.pool.length ? `Bagi ${d.pool.length} tugas lagi` : !m.allowOverload && d.over.length ? `Kurangi beban ${d.over.map((id) => m.actor[id].name).join(', ')}` : 'Bagi minimal satu tugas';
   const softN = d.violations.length - d.hard.length;
   const note = d.ready && (d.over.length || softN) ? [d.over.length ? `${d.over.length} kelebihan beban` : null, softN ? `${softN} risiko` : null].filter(Boolean).join(' · ') + '. Tetap bisa dikunci' : null;
   const commitBar = landed ? (
@@ -526,7 +532,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
     >
       <div className={`ma-felt ${compact ? 'p-3' : 'p-5 sm:p-6'}`}>
         <div className="grid gap-3">
-          <Hud m={m} d={d} pv={pv} counts={counts} compact={compact} />
+          <Hud m={m} d={d} pv={pv} compact={compact} />
           {ticker}
           {board}
           {!compact && rack}
@@ -626,7 +632,7 @@ function Station({ a, i, m, st, pvSt, fit, hot, shake, compact, landed, lifting,
       </div>
       {!fit && st.violations.length > 0 && !landed && (
         <div className="mt-1.5 ma-warn" data-tone={st.hard ? 'bad' : 'warn'}>
-          <AlertTriangle className="h-3 w-3 flex-none" aria-hidden /> <span className="truncate">{st.violations[0].reason}</span>
+          <AlertTriangle className="h-3 w-3 flex-none" aria-hidden /> <span>{st.violations[0].reason}</span>
         </div>
       )}
     </div>

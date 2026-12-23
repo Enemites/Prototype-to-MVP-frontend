@@ -1,21 +1,21 @@
 // PLATFORM · Bot Council — "Meja Dewan".
 //
-// Several advisors who disagree sit at one table. You listen (tap), test them
-// (challenge), weigh their claims on one map, pin the evidence you believe,
-// and press the seal onto the desk of the one you follow — or combine two,
-// reject everyone, or defer. A hold commits; the room reacts in place.
+// Several advisors who disagree sit at one table. Tapping one follows them and
+// opens what is behind their advice: evidence, one question back, and the
+// colleague they could be combined with. Or follow nobody. A hold commits; the
+// room reacts in place.
 //
 // mode 'lab'  → full stage with its own hold-to-commit
 // mode 'arena'→ same as lab (full-screen moment)
 // mode 'dock' → no stage, no commit; reports onChange (partial) + onPreview
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
+import { MotionConfig } from 'framer-motion';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { Chamber } from './Chamber';
-import { ClaimBoard, AdvisorCard, Reasons, Decree, Roster } from './Board';
+import { ClaimBoard } from './Board';
+import { Counsel, Followed, Neither } from './Counsel';
 import { normalize, outputOf, readiness, synthesisFor, decisionOf } from './model';
 import './bot-council.css';
 import { layoutWidth } from '../kit/fit';
@@ -37,7 +37,7 @@ function useWidth(ref) {
   return w;
 }
 
-export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, vitals, onChange, onPreview }) {
+export default function BotCouncil({ pack, mode = 'lab', onComplete, vitals, onChange, onPreview }) {
   const model = useMemo(() => normalize(pack, vitals), [pack, vitals]);
   const [st, setSt] = useState(EMPTY);
   const [hover, setHover] = useState(null);
@@ -66,21 +66,20 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     listening.current = 0;
   }, []);
 
+  // tapping an advisor follows them; tapping them again lets go
   const select = useCallback(
     (id) => {
       if (done) return;
-      setSt((s) => {
-        const closing = s.selected === id;
-        return { ...s, selected: closing ? null : id, inspected: closing ? s.inspected : add(s.inspected, id) };
-      });
-      sfx.lift();
-      // tap to listen: the advisor says their stance (voice plan: advisors[].stance, character, P3)
+      const off = st.selected === id && st.followed.includes(id);
+      setSt((s) => ({ ...s, selected: off ? null : id, followed: off ? [] : [id], rejected: drop(s.rejected, id), rejectAll: false, deferred: false, inspected: add(s.inspected, id) }));
+      off ? sfx.down() : sfx.drop();
+      haptic(off ? 6 : [8, 24, 12]);
+      // the advisor says their stance (voice plan: advisors[].stance, character, P3)
       const a = model.advisors.find((x) => x.id === id);
-      if (!a) return;
-      if (st.selected === id) hush();
-      else if (a.stance) listening.current = voice.say(a.stance, { by: 'character', who: a, pri: 3 }) ?? 0;
+      hush();
+      if (!off && a?.stance) listening.current = voice.say(a.stance, { by: 'character', who: a, pri: 3 }) ?? 0;
     },
-    [done, model, st.selected, hush]
+    [done, model, st.selected, st.followed, hush]
   );
 
   const follow = (id) => {
@@ -95,9 +94,14 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     sfx.down();
   };
   const onSeal = (id) => (id ? follow(id) : unfollow());
-  const combine = (id) => {
+  const combine = (id, other) => {
     if (done) return;
-    patch((s) => (s.followed.length === 1 && synthesisFor(model, s.followed[0], id) ? { followed: [s.followed[0], id], rejected: drop(s.rejected, id), inspected: add(s.inspected, id) } : {}));
+    patch((s) => {
+      const first = other ?? s.followed[0];
+      if (!first || !synthesisFor(model, first, id)) return {};
+      const on = s.followed.length === 2 && s.followed.includes(id) && s.followed.includes(first);
+      return { followed: on ? [id] : [id, first], rejected: drop(s.rejected, id), inspected: add(add(s.inspected, id), first), rejectAll: false, deferred: false };
+    });
     sfx.spark();
     haptic([8, 20, 8]);
   };
@@ -111,12 +115,12 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     haptic(10);
   };
   const rejectAll = () => {
-    patch((s) => ({ rejectAll: !s.rejectAll, followed: [], deferred: false }));
+    patch((s) => ({ rejectAll: !s.rejectAll, followed: [], selected: null, deferred: false }));
     sfx.down();
     haptic([12, 30, 12]);
   };
   const defer = () => {
-    patch((s) => ({ deferred: !s.deferred, followed: [], rejectAll: false }));
+    patch((s) => ({ deferred: !s.deferred, followed: [], selected: null, rejectAll: false }));
     sfx.whoosh();
   };
   const challenge = (id) => {
@@ -128,13 +132,6 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     // the advisor answers the challenge out loud (voice plan: challenge.response, character, P1)
     voice.say(a.challenge.response, { by: 'character', who: a, pri: 1, delay: 280 });
   };
-  const pin = (eid) => {
-    patch((s) => ({ pinned: s.pinned.includes(eid) ? drop(s.pinned, eid) : [...s.pinned, eid] }));
-    sfx.tick();
-    haptic(6);
-  };
-  const setCustom = (v) => patch(() => ({ custom: v }));
-
   const { ready, hint } = readiness(model, st);
 
   // dock: report the draft and previews to the arena
@@ -198,9 +195,10 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
     setTimeout(() => onComplete?.(out), 1100);
   };
 
-  const sel = st.selected ? byId(st.selected) : null;
+  const lead = byId(st.selected) ?? byId(st.followed[0]);
+  const neither = <Neither model={model} st={st} onRejectAll={rejectAll} onDefer={defer} />;
   const body = (
-    <div ref={wrap} className="bc-root">
+    <div ref={wrap} className="bc-root" data-narrow={narrow || undefined}>
       <div className="bc-frame">
         <Chamber
           model={model}
@@ -218,43 +216,17 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
           onCombine={combine}
         />
       </div>
-      {/* wide desktop: roster, claims and reasons side by side so the council fits one screen */}
-      <div className={`mt-3 grid gap-3 items-start ${narrow ? '' : `grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] ${dock ? '' : 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]'}`}`}>
-        <div className="min-w-0">
-          <AnimatePresence mode="wait">
-            {sel ? (
-              <AdvisorCard
-                key={sel.id}
-                model={model}
-                st={st}
-                a={sel}
-                done={done}
-                onClose={() => {
-                  hush();
-                  patch(() => ({ selected: null }));
-                }}
-                onFollow={follow}
-                onUnfollow={unfollow}
-                onReject={reject}
-                onChallenge={challenge}
-                onPin={pin}
-                onCombine={combine}
-              />
-            ) : (
-              <motion.div key="roster" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <Roster model={model} st={st} onSelect={select} onHover={setHover} />
-              </motion.div>
-            )}
-          </AnimatePresence>
+      {narrow ? (
+        <div className="mt-2.5">
+          <Counsel model={model} st={st} done={done} onSelect={select} onChallenge={challenge} onCombine={combine}>
+            {!done && <li className="!bg-transparent">{neither}</li>}
+          </Counsel>
         </div>
-        <div className={`min-w-0 grid gap-3 ${narrow || dock ? '' : 'xl:contents'}`}>
+      ) : (
+        <div className="mt-3 bc-under" data-lead={lead ? true : undefined}>
+          {lead && <Followed model={model} st={st} a={lead} done={done} onChallenge={challenge} onCombine={combine} />}
           <ClaimBoard model={model} st={st} ghostId={ghost} onHover={setHover} />
-          <Reasons model={model} st={st} done={done} onPin={pin} onCustom={setCustom} />
-        </div>
-      </div>
-      {dock && (
-        <div className="mt-3 bc-panel">
-          <Decree model={model} st={st} done={done} onRejectAll={rejectAll} onDefer={defer} />
+          {!done && neither}
         </div>
       )}
     </div>
@@ -262,30 +234,11 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
 
   if (dock) return <MotionConfig reducedMotion="user">{body}</MotionConfig>;
 
-  const footer = done ? (
-    <div className="mx-auto w-full max-w-[720px] flex items-center gap-3">
-      <div className="flex-1 min-w-0">
-        <Decree model={model} st={st} done onRejectAll={rejectAll} onDefer={defer} />
-      </div>
-      <span className="text-[12px]" style={{ color: 'var(--xp-stable)' }}>
-        tercatat
-      </span>
-      {onReplay && (
-        <button type="button" className="xp-btn h-9 text-[12px]" onClick={onReplay}>
-          <RotateCcw className="h-3.5 w-3.5" /> Ulangi
-        </button>
-      )}
-    </div>
-  ) : (
-    <div className="mx-auto w-full max-w-[720px] flex flex-col gap-2">
-      <Decree model={model} st={st} done={done} onRejectAll={rejectAll} onDefer={defer} />
-      <CommitBar ready={ready} hint={hint} label="Putuskan" onCommit={commit} />
-    </div>
-  );
-
+  const names = st.followed.map((id) => byId(id)?.name).filter(Boolean);
+  const label = st.deferred ? 'Tunda dulu' : st.rejectAll ? 'Tolak semua saran' : names.length === 2 ? `Gabungkan ${names[0]} dan ${names[1]}` : `Ikuti ${names[0] ?? ''}`;
   return (
     <MotionConfig reducedMotion="user">
-      <ModuleStage title={model.title} prompt={model.prompt} footer={footer} wide>
+      <ModuleStage title={model.title} prompt={model.prompt} footer={done ? null : <CommitBar ready={ready} hint={hint} label={label} onCommit={commit} />} wide>
         {body}
       </ModuleStage>
     </MotionConfig>

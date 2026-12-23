@@ -21,4 +21,9 @@ export default {
     look: 'tma',
     why: 'Sisa 12 cm dan airnya naik 26 cm per jam, jadi camat harus ditelepon sekarang.',
   },
+  quiz: true,
+  after: [
+    { id: 'tepat', if: { 'answer.correct': true }, tone: 'good', say: 'Betul, sekitar setengah jam lagi.', why: 'Sisa 12 cm dan airnya naik 26 cm per jam, jadi camat harus ditelepon sekarang.' },
+    { id: 'meleset', tone: 'mixed', say: 'Waktunya lebih sempit dari itu.', why: 'Sisa 12 cm dan airnya naik 26 cm per jam, jadi camat harus ditelepon sekarang.' },
+  ],
 };

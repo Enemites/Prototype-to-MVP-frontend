@@ -107,7 +107,5 @@ export default {
   },
   rules: {
     allowed_decisions: ['follow_advisor', 'synthesize', 'reject_all', 'defer'],
-    require_reason: true,
-    min_inspected: 2,
   },
 };
