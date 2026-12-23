@@ -225,24 +225,6 @@ export function Rails({ m, alt, t, reached, landed, reduce, onScrubStart, onScru
           );
         })}
 
-        {/* lesson flags hang under the blue rail */}
-        {alt &&
-          alt.lessons.map((l, j) => {
-            const same = alt.lessons.filter((o, q) => o.at === l.at && q < j).length;
-            const dir = l.at === N ? -1 : 1; // the last flag hangs inward so it never leaves the table
-            const x = xs(l.at) + dir * (9 + same * 9);
-            const y = yB(l.at) + 4;
-            const on = lit(l.at);
-            return (
-              <g key={`${l.id}-${on}`} transform={`translate(${x} ${y}) scale(${dir} 1)`}>
-                <line x1="0" x2="0" y1="0" y2="20" stroke={on ? '#ece6d8' : 'rgba(237,232,221,0.25)'} strokeWidth="1.2" />
-                <g className={on && !reduce && !landed ? 'wm-flag' : ''}>
-                  <path d="M0.5,1 L12,5 L0.5,9 Z" fill={on ? '#ece6d8' : 'none'} stroke={on ? '#ece6d8' : 'rgba(237,232,221,0.3)'} strokeWidth="1" />
-                </g>
-              </g>
-            );
-          })}
-
         {/* the fork node: a switch lever that points at the world being replayed */}
         <circle cx={x0} cy={mid} r="12" fill="#2c2622" stroke="#d6b06a" strokeWidth="1.6" />
         <motion.line x1={x0} y1={mid} initial={false} animate={{ x2: lever[0], y2: lever[1] }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} stroke="#d6b06a" strokeWidth="2.4" strokeLinecap="round" />

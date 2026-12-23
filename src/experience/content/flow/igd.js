@@ -10,7 +10,7 @@ export default {
   kicker: 'IGD RS Harapan · malam Minggu',
   title: 'Di mana pasien menumpuk malam ini?',
   prompt:
-    'Susunan dari AI ini melayani 30 pasien per jam. Coba jalankan untuk melihat yang macet, lalu perbaiki.',
+    'AI mengusulkan alur ini untuk 30 pasien per jam. Jalankan, lihat di mana macetnya, lalu perbaiki.',
   parameters: {
     mode: 'output',
     editable: true,
@@ -78,4 +78,10 @@ export default {
       { id: 'g_block', kind: 'no_blocked', label: 'Tidak ada pasien tertahan' },
     ],
   },
+  after: [
+    { id: 'jalan', if: { 'evaluation.pass': true }, tone: 'good', say: 'Pukul 02.00: ruang tunggu kosong.', why: 'Pasien ringan tidak lagi antre di pintu yang sama dengan pasien berat.' },
+    { id: 'apa-adanya', if: { operations: { max: 0 } }, tone: 'bad', say: 'Pukul 02.00: dua belas pasien masih duduk di depan triase.', why: 'Triase hanya muat 18 pasien per jam, padahal yang datang 30.' },
+    { id: 'cukup', if: { 'evaluation.delivered': { min: 14 } }, tone: 'mixed', say: 'Pukul 02.00: antrean berkurang separuh.', why: 'Satu titik masih lebih lambat daripada pasien yang datang.' },
+    { id: 'kurang', tone: 'bad', say: 'Pukul 02.00: antreannya pindah ke ruang sebelah.', why: 'Sumbatan pertama hilang, dan yang berikutnya langsung terlihat.' },
+  ],
 };

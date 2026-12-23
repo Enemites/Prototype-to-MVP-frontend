@@ -7,11 +7,10 @@ export default {
   label: 'Konvoi logistik',
   kicker: 'Logistik · konvoi obat pascabanjir',
   title: 'Konvoi memutar lewat pesisir. Bagaimana kalau lewat gunung?',
-  prompt: 'Enam desa menunggu obat dan vaksin. Kamu memilih pesisir, 140 km lebih jauh. Bandingkan dengan jalan lain, lalu bawa satu pelajaran.',
+  prompt: 'Enam desa menunggu obat dan vaksin. Kamu memilih pesisir, 140 km lebih jauh. Pilih satu jalan lain dan lihat perjalanan yang sama terjadi lagi.',
 
   reveal_mode: 'replay',
-  require_full_replay: true,
-  allow_custom_takeaway: true,
+  require_full_replay: false,
 
   delta_metrics: [
     { id: 'fuel', label: 'Sisa BBM', unit: '%', min: 0, max: 100 },
@@ -81,5 +80,10 @@ export default {
         { id: 'invisible_time', at: 'h30', text: 'Waktu tidak terlihat di truk, tapi terasa di desa yang menunggu.' },
       ],
     },
+  ],
+  after: [
+    { id: 'gunung', if: { next_choice_id: 'mountain_pass' }, tone: 'bad', say: 'Konvoi berikutnya lebih cepat enam jam, dengan dua peti vaksin pecah.', why: 'Rute pendek menukar waktu dengan risiko longsor.' },
+    { id: 'tunda', if: { next_choice_id: 'wait_weather' }, tone: 'mixed', say: 'Muatan berikutnya utuh semua. Dua desa menunggu semalam lagi.', why: 'Menunggu memberi jalan yang kering, dan desalah yang menanggung waktunya.' },
+    { id: 'pesisir', tone: 'good', say: 'Konvoi berikutnya memutar lagi, dan enam desa terlayani.', why: 'Sembilan jam lebih lama, tanpa satu truk pun tergelincir.' },
   ],
 };

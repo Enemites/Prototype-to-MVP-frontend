@@ -5,97 +5,45 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Scissors, Trash2, Cable, X, Move, Gauge as GaugeIcon } from 'lucide-react';
 import { TypeIcon, ISSUE, sortIssues } from './Stations';
-import { fmt } from './engine';
-
-const GROUP = { rule: 'Aturan', constraint: 'Batasan', goal: 'Sasaran uji' };
+import { fmt, issueText } from './engine';
 
 /* ── test board: one lamp per rule / constraint / goal ─────────────────── */
 
-export function Lamps({ m, ev, ran, running, a, focus, setFocus, compact }) {
-  const groups = ['rule', 'constraint', 'goal'].map((k) => ({ k, list: ev.checks.filter((c) => c.group === k) })).filter((x) => x.list.length);
-  const pct = Math.round(ev.score * 100);
-  const passAt = Math.round((m.evaluation.pass ?? 0.8) * 100);
-  const known = ran;
+/** Before the run: what it has to do. After it: only what still goes wrong. */
+export function Lamps({ ev, ran, focus, setFocus, compact }) {
+  const bad = ev.checks.filter((c) => c.known && !c.ok);
+  const list = ran ? bad : ev.checks.filter((c) => c.group === 'goal');
+  const fine = ev.checks.length - bad.length;
   return (
     <section className={`flow-lamps ${compact ? 'is-compact' : ''}`} aria-label="Papan uji">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <div className="xp-kicker">Yang harus terpenuhi</div>
-          <div className="xp-mono text-[30px] leading-none mt-1" style={{ color: !known ? 'var(--xp-ink-3)' : ev.pass ? 'var(--xp-stable)' : 'var(--xp-caution)' }}>
-            {running ? '···' : known ? `${pct}%` : '—'}
-          </div>
-        </div>
-        <div className="text-right xp-mono text-[12px] leading-snug" style={{ color: 'var(--xp-ink-3)' }}>
-          lulus ≥ {passAt}%
-          <br />
-          {known ? (ev.pass ? 'mesin bekerja' : 'belum bekerja') : 'belum diuji'}
-        </div>
-      </div>
-      <div className="flow-meter mt-2" aria-hidden>
-        <span style={{ width: `${known ? pct : 0}%`, background: ev.pass ? 'var(--xp-stable)' : 'var(--xp-caution)' }} />
-        <i style={{ left: `${passAt}%` }} />
-      </div>
-      {known && (
-        <div className="grid grid-cols-3 gap-2 mt-3 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-          <div>
-            sampai
-            <div className="text-[13px]" style={{ color: 'var(--xp-ink)' }}>
-              {fmt(a.totals.delivered)}
-              <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-                /{fmt(a.totals.need || a.totals.supply)}
-              </span>
-            </div>
-          </div>
-          <div>
-            antre
-            <div className="text-[13px]" style={{ color: a.totals.queued + a.totals.waiting > 0 ? 'var(--xp-caution)' : 'var(--xp-ink)' }}>
-              {fmt(a.totals.queued + a.totals.waiting)}
-            </div>
-          </div>
-          <div>
-            hilang
-            <div className="text-[13px]" style={{ color: a.totals.lost + a.totals.stuck > 0 ? 'var(--xp-signal)' : 'var(--xp-ink)' }}>
-              {fmt(a.totals.lost + a.totals.stuck)}
-            </div>
-          </div>
-        </div>
+      <h2 className="text-[14px] font-semibold">{!ran ? 'Yang harus terjadi' : bad.length ? 'Yang masih salah' : 'Semuanya beres'}</h2>
+      <ul className={compact ? 'flow-lamp-grid mt-2' : 'grid gap-0.5 mt-2'}>
+        {list.map((c) => {
+          const on = focus === c.id;
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                className={`flow-lamp is-${ran ? 'bad' : 'unknown'} ${on ? 'is-on' : ''}`}
+                onPointerEnter={() => setFocus(c.id)}
+                onPointerLeave={() => setFocus((f) => (f === c.id ? null : f))}
+                onFocus={() => setFocus(c.id)}
+                onBlur={() => setFocus((f) => (f === c.id ? null : f))}
+                onClick={() => setFocus((f) => (f === c.id ? null : c.id))}
+                aria-pressed={on}
+              >
+                <span className="flow-bulb" aria-hidden />
+                <span className="flex-1 min-w-0 text-left">{c.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {ran && fine > 0 && (
+        <p className="mt-2 text-[13px]" style={{ color: 'var(--xp-ink-3)' }}>
+          {fine} syarat lain terpenuhi
+        </p>
       )}
-      <div className={compact ? 'flow-lamp-grid mt-3' : 'mt-3 grid gap-3'}>
-        {groups.map((gr) => (
-          <div key={gr.k}>
-            <div className="xp-kicker mb-1">{GROUP[gr.k]}</div>
-            <ul className="grid gap-0.5">
-              {gr.list.map((c) => {
-                const state = !c.known ? 'unknown' : c.ok ? 'ok' : 'bad';
-                const on = focus === c.id;
-                return (
-                  <li key={c.id}>
-                    <button
-                      type="button"
-                      className={`flow-lamp is-${state} ${on ? 'is-on' : ''}`}
-                      onPointerEnter={() => setFocus(c.id)}
-                      onPointerLeave={() => setFocus((f) => (f === c.id ? null : f))}
-                      onFocus={() => setFocus(c.id)}
-                      onBlur={() => setFocus((f) => (f === c.id ? null : f))}
-                      onClick={() => setFocus((f) => (f === c.id ? null : c.id))}
-                      aria-pressed={on}
-                      aria-label={`${c.label}: ${state === 'unknown' ? 'belum diuji' : c.ok ? 'terpenuhi' : 'gagal'}${c.value ? `, ${c.value}` : ''}`}
-                    >
-                      <span className="flow-bulb" aria-hidden />
-                      <span className="flex-1 min-w-0 text-left truncate">
-                        {c.hard && <Lock className="inline h-3 w-3 mr-1 -mt-0.5 opacity-60" />}
-                        {c.label}
-                      </span>
-                      {c.value && c.known && <span className="xp-mono text-[12px] shrink-0 opacity-80">{c.value}</span>}
-                      {!c.known && <span className="text-[12px] shrink-0 opacity-60">belum tahu</span>}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
@@ -152,6 +100,34 @@ export function Tray({ m, g, spent, armed, canAddPart, onDownPart, onKeyPart }) 
   );
 }
 
+/* ── the ways out of one stuck station, each with what it would deliver ── */
+
+export function Ways({ m, g, a, id, fixes, onFix }) {
+  const node = g.nodes.find((n) => n.id === id);
+  if (!node) return null;
+  const issue = sortIssues(a.issues[id])
+    .map((k) => issueText(m, g, node, a, k))
+    .find(Boolean);
+  return (
+    <div className="flow-ways" key={id}>
+      <p>
+        <b>{node.label}.</b> {issue ?? node.note ?? 'Berjalan normal.'}
+      </p>
+      <div>
+        {fixes.map((f) => (
+          <button key={f.label} type="button" onClick={() => onFix(f)} data-testid="flow-fix">
+            <span>{f.label}</span>
+            <i>
+              {f.sent > f.was + 0.05 ? `${fmt(f.was)} → ${fmt(f.sent)}` : 'satu masalah hilang'}
+              {f.cost ? ` · ${fmt(f.cost)} ${m.budgetUnit}` : ''}
+            </i>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ── inspector: a cream card that pops next to the selected piece ──────── */
 
 export function Inspector({ m, g, a, sel, editing, ran, issueText, place, onClose, onRetype, onRemove, onWire, onMove, onCut, onEdgeType }) {
@@ -193,13 +169,13 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
       <div className="flex items-center gap-2 pr-6">
         <TypeIcon type={node.type} size={30} />
         <div className="min-w-0">
-          <div className="text-[13.5px] font-semibold leading-tight truncate">{node.label}</div>
+          <div className="text-[15px] font-semibold leading-tight truncate">{node.label}</div>
           <div className="xp-mono text-[12px] opacity-70">
             {m.typeLabel(node.type)}
             {node.capacity != null ? ` · kapasitas ${fmt(Number(node.capacity))}` : ''}
             {node.type === 'source' ? ` · ${fmt(Number(node.rate ?? 10))} ${m.unit}` : ''}
             {node.type === 'output' && node.need != null ? ` · butuh ${fmt(Number(node.need))}` : ''}
-            {node.locked ? ' · dikunci AI' : node.origin === 'user' ? ' · baru' : ''}
+            {node.locked ? ' · tetap di sini' : node.origin === 'user' ? ' · baru' : ''}
           </div>
         </div>
       </div>
@@ -213,7 +189,7 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
           ))}
         </ul>
       ) : (
-        <p className="text-[12px] mt-2 opacity-60">{ran ? 'Berjalan normal.' : 'Uji jalan untuk melihat beban di sini.'}</p>
+        ran && <p className="text-[13px] mt-2 opacity-70">Berjalan normal.</p>
       )}
       {editing && !node.locked && (
         <>
@@ -246,11 +222,6 @@ function NodeBody({ m, g, a, node, editing, ran, issueText, onRetype, onRemove, 
           </div>
         </>
       )}
-      {editing && node.locked && (
-        <p className="text-[12px] mt-2 opacity-60">
-          <Lock className="inline h-3 w-3 -mt-0.5" /> Batas realm dari AI. Tidak bisa dipindah.
-        </p>
-      )}
     </>
   );
 }
@@ -267,7 +238,7 @@ function EdgeBody({ m, g, a, edge, editing, ran, onCut, onEdgeType }) {
           {A?.label} → {B?.label}
         </div>
         <div className="text-[12px] mt-1 opacity-75">
-          {edge.type === 'dependency' ? `${B?.label} menunggu ${A?.label} berjalan` : ran ? `${fmt(flow)} ${m.unit} mengalir` : 'Uji jalan untuk melihat aliran'}
+          {edge.type === 'dependency' ? `${B?.label} menunggu ${A?.label} berjalan` : ran ? `${fmt(flow)} ${m.unit} mengalir` : 'Belum dijalankan'}
         </div>
       </div>
       {editing && !edge.locked && (

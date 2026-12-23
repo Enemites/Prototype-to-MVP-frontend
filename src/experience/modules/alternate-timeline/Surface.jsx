@@ -3,21 +3,21 @@
 // After a committed choice: pick a path not taken at the fork → the switch
 // lever flips and the other world plays out beside yours, stopping at each
 // moment the worlds split → scrub back and forth (drag the rail, ← → Home End)
-// to compare segment by segment, deltas moving live → lesson markers unlock
-// as the playhead passes them → pin one (or write your own) → hold to keep it.
+// to compare segment by segment, deltas moving live → say which of the two you
+// would take next time. That answer is open from the first second.
 // Content never draws: it fills choices, segments, metrics, splits, lessons
 // and how certain the counterfactual is.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { animate, motion, useReducedMotion } from 'framer-motion';
-import { Pause, Play, RotateCcw } from 'lucide-react';
-import { ModuleStage, CommitBar } from '../kit/Frame';
+import { animate, useReducedMotion } from 'framer-motion';
+import { Pause, Play } from 'lucide-react';
+import { ModuleStage } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import { useVoiceRun } from '../../voice/useVoiceRun';
-import { normalize, actionData, deltasAt, isGood, fmtDelta } from './model';
+import { normalize, actionData } from './model';
 import { Rails } from './Rails';
-import { Bench, Readout, Board, Lessons } from './Parts';
+import { Bench, Readout, Board } from './Parts';
 import '../modules.css';
 import './alternate-timeline.css';
 
@@ -26,7 +26,7 @@ const COPY = {
   forecast: { chip: 'Ramalan', mine: 'Rencanamu', stamp: 'Rencana', real: 'Rencanamu' },
 };
 
-export default function AlternateTimelineSurface({ pack, onComplete, onReplay, onChange }) {
+export default function AlternateTimelineSurface({ pack, onComplete, onChange }) {
   const m = useMemo(() => normalize(pack), [pack]);
   const copy = COPY[m.reveal];
   const reduce = useReducedMotion();
@@ -36,8 +36,6 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
   const [t, setT] = useState(0);
   const [reachedMap, setReachedMap] = useState({});
   const [playing, setPlaying] = useState(false);
-  const [pick, setPick] = useState(null);
-  const [custom, setCustom] = useState('');
   const [landed, setLanded] = useState(false);
   const [say, setSay] = useState('');
   const tRef = useRef(0);
@@ -204,7 +202,6 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
     if (!same) {
       setAltId(id);
       setViewed((v) => (v.includes(id) ? v : [...v, id]));
-      if (pick && pick !== 'custom') setPick(null);
       sfx.whoosh();
       haptic(10);
       setSay(`Membandingkan dengan ${a.label}.`);
@@ -221,47 +218,37 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
     tween(to, true);
   };
 
-  /* ── takeaway & commit ────────────────────────────────────────── */
-  const lesson = alt?.lessons.find((l) => l.id === pick) ?? null;
-  const takeaway = pick === 'custom' ? custom.trim() : lesson?.text ?? '';
-  const ready = !!alt && (!m.requireFull || full) && takeaway.length > 0 && !landed;
-  const hint = !alt ? 'Pilih satu jalan lain' : m.requireFull && !full ? 'Lihat dulu sampai akhir' : pick === 'custom' && !takeaway ? 'Tulis pelajaranmu' : 'Pilih satu pelajaran';
-
-  const pickLesson = (id) => {
-    if (landed) return;
-    setPick((p) => (p === id && id !== 'custom' ? null : id));
-    sfx.lift();
-    haptic(8);
-    if (id !== 'custom') setSay(`Pelajaran dipilih: ${alt?.lessons.find((l) => l.id === id)?.text ?? ''}`);
-  };
-
+  /* ── the answer: keep the choice, or take the other path ─────────── */
   const output = useCallback(
-    () =>
-      alt && {
+    (nextId) => {
+      if (!alt) return null;
+      const lesson = alt.lessons.filter((l) => l.at <= reached + 1e-6).at(-1) ?? null;
+      return {
         module_type: 'alternate_timeline',
         feature_type: 'experimental_candidate',
-        action_data: actionData(m, { alt, reached: m.requireFull ? Math.min(m.N, reached) : Math.floor(reached + 1e-6), takeaway, lessonId: pick !== 'custom' ? pick : null, viewed }),
+        action_data: { ...actionData(m, { alt, reached: Math.floor(reached + 1e-6), takeaway: lesson?.text ?? '', lessonId: lesson?.id ?? null, viewed }), next_choice_id: nextId ?? null },
         captured_at: new Date().toISOString(),
-      },
-    [m, alt, reached, takeaway, pick, viewed]
+      };
+    },
+    [m, alt, reached, viewed]
   );
 
   const reachedTick = Math.floor(reached + 1e-6);
   useEffect(() => {
     if (!onChange || !alt || landed) return;
-    onChange({ ...output(), partial: !ready });
+    onChange({ ...output(), partial: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [altId, pick, takeaway, reachedTick]);
+  }, [altId, reachedTick]);
 
-  const commit = () => {
-    if (!ready) return;
+  const commit = (nextId) => {
+    if (!alt || landed) return;
     stopAll();
+    talk.stop();
     setLanded(true);
-    setTimeout(() => sfx.stamp(), 140);
+    sfx.stamp();
     haptic([14, 50, 24]);
-    setSay(`Pelajaran disimpan: ${takeaway}`);
-    const out = output();
-    setTimeout(() => onComplete?.(out), reduce ? 300 : 1300);
+    const out = output(nextId);
+    setTimeout(() => onComplete?.(out), reduce ? 200 : 500);
   };
 
   /* ── render ───────────────────────────────────────────────────── */
@@ -270,18 +257,18 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
     ? `${tick?.label}. ${copy.real}: ${k === 0 ? m.committed.label : m.committed.segments[k - 1]?.title}. Jalan lain: ${k === 0 ? alt.label : alt.segments[k - 1]?.title}.`
     : 'Pilih satu jalan lain dulu.';
 
-  const footer = landed ? (
-    <Landed m={m} alt={alt} takeaway={takeaway} onReplay={onReplay} />
-  ) : (
-    <div className="flex flex-col gap-2">
-      {takeaway && (
-        <div className="mx-auto max-w-[560px] text-center xp-serif text-[13.5px] leading-snug truncate w-full" style={{ color: 'var(--xp-ink-2)' }}>
-          “{takeaway}”
-        </div>
-      )}
-      <CommitBar ready={ready} hint={hint} label="Simpan pelajaran" onCommit={commit} />
+  const footer = alt ? (
+    <div className="at-ask">
+      <h2>{m.reveal === 'forecast' ? 'Kamu ambil yang mana?' : 'Lain kali, kamu ambil yang mana?'}</h2>
+      <div>
+        {[m.committed, alt].map((c) => (
+          <button key={c.id} type="button" disabled={landed} data-alt={c.id === alt.id || undefined} data-testid={c.id === alt.id ? 'at-switch' : 'at-keep'} onClick={() => commit(c.id)}>
+            {c.label}
+          </button>
+        ))}
+      </div>
     </div>
-  );
+  ) : null;
 
   return (
     <ModuleStage
@@ -300,7 +287,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
               {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               {playing ? 'Jeda' : full && k >= m.N ? 'Putar ulang' : 'Putar'}
             </button>
-            <span className="inline-flex items-center gap-2 text-[12px] min-w-0" style={{ color: 'var(--xp-ink-2)' }}>
+            <span className="inline-flex items-center gap-2 text-[13px] min-w-0" style={{ color: 'var(--xp-ink-2)' }}>
               <svg width="22" height="6" aria-hidden>
                 <line x1="0" y1="3" x2="22" y2="3" stroke="#ede8dd" strokeWidth="2.6" />
               </svg>
@@ -308,12 +295,12 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
                 {copy.real}: <b className="font-semibold">{m.committed.label}</b>
               </span>
             </span>
-            <span className="inline-flex items-center gap-2 text-[12px] min-w-0" style={{ color: alt ? 'var(--xp-info)' : 'var(--xp-ink-4)' }}>
+            <span className="inline-flex items-center gap-2 text-[13px] min-w-0" style={{ color: alt ? 'var(--xp-info)' : 'var(--xp-ink-4)' }}>
               <svg width="22" height="6" aria-hidden>
                 <line x1="0" y1="3" x2="22" y2="3" stroke="#8fb3ff" strokeWidth="2.6" strokeDasharray="5 4" />
               </svg>
               <span className="truncate">
-                {alt ? 'Jalan lain: ' : 'Pilih satu jalan lain di atas'}<b className="font-semibold">{alt?.label}</b>
+                Jalan lain: <b className="font-semibold">{alt?.label}</b>
               </span>
             </span>
           </div>
@@ -345,47 +332,16 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
         </div>
         )}
 
-        {alt && <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-          <Board m={m} alt={alt} t={t} landed={landed} className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:pl-6 lg:border-l at-board" />
-          <Readout m={m} alt={alt} k={k} copy={copy} className="lg:col-start-1 lg:row-start-1 min-w-0" />
-          <Lessons m={m} alt={alt} reached={reached} pick={pick} onPick={pickLesson} custom={custom} setCustom={setCustom} landed={landed} reduce={reduce} className="lg:col-start-1 lg:row-start-2 min-w-0" />
-        </div>}
+        {alt && (
+          <div className="mt-5 grid gap-5 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+            <Board m={m} alt={alt} t={t} landed={landed} className="lg:col-start-2 lg:row-start-1 lg:pl-6 lg:border-l at-board" />
+            <Readout m={m} alt={alt} k={k} copy={copy} className="lg:col-start-1 lg:row-start-1 min-w-0" />
+          </div>
+        )}
       </div>
       <span className="sr-only" aria-live="polite">
         {say}
       </span>
     </ModuleStage>
-  );
-}
-
-/* ── after the lesson is kept ──────────────────────────────────────── */
-function Landed({ m, alt, takeaway, onReplay }) {
-  const ds = alt ? deltasAt(m, alt, m.N) : [];
-  return (
-    <motion.div className="mx-auto w-full max-w-[820px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">Pelajaran disimpan</div>
-        <div className="xp-serif text-[14px] leading-snug mt-0.5" style={{ color: 'var(--xp-ink)' }}>
-          “{takeaway}”
-        </div>
-        <div className="mt-1.5 flex flex-wrap justify-center sm:justify-start gap-1.5">
-          {ds.map((d) => {
-            const k = m.metrics.find((x) => x.id === d.metric);
-            if (!k || Math.abs(d.value) < 1e-9) return null;
-            const good = isGood(k, d.value);
-            return (
-              <span key={d.metric} className="xp-chip wm-pop" style={{ color: good ? 'var(--xp-stable)' : 'var(--xp-signal)', borderColor: good ? 'rgba(98,255,182,0.35)' : 'rgba(255,91,31,0.4)' }}>
-                {k.label} {fmtDelta(k, d.value)}
-              </span>
-            );
-          })}
-        </div>
-      </div>
-      {onReplay && (
-        <button type="button" className="xp-btn h-10 text-[12.5px] flex-none" onClick={onReplay}>
-          <RotateCcw className="h-3.5 w-3.5" /> Ulangi
-        </button>
-      )}
-    </motion.div>
   );
 }

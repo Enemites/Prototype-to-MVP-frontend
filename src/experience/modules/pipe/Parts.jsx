@@ -36,7 +36,7 @@ export function issuesOf(n, sig) {
     if (sig.dirty) out.push({ I: Droplet, tone: 'warn', k: 'kurang bersih' });
     // in the box: the star bubble's outline fills as the streak runs to the lock (15 steps)
     const st = n.streak ?? 0;
-    if (!out.length && n.inBox && st > 0) out.push({ id: 'star', I: Star, tone: 'gold', k: st >= 15 ? 'terkunci di target' : `menuju kunci ${st}/15`, prog: Math.min(1, st / 15), locked: st >= 15 });
+    if (!out.length && n.inBox && st > 0) out.push({ id: 'star', I: Star, tone: 'gold', k: st >= 15 ? 'aman' : `hampir aman ${st}/15`, prog: Math.min(1, st / 15), locked: st >= 15 });
   }
   return out.slice(0, 2);
 }

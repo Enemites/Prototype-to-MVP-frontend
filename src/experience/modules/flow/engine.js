@@ -569,7 +569,7 @@ export function issueText(m, g, n, a, key) {
     case 'waiting':
       return `Menunggu ${s.waiting.map((id) => nameOf(g, id)).join(', ')}: ${r1(s.queue)} ${u} tertahan sampai itu berjalan.`;
     case 'bottleneck':
-      return `Macet: ${r1(s.queue)} ${u} antre. Kapasitas hanya ${r1(capOf(n))}. Buka jalur paralel atau kurangi beban.`;
+      return `Macet: ${r1(s.queue)} ${u} antre, muatnya hanya ${r1(capOf(n))}.`;
     case 'deadend':
       return `Buntu: ${r1(s.stuck)} ${u} tidak punya jalan lanjut.`;
     case 'short':

@@ -9,7 +9,7 @@ export default {
   label: 'Rantai pasok',
   kicker: 'Distribusi Lebaran · H-10',
   title: 'Kenapa barang tidak sampai ke Jakarta dan Bandung?',
-  prompt: 'Usulan AI macet di sortir manual dan melewati jembatan yang ditutup. Perbaiki, lalu coba jalankan satu hari.',
+  prompt: 'AI mengusulkan alur ini. Jalankan satu hari, lihat di mana macetnya, lalu perbaiki.',
   parameters: {
     mode: 'input',
     editable: true,
@@ -83,4 +83,10 @@ export default {
       { id: 'g_block', kind: 'no_blocked', label: 'Tidak ada truk tertahan' },
     ],
   },
+  after: [
+    { id: 'jalan', if: { 'evaluation.pass': true }, tone: 'good', say: 'H-3 Lebaran: rak di Jakarta dan Bandung penuh.', why: 'Truk ke Bandung tidak lagi menunggu jembatan, dan sortir tidak lagi menahan barang.' },
+    { id: 'apa-adanya', if: { operations: { max: 0 } }, tone: 'bad', say: 'H-3 Lebaran: Toko Bandung kosong, 60 palet menumpuk di sortir.', why: 'Usulan AI lewat jembatan yang ditutup, dan sortir manual hanya muat 60 palet.' },
+    { id: 'cukup', if: { 'evaluation.delivered': { min: 70 } }, tone: 'mixed', say: 'H-3 Lebaran: sebagian besar rak terisi, sisanya menunggu truk berikutnya.', why: 'Masih ada satu titik yang menahan barang.' },
+    { id: 'kurang', tone: 'bad', say: 'H-3 Lebaran: dua toko menelepon menanyakan barang.', why: 'Alurnya sudah berubah, tetapi sumbatan utamanya masih ada.' },
+  ],
 };

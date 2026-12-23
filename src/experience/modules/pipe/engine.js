@@ -657,7 +657,7 @@ export function tick(prev, opts = {}) {
       n.trail = [...(n.trail ?? []).slice(-11), { v: n.got.vel, p: n.got.pur }];
       n.streak = n.inBox ? (n.streak ?? 0) + 1 : 0;
       n.starve = volF < 0.35 ? (n.starve ?? 0) + 1 : 0;
-      if (!quiet && n.streak === 15) say(s, `${n.name} terkunci di target.`, 'good', { lock: n.id, node: n.id, sound: 'lights' });
+      if (!quiet && n.streak === 15) say(s, `${n.name} sekarang aman.`, 'good', { lock: n.id, node: n.id, sound: 'lights' });
       if (n.starve === 6 && n.vital && !opts.settle) s.flags.vitalStarved = true;
       if (!quiet && n.starve === 6) say(s, `${n.name} kekurangan aliran.`, 'bad', { warn: true, critical: !!n.vital, node: n.id, sound: 'alarm' });
     }
@@ -761,6 +761,7 @@ export function summarizePipe(s) {
     overheats: s.metrics.overheats,
     sinks: Object.fromEntries(sinks.map((n) => [n.id, { name: n.name, sat: n.sat, vital: !!n.vital, inBox: !!n.inBox }])),
     locked: sinks.filter((n) => n.inBox).length,
+    vitalStarved: !!s.flags.vitalStarved,
   };
 }
 

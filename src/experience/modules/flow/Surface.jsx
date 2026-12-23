@@ -20,14 +20,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Play, RotateCcw, Undo2, Hand, PencilRuler, Scissors, MousePointerClick, Cable, Lock } from 'lucide-react';
+import { Play, RotateCcw, Undo2, Hand, Scissors, MousePointerClick, Cable, Lock } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import * as E from './engine';
+import { fixesFor, nextSpot, served } from './fixes';
 import { layoutFlow, routeEdges, distToRoute, crosses, ports, pointAt } from './layout';
 import { Station, Link, QueuePile, C, FOOT } from './Stations';
-import { Lamps, Tray, Inspector } from './Panels';
+import { Lamps, Tray, Inspector, Ways } from './Panels';
 import './flow.css';
 
 const STEP = 0.46; // seconds per layer when the flow front runs
@@ -84,14 +85,13 @@ function useWidth(ref, fallback) {
 
 const PAD = 14;
 
-export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, onChange, onPreview }) {
+export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, onPreview }) {
   const m = useMemo(() => E.normalize(pack), [pack]);
   const reduce = useReducedMotion();
   const dock = mode === 'dock';
 
   const [hist, setHist] = useState(() => ({ g: m.graph, log: [], past: [], ver: 0 }));
   const { g, log, ver } = hist;
-  const [editing, setEditing] = useState(m.mode === 'input' && m.editable);
   const [run, setRun] = useState({ phase: 'idle', ver: -1, t: 0 });
   const [sel, setSel] = useState(null);
   const [drag, setDrag] = useState(null);
@@ -111,8 +111,12 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
 
   /* analysis of the current structure */
   const a = useMemo(() => E.analyze(g), [g]);
-  const ran = run.phase === 'done' && run.ver === ver;
-  const running = run.phase === 'running' && run.ver === ver;
+  // one run switches the machine on; from then on every change shows its effect at once
+  const ran = run.phase === 'done';
+  const running = run.phase === 'running';
+  // the board offers a way out for each stuck station; wiring by hand is there for who wants it
+  const [own, setOwn] = useState(false);
+  const editing = m.editable && (dock || (ran && own));
   const ev = useMemo(() => E.evaluate(m, g, a, ran), [m, g, a, ran]);
   const evForecast = useMemo(() => E.evaluate(m, g, a, true), [m, g, a]);
   const spent = E.spentOf(g);
@@ -167,9 +171,12 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
   }, [run.phase, run.ver]);
 
   const verdictRef = useRef(-1);
+  const passRef = useRef(null);
   useEffect(() => {
     if (!ran || verdictRef.current === ver) return;
     verdictRef.current = ver;
+    if (passRef.current === ev.pass) return; // the sound and the line only when it turns
+    passRef.current = ev.pass;
     const bad = ev.checks.filter((c) => !c.ok);
     if (ev.pass) {
       sfx.lights();
@@ -188,6 +195,22 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
     if (typeof line === 'string') voice.say(line, { by: 'narrator', pri: 1, delay: 280 });
   }, [ran, ver, ev, a, m]);
 
+  // after the run, and after every change: go to the place where one more change helps most
+  useEffect(() => {
+    if (!ran || own || dock || done || !m.editable || ev.pass) return undefined;
+    const id = nextSpot(m, g);
+    if (!id) return undefined;
+    const t = setTimeout(
+      () => {
+        setSel({ kind: 'node', id });
+        svgRef.current?.querySelector(`[data-node="${id}"]`)?.scrollIntoView({ block: orient === 'v' ? 'center' : 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      },
+      reduce ? 0 : 900
+    );
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ran, own, done, ver]);
+
   const arrive = useCallback((id) => (L.pos[id]?.layer ?? 0) * (reduce ? 0 : STEP), [L, reduce]);
   const powered = (id) => ran || (running && run.t >= arrive(id));
   const fillOf = (e) => {
@@ -199,7 +222,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
   };
 
   /* ── output ──────────────────────────────────────────────────────── */
-  const finalMode = editing ? 'input' : m.mode;
+  const finalMode = log.length ? 'input' : m.mode;
   const outputOf = useCallback(
     (gg, partial) => {
       const aa = gg === g ? a : E.analyze(gg);
@@ -281,14 +304,6 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
     setArmed(null);
     setRun({ phase: 'running', ver, t: 0 });
   };
-  const takeOver = () => {
-    sfx.lift();
-    haptic(10);
-    setEditing(true);
-    setSay('Struktur diambil alih: sekarang bisa diubah.');
-    setToast({ t: 'Kamu memegang kendali. Ubah strukturnya', tone: 'ok', k: Date.now() });
-  };
-
   const nameOf = (id) => g.nodes.find((n) => n.id === id)?.label ?? id;
 
   /* ── operations (shared by gestures, taps and keys) ──────────────── */
@@ -687,7 +702,6 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
   }, [drag, m]);
 
   /* ── commit ──────────────────────────────────────────────────────── */
-  const ready = ran && !done;
   const commit = useCallback(() => {
     if (!ran || done) return;
     const out = outputOf(g, false);
@@ -703,6 +717,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
   const hasFocus = culprits.size > 0;
   const selNode = sel?.kind === 'node' ? sel.id : null;
   const selEdge = sel?.kind === 'edge' ? sel.id : null;
+  const fixes = useMemo(() => (ran && !own && !dock && !done && m.editable && selNode ? fixesFor(m, g, selNode) : []), [ran, own, dock, done, selNode, m, g]);
   const dragTarget = drag?.target;
   const unit = m.unit;
 
@@ -721,30 +736,12 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
     return { style };
   }, [sel, S, R, width, svgW, k, vb.x, vb.y, vb.h]);
 
-  const verdict = ran ? (ev.pass ? 'pass' : 'fail') : null;
-  const badCount = ev.checks.filter((c) => c.known && !c.ok).length;
 
   /* ── the board ───────────────────────────────────────────────────── */
   const layers = L.layers.length;
   const zone = (i) => (i === 0 ? m.typeLabel('source') : i === layers - 1 ? m.typeLabel('output') : `Langkah ${i}`);
   const board = (
     <div ref={wrapRef} className={`flow-wrap ${done ? 'is-done' : ''} ${editing ? 'is-edit' : 'is-read'}`}>
-      <div className="flow-strip">
-        {!editing && (
-          <span className="flow-modechip">
-            <Lock className="h-3 w-3" /> Usulan AI. Ambil alih untuk mengubahnya
-          </span>
-        )}
-        {editing && (
-          <span className="flow-grammar">
-            {!hist.past.length
-              ? 'Tarik tanda + ke stasiun lain untuk menyambung.'
-              : hist.past.length === 1
-                ? 'Gores satu pipa untuk memutusnya.'
-                : 'Ketuk satu stasiun untuk mengubah atau melepasnya.'}
-          </span>
-        )}
-      </div>
       <div className="flow-field">
         <svg
           ref={svgRef}
@@ -891,6 +888,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
                   <circle cx={pr.in.x} cy={pr.in.y} r={4.5} fill="#151311" stroke="rgba(237,232,221,0.35)" strokeWidth={1.2} pointerEvents="none" />
                 )}
                 <g
+                  data-node={n.id}
                   transform={`translate(${q.x} ${q.y})`}
                   className={`flow-station ${shake === n.id ? 'flow-shake' : ''} ${lifted ? 'is-lifted' : ''} ${n.origin === 'user' ? 'is-new' : ''}`}
                   onPointerDown={(ev2) => onDownNode(ev2, n.id)}
@@ -991,24 +989,6 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
           )}
         </AnimatePresence>
 
-        {/* verdict */}
-        <AnimatePresence>
-          {verdict && !drag && (
-            <motion.div
-              key={`v${ver}`}
-              className={`flow-verdict is-${verdict}`}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.4, rotate: -6 }}
-              animate={{ opacity: 1, scale: 1, rotate: -2 }}
-              exit={{ opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-              role="status"
-            >
-              <span className="text-[12px]">{verdict === 'pass' ? 'Alurnya jalan' : `Belum jalan: ${badCount} masalah`}</span>
-              <span className="text-[12.5px] leading-snug">{verdict === 'pass' ? m.messages.pass ?? 'Semua sasaran terpenuhi.' : m.messages.fail ?? 'Lihat gelembung di atas stasiun.'}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {armed && (
           <div className="flow-armed" role="status">
             {armed.kind === 'part' ? `${armed.part.label} di tangan, ketuk pipa, stasiun, atau lantai` : armed.kind === 'move' ? `Memindahkan ${nameOf(armed.id)}, ketuk pipa tujuan` : `Menyambung dari ${nameOf(armed.from)}, ketuk stasiun tujuan`}
@@ -1030,7 +1010,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
           m={m}
           g={g}
           a={a}
-          sel={drag ? null : sel}
+          sel={drag || !editing ? null : sel}
           editing={editing && !done}
           ran={ran}
           issueText={E.issueText}
@@ -1072,19 +1052,11 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
     ) : null;
   const runRow = (
     <>
-      {!editing && m.editable && !done && (
-        <button type="button" className="flow-take" onClick={takeOver}>
-          <PencilRuler className="h-4 w-4" /> Ambil alih
-        </button>
-      )}
-      <button type="button" className={`flow-run ${running ? 'is-running' : ''} ${ran ? 'is-ran' : 'is-due'}`} onClick={startRun} disabled={running || done} aria-label={ran ? 'Uji jalan lagi' : 'Uji jalan'}>
+      <button type="button" className={`flow-run ${running ? 'is-running' : 'is-due'}`} onClick={startRun} disabled={running || done}>
         <span className="flow-run-lever" aria-hidden>
           <Play className="h-4 w-4" />
         </span>
-        <span className="leading-tight text-left">
-          <span className="block text-[13px] font-semibold whitespace-nowrap">{running ? 'Berjalan…' : ran ? 'Coba lagi' : 'Coba jalankan'}</span>
-          <span className="flow-run-sub block xp-mono text-[12px] opacity-70 whitespace-nowrap">{ran ? `${Math.round(ev.score * 100)}% terpenuhi` : 'lihat yang macet'}</span>
-        </span>
+        {running ? 'Sedang berjalan' : 'Coba jalankan'}
       </button>
     </>
   );
@@ -1096,12 +1068,11 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
       <div className="flow-root is-dock">
         {board}
         {toolRow}
-        <div className="flow-commitrow">{runRow}</div>
+        {!ran && <div className="flow-commitrow">{runRow}</div>}
         {lamps}
       </div>
     );
 
-  const hint = done ? 'Sudah dipakai' : running ? 'Sedang dijalankan' : !ran ? 'Belum pernah dijalankan' : '';
   return (
     <ModuleStage
       title={m.title}
@@ -1110,24 +1081,32 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
       aside={lamps}
       footer={
         <div className="flow-foot">
-          {toolRow}
-          <div className={`flow-commitrow ${!editing && m.editable && !done ? 'has-take' : ''}`}>
-            {runRow}
-            {onReplay && done && (
-              <button type="button" className="xp-btn" onClick={onReplay}>
-                <RotateCcw className="h-3.5 w-3.5" /> Ulangi
-              </button>
-            )}
-            <div className="flex-1 min-w-0">
-              <CommitBar
-              ready={ready}
-              hint={hint}
-              label={editing ? 'Pakai alur ini' : 'Setujui usulan ini'}
-              onCommit={commit}
-              note={ran && !ev.valid ? 'Masih ada aturan yang dilanggar' : undefined}
-              />
-            </div>
-          </div>
+          {ran ? (
+            <>
+              <div className="flow-now">
+                <p data-pass={ev.pass || undefined} role="status">
+                  <b>
+                    {E.fmt(served(g, a))} dari {E.fmt(a.totals.need || a.totals.supply)}
+                  </b>{' '}
+                  sampai{ev.pass ? `. ${m.messages.pass}` : ''}
+                </p>
+                {!own && log.length > 0 && (
+                  <button type="button" className="flow-icon-btn" onClick={undo} aria-label="Urungkan">
+                    <Undo2 className="h-4 w-4" />
+                  </button>
+                )}
+                {m.editable && (
+                  <button type="button" className="flow-ownbtn" aria-pressed={own} onClick={() => (setSel(null), setOwn((v) => !v))}>
+                    {own ? 'Selesai mengatur' : 'Atur sendiri'}
+                  </button>
+                )}
+              </div>
+              {own ? toolRow : <Ways m={m} g={g} a={a} id={ev.pass && !fixes.length ? null : selNode} fixes={fixes} onFix={(f) => apply({ g: f.g, op: f.op })} />}
+              <CommitBar ready={!done} label={log.length ? 'Pakai alur ini' : 'Pakai apa adanya'} onCommit={commit} />
+            </>
+          ) : (
+            runRow
+          )}
         </div>
       }
     >

@@ -8,8 +8,7 @@ export default {
   label: 'Jaringan listrik senja',
   kicker: 'Energi & infrastruktur',
   title: 'Grid Senja: tiga jam beban puncak',
-  brief:
-    'Panel surya meredup dan beban rumah tangga naik. Rumah sakit dan data center butuh daya yang bersih, permukiman butuh banyak. Jaga semuanya menyala selama tiga jam.',
+  brief: 'Matahari hampir terbenam, dan orang mulai menyalakan lampu. Jaga kota tetap menyala sampai pukul 21.',
   seed: 9,
   motif: 'terrain',
   mission: 'Jaga Jawa–Bali menyala sampai 21.00.',
@@ -127,4 +126,10 @@ export default {
     demand: { patch: { ind: { need: { rate: 9, purity: 0.7, speed: 0.9, flow: 'listrik' } } } },
     shed: { patch: { kota: { need: { rate: 14, purity: 0.62, speed: 0.8, flow: 'listrik' } } } },
   },
+  after: [
+    { id: 'rs', if: { 'summary.vitalStarved': true }, tone: 'bad', say: 'RS Harapan sempat gelap. Dua operasi dihentikan di tengah jalan.', why: 'Daya untuk rumah sakit pernah turun di bawah kebutuhannya.' },
+    { id: 'nyala', if: { 'summary.serviceAvg': { min: 0.83 } }, tone: 'good', say: 'Pukul 21.00 seluruh kota masih menyala.', why: 'Pasokan baru datang sebelum matahari benar-benar hilang.' },
+    { id: 'redup', if: { 'summary.serviceAvg': { min: 0.77 } }, tone: 'mixed', say: 'Kota bertahan. Dua kelurahan gelap selama satu jam.', why: 'Pasokan tambahan datang setelah bebannya lebih dulu naik.' },
+    { id: 'gelap', tone: 'bad', say: 'Pukul 19.30 permukiman gelap sampai larut.', why: 'Panel surya padam dan tidak ada pasokan pengganti yang cukup.' },
+  ],
 };

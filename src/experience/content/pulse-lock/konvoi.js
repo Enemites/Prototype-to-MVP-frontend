@@ -13,7 +13,7 @@ export default {
   tempo_bpm: 60,
   mission_beats: 16,
   max_attempts: 3,
-  allow_lock_all: true,
+  allow_lock_all: false,
 
   lanes: [
     {
@@ -82,4 +82,13 @@ export default {
     missed: { text: 'Ada arus yang tidak pernah dilepas. Satu bagian lembah tidak terlayani malam ini.', delta: -20 },
     conflict: { text: 'Heli dan konvoi berebut satu pemandu radio. Keduanya menunggu, keduanya terlambat.', delta: -35 },
   },
+  after: [
+    { id: 'clean', if: { sync_label: 'clean lock' }, tone: 'good', say: 'Keempat arus tiba berurutan. Bantuan masuk lembah sebelum gelap.', why: 'Semua dikunci saat titiknya di tengah daerah hijau.' },
+    { id: 'rough', if: { sync_label: 'rough lock' }, tone: 'mixed', say: 'Semua arus jalan, tapi mepet: sebagian muatan menunggu di tepi jembatan.', why: 'Kuncinya masuk daerah hijau, tetapi di pinggirnya.' },
+    { id: 'early', if: { sync_label: 'early lock' }, tone: 'bad', say: 'Dilepas terlalu cepat: konvoi tertahan di depan arus yang belum surut.', why: 'Kuncinya jatuh sebelum titik sampai ke daerah hijau.' },
+    { id: 'late', if: { sync_label: 'late lock' }, tone: 'bad', say: 'Dilepas terlambat: jendela jembatan tertutup sebelum muatan utama lewat.', why: 'Kuncinya jatuh setelah titik lewat dari daerah hijau.' },
+    { id: 'missed', if: { sync_label: 'missed lane' }, tone: 'bad', say: 'Ada arus yang tidak pernah dilepas. Satu bagian lembah tidak terlayani malam ini.', why: 'Waktu habis sebelum semuanya dikunci.' },
+    { id: 'conflict', if: { sync_label: 'conflicting lane' }, tone: 'bad', say: 'Heli dan konvoi berebut satu pemandu radio. Keduanya menunggu, keduanya terlambat.', why: 'Yang kedua dikunci sebelum yang pertama selesai.' },
+    { id: 'unstable', tone: 'bad', say: 'Jadwalnya tidak bertemu: gudang penuh, relawan menunggu, truk kosong.', why: 'Ada yang tepat dan ada yang jauh dari daerah hijau.' },
+  ],
 };

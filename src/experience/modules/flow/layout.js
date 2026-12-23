@@ -8,7 +8,7 @@
 
 export const SPEC = {
   h: { L: 214, R: 136, PU: 104, PV: 84, inU: 54, outU: 54, label: 44 },
-  v: { L: 150, R: 122, PU: 66, PV: 64, inU: 50, outU: 72, label: 0 },
+  v: { L: 134, R: 122, PU: 66, PV: 64, inU: 50, outU: 72, label: 0 },
 };
 
 export function layoutFlow(g, orient = 'h', prevOrder = {}, opts = {}) {

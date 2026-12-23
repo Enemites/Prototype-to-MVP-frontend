@@ -13,15 +13,14 @@ export default {
   label: 'Desain sirkuit chip',
   kicker: 'Desain sirkuit chip · timing closure',
   title: 'NX-R1: tutup timing datapath sebelum ECO freeze',
-  brief:
-    'Inti RISC-V kecil untuk sensor IoT harus lolos sign-off timing malam ini. Data masuk lewat pad DIN, diretiming register input, diolah ALU, lalu keluar lewat pin DOUT dan IRQ. Clock dari PLL turun lewat pohon clock ke 2.048 flip-flop; LDO memberi daya domain inti. Tiap pin punya jendela timing × integritas sinyal. Anggaran daya ketat. Setiap upsize driver menambah arus dan panas.',
+  brief: 'Chip sensor ini harus selesai malam ini. Jaga sinyalnya sampai ke setiap pin tepat waktu.',
   seed: 41,
   motif: 'schematic',
   // title block of the sheet and the timing corner; the platform draws the canvas
   design: { name: 'NX-R1 · core_dp', process: '22 nm ULP', rev: 'B1', corner: 'SS · 0,72 V · 125 °C', sheet: '3/7' },
   // slack shown on nets: (arrival − required) × scale, in ps; propagation per lag step
   timing: { unit: 'ps', scale: 120, step: 21 },
-  mission: 'Tutup timing semua pin sebelum ECO freeze 22.00.',
+  mission: 'Sampaikan sinyal ke setiap pin sebelum 22.00.',
   zones: { source: 'Pad & PLL', middle: ['Register & clock', 'Datapath', 'Retiming'], sink: 'Pin keluaran' },
   // the hero needle speaks the domain: delivered velocity → the clock the block closes at
   gauge: {
@@ -169,5 +168,11 @@ export default {
     { id: 'o1', kind: 'service', value: 0.8, label: 'Pin lolos ≥ 80%' },
     { id: 'o2', kind: 'vital', label: 'Pin DOUT tak pernah kosong' },
     { id: 'o3', kind: 'budget', value: 0, label: 'Anggaran daya tidak minus' },
+  ],
+  after: [
+    { id: 'kosong', if: { 'summary.vitalStarved': true }, tone: 'bad', say: 'Pin utama sempat tidak mengirim apa pun. Rilisnya ditunda.', why: 'Pin keluaran data pernah kehilangan sinyalnya.' },
+    { id: 'siap', if: { 'summary.serviceAvg': { min: 0.83 } }, tone: 'good', say: 'Chipnya dikirim ke pabrik malam ini.', why: 'Sinyal tiba tepat waktu di setiap pin.' },
+    { id: 'catatan', if: { 'summary.serviceAvg': { min: 0.77 } }, tone: 'mixed', say: 'Chipnya dikirim, dengan dua catatan perbaikan.', why: 'Beberapa sinyal masih tiba sedikit terlambat.' },
+    { id: 'ulang', tone: 'bad', say: 'Rilis chipnya mundur seminggu.', why: 'Terlalu banyak sinyal tiba terlambat.' },
   ],
 };

@@ -27,9 +27,6 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export function LiveTitle({ title, kicker }) {
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <span className="xp-chip h-[22px] flex-none" style={{ color: 'var(--xp-signal)', borderColor: 'rgba(255,91,31,0.5)' }}>
-        <span className="h-1.5 w-1.5 rounded-full xp-breathe" style={{ background: 'var(--xp-signal)' }} /> Live
-      </span>
       <span className="xp-serif text-[16px] sm:text-[17px] leading-tight truncate" style={{ fontWeight: 500 }} title={kicker}>
         {title}
       </span>
@@ -470,54 +467,17 @@ export function Crisis({ it, onChoose, onHover, selfLabel = 'Atur sendiri di pet
 /* ------------------------------------------------------------------ */
 /* Coach: the world waits until you are ready                           */
 /* ------------------------------------------------------------------ */
-export function Coach({ kicker = 'Sebelum mulai', dispatch, tips = [], note, line, onStart, startLabel = 'Jalankan waktu' }) {
-  // the card fits the field it sits on (zoomed down when the field is short), never cut
-  const box = useRef(null);
-  const card = useRef(null);
-  const zoom = useFitZoom(box, card, { floor: 0.55, desktopOnly: false, pad: 24 });
-  // `line` (the pack's mission) is an anchor as the card settles (narrator P2,
-  // silent unless the track speaks there); the read-aloud reads the card
+export function Coach({ line, how, onStart, startLabel = 'Mulai' }) {
   useSayOnShow(line, { by: 'narrator', pri: 2, delay: 400 });
-  const str = (x) => (typeof x === 'string' ? x : '');
-  useReadAloud([str(dispatch), ...tips.map((t) => (str(t.k) && str(t.v) ? `${t.k}. ${t.v}` : str(t.v))), str(note)]);
+  useReadAloud([line, how]);
   return (
-    <motion.div className="absolute inset-0 z-40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0" style={{ background: 'rgba(8,8,7,0.55)' }} />
-      <div ref={box} className="absolute inset-0 flex justify-center p-3 overflow-y-auto xp-noscroll">
-        <motion.div
-          ref={card}
-          className="w-[min(460px,100%)] rounded-[16px] border p-5 my-auto"
-          style={{ background: 'rgba(14,14,13,0.98)', borderColor: 'var(--xp-line-2)', ...fitStyle(zoom) }}
-          initial={{ scale: 0.95, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.15 }}
-        >
-          <div className="xp-kicker">{kicker}</div>
-          <p className="xp-serif text-[17px] leading-snug mt-2">{dispatch}</p>
-          <ul className="mt-3 space-y-2 text-left text-[14px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
-            {tips.map((t) => (
-              <li key={t.k}>
-                <span className="font-semibold" style={{ color: 'var(--xp-ink)' }}>
-                  {t.k}.
-                </span>{' '}
-                {t.v}
-              </li>
-            ))}
-          </ul>
-          {note && (
-            <p className="text-[13px] mt-3" style={{ color: 'var(--xp-ink-2)' }}>
-              {note}
-            </p>
-          )}
-          <button className="xp-btn xp-btn-solid w-full h-12 mt-4 text-[14px]" onClick={onStart} autoFocus>
-            <Play className="h-4 w-4" /> {startLabel}
-          </button>
-          <div className="hidden lg:block text-[13px] mt-2" style={{ color: 'var(--xp-ink-3)' }}>
-            Spasi untuk jeda, 1 sampai 3 untuk kecepatan
-          </div>
-        </motion.div>
-      </div>
-    </motion.div>
+    <div className="xs-coach">
+      <p>{line}</p>
+      <small>{how}</small>
+      <button className="xp-btn xp-btn-solid" onClick={onStart} autoFocus>
+        <Play className="h-4 w-4" /> {startLabel}
+      </button>
+    </div>
   );
 }
 

@@ -3,9 +3,8 @@
 // A module engine is two pure functions over a serialisable state:
 //   tick(state)            → next state (one world step), with state.events[]
 //   apply(state, action)   → next state after a player instruction
-// The runtime owns real time: active pause, 1×/2×/4×, and the "assist" rule
-// (a warning drops the clock to 1×, a critical event pauses it), so the player
-// always gets a beat to respond however fast they were running the world.
+// The runtime owns real time: active pause and 1×/2×/4×. Only a decision stops
+// the clock: news passes by as a line that leaves on its own.
 //
 // In the live product this hook is the seam where a world-model socket plugs
 // in: server snapshots replace tick(), instructions are sent instead of
@@ -15,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '../../sound';
 import { voice } from '../../voice/engine';
 
-export const BASE_MS = 700; // one world step at 1×
+export const BASE_MS = 600; // one world step at 1×
 
 /**
  * The world talking (platform voice plan, live modules). An engine marks an
@@ -69,13 +68,10 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = f
     if (opening) {
       lastCrisis.current = s.crisis.key;
       setPaused(true);
-      setSpeed(1);
       setNotice(null);
       return;
     }
     if (assist && !s.ended) {
-      if (assist.kind === 'pause') setPaused(true);
-      setSpeed(1);
       setNotice({ ...assist, id: `${s.t}-${assist.text}` });
     }
   }, []);
@@ -85,6 +81,12 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = f
     const iv = setInterval(() => publish(cb.current.tick(ref.current)), baseMs / speed);
     return () => clearInterval(iv);
   }, [paused, hold, speed, state.ended, publish, baseMs]);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const id = setTimeout(() => setNotice(null), 5500);
+    return () => clearTimeout(id);
+  }, [notice]);
 
   const act = useCallback(
     (action) => {

@@ -4,7 +4,7 @@
 // unlock as the playhead passes them). All drawing, no content.
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { GitFork, Lock, Pin, PenLine } from 'lucide-react';
+import { GitFork } from 'lucide-react';
 import { valueAt, bandAt, isGood, fmt, fmtDelta } from './model';
 
 const pct = (metric, v) => `${Math.max(0, Math.min(100, ((v - metric.min) / Math.max(1e-9, metric.max - metric.min)) * 100))}%`;
@@ -25,16 +25,15 @@ export function Pips({ c, light }) {
 /* ── the fork bench ─────────────────────────────────────────────── */
 export function Bench({ m, alt, viewed, onPick, landed, copy }) {
   return (
-    <div>
-      <div className="at-zone">{alt ? 'Yang kamu bandingkan' : 'Apa yang terjadi kalau kamu memilih yang lain?'}</div>
-      <div className="mt-3 flex gap-3 overflow-x-auto xp-noscroll -mx-1 px-1 pb-2 sm:pb-0 sm:overflow-visible sm:flex-wrap md:flex-nowrap items-stretch">
-        <div className="xp-paper at-choice relative flex-none w-[228px] sm:w-[250px] px-4 py-3" aria-label={`${copy.mine}: ${m.committed.label}`}>
+    <div className="at-bench" data-open={alt ? undefined : true}>
+      <div className="at-row">
+        <div className="xp-paper at-choice relative px-4 py-3" aria-label={`${copy.mine}: ${m.committed.label}`}>
           <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {copy.mine}
           </div>
           <div className="xp-serif text-[17px] leading-tight mt-1 pr-16">{m.committed.label}</div>
           {m.committed.summary && (
-            <p className="text-[12.5px] leading-snug mt-1.5 at-clamp2" style={{ color: 'var(--xp-paper-ink-2)' }}>
+            <p className="text-[14px] leading-snug mt-1.5 at-sum" style={{ color: 'var(--xp-paper-ink-2)' }}>
               {m.committed.summary}
             </p>
           )}
@@ -43,7 +42,7 @@ export function Bench({ m, alt, viewed, onPick, landed, copy }) {
         <div className="hidden md:grid place-items-center flex-none w-8" aria-hidden style={{ color: '#d6b06a' }}>
           <GitFork className="h-5 w-5 rotate-90" />
         </div>
-        <div role="radiogroup" aria-label="Jalan yang tak diambil" className="flex gap-3 items-stretch">
+        <div role="radiogroup" aria-label="Jalan yang tak diambil" className="at-alts">
           {m.alternates.map((a) => {
             const on = alt?.id === a.id;
             const seen = viewed.includes(a.id);
@@ -55,7 +54,7 @@ export function Bench({ m, alt, viewed, onPick, landed, copy }) {
                 aria-checked={on}
                 data-on={on ? 'true' : 'false'}
                 data-testid={`alt-${a.id}`}
-                className="at-alt flex-none w-[228px] sm:w-[250px] px-4 py-3 text-left"
+                className="at-alt px-4 py-3 text-left"
                 animate={{ y: on ? -3 : 0 }}
                 whileTap={landed ? {} : { scale: 0.97 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 22 }}
@@ -73,12 +72,12 @@ export function Bench({ m, alt, viewed, onPick, landed, copy }) {
                   {a.label}
                 </div>
                 {a.summary && (
-                  <p className="text-[12.5px] leading-snug mt-1.5 at-clamp2" style={{ color: 'var(--xp-ink-2)' }}>
+                  <p className="text-[14px] leading-snug mt-1.5 at-sum" style={{ color: 'var(--xp-ink-2)' }}>
                     {a.summary}
                   </p>
                 )}
-                <div className="text-[12px] mt-2" style={{ color: on ? 'var(--xp-info)' : 'var(--xp-ink-4)' }}>
-                  {on ? 'Sedang dibandingkan' : seen ? 'Sudah dilihat' : 'Ketuk untuk membandingkan'}
+                <div className="at-cta text-[13.5px] mt-2" style={{ color: on ? 'var(--xp-info)' : 'var(--xp-info)' }}>
+                  {on ? 'Sedang dibandingkan' : seen ? 'Sudah dilihat' : 'Lihat apa yang terjadi'}
                 </div>
               </motion.button>
             );
@@ -199,74 +198,6 @@ export function Board({ m, alt, t, className = '', landed }) {
             </div>
           );
         })}
-      </div>
-    </div>
-  );
-}
-
-/* ── lesson markers ─────────────────────────────────────────────── */
-export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, landed, className = '', reduce }) {
-  if (!alt) return null;
-  return (
-    <div className={className}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="at-zone">Pelajaran mana yang kamu bawa?</div>
-      </div>
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Pilih satu pelajaran">
-        {alt.lessons.map((l, i) => {
-          const on = reached >= l.at - 1e-6;
-          const sel = pick === l.id;
-          if (!on)
-            return (
-              <div key={l.id} className="at-locked px-3.5 py-3 flex items-center gap-2.5" aria-disabled>
-                <Lock className="h-3.5 w-3.5 flex-none" aria-hidden />
-                <span className="text-[12px]">Muncul di {m.ticks[l.at]?.label}</span>
-              </div>
-            );
-          return (
-            <motion.button
-              key={l.id}
-              type="button"
-              role="radio"
-              aria-checked={sel}
-              data-on={sel ? 'true' : 'false'}
-              data-testid={`lesson-${l.id}`}
-              className={`xp-paper at-lesson relative px-3.5 py-3 text-left ${reduce ? '' : 'wm-pop'}`}
-              initial={false}
-              animate={{ y: sel ? -2 : 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              onClick={() => onPick(l.id)}
-              disabled={landed}
-            >
-              <div className="text-[12px] flex items-center justify-between" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                <span>{m.ticks[l.at]?.label}</span>
-                {sel && <Pin className="h-3.5 w-3.5" style={{ color: '#c23a0c' }} aria-hidden />}
-              </div>
-              <p className="xp-serif text-[14px] leading-snug mt-1">{l.text}</p>
-            </motion.button>
-          );
-        })}
-        {m.allowCustom && (
-          <div className={`at-own ${pick === 'custom' ? 'sm:col-span-2' : ''}`} data-on={pick === 'custom' ? 'true' : 'false'}>
-            <button type="button" role="radio" aria-checked={pick === 'custom'} className="w-full px-3.5 py-3 flex items-center gap-2.5 text-left" onClick={() => onPick('custom')} disabled={landed}>
-              <PenLine className="h-3.5 w-3.5 flex-none" aria-hidden />
-              <span className="text-[12px]">Tulis pelajaranmu sendiri</span>
-            </button>
-            {pick === 'custom' && (
-              <textarea
-                autoFocus
-                value={custom}
-                maxLength={180}
-                rows={2}
-                disabled={landed}
-                onChange={(e) => setCustom(e.target.value)}
-                placeholder="Yang saya pelajari: "
-                aria-label="Pelajaranmu sendiri"
-                className="at-input block w-full px-3.5 pb-3 xp-serif text-[14px]"
-              />
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

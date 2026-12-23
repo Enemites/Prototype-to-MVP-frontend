@@ -7,11 +7,10 @@ export default {
   label: 'Tim produk',
   kicker: 'Produk · dua minggu sebelum rilis',
   title: 'Kamu membekukan daftar fitur. Apa jadinya kalau tidak?',
-  prompt: 'Rilisnya tepat waktu. Bandingkan dua minggu itu dengan jalan lain, lalu bawa satu pelajaran ke rilis berikutnya.',
+  prompt: 'Rilisnya tepat waktu. Pilih satu jalan lain dan lihat dua minggu yang sama terjadi lagi.',
 
   reveal_mode: 'replay',
-  require_full_replay: true,
-  allow_custom_takeaway: true,
+  require_full_replay: false,
 
   delta_metrics: [
     { id: 'speed', label: 'Kecepatan', unit: 'poin', min: 30, max: 100 },
@@ -81,5 +80,10 @@ export default {
         { id: 'context_debt', at: 'd10', text: 'Orang baru secepat penjelasan yang sempat mereka terima.' },
       ],
     },
+  ],
+  after: [
+    { id: 'pecah', if: { next_choice_id: 'split_team' }, tone: 'mixed', say: 'Rilis berikutnya membawa lebih banyak fitur, dan dua malam lembur.', why: 'Dua tim bekerja cepat, lalu menghabiskan waktunya untuk menggabungkan hasil.' },
+    { id: 'kontraktor', if: { next_choice_id: 'add_contractors' }, tone: 'bad', say: 'Rilis berikutnya mundur sehari.', why: 'Dua senior habis waktunya untuk mengenalkan proyek ke orang baru.' },
+    { id: 'beku', tone: 'good', say: 'Rilis berikutnya tenang lagi. Tim sales menunggu dua fitur.', why: 'Daftar yang dikunci membuat ujinya pendek, dan fitur yang tertunda tetap harus dijelaskan ke klien.' },
   ],
 };

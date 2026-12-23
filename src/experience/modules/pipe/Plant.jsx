@@ -21,17 +21,17 @@ import { Scissors, X, GitBranch, Cable, TrendingUp, TrendingDown, CloudLightning
 import { useRuntime } from '../kit/useRuntime';
 import { useMedia } from '../kit/fit';
 import { Notice, StampToast, SoundToggle, clockLabel } from '../kit/Hud';
-import { LiveTitle, SunClock, Gauge, Missions, Horizon, Toolbox, Crisis, Coach, Verdict, PausedBadge } from '../kit/Shell';
+import { LiveTitle, SunClock, Gauge, Missions, Horizon, Toolbox, Crisis, Coach, PausedBadge } from '../kit/Shell';
 import { optionView } from '../kit/crisis';
 import { glyph } from '../kit/glyphs';
-import { setupPipe, tick, applyPipe, canConnect, canBend, shockOf, emits, outPipes, outputOf, summarizePipe, objectivesOf, throughputOf, pipeCapacity, storageOf, seriesOf, nightOfPipe } from './engine';
+import { setupPipe, tick, applyPipe, canConnect, canBend, shockOf, emits, outPipes, outputOf, objectivesOf, throughputOf, pipeCapacity, storageOf, seriesOf, nightOfPipe } from './engine';
 import { layoutPlant, routePipes, routeNets, pointAt, distToRoute, crosses, NODE_R } from './layout';
 import { NodeShape, PipeShape, TraceShape, NeedWindow, ClipDefs, flowColor, fmtU, FLOW_SLOTS, FLOW_GLYPH } from './Parts';
 import { SkinDefs, FOOT, skinOf } from './Skins';
 import { Ground, lookOf } from './Ground';
 import { SchematicGround, NetShape, NetDots, drawPulses, timingOf } from './Schematic';
 import { PINS } from './Symbols';
-import { SKY, LOCK, Sky, Crews, jobsOf, updateCrews, Bursts, suggestOf, NudgeGhost, NudgeCard, nudgeAnchors, SinkStrip, sinkState, hourOf } from './Life';
+import { SKY, LOCK, Sky, Crews, jobsOf, updateCrews, Bursts, suggestOf, NudgeGhost, Orders, SinkStrip, sinkState, hourOf } from './Life';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import '../modules.css';
@@ -85,7 +85,7 @@ function horizonTicks(cfg, duration) {
 const MARK_ICON = { need: TrendingUp, rate: TrendingDown, outage: CloudLightning, purity: Droplet, capacity: GaugeIcon, crisis: Siren };
 const MARK_TEXT = { need: 'kebutuhan berubah', rate: 'pasokan berubah', outage: 'gangguan', purity: 'mutu berubah', capacity: 'kapasitas berubah', crisis: 'darurat' };
 
-export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, onLive, onReplay }) {
+export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, onLive }) {
   const [log, setLog] = useState([]);
   const [stamp, setStamp] = useState(null);
   const logId = useRef(0);
@@ -105,14 +105,12 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       const id = ++logId.current;
       setLog((l) => [{ ...e, id, t: s.t }, ...l].slice(0, 40));
       onFeed?.({ text: e.text, tone: e.tone === 'caution' ? 'warn' : e.tone, t: clockLabel(pack.clock, s.t) });
-      if (e.stamp || e.lock) {
-        const st = { id, tier: e.stamp ?? 'TERKUNCI', tone: e.tone, message: e.text };
+      if (e.stamp) {
+        const st = { id, tier: e.stamp, tone: e.tone, message: e.text };
         setStamp(st);
         setTimeout(() => setStamp((c) => (c?.id === id ? null : c)), 2400);
-        if (e.stamp) {
-          onExperience?.({ kind: 'stamp', tier: e.stamp, tone: e.tone, message: e.text });
-          sfx.stamp();
-        }
+        onExperience?.({ kind: 'stamp', tier: e.stamp, tone: e.tone, message: e.text });
+        sfx.stamp();
       }
     },
     [pack, onFeed, onExperience]
@@ -534,7 +532,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       const w = toWorld(e.clientX, e.clientY);
       const np = nearestPipe(w, 24);
       const b = wrap.current.getBoundingClientRect();
-      setToken((t) => (t ? { ...t, screen: { x: e.clientX - b.left, y: e.clientY - b.top }, pipe: np?.id ?? null } : t));
+      setToken((t) => (t ? { ...t, moved: true, screen: { x: e.clientX - b.left, y: e.clientY - b.top }, pipe: np?.id ?? null } : t));
     };
     const up = () => {
       const t = tokenRef.current;
@@ -544,6 +542,24 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         actRef.current({ type: 'build', kind: t.spec.kind, onPipe: t.pipe });
         sfx.drop();
         haptic([8, 30, 8]);
+      } else if (t && !t.moved) {
+        // a tap instead of a drag: put it where it helps most
+        const st = rt.state;
+        let best = null;
+        for (const q of Object.values(st.pipes).filter((x) => x.state === 'active').sort((a, b) => b.flow - a.flow).slice(0, 8)) {
+          const a = { type: 'build', kind: t.spec.kind, onPipe: q.id };
+          try {
+            const run = rt.project(40, (x) => applyPipe(x, a));
+            const v = run.reduce((x, y) => x + (y.metrics.service ?? 0), 0) / (run.length || 1);
+            if (!best || v > best.v) best = { a, v };
+          } catch {
+            /* not possible there */
+          }
+        }
+        if (best) {
+          actRef.current(best.a);
+          sfx.drop();
+        } else sfx.down();
       } else if (t) sfx.down();
     };
     window.addEventListener('pointermove', mv);
@@ -619,13 +635,12 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   // ── life layer (revisi 6) ────────────────────────────────────────────
   const svcNow = s.metrics.service || 0;
   const svcTarget = pack.objectives?.find((o) => o.kind === 'service')?.value ?? 0.8;
-  // nudge: no order for 5 steps while a gap is open or coming → the best real
-  // order, tried on a copy of the world
+  // orders: while a gap is open or coming, the real orders that would help most,
+  // tried on a copy of the world
   if (s.t < lastAct.current.t) lastAct.current = { t: 0 }; // replay
-  const [nudgeMute, setNudgeMute] = useState(-99);
   const trouble = svcNow < svcTarget - 0.01 || (fg && fg.t - s.t <= 10);
   const gesturing = !!(cable || token || rev || sel);
-  const idleOk = rt.started && !rt.interrupt && !s.ended && s.t - lastAct.current.t >= 5 && s.t - nudgeMute > 15 && !!trouble;
+  const idleOk = rt.started && !rt.interrupt && !s.ended && s.t >= 3 && (s.t - lastAct.current.t >= 3 || !lastAct.current.t) && !!trouble;
   // searched off the render path (an idle callback), at most every 5 steps;
   // after a miss it waits until the topology, budget or an order changes, or 15 steps
   const nudgeKey = idleOk && !gesturing ? `${Math.floor(s.t / 5)}|${topoKey}` : null;
@@ -640,16 +655,19 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     const st0 = rt.state;
     if (m && m.topo === topoKey && m.budget === Math.round(st0.budget) && m.act === lastAct.current.t && st0.t < m.until) return undefined;
     let gone = false;
-    const run = () => {
-      if (gone) return;
-      const st = rt.state;
-      const r = suggestOf(st, pack, rt.project);
-      if (gone) return;
-      nudgeMiss.current = r ? null : { topo: topoKey, budget: Math.round(st.budget), act: lastAct.current.t, until: st.t + 15 };
-      setNudgeRaw(r);
-    };
+    const st = rt.state;
+    const search = suggestOf(st, pack, rt.project);
     const ric = typeof window !== 'undefined' && window.requestIdleCallback;
-    const id = ric ? ric(run, { timeout: 500 }) : setTimeout(run, 30);
+    let id;
+    const later = (fn) => (id = ric ? ric(fn, { timeout: 200 }) : setTimeout(fn, 16));
+    const slice = () => {
+      if (gone) return;
+      const r = search.next();
+      if (!r.done) return later(slice);
+      nudgeMiss.current = r.value ? null : { topo: topoKey, budget: Math.round(st.budget), act: lastAct.current.t, until: st.t + 15 };
+      return setNudgeRaw(r.value);
+    };
+    later(slice);
     return () => {
       gone = true;
       if (ric) window.cancelIdleCallback(id);
@@ -658,8 +676,9 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   }, [nudgeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // shown while idle; while the player performs the gesture it teaches, the
   // ghost (the target pipe or sink) stays and only the card steps aside
-  const nudge = idleOk && nudgeRaw ? nudgeRaw : null;
-  const nudgeCardOn = !!nudge && !gesturing;
+  const orders = idleOk && nudgeRaw ? nudgeRaw : null;
+  const nudge = orders?.find((o) => o.verb !== 'request') ?? null;
+  const ordersOn = !!orders && !gesturing;
 
   // crews: sent to whatever the engine says is being built, overheated or down
   const crewMap = useRef({});
@@ -727,9 +746,6 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         const c = center(n);
         if (c) add.push({ id: nid(), kind: 'firework', x: c.x, y: c.y + c.by - 20, delay: i * 0.22, color: flowColor(pack, n.need?.flow ?? emits(s, n.id)) });
       });
-      const sid = ++logId.current;
-      setStamp({ id: sid, tier: 'SEMUA TERKUNCI', tone: 'good', message: `${sinks.length} dari ${sinks.length} tujuan di dalam targetnya.` });
-      setTimeout(() => setStamp((cur) => (cur?.id === sid ? null : cur)), 2600);
       sfx.stamp();
     }
     if (!add.length) return;
@@ -749,44 +765,13 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     });
   };
   useEffect(() => () => cancelAnimationFrame(scrollRaf.current), []);
-  const cardAt = useMemo(() => {
-    if (!nudge) return null;
-    const pts = nudgeAnchors(nudge, L, routes);
-    if (!pts.length) return null;
-    const CW = 240;
-    const CH = 68;
-    const GAP = 18;
-    const vw = Math.min(box.w, scroller.current?.clientWidth || box.w);
-    const lo = scrollX + CW / 2 + 6;
-    const hi = Math.max(lo, scrollX + vw - CW / 2 - 6);
-    // below the top band (the sink strip) and, while one is up, below the notice
-    const narrow = typeof window !== 'undefined' && window.innerWidth < 1024;
-    const noticeBottom = rt.notice ? (narrow ? 48 : 12) + (fieldBox.w < 640 ? 88 : 52) : 0;
-    const top0 = Math.max(sky * view.k + 6, noticeBottom);
-    const rects = Object.values(s.nodes)
-      .map((n) => {
-        const at = L.pos[n.id];
-        if (!at) return null;
-        const f = FOOT[skinOf(n)] ?? [-40, -40, 40, 30];
-        // the machine, its bubbles and its plate (name, stat, meter)
-        return { x0: view.ox + (at.x + f[0] - 8) * view.k, x1: view.ox + (at.x + Math.max(f[2], 60) + 8) * view.k, y0: view.oy + (at.y + f[1] - 28) * view.k, y1: view.oy + (at.y + f[3] + 54) * view.k };
-      })
-      .filter(Boolean);
-    const cover = (r) => rects.reduce((a, q) => a + Math.max(0, Math.min(r.x1, q.x1) - Math.max(r.x0, q.x0)) * Math.max(0, Math.min(r.y1, q.y1) - Math.max(r.y0, q.y0)), 0);
-    let best = null;
-    pts.forEach((p, i) => {
-      const x = Math.max(lo, Math.min(hi, view.ox + p.x * view.k));
-      const y = view.oy + p.y * view.k;
-      for (const below of [false, true]) {
-        const top = below ? y + GAP : y - GAP - CH;
-        if (top < top0 || top + CH > box.h - 6) continue;
-        const cost = cover({ x0: x - CW / 2, x1: x + CW / 2, y0: top, y1: top + CH }) + i * 60 + (below ? 90 : 0) + Math.abs(x - (view.ox + p.x * view.k)) * 4;
-        if (!best || cost < best.cost) best = { x, y, below, cost };
-      }
-    });
-    return best;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nudge, L, routes, topoKey, scrollX, view, box.w, box.h, sky, !!rt.notice, fieldBox.w]);
+  // phones: bring whoever the order is about into view
+  useEffect(() => {
+    const el = scroller.current;
+    const at = nudge?.sink && L.pos[nudge.sink];
+    if (!el || !at || el.scrollWidth <= el.clientWidth + 4) return;
+    el.scrollTo({ left: Math.max(0, view.ox + at.x * view.k - el.clientWidth * 0.62), behavior: 'smooth' });
+  }, [nudge?.sink]); // eslint-disable-line react-hooks/exhaustive-deps
   const returnScrollRef = useRef(0);
   const pickSink = (id) => {
     setSel({ kind: 'node', id });
@@ -907,14 +892,14 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const tools = [
     ...(pack.build ?? []).map((b) => {
       const afford = s.budget >= b.cost;
-      return { id: `b-${b.kind}`, spec: b, icon: glyph(b.glyph), title: b.name, sub: afford ? `seret ke pipa · ${b.cost} ${vocab.budgetUnit ?? ''}` : 'anggaran kurang', kind: 'drag', disabled: !afford, hot: nudge?.verb === 'build' && nudge.spec?.kind === b.kind };
+      return { id: `b-${b.kind}`, spec: b, icon: glyph(b.glyph), title: b.name, sub: afford ? `${b.cost} ${vocab.budgetUnit ?? ''}` : 'anggaran kurang', kind: 'drag', disabled: !afford, hot: nudge?.verb === 'build' && nudge.spec?.kind === b.kind };
     }),
     ...s.requests.map((r) => ({
       id: `r-${r.id}`,
       req: r,
       icon: glyph(r.glyph),
       title: r.name,
-      sub: r.status === 'available' ? `ketuk untuk ajukan · ${Math.round((r.odds ?? 0.6) * 100)}%` : r.status === 'pending' ? `menunggu jawaban · ${Math.max(0, (r.until ?? s.t) - s.t)}` : r.status === 'approved' ? 'disetujui, tinggal disambung' : 'ditolak',
+      sub: r.status === 'available' ? `minta, peluang ${Math.round((r.odds ?? 0.6) * 100)}%` : r.status === 'pending' ? `menunggu, ${Math.max(0, (r.until ?? s.t) - s.t)}` : r.status === 'approved' ? 'disetujui, tinggal disambung' : 'ditolak',
       kind: 'tap',
       disabled: r.status !== 'available',
       accent: r.status === 'approved' ? '#2f8f5f' : undefined,
@@ -922,7 +907,11 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
     { id: 'hint', kind: 'hint', icon: Cable, title: 'Tarik kabel dari kopling', sub: 'tahan = dorong · sayat = putus' },
   ];
 
-  const summary = s.ended ? summarizePipe(s) : null;
+  useEffect(() => {
+    if (!s.ended) return undefined;
+    const id = setTimeout(() => onComplete?.(outputOf(rt.state)), 900);
+    return () => clearTimeout(id);
+  }, [s.ended]); // eslint-disable-line react-hooks/exhaustive-deps
   const selNode = sel?.kind === 'node' ? s.nodes[sel.id] : null;
   const selPipe = sel?.kind === 'pipe' ? s.pipes[sel.id] : null;
   const related = useMemo(() => {
@@ -946,18 +935,10 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
   const fromPos = cable && L.pos[cable.from];
   const crisis = rt.interrupt;
   const focus = crisis?.focus && L.pos[crisis.focus];
-  const coachTips = pack.coach?.slice(0, 2) ?? [
-    { k: 'Yang kamu lihat', v: `Bangunan menyala kalau alirannya cukup. Arsir merah di grafik bawah adalah kekurangan yang akan datang sampai ${endLabel}.` },
-    { k: 'Yang kamu lakukan', v: 'Tarik garis dari titik di kanan sebuah mesin untuk menyambung. Seret kartu alat ke pipa untuk memasangnya.' },
-  ];
-  const coachWide = fieldBox.h > 0 && fieldBox.h < 420;
   const wide = useMedia('(min-width: 1024px)');
   // screen px per map unit: labels grow in map units so they never drop under 12 px on screen
   const minW = fieldBox.w < 760 ? Math.min(L.W * 0.85, (L.W * fieldBox.h) / (L.H + sky)) : 0;
   const mapK = fieldBox.h ? Math.round(Math.min(Math.max(fieldBox.w, minW) / L.W, fieldBox.h / (L.H + sky)) * 100) / 100 : 1;
-  const coachEl = (
-    <Coach key="coach" dispatch={pack.brief} line={pack.mission} tips={coachTips} note="Ketuk mesin atau pipa untuk pengaturan lain. Waktu berhenti sendiri saat ada keputusan besar." onStart={rt.start} startLabel="Mulai operasi" />
-  );
   const toolbox = (
     <Toolbox
       items={tools}
@@ -974,14 +955,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       }}
     />
   );
-  const good = summary && summary.serviceAvg >= target && !s.flags.vitalStarved;
-  const bad = summary && (summary.serviceAvg < 0.5 || (s.flags.vitalStarved && summary.serviceAvg < target));
-  const verdicts = pack.verdicts ?? {};
-
   return (
     <div className="mod-root th-warm relative h-full w-full flex min-h-0" style={{ background: 'var(--xp-bg, #0d0d0c)' }}>
-      {/* a short field (small laptop screens) cannot hold the briefing card: it then covers the whole module */}
-      <AnimatePresence>{!rt.started && coachWide && coachEl}</AnimatePresence>
       {wide && (
         <aside className="flex-none w-[244px] flex flex-col gap-3 min-h-0 pl-3 pr-1 pt-3 pb-3 overflow-y-auto xp-noscroll">
           <div className="grid gap-2">
@@ -1212,7 +1187,6 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               <canvas ref={canvas} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden />
 
               {rev && <RevDial rev={rev} level={revLevel} sweet={revSweet} />}
-              {nudgeCardOn && cardAt && <NudgeCard nudge={nudge} s={s} pack={pack} at={cardAt} below={cardAt.below} onClose={() => setNudgeMute(s.t)} />}
               {cable?.target && !cable.ok && cable.why && (
                 <div className="absolute left-1/2 top-3 -translate-x-1/2 z-20 rounded-full px-3 py-1.5 text-[12px] pointer-events-none" style={{ background: 'rgba(14,14,13,0.95)', border: '1px solid #ff5b1f', color: '#ffb4a0' }}>
                   {cable.why}
@@ -1283,6 +1257,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
             </div>
           )}
 
+          {ordersOn && !crisis && !s.ended && <Orders list={orders} s={s} pack={pack} onPick={(o) => (setNudgeRaw(null), act(o.a), sfx.commit())} />}
+
           <AnimatePresence>
             {crisis && (
               <Crisis
@@ -1304,27 +1280,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               />
             )}
           </AnimatePresence>
-          <AnimatePresence>{!rt.started && !coachWide && coachEl}</AnimatePresence>
-          {summary && (
-            <Verdict
-              kicker={pack.clock?.format === 'time' ? `Pukul ${clockLabel(pack.clock, s.t)}` : clockLabel(pack.clock, s.t)}
-              title={good ? verdicts.good ?? 'Pabrik memenuhi kebutuhan.' : bad ? verdicts.bad ?? 'Kebutuhan tidak terpenuhi.' : verdicts.mixed ?? 'Pabrik bertahan, dengan celah.'}
-              tone={good ? 'good' : bad ? 'bad' : null}
-              line={good ? verdicts.good : bad ? verdicts.bad : verdicts.mixed}
-              rows={[
-                { label: `Rata-rata ${(vocab.service ?? 'layanan').toLowerCase()}`, value: `${Math.round(summary.serviceAvg * 100)}%`, tone: summary.serviceAvg >= target ? 'good' : 'bad' },
-                { label: 'Tujuan terkunci', value: `★ ${tally.current.ever.size}/${Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending').length}`, tone: tally.current.ever.size ? 'good' : null },
-                { label: 'Perintah', value: s.log.length },
-                { label: 'Guncangan · panas', value: `${summary.shocks} · ${summary.overheats}` },
-                { label: 'Kunci serentak', value: tally.current.best },
-                { label: `Sisa ${(vocab.budget ?? 'anggaran').toLowerCase()}`, value: `${Math.round(s.budget)} ${vocab.budgetUnit ?? ''}`.trim(), tone: s.budget < 0 ? 'bad' : null },
-              ]}
-              objectives={objectives}
-              onCommit={onComplete ? () => onComplete(outputOf(s)) : undefined}
-              commitLabel={mode === 'arena' ? 'Lihat akibatnya' : 'Simpan hasil'}
-              onReplay={onReplay}
-            />
-          )}
+          {!rt.started && <Coach line={pack.brief} how="Kalau ada yang kurang, pilihannya muncul di sini." onStart={() => (rt.start(), jumpToSinks())} />}
         </div>
 
         {/* ── tools + horizon ── */}

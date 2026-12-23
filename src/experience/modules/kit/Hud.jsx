@@ -61,7 +61,7 @@ export function SoundToggle() {
 }
 
 /** Assist notice: the world paused or slowed itself because something happened. */
-export function Notice({ notice, paused, onResume, onClose }) {
+export function Notice({ notice, paused, onResume }) {
   return (
     <AnimatePresence>
       {notice && (
@@ -69,14 +69,9 @@ export function Notice({ notice, paused, onResume, onClose }) {
           <div role="status" className="pointer-events-auto flex items-center gap-3 rounded-lg px-3 py-2 max-w-[560px] shadow-2xl" style={{ background: 'var(--th-panel)', border: `1px solid ${notice.kind === 'pause' ? 'var(--bad)' : 'var(--warn)'}` }}>
             <span className="h-2 w-2 rounded-full flex-none th-pulse" style={{ background: notice.kind === 'pause' ? 'var(--bad)' : 'var(--warn)' }} />
             <span className="text-[13px] leading-snug">{notice.text}</span>
-            <span className="mod-cap flex-none">{notice.kind === 'pause' ? 'dijeda' : 'diperlambat'}</span>
-            {paused ? (
-              <button className="mod-btn mod-btn-primary h-7 flex-none" onClick={onResume}>
+            {paused && (
+              <button className="mod-btn mod-btn-primary h-9 flex-none" onClick={onResume}>
                 <Play className="h-3 w-3" /> Lanjut
-              </button>
-            ) : (
-              <button className="mod-icon flex-none h-6 w-6" onClick={onClose} aria-label="Tutup">
-                <X className="h-3 w-3" />
               </button>
             )}
           </div>

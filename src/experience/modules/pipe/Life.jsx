@@ -15,7 +15,7 @@
 //   SinkStrip one dot per destination (its state, its lock), tap to go there
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, CornerUpLeft, Lightbulb, X, Star } from 'lucide-react';
+import { ChevronDown, CornerUpLeft, Star } from 'lucide-react';
 import { mix, LIGHT, FOOT, skinOf } from './Skins';
 import { NODE_R, pointAt } from './layout';
 import { canConnect, canBend, applyPipe } from './engine';
@@ -343,7 +343,7 @@ function Confetti({ n = 16, color, spread = 60, up = 46, fall = 40, ring, delay 
 }
 
 const BADGE = {
-  lock: { text: '★ TERKUNCI', fg: '#14120f', bg: '#f0c35a' },
+  lock: { text: '★ AMAN', fg: '#14120f', bg: '#f0c35a' },
   lit: { text: 'MENYALA', fg: '#14120f', bg: '#ffd27d' },
   online: { text: 'AKTIF', fg: '#0d1a14', bg: '#62ffb6' },
   approved: { text: 'DISETUJUI', fg: '#0d1a14', bg: '#62ffb6' },
@@ -397,14 +397,15 @@ export function Bursts({ items, routes }) {
 
 /* ── nudge: the best next order, tried on a copy of the world ─────────── */
 
-const NUDGE_STEPS = 30;
+const NUDGE_STEPS = 45;
 
 /**
  * Candidate orders around the neediest destinations (connect a node with
  * spare output, open a valve, push the feeding pipe, insert a cleaning stage),
  * each run forward on a copy of the world. Returns the best one, if it helps.
  */
-export function suggestOf(s, pack, project) {
+/** Up to two orders of different kinds that would serve the city better, most useful first. */
+export function* suggestOf(s, pack, project) {
   const sinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending' && n.state !== 'offline');
   if (!sinks.length) return null;
   const sig = (n) => {
@@ -444,6 +445,13 @@ export function suggestOf(s, pack, project) {
       if (spec) add({ verb: 'build', a: { type: 'build', kind: spec.kind, onPipe: main.id }, sink: n.id, pipe: main.id, spec });
     }
   }
+  // more supply, or a machine on the pipes that feed whoever is short
+  for (const r of s.requests ?? []) if (r.status === 'available') add({ verb: 'request', a: { type: 'request', id: r.id }, sink: null, req: r });
+  for (const { n } of needy) {
+    const feed = Object.values(s.pipes).filter((p) => p.to === n.id && p.state === 'active').sort((a, b) => b.flow - a.flow)[0];
+    const up = feed && Object.values(s.pipes).filter((p) => p.to === feed.from && p.state === 'active').sort((a, b) => b.flow - a.flow)[0];
+    for (const pipe of [feed, up]) for (const spec of pack.build ?? []) if (pipe && s.budget >= (spec.cost ?? 0)) add({ verb: 'build', a: { type: 'build', kind: spec.kind, onPipe: pipe.id }, sink: n.id, pipe: pipe.id, spec });
+  }
   // a stage that holds the flow (calibrating, overheated) can be bypassed for a while
   for (const p of Object.values(s.pipes)) {
     const t = s.nodes[p.to];
@@ -458,17 +466,24 @@ export function suggestOf(s, pack, project) {
   } catch {
     return null;
   }
-  let best = null;
-  for (const c of cands.slice(0, 8)) {
+  const good = [];
+  for (const c of cands.slice(0, 18)) {
+    if (c.verb === 'request') continue; // the answer is not known yet: offered below with its odds
+    yield; // one trial per idle moment, so the world keeps moving
     try {
       const run = project(NUDGE_STEPS, (st) => applyPipe(st, c.a));
       const gain = mean(run) - base;
-      if (!best || gain > best.gain) best = { ...c, gain, svc: run[Math.min(run.length - 1, 12)]?.metrics.service ?? null };
+      if (gain >= 0.008) good.push({ ...c, gain, svc: run[Math.min(run.length - 1, 12)]?.metrics.service ?? null });
     } catch {
       /* a candidate the engine refuses is simply skipped */
     }
   }
-  return best && best.gain >= 0.012 ? best : null;
+  good.sort((a, b) => b.gain - a.gain);
+  const first = good[0];
+  const ask = cands.find((c) => c.verb === 'request');
+  if (!first) return ask ? [ask] : null;
+  const second = ask ?? good.find((g) => g.verb !== first.verb || (g.spec && g.spec.kind !== first.spec?.kind));
+  return second ? [first, second] : [first];
 }
 
 /** Ghost of the suggested gesture on the plant. */
@@ -529,35 +544,50 @@ export function nudgeAnchors(nudge, L, routes) {
   return r ? [0.5, 0.35, 0.65, 0.22, 0.78].map((f) => pointAt(r, r.len * f)) : [];
 }
 
-export function nudgeText(nudge, s, pack) {
-  const N = (id) => s.nodes[id]?.name ?? id;
+/** Who is short right now and of what, in the words of this world. */
+function shortOf(s, pack) {
   const v = pack.vocab ?? {};
-  const p = nudge.pipe ? s.pipes[nudge.pipe] : null;
-  if (nudge.verb === 'connect') return { title: `Tarik kabel dari ${N(nudge.from)}`, sub: `ke ${N(nudge.sink)}` };
-  if (nudge.verb === 'valve') return { title: 'Ketuk pipa ini, buka katupnya', sub: `${N(p?.from)} → ${N(nudge.sink)}` };
-  if (nudge.verb === 'overclock') return { title: `Tahan pipa ini: ${(v.verbs?.overclock ?? 'dorong').toLowerCase()} ×1`, sub: 'lepas lagi sebelum panas' };
-  if (nudge.verb === 'bend') return { title: `Ketuk pipa ini, lalu ≈ ${(v.verbs?.bend ?? 'bypass').toLowerCase()}`, sub: `lewati ${N(nudge.skip)} selama ${s.nodes[nudge.skip]?.state === 'calibrating' ? 'kalibrasi' : 'panas'}` };
-  return { title: `Seret ${nudge.spec?.name ?? 'proses'} ke pipa ini`, sub: `${(v.purity ?? 'kemurnian').toLowerCase()} untuk ${N(nudge.sink)}` };
+  const n = Object.values(s.nodes)
+    .filter((x) => x.role === 'sink' && x.state !== 'pending')
+    .sort((a, b) => (a.sat ?? 0) * (a.vital ? 0.6 : 1) - (b.sat ?? 0) * (b.vital ? 0.6 : 1))[0];
+  if (!n) return null;
+  const need = n.need ?? {};
+  const got = n.got ?? {};
+  if ((got.vol ?? 0) < (need.rate ?? 0) * 0.94) return [n.name, `kekurangan ${(v.flow ?? 'aliran').toLowerCase()}`];
+  if (need.purity != null && (got.pur ?? 1) < need.purity - 0.004) return [n.name, `butuh ${(v.purity ?? 'kemurnian').toLowerCase()} lebih tinggi`];
+  if (need.speed != null && (got.vel ?? 0) < need.speed - 0.004) return [n.name, 'dilayani terlalu lambat'];
+  return null;
 }
 
-export function NudgeCard({ nudge, s, pack, at, below, onClose }) {
-  const t = nudgeText(nudge, s, pack);
-  const gain = Math.round(nudge.gain * 100);
+function orderText(o, s, pack) {
+  const N = (id) => s.nodes[id]?.name ?? id;
+  const v = pack.vocab ?? {};
+  const to = o.pipe ? N(s.pipes[o.pipe]?.to) : N(o.sink);
+  const price = (c) => (c ? `${Math.round(c)} ${v.budgetUnit ?? ''}`.trim() : null);
+  if (o.verb === 'connect') return [`Sambungkan ${N(o.from)} ke ${to}`, price(s.costs?.connect)];
+  if (o.verb === 'valve') return [`Buka penuh pipa ke ${to}`, null];
+  if (o.verb === 'overclock') return [`${v.verbs?.overclock ?? 'Dorong'} ke ${to}`, 'cepat panas'];
+  if (o.verb === 'bend') return [`Lewati ${N(o.skip)} sebentar`, null];
+  if (o.verb === 'request') return [`Minta ${o.req.name}`, `peluang ${Math.round((o.req.odds ?? 0.6) * 100)}%`];
+  return [`Pasang ${o.spec?.name ?? 'alat'} ke arah ${to}`, price(o.spec?.cost)];
+}
+
+/** Two things that would help, each one tap away. */
+export function Orders({ list, s, pack, onPick }) {
+  const who = shortOf(s, pack);
   return (
-    <div className={`absolute z-20 pl-nudge-card ${below ? 'pl-nudge-below' : ''}`} style={{ left: at.x, top: at.y }} role="status" aria-live="polite">
-      <div className="xp-paper flex items-start gap-2 pl-2 pr-1.5 py-1.5 shadow-xl max-w-[230px] pointer-events-none">
-        <span className="relative z-[1] grid place-items-center h-6 w-6 rounded-md flex-none mt-0.5" style={{ background: 'var(--xp-paper-ink)', color: '#f0c35a' }}>
-          <Lightbulb className="h-3.5 w-3.5" />
-        </span>
-        <span className="relative z-[1] leading-tight min-w-0">
-          <span className="block text-[12px] font-bold">{t.title}</span>
-          <span className="block xp-mono text-[12px] mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            {t.sub} · <b style={{ color: '#3b63c4' }}>+{gain} poin {(pack.vocab?.service ?? 'layanan').toLowerCase()}</b>
-          </span>
-        </span>
-        <button type="button" className="relative z-[1] grid place-items-center h-6 w-6 -m-0.5 rounded flex-none pointer-events-auto" onPointerDown={(e) => e.stopPropagation()} onClick={onClose} aria-label="Tutup saran" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          <X className="h-3 w-3" />
-        </button>
+    <div className="pl-orders" role="group" aria-label="Yang bisa dilakukan sekarang" onPointerDown={(e) => e.stopPropagation()}>
+      <p>{who ? <><b>{who[0]}</b> {who[1]}.</> : 'Sebentar lagi pasokannya kurang.'}</p>
+      <div data-n={list.length}>
+        {list.map((o) => {
+          const [label, cost] = orderText(o, s, pack);
+          return (
+            <button key={JSON.stringify(o.a)} type="button" onClick={() => onPick(o)} data-testid="pipe-order">
+              <span>{label}</span>
+              <i>{[o.gain ? `+${Math.max(1, Math.round(o.gain * 100))}%` : null, cost].filter(Boolean).join(' · ')}</i>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -600,7 +630,7 @@ export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscree
   }, [open]);
 
   const reasonOf = (n, st) => {
-    if (st === 'locked') return { text: 'Terkunci', color: '#f0c35a' };
+    if (st === 'locked') return { text: 'Aman', color: '#f0c35a' };
     if (st === 'box') return { text: 'Di target', color: '#62ffb6' };
     const parts = [];
     const need = n.need ?? {};
@@ -633,7 +663,7 @@ export function SinkStrip({ s, label, onPick, pop, onReturn, canReturn, offscree
                 onPick(n.id);
               }}
               className="grid place-items-center h-6 w-6 rounded-full hover:bg-white/10"
-              aria-label={`${n.name}: ${st === 'locked' ? 'terkunci di target' : st === 'box' ? 'di dalam target' : st === 'dark' ? 'kelaparan' : 'belum cukup'}`}
+              aria-label={`${n.name}: ${st === 'locked' ? 'aman' : st === 'box' ? 'di dalam target' : st === 'dark' ? 'kelaparan' : 'belum cukup'}`}
               title={n.name}
             >
               <svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden>

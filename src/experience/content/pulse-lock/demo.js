@@ -13,7 +13,7 @@ export default {
   tempo_bpm: 60,
   mission_beats: 14,
   max_attempts: 3,
-  allow_lock_all: true,
+  allow_lock_all: false,
 
   lanes: [
     {
@@ -71,4 +71,12 @@ export default {
     missed: { text: 'Satu hal tidak pernah dikunci, jadi besok pagi masih berubah.', delta: 20 },
     conflict: { text: 'Dua keputusan saling bertabrakan di jam yang sama.', delta: 12 },
   },
+  after: [
+    { id: 'clean', if: { sync_label: 'clean lock' }, tone: 'good', say: 'Fitur, tim, dan skrip siap di waktu yang sama. Demo berjalan tanpa jeda.', why: 'Semua dikunci saat titiknya di tengah daerah hijau.' },
+    { id: 'rough', if: { sync_label: 'rough lock' }, tone: 'mixed', say: 'Semua siap di menit terakhir. Demo jalan dengan dua jeda canggung.', why: 'Kuncinya masuk daerah hijau, tetapi di pinggirnya.' },
+    { id: 'early', if: { sync_label: 'early lock' }, tone: 'bad', say: 'Dikunci terlalu cepat: fitur yang paling ingin dilihat investor belum masuk.', why: 'Kuncinya jatuh sebelum titik sampai ke daerah hijau.' },
+    { id: 'late', if: { sync_label: 'late lock' }, tone: 'bad', say: 'Dikunci terlambat: versi terakhir masuk tengah malam, tidak ada waktu latihan.', why: 'Kuncinya jatuh setelah titik lewat dari daerah hijau.' },
+    { id: 'missed', if: { sync_label: 'missed lane' }, tone: 'bad', say: 'Satu hal tidak pernah dikunci, jadi besok pagi masih berubah.', why: 'Waktu habis sebelum semuanya dikunci.' },
+    { id: 'unstable', tone: 'bad', say: 'Daftar fitur sudah beku, tetapi tim masih lembur saat demo dimulai.', why: 'Ada yang tepat dan ada yang jauh dari daerah hijau.' },
+  ],
 };

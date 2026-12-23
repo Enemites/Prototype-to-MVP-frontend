@@ -14,8 +14,7 @@ export default {
   label: 'Integrasi sistem',
   kicker: 'Integrasi sistem · arsitektur pembayaran',
   title: 'Flash sale 11.11: jalur pembayaran di puncak trafik',
-  brief:
-    'Tengah malam 11.11 trafik pembayaran berlipat. Permintaan masuk dari aplikasi mobile, web checkout, dan QRIS merchant; lewat API gateway atau ruang tunggu virtual, diperiksa auth & anti-fraud, lalu menyebar lewat ledger, message bus, dan cache ke bank mitra, database ledger, dan dashboard merchant. Tiap tujuan punya jendela kecepatan × keabsahan. Anggaran cloud terbatas. Setiap autoscale membakar biaya.',
+  brief: 'Tengah malam 11.11, semua orang membayar bersamaan. Jaga agar tidak ada transaksi yang hilang.',
   seed: 31,
   motif: 'board',
   // silkscreen of the board; the platform draws the board itself
@@ -163,5 +162,11 @@ export default {
     { id: 'o1', kind: 'service', value: 0.8, label: 'Sukses ≥ 80%' },
     { id: 'o2', kind: 'vital', label: 'Database ledger tak pernah kehilangan transaksi' },
     { id: 'o3', kind: 'budget', value: 0, label: 'Anggaran cloud tidak minus' },
+  ],
+  after: [
+    { id: 'hilang', if: { 'summary.vitalStarved': true }, tone: 'bad', say: 'Sebelas transaksi hilang. Pembelinya sudah membayar.', why: 'Pencatatan transaksi pernah tidak mendapat data.' },
+    { id: 'lolos', if: { 'summary.serviceAvg': { min: 0.83 } }, tone: 'good', say: 'Puncak 11.11 lewat. Semua pembayaran tercatat.', why: 'Jalurnya diperlebar sebelum antreannya terbentuk.' },
+    { id: 'refund', if: { 'summary.serviceAvg': { min: 0.77 } }, tone: 'mixed', say: 'Puncaknya lewat, dengan antrean dan beberapa pengembalian uang.', why: 'Sebagian permintaan menunggu lebih lama daripada kesabaran pembelinya.' },
+    { id: 'gagal', tone: 'bad', say: 'Pukul 00.20 halaman bayar berputar tanpa akhir.', why: 'Sambungannya penuh sejak menit pertama.' },
   ],
 };

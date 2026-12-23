@@ -555,3 +555,8 @@
   .plk-fuse[data-on='true'] .plk-fuse-fill::after, .plk-seal { animation: none; }
   .plk-jaw, .plk-pad { transition: none; }
 }
+
+.plk-stepbar { height: 54px; font-family: var(--xp-sans); font-size: 15.5px; font-weight: 700; }
+
+.plk-under { grid-template-columns: auto minmax(0, 1fr) auto; }
+.plk-under > span:not(.plk-under-mid) { overflow: visible; }
