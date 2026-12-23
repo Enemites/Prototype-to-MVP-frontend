@@ -402,7 +402,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
         ok: true,
         g2: r.g,
         res: r,
-        label: e ? `Sisipkan di ${nameOf(e.from)} → ${nameOf(e.to)}` : t ? `Pasang setelah ${t.label}` : 'Taruh lepas di lantai',
+        label: e ? `Sisipkan di ${nameOf(e.from)} → ${nameOf(e.to)}` : t ? `Pasang setelah ${t.label}` : 'Taruh di sini dulu',
       };
     }
     return base;
@@ -726,28 +726,22 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
 
   /* ── the board ───────────────────────────────────────────────────── */
   const layers = L.layers.length;
-  const zone = (i) => (i === 0 ? m.typeLabel('source') : i === layers - 1 ? m.typeLabel('output') : `Tahap ${i}`);
+  const zone = (i) => (i === 0 ? m.typeLabel('source') : i === layers - 1 ? m.typeLabel('output') : `Langkah ${i}`);
   const board = (
     <div ref={wrapRef} className={`flow-wrap ${done ? 'is-done' : ''} ${editing ? 'is-edit' : 'is-read'}`}>
       <div className="flow-strip">
-        <span className={`flow-modechip ${editing ? 'is-edit' : ''}`}>
-          {editing ? <PencilRuler className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-          {editing ? (m.mode === 'output' ? 'Diambil alih · bisa diubah' : 'Struktur bisa diubah') : 'Struktur dari AI · hanya lihat'}
-        </span>
+        {!editing && (
+          <span className="flow-modechip">
+            <Lock className="h-3 w-3" /> Usulan AI. Ambil alih untuk mengubahnya
+          </span>
+        )}
         {editing && (
           <span className="flow-grammar">
-            <span>
-              <Cable className="h-3 w-3" /> tarik ⊕ = sambung
-            </span>
-            <span>
-              <Hand className="h-3 w-3" /> seret stasiun ke pipa = sisip
-            </span>
-            <span>
-              <Scissors className="h-3 w-3" /> gores pipa = putus
-            </span>
-            <span>
-              <MousePointerClick className="h-3 w-3" /> ketuk = detail
-            </span>
+            {!hist.past.length
+              ? 'Tarik tanda + ke stasiun lain untuk menyambung.'
+              : hist.past.length === 1
+                ? 'Gores satu pipa untuk memutusnya.'
+                : 'Ketuk satu stasiun untuk mengubah atau melepasnya.'}
           </span>
         )}
       </div>
@@ -782,8 +776,8 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
             return (
               <g key={i} pointerEvents="none">
                 <rect {...rect} rx={14} fill={i % 2 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.08)'} />
-                <text {...lab} textAnchor={orient === 'h' ? 'middle' : 'start'} className="mod-mono" fontSize="10" letterSpacing="1.6" fill="rgba(237,232,221,0.32)">
-                  {zone(i).toUpperCase()}
+                <text {...lab} textAnchor={orient === 'h' ? 'middle' : 'start'} className="mod-mono" fontSize="13" fill="rgba(237,232,221,0.55)">
+                  {zone(i)}
                 </text>
               </g>
             );
@@ -989,7 +983,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
               <div className="text-[12px] font-semibold leading-tight">{drag.ok === false ? `✕ ${drag.why}` : drag.label}</div>
               {ghost && (
                 <div className="xp-mono text-[12px] mt-0.5">
-                  skor {Math.round(evForecast.score * 100)}% → <b style={{ color: ghost.ev.score > evForecast.score + 1e-9 ? C.good : ghost.ev.score < evForecast.score - 1e-9 ? C.bad : 'inherit' }}>{Math.round(ghost.ev.score * 100)}%</b>
+                  Terpenuhi {Math.round(evForecast.score * 100)}% → <b style={{ color: ghost.ev.score > evForecast.score + 1e-9 ? C.good : ghost.ev.score < evForecast.score - 1e-9 ? C.bad : 'inherit' }}>{Math.round(ghost.ev.score * 100)}%</b>
                   {' · '}sampai {E.fmt(a.totals.delivered)} → {E.fmt(ghost.a.totals.delivered)}
                 </div>
               )}
@@ -1009,7 +1003,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
               transition={{ type: 'spring', stiffness: 420, damping: 22 }}
               role="status"
             >
-              <span className="text-[12px]">{verdict === 'pass' ? 'MESIN BEKERJA' : `BELUM BEKERJA · ${badCount} MASALAH`}</span>
+              <span className="text-[12px]">{verdict === 'pass' ? 'Alurnya jalan' : `Belum jalan: ${badCount} masalah`}</span>
               <span className="text-[12.5px] leading-snug">{verdict === 'pass' ? m.messages.pass ?? 'Semua sasaran terpenuhi.' : m.messages.fail ?? 'Lihat gelembung di atas stasiun.'}</span>
             </motion.div>
           )}
@@ -1088,8 +1082,8 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
           <Play className="h-4 w-4" />
         </span>
         <span className="leading-tight text-left">
-          <span className="block text-[13px] font-semibold whitespace-nowrap">{running ? 'Berjalan…' : ran ? 'Uji lagi' : 'Uji jalan'}</span>
-          <span className="flow-run-sub block xp-mono text-[12px] opacity-70 whitespace-nowrap">{ran ? `skor ${Math.round(ev.score * 100)}%` : 'apakah strukturnya bekerja?'}</span>
+          <span className="block text-[13px] font-semibold whitespace-nowrap">{running ? 'Berjalan…' : ran ? 'Coba lagi' : 'Coba jalankan'}</span>
+          <span className="flow-run-sub block xp-mono text-[12px] opacity-70 whitespace-nowrap">{ran ? `${Math.round(ev.score * 100)}% terpenuhi` : 'lihat yang macet'}</span>
         </span>
       </button>
     </>
@@ -1107,12 +1101,9 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
       </div>
     );
 
-  const hint = done ? 'Struktur terkunci' : running ? 'Mesin sedang diuji…' : !ran ? 'Uji jalan dulu struktur terakhirmu' : ev.pass ? 'Struktur bekerja. Kunci' : 'Struktur belum lulus uji. Tetap bisa dikunci';
+  const hint = done ? 'Sudah dipakai' : running ? 'Sedang dijalankan' : !ran ? 'Coba jalankan dulu' : '';
   return (
     <ModuleStage
-      chip={m.mode === 'output' && !editing ? 'Struktur AI' : 'Rakit struktur'}
-      chipTone={m.mode === 'output' && !editing ? 'info' : 'signal'}
-      kicker={m.kicker}
       title={m.title}
       prompt={m.prompt}
       wide
@@ -1131,9 +1122,9 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
               <CommitBar
               ready={ready}
               hint={hint}
-              label={editing ? 'Kunci struktur' : 'Konfirmasi struktur'}
+              label={editing ? 'Pakai alur ini' : 'Setujui usulan ini'}
               onCommit={commit}
-              note={ran && !ev.valid ? 'Aturan dilanggar. Akan tercatat valid: false' : undefined}
+              note={ran && !ev.valid ? 'Masih ada aturan yang dilanggar' : undefined}
               />
             </div>
           </div>

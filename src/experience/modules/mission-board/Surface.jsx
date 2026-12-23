@@ -186,10 +186,10 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
           sfx.alarm();
           haptic([30, 40, 30]);
           setQuake((q) => q + 1);
-          float(e.id, [{ text: e.protected ? 'mendarat · teredam' : 'mendarat', good: false }, ...deltaChips(pack, e.delta)], 'bad');
+          float(e.id, [{ text: e.protected ? 'terjadi, tapi teredam' : 'terjadi', good: false }, ...deltaChips(pack, e.delta)], 'bad');
         } else {
           sfx.down();
-          float(e.id, [{ text: 'lewat', good: false }], 'dim');
+          float(e.id, [{ text: 'tidak jadi', good: false }], 'dim');
         }
         setSay(e.text);
       }, 380 + i * 260);
@@ -495,7 +495,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       </div>
       {armedTok && (
         <div className="absolute left-1/2 -translate-x-1/2 top-3 z-10 flex items-center gap-2 rounded-full pl-3 pr-1 h-8 border xp-mono text-[12px] whitespace-nowrap" style={{ background: 'rgba(14,14,13,0.94)', borderColor: TONE.gold, color: TONE.gold }}>
-          <Hand className="h-3.5 w-3.5" /> {defOf(pack, armedTok)?.label} · pilih sasaran yang menyala
+          <Hand className="h-3.5 w-3.5" /> {defOf(pack, armedTok)?.label}: pilih sasaran yang menyala
           <button type="button" className="grid place-items-center h-6 w-6 rounded-full" style={{ background: 'rgba(240,195,90,0.15)' }} onClick={() => setArmedTok(null)} aria-label="Batal">
             <X className="h-3 w-3" />
           </button>
@@ -515,42 +515,13 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
         {P.slice(1).map((d) => (
           <Meter key={d.id} def={d} value={view.pressure[d.id]} ghost={ghost?.pressure[d.id]} end={planning ? endProj.pressure[d.id] : null} />
         ))}
-        {!wide && objectives.length > 0 && (
-          <div className="pt-1">
-            <div className="xp-kicker mb-1 text-right">Sasaran</div>
-            <Missions items={objectives} />
-          </div>
-        )}
       </div>
       {wide && objectives.length > 0 && (
         <div className="pt-2">
-          <div className="xp-kicker mb-1.5 text-right">Sasaran · akhir giliran</div>
+          <div className="xp-kicker mb-1.5 text-right">Sasaran di akhir giliran</div>
           <Missions items={objectives} />
         </div>
       )}
-    </div>
-  );
-
-  const legend = (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
-      <span className="inline-flex items-center gap-1.5">
-        <svg width="16" height="6" aria-hidden>
-          <line x1="0" y1="3" x2="16" y2="3" stroke="#8fb3ff" strokeWidth="2" strokeDasharray="3 3" />
-        </svg>
-        ramalan langkah
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <svg width="10" height="8" aria-hidden>
-          <path d="M0,0 L10,0 L5,7 Z" fill="#ede8dd" />
-        </svg>
-        akhir giliran
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="grid place-items-center h-3.5 w-3.5 rounded-full border xp-mono text-[12px]" style={{ borderColor: TONE.warn, color: TONE.warn }}>
-          2
-        </span>
-        ketukan sampai mendarat
-      </span>
     </div>
   );
 
@@ -559,7 +530,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
   ) : phase === 'run' ? (
     <div className="mx-auto w-full max-w-[560px] h-[58px] flex flex-col items-center justify-center gap-1" aria-live="polite">
       <span className="xp-kicker" style={{ color: TONE.warn }}>
-        Waktu berjalan · ketukan {view.beat}/{view.maxMoves}
+        Waktu berjalan
       </span>
       <div className="flex gap-1.5">
         {Array.from({ length: view.maxMoves }, (_, i) => (
@@ -568,7 +539,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       </div>
     </div>
   ) : (
-    <CommitBar ready={ready.ready} hint={ready.hint} label={`Akhiri giliran · ${s.moves.length} langkah`} onCommit={commit} note={ready.note} />
+    <CommitBar ready={ready.ready} hint={ready.hint} label={`Akhiri giliran, ${s.moves.length} langkah`} onCommit={commit} note={ready.note} />
   );
 
   const side =
@@ -582,11 +553,17 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
 
   const body = (
     <>
-      <div className={wide ? 'grid gap-5 items-start grid-cols-[minmax(0,1fr)_auto_auto_auto]' : 'grid gap-4'}>
+      <div className={wide ? 'grid gap-5 items-start grid-cols-[minmax(0,1fr)_auto_auto_auto]' : 'grid gap-4 grid-cols-[minmax(0,1fr)]'}>
         <AskNote ask={c.ask} target={focusDef ? { label: s.signals[focusId]?.hidden ? '?' : focusDef.label } : null} zone={focusZone} answered={answered} onShow={showAsk} compact={!wide} />
         {instruments}
+        {!wide && objectives.length > 0 && (
+          <div>
+            <div className="xp-kicker mb-1">Sasaran di akhir giliran</div>
+            <Missions items={objectives} />
+          </div>
+        )}
       </div>
-      <div className="mt-2 mb-3">{legend}</div>
+      <div className="h-3" />
       <div className={wide ? 'grid gap-4 items-start grid-cols-[minmax(0,1fr)_312px]' : ''}>
         {board}
         {wide && <div className="min-w-0">{side}</div>}
@@ -624,14 +601,11 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
 
   return (
     <ModuleStage
-      chip="Papan misi"
-      chipTone="warn"
-      kicker={pack.kicker}
       title={pack.title}
       prompt={pack.prompt}
       meta={
         <span className="xp-chip">
-          Ketukan {view.beat}/{view.maxMoves}
+          {Math.max(0, view.maxMoves - view.beat)} langkah tersisa
         </span>
       }
       wide
@@ -834,7 +808,7 @@ function BoardSvg({ pack, view, plan, L, G, night, svgRef, sel, focusId, ghost, 
               data-obj={g.id}
               tabIndex={planning ? 0 : -1}
               role="button"
-              aria-label={`${sigLabel(g)}${left != null ? `, mendarat dalam ${left} ketukan` : ''}${isFocus ? ', yang diminta sekarang' : ''}${targetOn[g.id] ? ', sasaran token' : ''}`}
+              aria-label={`${sigLabel(g)}${left != null ? `, terjadi ${left} langkah lagi` : ''}${isFocus ? ', yang diminta sekarang' : ''}${targetOn[g.id] ? ', sasaran token' : ''}`}
               aria-pressed={isSel}
               onClick={() => onPick(g.id)}
               onKeyDown={keyPick(g.id)}
@@ -847,9 +821,9 @@ function BoardSvg({ pack, view, plan, L, G, night, svgRef, sel, focusId, ghost, 
       {focusAt && planning && (
         <g transform={`translate(${focusAt.x} ${focusAt.y - (focusAt.r || 30) - 14})`} pointerEvents="none">
           <g className="mb-tag">
-            <rect x="-30" y="-11" width="60" height="16" rx="8" fill="#ece6d8" stroke="#ff5b1f" strokeWidth="1.2" />
-            <text y="1" textAnchor="middle" className="mod-mono" fontSize="8.5" fontWeight="700" letterSpacing="1.4" fill="#b5431b">
-              DIMINTA
+            <rect x="-36" y="-14" width="72" height="20" rx="10" fill="#ece6d8" stroke="#ff5b1f" strokeWidth="1.2" />
+            <text y="1" textAnchor="middle" className="mod-mono" fontSize="12" fontWeight="700" fill="#b5431b">
+              Diminta
             </text>
             <path d="M-4,5 L0,10 L4,5 Z" fill="#ff5b1f" />
           </g>
@@ -880,7 +854,7 @@ function BoardSvg({ pack, view, plan, L, G, night, svgRef, sel, focusId, ghost, 
           <g key={`gl-${e.id}`} transform={`translate(${at.x} ${at.y})`} pointerEvents="none">
             <circle r={(at.r || 26) + 6} fill="rgba(255,91,31,0.08)" stroke="#ff5b1f" strokeWidth="1.8" strokeDasharray="4 3" className="mb-march" />
             <text y={-(at.r || 26) - 10} textAnchor="middle" className="mod-mono" fontSize="9.5" fontWeight="700" fill="#ff5b1f" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
-              akan mendarat
+              akan terjadi
             </text>
           </g>
         );
@@ -974,7 +948,7 @@ function Overview({ pack, s, onPick, focusId }) {
                   <span className="block text-[12.5px] font-semibold leading-tight truncate">{st.hidden ? 'Belum terbaca' : g.label}</span>
                   <span className="block xp-mono text-[12px] mt-0.5 truncate" style={{ color: 'var(--xp-ink-3)' }}>
                     {zone?.label}
-                    {g.id === focusId ? ' · diminta' : ''}
+                    {g.id === focusId ? ' (diminta)' : ''}
                   </span>
                 </span>
                 {left != null && (
@@ -1018,7 +992,7 @@ function Result({ pack, s, fin, onReplay }) {
   return (
     <motion.div className="mx-auto w-full max-w-[920px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">Giliran diputuskan · {s.moves.length} langkah</div>
+        <div className="xp-kicker">Setelah {s.moves.length} langkah</div>
         <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
           {pack.content.pressure.map((d) => {
             const a = d.value ?? 0;

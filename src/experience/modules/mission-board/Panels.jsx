@@ -54,7 +54,7 @@ export function AskNote({ ask, target, zone, answered, onShow, compact }) {
         </p>
       )}
       {target && (
-        <button type="button" onClick={onShow} className="relative z-[1] mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-[12px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
+        <button type="button" onClick={onShow} className="relative z-[1] mt-2 inline-flex items-center gap-1.5 rounded-full px-3 h-10 text-[13px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
           <Crosshair className="h-3.5 w-3.5" /> {target.label}
           {zone && <span className="xp-mono text-[12px] opacity-70">· {zone.label}</span>}
         </button>
@@ -129,10 +129,10 @@ export function BoardGauge({ def, value, ghost, end, compact }) {
           <path d="M118,108 L120,26 L122,108 Z" fill={color} />
         </motion.g>
         <circle cx="120" cy="108" r="7" fill="#0d0d0c" stroke={color} strokeWidth="2" />
-        <text x="20" y="116" fontSize="9" fill="rgba(237,232,221,0.45)" fontFamily="var(--)">
+        <text x="20" y="116" fontSize="16" fill="rgba(237,232,221,0.45)" >
           0
         </text>
-        <text x="220" y="116" fontSize="9" textAnchor="end" fill="rgba(237,232,221,0.45)" fontFamily="var(--)">
+        <text x="220" y="116" fontSize="16" textAnchor="end" fill="rgba(237,232,221,0.45)" >
           {max}
         </text>
       </svg>
@@ -203,7 +203,7 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
   return (
     <div className="relative h-full min-w-0 select-none" aria-label="Lintasan giliran">
       <div className="flex items-center justify-between">
-        <span className="xp-kicker">Giliran · {Math.min(s.moves.length, max)}/{max} langkah</span>
+        <span className="xp-kicker">{Math.min(s.moves.length, max)} dari {max} langkah</span>
         {s.moves.length > 0 && !committed && (
           <button type="button" onClick={onUndo} className="xp-btn xp-btn-ghost h-7 px-2 text-[12px]" aria-label="Batalkan langkah terakhir">
             <Undo2 className="h-3.5 w-3.5" /> Batalkan
@@ -300,7 +300,7 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
     );
   return (
     <div>
-      <div className="xp-kicker mb-2">Baki token · seret ke papan</div>
+      <div className="xp-kicker mb-2">Seret ke papan</div>
       <div className="flex items-stretch gap-2 overflow-x-auto xp-noscroll pb-1 -mb-1 pt-1">
         {tokens.map((t) => {
           const n = s.tokens[t.id] ?? 0;
@@ -520,7 +520,7 @@ export function ActionCard({ pack, s, a, onPlay, onGhost, mobile, armed }) {
       </span>
       <span className="relative z-[1] min-w-0 flex-1">
         <span className="block text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          {VERBS[a.verb]?.word ?? a.verb} · 1 langkah
+          {VERBS[a.verb]?.word ?? a.verb}
         </span>
         <span className="block text-[14.5px] font-extrabold leading-tight mt-0.5" style={{ fontVariationSettings: "'wdth' 82" }}>
           {a.label}
@@ -541,7 +541,7 @@ export function ActionCard({ pack, s, a, onPlay, onGhost, mobile, armed }) {
         )}
         {armed && (
           <span className="block xp-mono text-[12px] font-semibold mt-1.5" style={{ color: '#3b63c4' }}>
-            Ramalan tampil di papan · ketuk lagi untuk memainkan
+            Dugaan akibatnya terlihat di papan. Ketuk lagi untuk melakukannya
           </span>
         )}
       </span>

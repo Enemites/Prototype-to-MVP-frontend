@@ -6,8 +6,8 @@ export default {
   module: 'consequence-domino',
   label: 'Logistik bencana',
   kicker: 'Logistik · tanggap darurat banjir',
-  title: 'Konvoi dialihkan lewat jalur gunung',
-  prompt: 'Jembatan utama ke Posko Lembah putus. Koordinator mengalihkan 12 truk bantuan lewat jalur pegunungan. Susun lima akibat yang menyusul. Domino yang tidak bersambung akan goyah.',
+  title: 'Konvoi lewat jalur gunung. Apa akibatnya?',
+  prompt: 'Jembatan utama putus, jadi 12 truk bantuan memutar lewat pegunungan. Susun lima akibatnya. Domino yang tidak tersambung akan goyah.',
 
   chain_length: 5,
   partial_feedback: true,
@@ -19,13 +19,13 @@ export default {
     detail: 'Jarak bertambah 140 km, tanjakan panjang, satu jalur untuk dua arah.',
   },
   domino_cards: [
-    { id: 'delay_rises', kicker: 'Waktu', label: 'Tiba 9 jam lebih lambat', detail: 'Konvoi tertahan di tanjakan dan antre bergantian di jalur satu arah.', tag: '+9 jam' },
-    { id: 'fuel_drops', kicker: 'BBM', label: 'Solar habis lebih cepat', detail: 'Truk bermuatan penuh menanjak; konsumsi naik hampir dua kali.', tag: '−38% stok' },
-    { id: 'donor_surge', kicker: 'Donasi', label: 'Donasi online melonjak', detail: 'Berita banjir viral pada hari yang sama.', tag: 'media' },
-    { id: 'reserve_depot', kicker: 'Depo', label: 'Depo cadangan harus dibuka', detail: 'Titik isi ulang di Kota Atas dibuka darurat untuk truk dan genset posko.', tag: '+1 depo' },
-    { id: 'water_short', kicker: 'Posko', label: 'Air bersih posko menipis', detail: 'Stok air di Posko Lembah turun di bawah kebutuhan satu hari.', tag: '< 1 hari' },
-    { id: 'bridge_fixed', kicker: 'Jembatan', label: 'Jembatan cepat diperbaiki', detail: 'Tim zeni memasang jembatan bailey.', tag: 'zeni' },
-    { id: 'airdrop_called', kicker: 'Udara', label: 'Helikopter air diminta', detail: 'Posko meminta pasokan air lewat udara untuk menutup celah sampai konvoi tiba.', tag: '2 sorti' },
+    { id: 'delay_rises', kicker: 'Waktu', label: 'Tiba 9 jam lebih lambat', detail: 'Konvoi tertahan di tanjakan dan antre bergantian di jalur satu arah.' },
+    { id: 'fuel_drops', kicker: 'BBM', label: 'Solar habis lebih cepat', detail: 'Truk bermuatan penuh menanjak; konsumsi naik hampir dua kali.' },
+    { id: 'donor_surge', kicker: 'Donasi', label: 'Donasi online melonjak', detail: 'Berita banjir viral pada hari yang sama.' },
+    { id: 'reserve_depot', kicker: 'Depo', label: 'Depo cadangan harus dibuka', detail: 'Titik isi ulang di Kota Atas dibuka darurat untuk truk dan genset posko.' },
+    { id: 'water_short', kicker: 'Posko', label: 'Air bersih posko menipis', detail: 'Stok air di Posko Lembah turun di bawah kebutuhan satu hari.' },
+    { id: 'bridge_fixed', kicker: 'Jembatan', label: 'Jembatan cepat diperbaiki', detail: 'Tim zeni memasang jembatan bailey.' },
+    { id: 'airdrop_called', kicker: 'Udara', label: 'Helikopter air diminta', detail: 'Posko meminta pasokan air lewat udara untuk menutup celah sampai konvoi tiba.' },
   ],
 
   hidden_rule: {

@@ -438,7 +438,7 @@ export function Weather({ w, uid }) {
         ))}
       </g>
       <text y={-w.r * 0.55} textAnchor="middle" className="mod-mono" fontSize="10.5" letterSpacing="2" fill="rgba(226,234,244,0.68)" stroke="rgba(8,12,18,0.65)" strokeWidth="2.8" paintOrder="stroke">
-        {(w.name ?? 'CUACA').toUpperCase()}
+        {w.name ?? 'Cuaca'}
       </text>
     </g>
   );

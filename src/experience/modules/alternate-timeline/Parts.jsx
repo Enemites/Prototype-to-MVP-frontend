@@ -26,12 +26,11 @@ export function Pips({ c, light }) {
 export function Bench({ m, alt, viewed, onPick, landed, copy }) {
   return (
     <div>
-      <div className="at-zone">Persimpangan</div>
+      <div className="at-zone">{alt ? 'Yang kamu bandingkan' : 'Apa yang terjadi kalau kamu memilih yang lain?'}</div>
       <div className="mt-3 flex gap-3 overflow-x-auto xp-noscroll -mx-1 px-1 pb-2 sm:pb-0 sm:overflow-visible sm:flex-wrap md:flex-nowrap items-stretch">
         <div className="xp-paper at-choice relative flex-none w-[228px] sm:w-[250px] px-4 py-3" aria-label={`${copy.mine}: ${m.committed.label}`}>
           <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
             {copy.mine}
-            {m.committed.kicker ? ` · ${m.committed.kicker}` : ''}
           </div>
           <div className="xp-serif text-[17px] leading-tight mt-1 pr-16">{m.committed.label}</div>
           {m.committed.summary && (
@@ -79,7 +78,7 @@ export function Bench({ m, alt, viewed, onPick, landed, copy }) {
                   </p>
                 )}
                 <div className="text-[12px] mt-2" style={{ color: on ? 'var(--xp-info)' : 'var(--xp-ink-4)' }}>
-                  {on ? '● sedang diputar · ketuk untuk ulang' : seen ? '✓ sudah dilihat · putar lagi' : '○ ketuk untuk memutar'}
+                  {on ? 'Sedang dibandingkan' : seen ? 'Sudah dilihat' : 'Ketuk untuk membandingkan'}
                 </div>
               </motion.button>
             );
@@ -98,11 +97,11 @@ export function Readout({ m, alt, k, className = '', copy }) {
   const split = alt?.splits.find((s) => s.at === k);
   return (
     <div className={className}>
-      <div className="at-zone">Dua dunia · {tick?.label}</div>
+      <div className="at-zone">{tick?.label}</div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="xp-paper relative px-4 py-3 min-h-[104px]">
           <div className="text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            <span className="h-2 w-2 rounded-[2px]" style={{ background: '#e0a640' }} /> {copy.real} · {tick?.label}
+            <span className="h-2 w-2 rounded-[2px]" style={{ background: '#e0a640' }} /> {copy.real}
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
@@ -116,7 +115,7 @@ export function Readout({ m, alt, k, className = '', copy }) {
         <div className="at-ghost relative px-4 py-3 min-h-[104px]" data-fog={alt?.certainty.key ?? 'none'}>
           <div className="text-[12px] flex items-center justify-between gap-2" style={{ color: '#3c5a9e' }}>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-[2px] border border-dashed" style={{ borderColor: '#3c5a9e' }} /> Dunia lain · {tick?.label}
+              <span className="h-2 w-2 rounded-[2px] border border-dashed" style={{ borderColor: '#3c5a9e' }} /> Jalan lain
             </span>
             {alt && <Pips c={alt.certainty} light />}
           </div>
@@ -131,7 +130,7 @@ export function Readout({ m, alt, k, className = '', copy }) {
                 </>
               ) : (
                 <p className="xp-serif text-[14px] leading-snug mt-2" style={{ color: 'rgba(26,25,21,0.55)' }}>
-                  Belum ada dunia lain. Pilih satu jalan yang tak diambil di persimpangan.
+                  Pilih satu jalan lain dulu.
                 </p>
               )}
             </motion.div>
@@ -146,7 +145,7 @@ export function Readout({ m, alt, k, className = '', copy }) {
             </span>
             <div className="min-w-0">
               <div className="text-[12px]" style={{ color: 'var(--xp-caution)' }}>
-                Titik pisah {split.n}
+                Di sini keduanya mulai berbeda
               </div>
               <p className="xp-serif text-[14px] leading-snug mt-0.5" style={{ color: 'var(--xp-ink)' }}>
                 {split.text}
@@ -163,7 +162,7 @@ export function Readout({ m, alt, k, className = '', copy }) {
 export function Board({ m, alt, t, className = '', landed }) {
   return (
     <div className={className}>
-      <div className="at-zone">Selisih · dunia lain − kenyataan</div>
+      <div className="at-zone">Jalan lain dibanding pilihanmu</div>
       <div className="mt-3 grid grid-cols-2 lg:grid-cols-1 gap-x-4 gap-y-3.5">
         {m.metrics.map((k) => {
           const a = valueAt(m.committed.frames, k.id, t);
@@ -208,14 +207,10 @@ export function Board({ m, alt, t, className = '', landed }) {
 /* ── lesson markers ─────────────────────────────────────────────── */
 export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, landed, className = '', reduce }) {
   if (!alt) return null;
-  const open = alt.lessons.filter((l) => reached >= l.at - 1e-6).length;
   return (
     <div className={className}>
       <div className="flex items-center justify-between gap-2">
-        <div className="at-zone">Penanda pelajaran</div>
-        <span className="text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
-          {open}/{alt.lessons.length} terbuka
-        </span>
+        <div className="at-zone">Pelajaran mana yang kamu bawa?</div>
       </div>
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Pilih satu pelajaran">
         {alt.lessons.map((l, i) => {
@@ -225,7 +220,7 @@ export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, land
             return (
               <div key={l.id} className="at-locked px-3.5 py-3 flex items-center gap-2.5" aria-disabled>
                 <Lock className="h-3.5 w-3.5 flex-none" aria-hidden />
-                <span className="text-[12px]">Terbuka di {m.ticks[l.at]?.label}</span>
+                <span className="text-[12px]">Muncul di {m.ticks[l.at]?.label}</span>
               </div>
             );
           return (
@@ -238,7 +233,7 @@ export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, land
               data-testid={`lesson-${l.id}`}
               className={`xp-paper at-lesson relative px-3.5 py-3 text-left ${reduce ? '' : 'wm-pop'}`}
               initial={false}
-              animate={{ rotate: sel ? 0 : i % 2 ? 0.8 : -0.8, y: sel ? -2 : 0 }}
+              animate={{ y: sel ? -2 : 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               onClick={() => onPick(l.id)}
               disabled={landed}
@@ -265,7 +260,7 @@ export function Lessons({ m, alt, reached, pick, onPick, custom, setCustom, land
                 rows={2}
                 disabled={landed}
                 onChange={(e) => setCustom(e.target.value)}
-                placeholder="Apa yang dunia lain ajarkan padamu?"
+                placeholder="Yang saya pelajari: "
                 aria-label="Pelajaranmu sendiri"
                 className="at-input block w-full px-3.5 pb-3 xp-serif text-[14px]"
               />

@@ -29,9 +29,10 @@ export function ModuleStage({ title, prompt, meta, aside, children, footer, wide
         <div className={`mx-auto w-full ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'} px-4 sm:px-6 pt-4 sm:pt-5 pb-5 grid gap-6 ${aside ? 'xl:grid-cols-[minmax(0,1fr)_280px]' : ''}`}>
           <div className="min-w-0">
             <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-4">
-              <div className="flex items-start gap-3">
-                {title && <h1 className="xp-serif flex-1 min-w-0 text-[23px] sm:text-[26px] leading-[1.18]">{title}</h1>}
-                {meta && <span className="flex-none mt-1">{meta}</span>}
+              {/* the question keeps the full width on a phone; what qualifies it comes after */}
+              <div className="flex flex-wrap items-start gap-x-3">
+                {title && <h1 className="xp-serif w-full sm:w-auto sm:flex-1 min-w-0 text-[23px] sm:text-[26px] leading-[1.18]">{title}</h1>}
+                {meta && <span className="flex-none mt-2 sm:mt-1 order-last sm:order-none">{meta}</span>}
               </div>
               {prompt && (
                 <p className="text-[15px] leading-[1.45] mt-1.5 max-w-[680px]" style={{ color: 'var(--xp-ink-2)' }}>

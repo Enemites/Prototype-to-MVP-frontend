@@ -7,8 +7,8 @@ export default {
   module: 'drag-drop',
   label: 'Logistik bencana',
   kicker: 'Banjir hari ke-2 · 13 muatan',
-  title: 'Muat bantuan sebelum air naik lagi',
-  prompt: 'Gudang, truk, perahu, posko. Masing-masing punya batas. Bagi muatan supaya kebutuhan terpenuhi tanpa menghabiskan anggaran angkut.',
+  title: 'Ke mana 13 muatan bantuan ini?',
+  prompt: 'Air naik lagi malam ini. Tiap tujuan ada batasnya, dan tiap angkutan ada biayanya.',
 
   // ── Parameters ───────────────────────────────────────────────────────
   parameters: { snap_rule: 'slot' },

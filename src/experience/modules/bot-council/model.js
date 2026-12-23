@@ -116,9 +116,9 @@ export function readiness(model, st) {
   const decision = decisionOf(st);
   const heard = st.inspected.length;
   const need = model.rules.min_inspected;
-  if (heard < need) return { ready: false, hint: need - heard === 1 ? 'Dengarkan satu penasihat lagi' : `Dengarkan ${need - heard} penasihat dulu` };
-  if (!decision) return { ready: false, hint: 'Seret stempel ke penasihat yang kamu ikuti' };
-  if (model.rules.require_reason && !reasonOf(model, st)) return { ready: false, hint: 'Sematkan satu bukti sebagai alasan' };
+  if (heard < need) return { ready: false, hint: need - heard === 1 ? 'Dengarkan satu orang lagi' : `Dengarkan ${need - heard} orang dulu` };
+  if (!decision) return { ready: false, hint: 'Pilih siapa yang kamu ikuti' };
+  if (model.rules.require_reason && !reasonOf(model, st)) return { ready: false, hint: 'Pilih satu bukti sebagai alasan' };
   return { ready: true, hint: '' };
 }
 

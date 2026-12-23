@@ -52,7 +52,7 @@ export function ClaimBoard({ model, st, ghostId, onHover }) {
   return (
     <section className="bc-panel" aria-label="Peta klaim para penasihat">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="xp-kicker">Peta klaim</h3>
+        <h3 className="xp-kicker">Menurut masing-masing</h3>
         <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
           klaim mereka, bukan kepastian
         </span>
@@ -165,7 +165,7 @@ export function Roster({ model, st, onSelect, onHover }) {
   return (
     <section className="bc-panel" aria-label="Anggota dewan">
       <div className="flex items-baseline justify-between">
-        <h3 className="xp-kicker">Di meja dewan</h3>
+        <h3 className="xp-kicker">Yang memberi saran</h3>
         <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
           {st.inspected.length}/{model.advisors.length} didengar
         </span>
@@ -252,7 +252,7 @@ export function AdvisorCard({ model, st, a, done, onClose, onFollow, onUnfollow,
         {a.evidence.length > 0 && (
           <div className="mt-3">
             <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              Bukti · sematkan sebagai alasan
+              Buktinya. Ketuk untuk memakainya sebagai alasan
             </div>
             <ul className="mt-1.5 grid gap-1">
               {a.evidence.map((e) => {
@@ -402,7 +402,7 @@ export function Reasons({ model, st, done, onPin, onCustom }) {
         <h3 className="xp-kicker">Alasanmu</h3>
         {need && !pinned.length && !st.custom.trim() && (
           <span className="text-[12px]" style={{ color: 'var(--xp-caution)' }}>
-            wajib · sematkan bukti
+            pilih satu bukti
           </span>
         )}
       </div>
@@ -446,8 +446,8 @@ export function Reasons({ model, st, done, onPin, onCustom }) {
             />
           </div>
         ) : (
-          <button type="button" className="mt-2 inline-flex items-center gap-1.5 text-[12px] underline-offset-2 hover:underline" style={{ color: 'var(--xp-ink-3)' }} onClick={() => setWriting(true)}>
-            <PenLine className="h-3.5 w-3.5" /> tulis dengan kata-katamu
+          <button type="button" className="mt-1 min-h-[40px] inline-flex items-center gap-1.5 text-[13px] underline-offset-2 hover:underline" style={{ color: 'var(--xp-ink-3)' }} onClick={() => setWriting(true)}>
+            <PenLine className="h-3.5 w-3.5" /> Tulis sendiri
           </button>
         ))}
     </section>
@@ -479,7 +479,7 @@ export function Decree({ model, st, done, onRejectAll, onDefer }) {
         {d === 'defer' ? <Hourglass className="h-3.5 w-3.5" /> : d === 'reject_all' ? <Ban className="h-3.5 w-3.5" /> : <Stamp className="h-3.5 w-3.5" />}
       </span>
       <div className="min-w-0 flex-1 leading-tight">
-        <div className="xp-kicker !text-[12px]">Putusanmu</div>
+        <div className="xp-kicker !text-[12px]">Yang kamu ikuti</div>
         <AnimatePresence mode="wait">
           <motion.div key={text} className="text-[13px] font-semibold truncate" style={{ color: d ? 'var(--xp-ink)' : 'var(--xp-ink-3)' }} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.16 }}>
             {text}

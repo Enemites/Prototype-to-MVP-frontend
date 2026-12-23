@@ -48,18 +48,18 @@ function modeChip(m) {
 }
 
 function hintOf(m, ids) {
-  if (m.mode === 'single') return 'Angkat satu kartu ke meja';
+  if (m.mode === 'single') return 'Pilih satu';
   if (ids.length < m.min) {
     const left = m.min - ids.length;
-    return m.mode === 'ranked' ? `Isi ${left} urutan lagi` : `Mainkan ${left} kartu lagi`;
+    return m.mode === 'ranked' ? `Urutkan ${left} lagi` : `Pilih ${left} lagi`;
   }
-  return `Mainkan hingga ${m.max} kartu`;
+  return `Paling banyak ${m.max}`;
 }
 
 function slotLabel(m, i) {
   if (m.mode === 'single') return 'Mainkan di sini';
   if (m.mode === 'ranked') return `Prioritas ${i + 1}`;
-  return i < m.min ? `Kartu ${i + 1}` : `Kartu ${i + 1} · opsional`;
+  return i < m.min ? `Pilihan ${i + 1}` : `Pilihan ${i + 1}, boleh kosong`;
 }
 
 export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsProp, onComplete, onReplay, onChange, onPreview }) {
@@ -420,43 +420,30 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
     <CommitBar
       ready={ok}
       hint={hintOf(m, ids)}
-      label={ids.length ? (m.mode === 'single' ? 'Mainkan' : `Mainkan ${ids.length} kartu`) : 'Lewati'}
+      label={ids.length ? (m.mode === 'single' ? 'Pakai ini' : `Pakai ${ids.length} langkah ini`) : 'Lewati'}
       onCommit={commit}
       note={!ok && ids.length > 0 && m.mode !== 'single' ? `${ids.length}/${m.min} terisi` : null}
     />
   );
   const row = !desktop && nSlots !== 2;
+  const short = typeof window !== 'undefined' && window.innerHeight < 860;
   const dials = (
     <div className="min-w-0">
-      <div className="sel-zone text-center">Papan akibat {ghostTotal && !landed ? '· ramalan' : landed ? '· terjadi' : ''}</div>
+      <div className="sel-zone text-center">{landed ? 'Yang terjadi' : ghostTotal ? 'Dugaan akibatnya' : 'Keadaan sekarang'}</div>
       <div
         className="mt-3 grid gap-x-1 gap-y-2 sm:gap-x-4 sm:gap-y-3 justify-items-center mx-auto"
         style={{ gridTemplateColumns: `repeat(${desktop ? Math.min(2, m.vitals.length) : Math.min(4, m.vitals.length > 4 ? 3 : m.vitals.length)}, minmax(0, 1fr))`, maxWidth: desktop ? 300 : undefined }}
       >
         {m.vitals.map((v) => (
-          <Dial key={v.id} v={v} base={v.value} plan={v.value + (plan[v.id] ?? 0)} compare={cmp ? v.value + (cmp[v.id] ?? 0) : null} landed={landed} compact={!desktop} />
+          <Dial key={v.id} v={v} base={v.value} plan={v.value + (plan[v.id] ?? 0)} compare={cmp ? v.value + (cmp[v.id] ?? 0) : null} landed={landed} compact={!desktop || short} />
         ))}
-      </div>
-      <div className="mt-2 flex items-center justify-center gap-4 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
-        <span className="inline-flex items-center gap-1.5">
-          <svg width="16" height="6" aria-hidden>
-            <line x1="0" y1="3" x2="16" y2="3" stroke="#8fb3ff" strokeWidth="2" strokeDasharray="3 3" />
-          </svg>
-          di meja
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <svg width="10" height="10" aria-hidden>
-            <circle cx="5" cy="5" r="3.5" fill="none" stroke="#ede8dd" strokeWidth="1.4" />
-          </svg>
-          sedang dilihat
-        </span>
       </div>
     </div>
   );
   const slots = (
     <div className="min-w-0">
       <div className="sel-zone text-center flex flex-wrap items-center justify-center gap-2 min-h-[22px]">
-        <span>{m.mode === 'ranked' ? 'Urutan di meja' : 'Meja'}</span>
+        <span>{m.mode === 'ranked' ? 'Urutanmu' : 'Pilihanmu'}</span>
         <AnimatePresence>
           {pending && opt(pending) && (
             <motion.span
@@ -499,7 +486,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
             <div
               key={i}
               ref={(el) => (slotRefs.current[i] = el)}
-              className={`sel-slot ${row ? 'min-h-[58px]' : 'min-h-[112px]'}`}
+              className={`sel-slot ${row ? 'min-h-[58px]' : 'min-h-[92px]'}`}
               data-hot={drag && drag.over === i ? 'true' : 'false'}
               data-filled={o ? 'true' : 'false'}
               data-replace={replaceable ? 'true' : 'false'}
@@ -569,7 +556,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
           {storyOpt && (storyOpt.hint || storyOpt.disabled) && (
             <motion.div key={`${storyOpt.id}-${looking ? 'l' : 't'}-${landed}`} className="sel-bubble px-4 py-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }} aria-live="polite">
               <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                {landed ? 'Terjadi' : pending === storyOpt.id ? 'Dipertimbangkan' : looking ? 'Sedang dilihat' : 'Di meja'} · {storyOpt.label}
+                {storyOpt.label}
               </div>
               <p className="xp-serif text-[14px] sm:text-[15px] leading-snug mt-0.5" style={{ color: 'var(--xp-paper-ink)' }}>
                 {storyOpt.disabled ? (
@@ -588,11 +575,8 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
   );
   return (
     <ModuleStage
-      chip="Pilihan"
-      kicker={pack?.kicker}
       title={pack?.title ?? m.title}
       prompt={pack?.prompt ?? m.prompt}
-      meta={<span className="xp-chip">{modeChip(m)}</span>}
       wide
       footer={
         desktop ? (
@@ -606,7 +590,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       }
     >
       <div
-        className={`sel-felt px-3 pt-5 sm:px-8 sm:pt-7 ${desktop ? 'pb-[84px]' : 'pb-5'}`}
+        className={`sel-felt px-3 pt-5 sm:px-8 sm:pt-7 ${desktop ? 'pb-5' : 'pb-5'}`}
         ref={tableRef}
         onClick={(e) => {
           if (pending && e.target === e.currentTarget) {
@@ -633,7 +617,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
 
       {/* the hand, held over the near edge of the table (on phones it lives in the thumb zone) */}
       {desktop && (
-        <motion.div className="-mt-[72px]" animate={landed ? { y: 40, opacity: 0.35 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+        <motion.div className="mt-3" animate={landed ? { y: 40, opacity: 0.35 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
           {hand}
         </motion.div>
       )}
@@ -655,8 +639,9 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
 /* ── the hand ──────────────────────────────────────────────────────── */
 function Hand({ m, ids, focus, pending, setFocus, landed, dragId, shake, canHover, desktop, handRef, onScroll, onDown, onTap, reduce, dock }) {
   const n = m.options.length;
-  const W = n >= 6 ? 190 : 206;
-  const overlap = desktop ? Math.max(14, (n * W - 1100) / Math.max(1, n - 1)) : 0;
+  const W = n >= 6 ? 190 : 212;
+  // side by side, every word readable; they only overlap when six or more must share the row
+  const overlap = desktop ? Math.max(-12, (n * W - 1100) / Math.max(1, n - 1)) : 0;
   return (
     <div
       ref={handRef}
@@ -669,12 +654,11 @@ function Hand({ m, ids, focus, pending, setFocus, landed, dragId, shake, canHove
       {m.options.map((o, i) => {
         const on = ids.includes(o.id);
         const isPending = pending === o.id;
-        const mid = (n - 1) / 2;
-        const rot = desktop ? (i - mid) * 2.4 : 0;
-        const arcY = desktop ? Math.abs(i - mid) ** 1.6 * 5 : 0;
+        const rot = 0;
+        const arcY = 0;
         const looked = focus === o.id || isPending;
         const dim = (pending && !isPending && !on) || (ids.length > 0 && !on && !looked);
-        const size = { width: desktop ? W : undefined, marginLeft: desktop && i > 0 ? -overlap : undefined, minHeight: desktop ? (dock ? 210 : 246) : 138 };
+        const size = { width: desktop ? W : undefined, marginLeft: desktop && i > 0 ? -overlap : undefined, minHeight: desktop ? (dock ? 200 : 206) : 138 };
         if (on)
           return (
             <motion.button
@@ -696,7 +680,7 @@ function Hand({ m, ids, focus, pending, setFocus, landed, dragId, shake, canHove
               <span className="text-[12px] text-center px-3" style={{ color: 'rgba(143,179,255,0.8)' }}>
                 {o.label}
                 <br />
-                <span style={{ color: 'var(--xp-ink-4)' }}>di meja</span>
+                <span style={{ color: 'var(--xp-ink-2)' }}>dipilih</span>
               </span>
             </motion.button>
           );
@@ -716,9 +700,9 @@ function Hand({ m, ids, focus, pending, setFocus, landed, dragId, shake, canHove
             style={{ ...size, zIndex: isPending ? 35 : looked ? 30 : 10 + i }}
             initial={reduce ? false : { y: 80, opacity: 0, rotate: rot * 2 }}
             animate={{
-              y: isPending ? (desktop ? -28 : -8) : looked ? (desktop ? -22 : -6) : arcY,
+              y: isPending ? (desktop ? -28 : -8) : looked ? (desktop ? -6 : -6) : arcY,
               rotate: isPending || looked ? 0 : rot,
-              scale: isPending ? (desktop ? 1.06 : 1.03) : looked && desktop ? 1.04 : 1,
+              scale: isPending ? (desktop ? 1.06 : 1.03) : 1,
               opacity: dragId === o.id ? 0.3 : o.disabled ? 0.82 : pending && !isPending ? 0.45 : dim ? 0.86 : 1,
             }}
             transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 22 }}
@@ -743,9 +727,6 @@ function Hand({ m, ids, focus, pending, setFocus, landed, dragId, shake, canHove
             {o.disabled && (
               <>
                 <span className="sel-hatch" />
-                <span className="sel-tape">
-                  <Lock className="h-3 w-3" aria-hidden /> Terkunci
-                </span>
               </>
             )}
           </motion.button>
@@ -761,7 +742,7 @@ function Landed({ m, ids, plan, onReplay }) {
   return (
     <motion.div className="mx-auto w-full max-w-[760px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">{ids.length ? 'Kartu dimainkan · akibat langsung' : 'Tidak ada kartu dimainkan'}</div>
+        <div className="xp-kicker">{ids.length ? 'Akibat langsung' : 'Tidak memilih apa pun'}</div>
         <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
           {moved.map((v) => {
             const d = plan[v.id];
@@ -776,7 +757,7 @@ function Landed({ m, ids, plan, onReplay }) {
       </div>
       {onReplay && (
         <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
-          <RotateCcw className="h-3.5 w-3.5" /> Main lagi
+          <RotateCcw className="h-3.5 w-3.5" /> Ulangi
         </button>
       )}
     </motion.div>

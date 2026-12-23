@@ -37,7 +37,7 @@ export function Token({ m, p, chip, held, swapHint, warn, dragging, skipLayout, 
       title={t.hint || undefined}
     >
       <G className="h-3.5 w-3.5 flex-none" aria-hidden style={{ color: 'var(--xp-paper-ink-2)' }} />
-      <span className="min-w-0 flex-1 truncate">{t.label}</span>
+      <span className="min-w-0 flex-1 leading-tight">{t.label}</span>
       {part && <span className="ma-part">bagian</span>}
       {locked ? <Lock className="h-3 w-3 flex-none" aria-hidden /> : swapHint ? <ArrowLeftRight className="ma-swapico h-3 w-3 flex-none" aria-hidden /> : null}
       <span className="ma-weight xp-mono">{fmt(p.load)}</span>
@@ -130,7 +130,7 @@ export function Hud({ m, d, pv, counts, compact }) {
         <span className="ma-sky-cap" style={{ bottom: `${(1 / top) * 100}%` }} />
       </div>
       <div className="min-w-0">
-        <div className="ma-zone">Keadilan beban</div>
+        <div className="ma-zone">Seberapa rata bebannya</div>
         <div className="flex items-baseline gap-2 mt-0.5">
           <span className="xp-mono text-[22px] leading-none" style={{ color: f == null ? 'var(--xp-ink-3)' : f >= 0.9 ? 'var(--xp-stable)' : f >= 0.75 ? 'var(--xp-caution)' : 'var(--xp-signal)' }}>
             {f == null ? '—' : `${Math.round(f * 100)}%`}
@@ -154,7 +154,6 @@ export function Hud({ m, d, pv, counts, compact }) {
         <Count label="Belum dibagi" n={d.pool.length} tone={d.pool.length && m.requireAll ? 'warn' : null} />
         <Count label="Kelebihan" n={d.over.length} tone={d.over.length ? 'bad' : null} />
         <Count label="Pelanggaran" n={hardN + softN} tone={hardN ? 'bad' : softN ? 'warn' : null} />
-        <Count label="Tukar" n={counts.swaps} />
       </div>
     </div>
   );

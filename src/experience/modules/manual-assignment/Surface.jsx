@@ -67,7 +67,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
     sfx.thud?.();
     haptic([10, 30, 10]);
     setShake(where ?? 'pool');
-    setStory({ text: `Ditolak · ${text}`, tone: 'bad' });
+    setStory({ text: `Tidak bisa: ${text}`, tone: 'bad' });
     setTimeout(() => setShake((s) => (s === (where ?? 'pool') ? null : s)), 450);
   }, []);
 
@@ -77,7 +77,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
       const A = (id) => m.actor[id];
       const fb = before.fairness == null ? null : Math.round(before.fairness * 100);
       const fa = after.fairness == null ? null : Math.round(after.fairness * 100);
-      const fTxt = fb != null && fa != null && fb !== fa ? ` · keadilan ${fb}→${fa}%` : '';
+      const fTxt = fb != null && fa != null && fb !== fa ? `. Kerataan ${fb}% ke ${fa}%` : '';
       let text;
       if (res.kind === 'swap') text = `Tukar: ${t.label} ⇄ ${m.task[res.other.aid].label} (${A(res.from).name} ↔ ${A(res.to).name})`;
       else if (res.kind === 'unassign') text = `${t.label} kembali ke rak`;
@@ -452,12 +452,12 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
             <button type="button" className="xp-chip ma-act" onClick={(e) => (e.stopPropagation(), setHeld(null))} aria-label="Batal mengangkat">
               <X className="h-3 w-3" aria-hidden />
             </button>
-            <span className="ma-hint ml-auto hidden sm:inline">{heldP.at ? 'ketuk orang = pindah · ketuk tugas orang lain = tukar' : 'ketuk orang untuk menugaskan'}</span>
+            <span className="ma-hint ml-auto hidden sm:inline">{heldP.at ? 'Ketuk orang untuk memindahkan, atau tugas lain untuk menukar' : 'Ketuk orang yang akan memegangnya'}</span>
           </div>
         ) : (
           <>
-            <span className="ma-zone">Rak · belum dibagi · {d.pool.length}</span>
-            {!landed && <span className="ma-hint ml-auto truncate">{fine ? 'seret ke orang · lepas di atas tugas lain = tukar · ketuk = angkat' : 'ketuk tugas → ketuk orang'}</span>}
+            <span className="ma-zone">Belum dibagi: {d.pool.length}</span>
+            {!landed && <span className="ma-hint ml-auto truncate">{fine ? 'Bisa juga diseret' : ''}</span>}
           </>
         )}
       </div>
@@ -474,7 +474,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
 
   const ticker = (
     <div className="ma-ticker" data-tone={story?.tone ?? 'info'} aria-live="polite">
-      {story?.text ?? (pack?.hint || 'Angkat tugas dari rak atau dari seseorang, lalu taruh pada orang lain. Lampu dan tabung beban bereaksi sebelum kamu mengunci.')}
+      {story?.text ?? (pack?.hint || 'Ketuk satu tugas, lalu ketuk orang yang akan memegangnya.')}
     </div>
   );
 
@@ -505,21 +505,13 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
   const commitBar = landed ? (
     <Landed m={m} d={d} counts={counts} onReplay={onReplay} />
   ) : (
-    <CommitBar ready={d.ready} hint={hint} label="Kunci penugasan" onCommit={commit} note={note} />
+    <CommitBar ready={d.ready} hint={hint} label="Pakai pembagian ini" onCommit={commit} note={note} />
   );
 
   return (
     <ModuleStage
-      chip="Penugasan"
-      chipTone="info"
-      kicker={pack?.kicker}
       title={pack?.title ?? m.title}
       prompt={pack?.prompt ?? m.prompt}
-      meta={
-        <span className="xp-chip" title={m.swapRule.note || undefined}>
-          <Lock className="h-3 w-3" aria-hidden /> {m.swapRule.after_commit === 'swap' ? `Setelah kunci: tukar ${m.swapRule.max_swaps ?? 'bebas'}×` : 'Setelah kunci: final'}
-        </span>
-      }
       wide
       footer={
         compact ? (
@@ -644,7 +636,7 @@ function Station({ a, i, m, st, pvSt, fit, hot, shake, compact, landed, lifting,
 function reactionOf(a, st) {
   if (st.status === 'over') return { text: `kewalahan +${fmt(st.load - a.capacity)}`, tone: 'bad' };
   if (st.soft) return { text: 'berisiko', tone: 'warn' };
-  if (st.status === 'idle') return { text: 'menganggur', tone: 'idle' };
+  if (st.status === 'idle') return { text: 'belum dapat tugas', tone: 'idle' };
   if (st.status === 'full') return { text: 'penuh, aman', tone: 'good' };
   return { text: 'siap', tone: 'good' };
 }
@@ -656,10 +648,10 @@ function Landed({ m, d, counts, onReplay }) {
   return (
     <motion.div className="mx-auto w-full max-w-[860px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">Penugasan dikunci · {m.swapRule.after_commit === 'swap' ? `masih bisa ditukar ${m.swapRule.max_swaps ?? 'bebas'}× nanti` : 'final'}</div>
+        <div className="xp-kicker">{m.swapRule.after_commit === 'swap' ? `Dibagi. Masih bisa ditukar ${m.swapRule.max_swaps ?? 'beberapa'} kali` : 'Dibagi'}</div>
         <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
           <span className="xp-chip wm-pop" style={{ color: f == null ? 'var(--xp-ink-3)' : f >= 0.9 ? 'var(--xp-stable)' : f >= 0.75 ? 'var(--xp-caution)' : 'var(--xp-signal)' }}>
-            Keadilan {f == null ? '—' : `${Math.round(f * 100)}%`} · {fairnessWord(f)}
+            Beban {fairnessWord(f).toLowerCase()}
           </span>
           <span className="xp-chip wm-pop" style={{ color: d.over.length ? 'var(--xp-signal)' : 'var(--xp-stable)' }}>
             {d.over.length ? `${d.over.length} kewalahan` : 'Tak ada yang kewalahan'}

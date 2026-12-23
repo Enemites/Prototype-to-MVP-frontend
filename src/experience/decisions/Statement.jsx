@@ -4,21 +4,6 @@ import { payloadOf } from '../model';
 import { sfx } from '../sound';
 import { Person as Figure } from '../people/Person';
 
-/**
- * How the room takes an answer while it is written, in steps (so heads nod at
- * a threshold, not on every key): length, numbers, time and honest trade-offs.
- */
-function roomMood(text) {
-  const t = text.trim();
-  if (!t) return 0;
-  const words = t.split(/\s+/).length;
-  let s = Math.min(0.45, (words / 45) * 0.45);
-  if (/\d/.test(t)) s += 0.2;
-  if (/hari|minggu|bulan|kuartal|besok|jam\b/i.test(t)) s += 0.15;
-  if (/korban|tidak akan|risiko|trade|tapi|namun/i.test(t)) s += 0.2;
-  return Math.round(Math.min(1, s) * 4) / 4;
-}
-
 const DEFAULT_CHIPS = ['Karena ', 'Risiko terbesar: ', 'Yang saya korbankan: ', 'Dalam 30 hari '];
 
 /**
@@ -63,16 +48,15 @@ export function Statement({ module, onChange, onPreview, people = [] }) {
     });
   }
 
-  const room = roomMood(value);
   const listeners = people.slice(0, 4);
   return (
     <div className="w-full max-w-[760px] mx-auto px-4">
-      {/* the room you are answering: their faces follow your answer as it takes shape */}
+      {/* the people who will read it. Their faces stay still while you write: nothing here can judge an answer, so nothing pretends to */}
       {listeners.length > 0 && (
         <div className="mb-2 flex items-end justify-center gap-3" aria-label="Yang mendengarkan">
-          {listeners.map((p, i) => (
+          {listeners.map((p) => (
             <div key={p.id} className="flex flex-col items-center w-[64px]">
-              <Figure who={p} mood={value.trim() ? -0.3 + room * 1.05 - (i === listeners.length - 1 ? 0.2 : 0) : -0.05} size={54} />
+              <Figure who={p} mood={0} size={54} />
               <span className="xp-mono text-[12px] text-center leading-tight mt-0.5 line-clamp-1" style={{ color: 'var(--xp-ink-3)' }}>
                 {p.name}
               </span>
@@ -105,21 +89,21 @@ export function Statement({ module, onChange, onPreview, people = [] }) {
           </div>
           {min > 0 && (
             <div className="mt-1.5 xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              {ready ? 'Cukup untuk diputuskan. Lebih tajam lebih baik.' : `${Math.max(0, min - value.trim().length)} karakter lagi`}
+              {ready ? 'Sudah bisa diputuskan' : `${Math.max(0, min - value.trim().length)} huruf lagi`}
             </div>
           )}
         </div>
       </motion.div>
       <div className="mt-3 flex flex-wrap gap-1.5 justify-center" aria-label="Pembuka kalimat">
         {chips.map((c) => (
-          <button key={c} type="button" className="xp-btn h-8 px-3 text-[12px] font-medium" onClick={() => insert(c)}>
+          <button key={c} type="button" className="xp-btn min-h-[40px] px-3 text-[13px] font-medium" onClick={() => insert(c)}>
             <span className="xp-serif italic">{c.trim().replace(/:$/, '')}…</span>
           </button>
         ))}
       </div>
       {p.signals?.length > 0 && (
         <p className="mt-3 text-center xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
-          Jawaban kuat biasanya punya: {p.signals.join(' · ')}
+          Yang biasanya membuat jawaban meyakinkan: {p.signals.join(', ')}
         </p>
       )}
     </div>

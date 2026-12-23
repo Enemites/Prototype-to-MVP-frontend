@@ -7,8 +7,8 @@ export default {
   module: 'auto-assignment',
   label: 'Rantai pasok',
   kicker: 'Rantai pasok · dispatch 04.30',
-  title: 'Armada subuh, Gudang Cikarang',
-  prompt: 'Sistem dispatch membagi sepuluh rute ke empat sopir. Tonton pembagiannya, baca alasannya, lalu terima atau pertanyakan rute yang menurutmu salah tempat.',
+  title: 'Sistem membagi sepuluh rute subuh. Setuju?',
+  prompt: 'Empat sopir berangkat 04.30. Periksa yang meragukan sebelum kamu terima.',
 
   capacity_model: { unit: 'jam', label: 'Jam kemudi', risk_at: 0.85, hard: false },
   objective: { id: 'risk_reduction', label: 'Kurangi risiko telat', note: 'Rute dingin & prioritas tinggi dibagi lebih dulu' },

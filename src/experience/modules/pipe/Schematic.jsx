@@ -87,20 +87,14 @@ export const SchematicGround = memo(function SchematicGround({ W, H, layers, nig
       {/* core rings */}
       <path d={`M${x0w},10 H${x1w}`} stroke="rgba(216,177,90,0.32)" strokeWidth="5" />
       <path d={`M${x0w},${H - 6} H${x1w}`} stroke="rgba(143,179,255,0.26)" strokeWidth="5" />
-      <text x={Math.max(10, -padX + 10)} y={24} className="mod-mono" fontSize="8" letterSpacing="1.5" fill={ink}>
-        VDD
-      </text>
-      <text x={Math.max(10, -padX + 10)} y={H - 12} className="mod-mono" fontSize="8" letterSpacing="1.5" fill={ink}>
-        VSS
-      </text>
       {/* regions: I/O columns carry pads, core columns carry standard-cell rows */}
       {regions.map(({ i, io, x0, x1 }) => {
-        const label = zoneName(pack, i, layers).toUpperCase();
+        const label = zoneName(pack, i, layers);
         return (
           <g key={i}>
             <rect x={x0} y={40} width={x1 - x0} height={H - 92} fill={io ? 'url(#sx-pads)' : 'url(#sx-rows)'} />
             <rect x={x0} y={40} width={x1 - x0} height={H - 92} fill="none" stroke="rgba(143,179,255,0.22)" strokeDasharray={io ? '2 4' : '8 4'} />
-            <text x={x0 + 2} y={33} className="mod-mono" fontSize="10" letterSpacing="2.5" fill={ink}>
+            <text x={x0 + 2} y={33} className="mod-mono" fontSize="12" fill={ink}>
               {label}
             </text>
           </g>
@@ -113,29 +107,6 @@ export const SchematicGround = memo(function SchematicGround({ W, H, layers, nig
           <path key={`ck${i}`} d={`M${x0 + 8},${spineY} V${spineY - 46} M${x0 + 8},${spineY} V${spineY + 46}`} strokeWidth="1.2" />
         ))}
       </g>
-      <text x={spineX1} y={spineY - 5} textAnchor="end" className="mod-mono" fontSize="7" letterSpacing="1.5" fill="rgba(196,181,253,0.45)">
-        CLK SPINE
-      </text>
-      {/* title block */}
-      {(title || d.corner) && (
-        <g transform={`translate(${W - 8} ${H - 40})`}>
-          <rect x={-292} y={0} width={292} height={26} fill={sub} stroke={ink} strokeWidth="0.8" />
-          <line x1={-292} y1={13} x2={0} y2={13} stroke={ink} strokeOpacity="0.5" strokeWidth="0.6" />
-          <line x1={-58} y1={0} x2={-58} y2={26} stroke={ink} strokeOpacity="0.5" strokeWidth="0.6" />
-          <text x={-288} y={10} className="mod-mono" fontSize="8" letterSpacing="1" fill={ink}>
-            {title}
-          </text>
-          <text x={-288} y={23} className="mod-mono" fontSize="7.5" letterSpacing="1" fill={ink} fillOpacity="0.8">
-            {d.corner ? `CORNER ${d.corner}` : ''}
-          </text>
-          <text x={-29} y={10} textAnchor="middle" className="mod-mono" fontSize="7" fill={ink}>
-            LEMBAR
-          </text>
-          <text x={-29} y={23} textAnchor="middle" className="mod-mono" fontSize="8" fill={ink}>
-            {d.sheet ?? '1/1'}
-          </text>
-        </g>
-      )}
     </g>
   );
 });
@@ -231,7 +202,7 @@ export const NetShape = memo(function NetShape({ r, p, color, night, kind = 'dat
       {bits > 1 && (
         <g transform={`translate(${at.slash.x} ${at.slash.y})`} pointerEvents="none">
           <line x1="-4" y1={w / 2 + 4} x2="4" y2={-w / 2 - 4} stroke={ink} strokeOpacity="0.85" strokeWidth="1.3" />
-          <text x="3" y={-w / 2 - 5} className="mod-mono" fontSize="9" fill={ink} fillOpacity="0.8" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
+          <text x="3" y={-w / 2 - 5} className="mod-mono" fontSize="12" fill={ink} fillOpacity="0.8" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
             {bits}
           </text>
         </g>
@@ -242,12 +213,12 @@ export const NetShape = memo(function NetShape({ r, p, color, night, kind = 'dat
           {timing.slack ? (
             <>
               <rect x={-24} y={-8} width={48} height={14} rx="3" fill="#0d0d0c" stroke={timing.tone === 'bad' ? '#ff5b1f' : '#62ffb6'} strokeOpacity="0.7" />
-              <text y="2.6" textAnchor="middle" className="mod-mono" fontSize="9.5" fontWeight="600" fill={timing.tone === 'bad' ? '#ff5b1f' : '#62ffb6'}>
+              <text y="2.6" textAnchor="middle" className="mod-mono" fontSize="12" fontWeight="600" fill={timing.tone === 'bad' ? '#ff5b1f' : '#62ffb6'}>
                 {timing.text}
               </text>
             </>
           ) : (
-            <text y="2" textAnchor="middle" className="mod-mono" fontSize="8.5" fill={ink} fillOpacity="0.5" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
+            <text y="2" textAnchor="middle" className="mod-mono" fontSize="12" fill={ink} fillOpacity="0.5" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
               {timing.text}
             </text>
           )}
@@ -268,7 +239,7 @@ export const NetShape = memo(function NetShape({ r, p, color, night, kind = 'dat
       {p.weight < 0.999 && !building && (
         <g transform={`translate(${gateAt.x} ${gateAt.y - w / 2 - 11})`} pointerEvents="none">
           <path d="M-7,-6 H0 A6,6 0 0 1 0,6 H-7 Z" fill="#141413" stroke="#c9573f" strokeWidth="1.5" />
-          <text x="10" y="3.5" className="mod-mono" fontSize="9.5" fill="#ffc24b" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+          <text x="10" y="3.5" className="mod-mono" fontSize="12" fill="#ffc24b" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
             EN {Math.round(p.weight * 100)}%
           </text>
         </g>

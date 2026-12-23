@@ -358,7 +358,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
 
   const next = queue[1];
   const forecast = (() => {
-    if (locked) return <span style={{ color: 'var(--xp-ink-2)' }}>Triase dikunci · {summary || 'tidak ada'}</span>;
+    if (locked) return <span style={{ color: 'var(--xp-ink-2)' }}>{summary || 'Tidak ada yang disortir'}</span>;
     if (!current) return <span style={{ color: 'var(--xp-ink-2)' }}>{reversible ? 'Antrean kosong. Urungkan untuk mengubah, atau kunci.' : 'Antrean kosong. Kunci.'}</span>;
     if (lean && ghostFx) {
       const v = VERB[lean.action.verb];
@@ -384,7 +384,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
                   </span>
                 );
               })}
-              {!chips.length && !ghostFx.note && <span style={{ color: 'var(--xp-ink-3)' }}>tanpa akibat tercatat</span>}
+              {!chips.length && !ghostFx.note && <span style={{ color: 'var(--xp-ink-3)' }}>tidak mengubah apa pun</span>}
             </>
           )}
         </>
@@ -394,7 +394,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
       <span style={{ color: 'var(--xp-ink-3)' }}>
         {next ? (
           <>
-            Berikutnya · <span style={{ color: 'var(--xp-ink-2)' }}>{next.label}</span>
+            Berikutnya: <span style={{ color: 'var(--xp-ink-2)' }}>{next.label}</span>
           </>
         ) : (
           'Kartu terakhir'
@@ -510,21 +510,17 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
 
   return (
     <ModuleStage
-      chip="Triase"
-      chipTone="warn"
-      kicker={pack.kicker}
       title={pack.title}
       prompt={pack.prompt}
       wide
-      meta={!reversible ? <span className="xp-chip" style={{ color: 'var(--xp-caution)', borderColor: 'rgba(255,194,75,0.45)' }}><Lock className="h-3 w-3" /> langsung berlaku</span> : null}
+      meta={!reversible ? <span className="xp-chip" style={{ color: 'var(--xp-caution)', borderColor: 'rgba(255,194,75,0.45)' }}><Lock className="h-3 w-3" /> tidak bisa dibatalkan</span> : null}
       footer={
         <CommitBar
           ready={ready}
-          hint={locked ? 'Terkunci' : inflight.length ? 'Kartu sedang mendarat…' : queue.length ? `${queue.length} kartu lagi` : 'Sortir minimal satu kartu'}
-          label="Kunci triase"
+          hint={locked ? 'Terkunci' : inflight.length ? '' : queue.length ? `${queue.length} lagi` : 'Sortir satu dulu'}
+          label={`Selesai, ${processed.length} diputuskan`}
           onCommit={commit}
-          note={!reversible && !locked ? 'Setiap lemparan langsung berlaku. Tidak ada urungkan.' : null}
-        />
+                  />
       }
     >
       {desk}
@@ -573,7 +569,7 @@ function CardBack({ item }) {
   return (
     <div className="sw-face sw-back">
       <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-        Detail · {item.label}
+        {item.label}
       </div>
       <dl className="mt-2 grid gap-1">
         {item.facts.map((f, i) => (
@@ -595,7 +591,7 @@ function CardBack({ item }) {
         </div>
       )}
       <div className="mt-auto pt-2 text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-        ketuk lagi untuk membalik
+        Ketuk lagi untuk kembali
       </div>
     </div>
   );

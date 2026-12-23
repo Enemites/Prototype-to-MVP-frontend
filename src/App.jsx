@@ -24,6 +24,7 @@ const TITLES = {
   '/profile': 'Kemajuan · Enemites',
   '/leaderboard': 'Peringkat · Enemites',
   '/login': 'Masuk · Enemites',
+  '/experiments/feature1': 'Eksperimen · Enemites',
 };
 
 // A new URL is a new scene (Lab back arrow, browser back, lobby <-> table):
@@ -76,6 +77,7 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/login" element={<Login />} />
+          {/* old calibration quiz: its job is done inside the table now */}
           <Route path="/calibration" element={<Navigate to="/realms" replace />} />
           <Route path="/experiments/feature1" element={<Feature1 />} />
           <Route path="*" element={<NotFound />} />

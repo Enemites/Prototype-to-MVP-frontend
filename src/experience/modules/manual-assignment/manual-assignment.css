@@ -215,8 +215,8 @@
   gap: 7px;
   width: 100%;
   min-width: 0;
-  height: 34px;
-  padding: 0 5px 0 9px;
+  min-height: 40px;
+  padding: 4px 5px 4px 9px;
   border-radius: 9px;
   text-align: left;
   font-size: 12.5px;
@@ -306,3 +306,8 @@
 .ma-fit-tag .ma-fit[data-k='over'] { background-color: #3a2219; }
 .ma-fit-tag .ma-fit[data-k='soft'] { background-color: #352c1c; }
 .ma-key { position: absolute; top: -8px; left: 10px; z-index: 3; place-items: center; pointer-events: none; }
+
+/* fingers need 40 px */
+@media (pointer: coarse), (max-width: 699px) {
+  .ma-head { min-height: 40px; }
+}

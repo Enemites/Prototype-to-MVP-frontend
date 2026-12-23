@@ -22,7 +22,7 @@ export default {
   mission: {
     label: 'Sprint berjalan',
     objective: 'Bawa prototipe ke demo reviewer dengan fokus tim tetap tinggi.',
-    stations: ['Kickoff', 'Prototipe', 'Demo reviewer', 'Uji pengguna', 'Rilis'],
+    stations: ['Mulai', 'Prototipe', 'Demo reviewer', 'Uji pengguna', 'Rilis'],
     at: 1,
   },
   vitals: [
@@ -37,7 +37,7 @@ export default {
   ],
   interrupt_event: {
     id: 'reviewer-proof-now',
-    kicker: 'Interupsi',
+    kicker: 'Baru masuk',
     tag: 'Reviewer menuntut bukti',
     title: 'Reviewer minta bukti hari ini',
     body: 'Ia belum yakin prototipe menjawab masalah utama dan tidak mau menunggu demo. Kalau tidak ada jawaban, ia menilai sendiri.',
@@ -45,10 +45,10 @@ export default {
     glyph: 'megaphone',
   },
   response_options: [
-    { id: 'freeze-scope', kicker: 'Bekukan', label: 'Freeze scope', description: 'Hentikan fitur baru, semua orang menyiapkan satu bukti yang kuat.', hint: 'Fokus naik tajam, kecepatan fitur turun.', glyph: 'shield' },
-    { id: 'split-team', kicker: 'Bagi', label: 'Pecah tim', description: 'Dua orang membuat bukti, sisanya terus membangun.', hint: 'Dua jalur jalan, tapi konteks terpecah.', glyph: 'workflow' },
+    { id: 'freeze-scope', kicker: 'Bekukan', label: 'Hentikan fitur baru', description: 'Semua orang menyiapkan satu bukti yang kuat.', hint: 'Fokus naik tajam, kecepatan fitur turun.', glyph: 'shield' },
+    { id: 'split-team', kicker: 'Bagi', label: 'Pecah tim', description: 'Dua orang membuat bukti, sisanya terus membangun.', hint: 'Dua jalur jalan, tapi perhatian terbagi.', glyph: 'workflow' },
     { id: 'ask-constraint', kicker: 'Tanya', label: 'Tanyakan batas lulus', description: 'Telepon reviewer: bukti apa yang cukup, sampai kapan?', hint: 'Murah, tapi bisa terlihat seperti mengulur.', glyph: 'phone' },
-    { id: 'push-on', kicker: 'Abaikan', label: 'Terus jalan', description: 'Diam saja, kejar demo sesuai rencana.', hint: 'Kecepatan terjaga, kepercayaan dipertaruhkan.', glyph: 'rocket' },
+    { id: 'push-on', kicker: 'Abaikan', label: 'Terus jalan', description: 'Diam saja, kejar demo sesuai rencana.', hint: 'Kecepatan terjaga, kepercayaan reviewer turun.', glyph: 'rocket' },
   ],
 
   // Rules
@@ -66,15 +66,15 @@ export default {
   },
   deferred_effect: {
     'freeze-scope': { id: 'scope-backlog', label: 'Fitur tertunda menumpuk', text: 'Dua fitur yang dibekukan muncul lagi saat uji pengguna.', at_station: 3, effect: { speed: -5 } },
-    'split-team': { id: 'context-switch', label: 'Konteks terpecah', text: 'Dua jalur harus disatukan lagi sebelum uji pengguna.', at_station: 3, effect: { focus: -6, morale: -3 } },
-    'ask-constraint': { id: 'clear-bar', label: 'Batas lulus jelas', text: 'Reviewer menyebut satu metrik. Demo bisa dibidik tepat.', at_station: 2, effect: { trust: 6, focus: 4 } },
+    'split-team': { id: 'context-switch', label: 'Perhatian terbagi', text: 'Dua jalur harus disatukan lagi sebelum uji pengguna.', at_station: 3, effect: { focus: -6, morale: -3 } },
+    'ask-constraint': { id: 'clear-bar', label: 'Batas lulus jelas', text: 'Reviewer menyebut satu ukuran, jadi demo bisa disiapkan untuk itu.', at_station: 2, effect: { trust: 6, focus: 4 } },
     'push-on': { id: 'surprise-review', label: 'Review mendadak kedua', text: 'Reviewer datang sendiri tanpa kabar di tahap uji.', at_station: 3, effect: { trust: -10, morale: -6 } },
   },
   outcome: {
     'freeze-scope': { tone: 'good', text: 'Satu bukti siap sore ini. Reviewer menunggu demo.' },
     'split-team': { tone: 'warn', text: 'Bukti setengah jadi terkirim; tim berjalan di dua jalur.' },
-    'ask-constraint': { tone: 'warn', text: 'Reviewer memberi batas: satu metrik, lusa.' },
-    'push-on': { tone: 'bad', text: 'Reviewer menilai sendiri, tanpa konteks dari tim.' },
+    'ask-constraint': { tone: 'warn', text: 'Reviewer memberi batas: satu ukuran, lusa.' },
+    'push-on': { tone: 'bad', text: 'Reviewer menilai sendiri, tanpa penjelasan dari tim.' },
   },
   disabled_state: {},
 };

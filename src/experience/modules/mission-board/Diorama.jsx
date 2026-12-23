@@ -243,11 +243,11 @@ export function Lot({ z, box, night, heat = 0, focus, drop, dropHot, selected, h
       )}
       {/* name plate on the lot edge */}
       <g pointerEvents="none">
-        <text x={x + 16} y={y + 22} className="mod-mono" fontSize="10" letterSpacing="2.6" fill="rgba(237,232,221,0.55)" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.6)', strokeWidth: 3 }}>
-          {z.label.toUpperCase()}
+        <text x={x + 16} y={y + 22} className="mod-mono" fontSize="13" fontWeight="600" fill="rgba(237,232,221,0.55)" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.6)', strokeWidth: 3 }}>
+          {z.label}
         </text>
         {z.hint && !portrait && (
-          <text x={x + 16} y={y + 36} fontSize="10.5" fill="rgba(237,232,221,0.36)" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.6)', strokeWidth: 3 }}>
+          <text x={x + 16} y={y + 36} fontSize="12" fill="rgba(237,232,221,0.55)" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.6)', strokeWidth: 3 }}>
             {z.hint}
           </text>
         )}
@@ -408,7 +408,7 @@ export function Link({ a, b, label, state, fresh, night, portrait }) {
       {label && !portrait && state !== 'cut' && (
         <g transform={`translate(${lx} ${ly - 1})`}>
           <rect x={-label.length * 3 - 7} y="-8" width={label.length * 6 + 14} height="15" rx="7.5" fill="rgba(13,13,12,0.88)" stroke={state === 'risk' ? 'rgba(255,194,75,0.5)' : 'rgba(237,232,221,0.16)'} />
-          <text textAnchor="middle" y="3.2" className="mod-mono" fontSize="9" fill={state === 'risk' ? TONE.warn : 'rgba(237,232,221,0.62)'}>
+          <text textAnchor="middle" y="3.2" className="mod-mono" fontSize="12" fill={state === 'risk' ? TONE.warn : 'rgba(237,232,221,0.62)'}>
             {label}
           </text>
         </g>

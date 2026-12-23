@@ -37,11 +37,11 @@ function useNarrow(ref, at = 640) {
 
 const fmtVal = (m, v) => `${v}${m.unit === '%' ? '%' : ''}`;
 const ASSIST = {
-  watching: { text: 'ajudan mengamati', tone: 'var(--xp-ink-3)' },
-  open: { text: 'ajudan berbisik', tone: 'var(--xp-info)' },
-  accepted: { text: 'bisikan dipakai', tone: 'var(--xp-stable)' },
-  deferred: { text: 'bisikan disimpan', tone: 'var(--xp-caution)' },
-  rejected: { text: 'ajudan diam', tone: 'var(--xp-ink-3)' },
+  watching: { text: '', tone: 'var(--xp-ink-3)' },
+  open: { text: 'Ada saran', tone: 'var(--xp-info)' },
+  accepted: { text: 'Saran dipakai', tone: 'var(--xp-stable)' },
+  deferred: { text: 'Saran disimpan', tone: 'var(--xp-caution)' },
+  rejected: { text: '', tone: 'var(--xp-ink-3)' },
 };
 
 /* ── decision option card ───────────────────────────────────────────── */
@@ -102,7 +102,7 @@ function OptionCard({ o, base, model, on, isTarget, ghost, status, sug, onPick, 
             <span className="ps-own-k">Langkahmu</span> {sug.suggestion}
           </span>
           {!locked && (
-            <button type="button" className="ps-own-x" aria-label="Batalkan langkah dari bisikan" onClick={onUndo}>
+            <button type="button" className="ps-own-x" aria-label="Batalkan langkah dari saran" onClick={onUndo}>
               <X size={12} />
             </button>
           )}
@@ -110,7 +110,7 @@ function OptionCard({ o, base, model, on, isTarget, ghost, status, sug, onPick, 
       )}
       {isTarget && status === 'deferred' && !locked && (
         <motion.button type="button" className="ps-tab" onClick={onReopen} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} aria-label="Buka bisikan yang disimpan">
-          <MessageSquareDashed size={12} /> 1 bisikan disimpan
+          <MessageSquareDashed size={12} /> Buka saran yang disimpan
         </motion.button>
       )}
     </div>
@@ -519,7 +519,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
       <AnimatePresence>
         {status === 'rejected' && phase === 0 && (
           <motion.p key="rj" className="ps-note xp-mono" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ marginLeft: narrow ? 0 : cardLeft }}>
-            Bisikan dibuang · tidak diulang kecuali situasinya berubah.
+            Saran dibuang. Tidak muncul lagi kecuali keadaannya berubah.
           </motion.p>
         )}
       </AnimatePresence>

@@ -208,3 +208,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cd-wobble, .cd-shake { animation: none !important; }
 }
+
+/* fingers need 40 px */
+@media (pointer: coarse), (max-width: 699px) {
+  .cd-pin::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; }
+}

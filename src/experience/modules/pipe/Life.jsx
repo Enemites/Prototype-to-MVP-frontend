@@ -383,7 +383,7 @@ export function Bursts({ items, routes }) {
             <g transform={`translate(0 ${b.by ?? -64})`}>
               <g className="pl-badge">
                 <rect x={-w / 2} y="-11" width={w} height="20" rx="10" fill={badge.bg} stroke="rgba(10,10,9,0.6)" strokeWidth="1" />
-                <text y="3.6" textAnchor="middle" className="mod-mono" fontSize="10.5" fontWeight="700" letterSpacing="1.2" fill={badge.fg}>
+                <text y="3.6" textAnchor="middle" className="mod-mono" fontSize="12" fontWeight="700" fill={badge.fg}>
                   {badge.text}
                 </text>
               </g>

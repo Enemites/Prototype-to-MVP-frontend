@@ -312,3 +312,11 @@
 @media (prefers-reduced-motion: reduce) {
   .aa-flash { animation: none; }
 }
+
+/* the system says where it is unsure; that is where a second look pays off */
+.aa-token[data-doubt] { box-shadow: 0 0 0 2px var(--xp-caution); }
+
+/* fingers need 40 px */
+@media (pointer: coarse), (max-width: 699px) {
+  .aa-token { min-height: 40px; }
+}

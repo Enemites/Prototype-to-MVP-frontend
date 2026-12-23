@@ -87,17 +87,21 @@ function Face({ c, orient, rank, detail, wobble }) {
     );
   return (
     <div className="h-full flex">
-      <div className="w-[58px] flex-none grid place-items-center">
-        <Pips n={rank} size={6} />
-      </div>
-      <div className="cd-split w-px my-2.5" />
+      {rank > 0 && (
+        <>
+          <div className="w-[58px] flex-none grid place-items-center">
+            <Pips n={rank} size={6} />
+          </div>
+          <div className="cd-split w-px my-2.5" />
+        </>
+      )}
       <div className="flex-1 min-w-0 px-3 py-2 flex flex-col justify-center">
         <div className="flex items-center gap-1.5 text-[12px]" style={ink2}>
           <span className="truncate">{c.kicker}</span>
           {c.tag && <span className="normal-case tracking-normal px-1 rounded" style={{ background: 'rgba(26,25,21,0.07)', color: 'var(--xp-paper-ink-2)' }}>{c.tag}</span>}
           {wobble && <span style={{ color: '#b23a0e' }}>· goyah</span>}
         </div>
-        <div className="xp-serif text-[14px] leading-[1.18] mt-0.5" style={{ display: '-webkit-box', WebkitLineClamp: detail ? 1 : 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+        <div className="xp-serif text-[14px] leading-[1.18] mt-0.5" style={{ display: '-webkit-box', WebkitLineClamp: detail ? 1 : 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
           {c.label}
         </div>
         {detail && c.detail && (
@@ -387,7 +391,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
 
   /* ── pieces ────────────────────────────────────────────────────── */
   const orient = wide ? 'portrait' : 'landscape';
-  const H = wide ? 204 : 74;
+  const H = wide ? 168 : 74;
   const nextFree = chain.indexOf(null);
   const fell = (i) => phase !== 'build' && k >= i + 2;
 
@@ -405,7 +409,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
 
   const source = (
     <motion.div
-      className={`cd-source ${wide ? 'h-[204px]' : 'h-[74px]'}`}
+      className={`cd-source ${wide ? 'h-[168px]' : 'h-[74px]'}`}
       animate={phase !== 'build' && k >= 1 ? (wide ? { rotate: 13 } : { rotateX: 50 }) : { rotate: 0, rotateX: 0 }}
       style={wide ? { originX: 1, originY: 1 } : { originY: 1, transformPerspective: 700 }}
       transition={spring}
@@ -435,7 +439,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
           <div className="cd-split w-px self-stretch my-2.5" />
           <div className="flex-1 min-w-0 px-3">
             <div className="text-[12px]" style={{ color: 'var(--xp-signal)' }}>
-              {m.source.kicker} · domino pertama
+              {m.source.kicker}
             </div>
             <div className="xp-serif text-[14.5px] leading-[1.18] mt-0.5 line-clamp-2">{m.source.label}</div>
           </div>
@@ -462,7 +466,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
             initial={reduce ? false : { scale: 0.2, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-            title={`${JOINT_WORD[jv.verdict]}${jv.pinned ? (jv.verdict === 'strong' ? ' · pin tepat' : ' · pin patah') : ''}`}
+            title={`${JOINT_WORD[jv.verdict]}${jv.pinned ? (jv.verdict === 'strong' ? ', kamu yakin dan benar' : ', kamu yakin tetapi keliru') : ''}`}
             aria-label={`Sambungan ${i}: ${JOINT_WORD[jv.verdict]}${jv.pinned ? (jv.verdict === 'strong' ? ', pin tepat' : ', pin patah') : ''}`}
           >
             {jv.pinned && jv.verdict !== 'strong' ? <Unlink className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
@@ -501,11 +505,11 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
         style={{ color: p.verdict === 'hit' ? 'var(--xp-stable)' : 'var(--xp-info)' }}
       >
         {p.verdict === 'hit' ? (
-          <span>✓ sesuai kenyataan</span>
+          <span>Tepat</span>
         ) : (
           <span>
-            <span style={{ color: TONE[p.verdict] }}>{p.verdict === 'shift' ? `seharusnya #${p.should + 1}` : 'tak didukung'}</span>
-            {' · '}nyatanya: <span style={{ color: 'var(--xp-ink)' }}>{real?.label}</span>
+            <span style={{ color: TONE[p.verdict] }}>{p.verdict === 'shift' ? `Terjadi, tapi urutan ke-${p.should + 1}` : 'Tidak terjadi'}.</span>
+            {' '}Di sini: <span style={{ color: 'var(--xp-ink)' }}>{real?.label}</span>
           </span>
         )}
       </motion.div>
@@ -533,7 +537,7 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
                 {i + 1}
               </span>
               <span className="cd-zone">
-                {i === nextFree ? 'berikutnya' : 'akibat'}
+                {i === nextFree ? (i === 0 ? 'Yang terjadi pertama' : 'Lalu') : ''}
               </span>
             </div>
           )}
@@ -624,12 +628,12 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
 
   const focusCard = building ? card(focus) : null;
   const bubble = wide && (
-    <div className="mt-6 mx-auto max-w-[680px] h-[76px]">
+    <div className="mt-3 mx-auto max-w-[680px] h-[62px]">
       <AnimatePresence mode="wait">
         {focusCard && (
           <motion.div key={focusCard.id} className="cd-bubble px-4 py-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
             <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              {chain.includes(focusCard.id) ? `Posisi ${chain.indexOf(focusCard.id) + 1}` : 'Di meja'} · {focusCard.kicker}
+              {focusCard.kicker}
             </div>
             <p className="xp-serif text-[14.5px] leading-snug mt-0.5 line-clamp-2" style={{ color: 'var(--xp-paper-ink)' }}>
               <b className="font-medium">{focusCard.label}.</b> {focusCard.detail}
@@ -640,8 +644,8 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     </div>
   );
 
-  const trayW = wide ? 188 : 176;
-  const trayH = wide ? 86 : 78;
+  const trayW = wide ? 172 : 190;
+  const trayH = wide ? 72 : 78;
   const tray = (
     <div
       ref={trayRef}
@@ -700,16 +704,9 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
   );
 
   const meter = (
-    <div className="flex items-center gap-2.5 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={conf} aria-label={`Keyakinan rantai, dibaca dari ${links.length} pin`}>
-      <span className="uppercase">Keyakinan</span>
-      <span className="relative h-1.5 w-24 rounded-full overflow-hidden" style={{ background: 'rgba(237,232,221,0.1)' }}>
-        <motion.span className="absolute inset-y-0 left-0 rounded-full" animate={{ width: `${conf}%` }} style={{ background: 'linear-gradient(90deg,#a8792f,#f6d48a)' }} />
-      </span>
-      <span style={{ color: 'var(--xp-caution)' }}>{conf}%</span>
-      <span>
-        · {links.length}/{m.n - 1} pin
-      </span>
-    </div>
+    <p className="text-[13px] text-center" style={{ color: 'var(--xp-ink-2)' }}>
+      {links.length ? `Kamu yakin pada ${links.length} dari ${m.n - 1} sambungan.` : full ? 'Ketuk rantai di antara dua domino kalau kamu yakin yang satu menyebabkan yang lain.' : ''}
+    </p>
   );
 
   const commitBar =
@@ -722,22 +719,21 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
     ) : (
       <div className="flex flex-col items-center gap-2">
         {meter}
-        <CommitBar ready={full} hint={placed === 0 ? 'Tegakkan domino akibat di belakang domino pertama' : `Isi ${m.n - placed} posisi lagi`} label="Jatuhkan domino pertama" onCommit={commit} />
+        <CommitBar ready={full} hint={placed === 0 ? 'Pilih yang terjadi pertama' : `${m.n - placed} akibat lagi`} label="Jatuhkan domino pertama" onCommit={commit} />
       </div>
     );
 
   const table = (
-    <div className={`cd-table ${wide ? 'px-8 pt-8 pb-7' : 'px-3 pt-4 pb-4'}`} ref={rootRef}>
+    <div className={`cd-table ${wide ? 'px-8 pt-6 pb-5' : 'px-3 pt-4 pb-4'}`} ref={rootRef}>
       <div className="flex items-center justify-between gap-3 mb-4">
-        <span className="cd-zone">Rantai · {m.n} langkah</span>
-        <span className="cd-zone hidden sm:inline">{building ? 'pin = yakin a ⇒ b' : phase === 'run' ? 'kenyataan berjalan' : 'kenyataan'}</span>
+        <span className="cd-zone">{building ? `Susun ${m.n} akibat berurutan` : 'Yang sebenarnya terjadi'}</span>
       </div>
       {track}
       {building && bubble}
       {phase === 'done' && ev && <Report m={m} ev={ev} chain={chain} card={card} wide={wide} reduce={reduce} />}
       {wide && building && (
         <div className="mt-2">
-          <div className="cd-zone text-center mb-2">Domino di meja · ketuk atau seret ke rantai</div>
+          <div className="cd-zone text-center mb-2">Ada yang tidak akan terjadi</div>
           {tray}
         </div>
       )}
@@ -764,12 +760,8 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
 
   return (
     <ModuleStage
-      chip="Ramalan rantai"
-      chipTone="info"
-      kicker={pack?.kicker}
       title={pack?.title}
       prompt={pack?.prompt}
-      meta={<span className="xp-chip">{m.n} domino · eksperimental</span>}
       wide
       footer={
         wide ? (
@@ -797,7 +789,7 @@ function Report({ m, ev, chain, card, wide, reduce }) {
     <motion.div className="mt-7 grid gap-4" style={{ gridTemplateColumns: wide ? 'minmax(0,1fr) 260px' : '1fr' }} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.15 }}>
       <div className="cd-bubble p-4 min-w-0" data-testid="domino-report">
         <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          Rantai sebenarnya · {m.source.label}
+          Yang sebenarnya terjadi
         </div>
         <ol className="mt-2 grid gap-2.5">
           {m.expected.map((id, i) => {
@@ -815,7 +807,7 @@ function Report({ m, ev, chain, card, wide, reduce }) {
                       {real?.label}
                     </span>
                     <span className="text-[12px]" style={{ color: p.verdict === 'hit' ? '#0f6b45' : p.verdict === 'shift' ? '#8a5a00' : '#a8360c' }}>
-                      {p.verdict === 'hit' ? '✓ ramalanmu tepat' : `kamu: ${mine?.label}: ${POS_WORD[p.verdict]}${p.verdict === 'shift' ? ` (#${p.should + 1})` : ''}`}
+                      {p.verdict === 'hit' ? 'tebakanmu tepat' : `kamu menaruh “${mine?.label}”`}
                     </span>
                   </div>
                   {m.why[id] && (
@@ -835,26 +827,9 @@ function Report({ m, ev, chain, card, wide, reduce }) {
         </ol>
       </div>
       <div className="grid gap-3 content-start min-w-0">
-        <div className="rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(237,232,221,0.08)' }}>
-          <div className="cd-zone">Sambungan</div>
-          <div className="mt-2 grid gap-1.5">
-            {ev.joints.map((j) => (
-              <div key={j.i} className="flex items-center gap-2 text-[12px] leading-tight">
-                <span className="h-2 w-2 rounded-full flex-none" style={{ background: TONE[j.verdict] }} />
-                <span className="truncate" style={{ color: 'var(--xp-ink-2)' }}>
-                  {j.i === 0 ? m.source.label : card(j.from)?.label} → {card(j.to)?.label}
-                </span>
-                <span className="ml-auto xp-mono text-[12px] flex-none" style={{ color: TONE[j.verdict] }}>
-                  {JOINT_WORD[j.verdict]}
-                  {j.pinned ? (j.verdict === 'strong' ? ' · pin ✓' : ' · pin patah') : ''}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
         {ev.missed.length > 0 && (
           <div className="rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(237,232,221,0.08)' }}>
-            <div className="cd-zone">Terlewat dari rantaimu</div>
+            <div className="cd-zone">Terlewat</div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {ev.missed.map((id) => (
                 <span key={id} className="xp-chip" style={{ color: 'var(--xp-info)', borderColor: 'rgba(143,179,255,0.4)' }}>
@@ -865,9 +840,9 @@ function Report({ m, ev, chain, card, wide, reduce }) {
           </div>
         )}
         <div className="rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(237,232,221,0.08)' }}>
-          <div className="cd-zone">Kalibrasi</div>
+          <div className="cd-zone">Seberapa yakin</div>
           <p className="text-[12px] leading-snug mt-1.5" style={{ color: 'var(--xp-ink-2)' }}>
-            Keyakinan <span className="xp-mono" style={{ color: 'var(--xp-caution)' }}>{ev.conf}%</span> · ketepatan <span className="xp-mono" style={{ color: 'var(--xp-ink)' }}>{ev.accuracy}%</span>. {CAL_WORD[ev.calibration]}
+{ev.pinnedTotal ? `Kamu yakin pada ${ev.pinnedTotal} sambungan. ${ev.pinnedRight} di antaranya benar.` : 'Kamu tidak menandai sambungan yang kamu yakini.'}
           </p>
         </div>
       </div>
@@ -881,20 +856,17 @@ function Landed({ ev, n, onReplay }) {
     <motion.div className="mx-auto w-full max-w-[760px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 flex flex-wrap justify-center sm:justify-start gap-1.5">
         <span className="xp-chip wm-pop" style={{ color: 'var(--xp-stable)', borderColor: 'rgba(98,255,182,0.35)' }}>
-          Posisi tepat {ev.hits}/{n}
-        </span>
-        <span className="xp-chip wm-pop" style={{ color: 'var(--xp-ink)', animationDelay: '80ms' }}>
-          Sambungan kuat {ev.strong}/{n}
+          {ev.hits} dari {n} tepat
         </span>
         {ev.pinnedTotal > 0 && (
           <span className="xp-chip wm-pop" style={{ color: 'var(--xp-caution)', borderColor: 'rgba(255,194,75,0.4)', animationDelay: '160ms' }}>
-            Pin tepat {ev.pinnedRight}/{ev.pinnedTotal}
+            Yakin dan benar {ev.pinnedRight} dari {ev.pinnedTotal}
           </span>
         )}
       </div>
       {onReplay && (
         <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
-          <RotateCcw className="h-3.5 w-3.5" /> Main lagi
+          <RotateCcw className="h-3.5 w-3.5" /> Ulangi
         </button>
       )}
     </motion.div>

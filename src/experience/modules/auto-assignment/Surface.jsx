@@ -86,6 +86,19 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
   const seen = useRef(new Set());
   const prev = useRef(dealt);
   const done = dealt >= steps.length;
+  // where a second look pays off: the system is unsure, breaks a rule, or fills someone up
+  const doubts = useMemo(() => {
+    const cap = (id) => m.actors.find((a) => a.id === id)?.capacity || 1;
+    return steps
+      .filter((x) => x.actor)
+      .map((x) => ({ id: x.item, w: (x.violation ? 3 : 0) + (x.signals.some((g) => g.ok === false) ? 2 : 0) + (x.after / cap(x.actor) >= m.cap.risk_at ? 1.5 : 0) + Math.max(0, 0.8 - (x.confidence ?? 0)) }))
+      .filter((x) => x.w > 0.05)
+      .sort((a, b) => b.w - a.w)
+      .slice(0, 2)
+      .map((x) => x.id);
+  }, [m, steps]);
+  const [looked, setLooked] = useState(() => new Set());
+  const unread = doubts.filter((id) => !looked.has(id));
 
   const actor = useCallback((id) => m.actors.find((a) => a.id === id), [m]);
   const item = useCallback((id) => m.items.find((t) => t.id === id), [m]);
@@ -94,7 +107,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
   /* ── the deal ─────────────────────────────────────────────────── */
   useEffect(() => {
     if (done) return undefined;
-    const t = setTimeout(() => setDealt((d) => Math.min(steps.length, d + 1)), dealt === 0 ? 700 : 460);
+    const t = setTimeout(() => setDealt((d) => Math.min(steps.length, d + 1)), dealt === 0 ? 260 : 110);
     return () => clearTimeout(t);
   }, [dealt, done, steps.length]);
 
@@ -143,7 +156,10 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
     (t, id) => {
       if (landed) return;
       setSel((cur) => (cur?.t === t && cur.id === id ? null : { t, id }));
-      if (t === 'item') seen.current.add(id);
+      if (t === 'item') {
+        seen.current.add(id);
+        setLooked((x) => new Set(x).add(id));
+      }
       sfx.tick();
       haptic(4);
     },
@@ -169,7 +185,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
       seen.current.add(id);
       sfx.swipe();
       haptic([10, 30, 10]);
-      setSay(`${item(id)?.label} dipertanyakan. Akan dikirim ke Penugasan Manual.`);
+      setSay(`${item(id)?.label} akan kamu bagi sendiri.`);
     },
     [landed, review, stepOf, actor, item, m]
   );
@@ -181,7 +197,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
       sfx.tick();
       const next = steps.slice(0, dealt).find((s) => s.actor && !seen.current.has(s.item));
       setSel(next ? { t: 'item', id: next.item } : null);
-      setSay(next ? `Disetujui. Berikutnya: ${item(next.item)?.label}.` : 'Semua tiket sudah dilihat.');
+      setSay(next ? `Disetujui. Berikutnya: ${item(next.item)?.label}.` : 'Semua sudah dilihat.');
       return undefined;
     },
     [review, contest, steps, dealt, item]
@@ -228,12 +244,12 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
   }, [done, review]);
 
   const commit = () => {
-    if (landed || !done) return;
+    if (landed || !done || unread.length) return;
     setLanded(true);
     setSel(null);
     setTimeout(() => sfx.stamp?.(), 120);
     haptic([14, 50, 24]);
-    setSay(nContest ? `Diterima sebagian: ${nContest} penugasan dipertanyakan.` : 'Pembagian diterima.');
+    setSay(nContest ? `Diterima sebagian: ${nContest} penugasan dibagi ulang.` : 'Pembagian diterima.');
     const out = output(m, steps, review, seen.current);
     setTimeout(() => onComplete?.(out), reduce ? 300 : 1300);
   };
@@ -244,8 +260,20 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
   const cols = wide ? Math.min(m.actors.length, 5) : canHover ? Math.min(m.actors.length, 4) : 2;
   const selStep = sel?.t === 'item' ? stepOf(sel.id) : null;
 
+  const overs = live.risks.length;
   const machine = (
-    <Machine m={m} steps={steps} dealt={dealt} done={done} live={live} ghost={ghost} landed={landed} nContest={nContest} onSkip={skip} onRewatch={rewatch} reduce={reduce} compact={!canHover} />
+    <div className="flex items-start gap-3 flex-wrap" data-testid="machine">
+      <p className="text-[15px] leading-snug flex-1 min-w-[220px]" style={{ color: 'var(--xp-ink)' }}>
+        {done
+          ? `${live.assigned} dari ${live.total} tugas terbagi.${overs ? ` ${overs} orang hampir penuh.` : ''} ${unread.length ? `Sistem kurang yakin pada ${unread.length} tugas yang ditandai.` : 'Yang meragukan sudah kamu periksa.'}`
+          : 'Sistem sedang membagi.'}
+      </p>
+      {done && !landed && !reduce && (
+        <button type="button" className="xp-btn h-9 px-3 text-[13px]" onClick={rewatch}>
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Lihat lagi
+        </button>
+      )}
+    </div>
   );
   const board = (
     <div className="mt-4 grid gap-3 sm:gap-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
@@ -279,9 +307,9 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
             </button>
             <LoadBar m={m} a={a} load={load} drop={drop} scale={Math.max(a.capacity * 1.15, final.load[a.id])} lvl={lvl} />
             <div className="aa-tray">
-              {mine.length === 0 && <div className="aa-empty">{done ? 'tidak dapat' : 'menunggu'}</div>}
+              {mine.length === 0 && <div className="aa-empty">{done ? 'tidak dapat tugas' : ''}</div>}
               {mine.map((s) => (
-                <Token key={s.item} t={item(s.item)} s={s} contested={!!review[s.item]} selected={sel?.t === 'item' && sel.id === s.item} landed={landed} reduce={reduce} onClick={() => pick('item', s.item)} />
+                <Token key={s.item} t={item(s.item)} s={s} doubt={unread.includes(s.item) && done} contested={!!review[s.item]} selected={sel?.t === 'item' && sel.id === s.item} landed={landed} reduce={reduce} onClick={() => pick('item', s.item)} />
               ))}
             </div>
           </div>
@@ -293,11 +321,11 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
     <div className="aa-bin mt-4 px-3 py-2.5" data-empty={done && open.length === 0 ? 'true' : 'false'} data-testid="bin">
       <div className="flex items-center gap-2 flex-wrap">
         <span className="aa-zone" style={{ color: open.length ? 'rgba(255,91,31,0.75)' : undefined }}>
-          Belum ter-cover {open.length ? `· ${open.length}` : ''}
+          Belum ada yang memegang{open.length ? `: ${open.length} tugas` : ''}
         </span>
         {done && open.length === 0 && (
           <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
-            semua item terbagi
+            Semua tugas terbagi
           </span>
         )}
       </div>
@@ -317,18 +345,10 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
       )}
     </div>
   );
-  const rules = (
-    <div className="aa-chips mt-3 flex gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5" aria-label="Tujuan dan aturan">
-      <span className="xp-chip flex-none" style={{ color: 'var(--xp-ink)', borderColor: 'var(--xp-line-3)' }}>
-        Tujuan · {m.objective.label}
-      </span>
-      {m.signal?.label && <span className="xp-chip flex-none">Sinyal · {m.signal.label}</span>}
-      {m.rules.map((r, i) => (
-        <span key={i} className="xp-chip flex-none" style={{ textTransform: 'none', letterSpacing: '0.02em' }}>
-          {r.label}
-        </span>
-      ))}
-    </div>
+  const rules = m.rules.length > 0 && (
+    <p className="mt-2 text-[13px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+      Aturannya: {m.rules.map((r) => r.label.charAt(0).toLowerCase() + r.label.slice(1)).join('; ')}.
+    </p>
   );
 
   const inspector = (
@@ -354,22 +374,17 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
     <Landed m={m} steps={steps} review={review} final={final} actor={actor} onReplay={onReplay} />
   ) : mode === 'dock' ? null : (
     <CommitBar
-      ready={done}
-      hint="Sistem sedang membagi…"
-      label={nContest ? `Terima ${steps.filter((s) => s.actor).length - nContest}, pertanyakan ${nContest}` : 'Terima pembagian'}
+      ready={done && !unread.length}
+      hint={done ? `Periksa ${unread.length} tugas yang ditandai` : 'Sistem sedang membagi'}
+      label={nContest ? `Terima ${steps.filter((s) => s.actor).length - nContest}, bagi ulang ${nContest}` : 'Terima pembagian'}
       onCommit={commit}
-      note={done && nContest && wide ? `${nContest} penugasan → Penugasan Manual` : null}
     />
   );
 
   return (
     <ModuleStage
-      chip="Keluaran sistem"
-      chipTone="info"
-      kicker={pack?.kicker}
       title={pack?.title ?? m.title}
       prompt={pack?.prompt ?? m.prompt}
-      meta={<span className="xp-chip">{m.actors.length} aktor · {m.items.length} item</span>}
       wide
       aside={wide ? <div className="sticky top-2">{inspector}</div> : null}
       footer={
@@ -393,141 +408,6 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
         {say}
       </span>
     </ModuleStage>
-  );
-}
-
-/* ── the dealing machine: screen, rail of undealt tickets, meters ── */
-function Machine({ m, steps, dealt, done, live, ghost, landed, nContest, onSkip, onRewatch, reduce, compact }) {
-  const lines = steps.slice(Math.max(0, dealt - (compact ? 2 : 3)), dealt);
-  const left = steps.slice(dealt);
-  const name = (id) => m.actors.find((a) => a.id === id)?.name ?? id;
-  const lab = (id) => m.items.find((t) => t.id === id)?.label ?? id;
-  const stamp = landed ? (nContest ? { t: 'DITERIMA SEBAGIAN', c: '#ffc24b' } : { t: 'DITERIMA', c: '#62ffb6' }) : null;
-  return (
-    <div className="aa-machine p-3 sm:p-4" data-testid="machine">
-      <div className="flex items-center gap-2">
-        <span className={`h-2 w-2 rounded-full ${done ? '' : 'wm-blink'}`} style={{ background: done ? 'var(--xp-stable)' : 'var(--xp-caution)', boxShadow: `0 0 8px ${done ? 'var(--xp-stable)' : 'var(--xp-caution)'}` }} aria-hidden />
-        <span className="aa-zone" style={{ color: 'rgba(237,232,221,0.55)' }}>
-          Mesin bagi · {done ? 'selesai' : `membagi ${dealt}/${steps.length}`}
-        </span>
-        <span className="ml-auto flex gap-1.5">
-          {!done && (
-            <button type="button" className="xp-btn h-8 px-3 text-[12px]" onClick={onSkip} data-testid="skip" aria-keyshortcuts="S">
-              <FastForward className="h-3.5 w-3.5" aria-hidden /> Lewati
-            </button>
-          )}
-          {done && !landed && !reduce && (
-            <button type="button" className="xp-btn h-8 px-3 text-[12px]" onClick={onRewatch} aria-label="Putar ulang pembagian">
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden /> {compact ? '' : 'Putar ulang'}
-            </button>
-          )}
-        </span>
-      </div>
-      <div className={`mt-2.5 grid gap-3 ${compact ? '' : 'grid-cols-[minmax(0,1fr)_minmax(0,300px)]'}`}>
-        <div className="aa-screen px-3 py-2" style={{ minHeight: compact ? 54 : 72 }} aria-hidden>
-          {dealt === 0 && (
-            <div>
-              &gt; membaca {m.actors.length} aktor · {m.items.length} item · {m.rules.length} aturan<span className="aa-cursor wm-blink" />
-            </div>
-          )}
-          {lines.map((s, i) => (
-            <div key={s.item} className="truncate" style={{ opacity: i === lines.length - 1 ? 1 : 0.45, color: s.actor ? undefined : '#ff8a5c' }}>
-              &gt; {s.actor ? `${lab(s.item)} → ${name(s.actor)} · ${reasonLabel(m, s.reason).toLowerCase()}` : `${lab(s.item)} → belum ter-cover`}
-              {i === lines.length - 1 && !done && <span className="aa-cursor wm-blink" />}
-            </div>
-          ))}
-          {done && dealt > 0 && (
-            <div style={{ color: '#62ffb6' }}>
-              &gt; selesai · {live.assigned}/{live.total} terbagi · yakin {pct(live.confidence)}
-            </div>
-          )}
-          {stamp && (
-            <motion.span className="aa-stamp" style={{ '--c': stamp.c }} initial={reduce ? false : { scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
-              {stamp.t}
-            </motion.span>
-          )}
-        </div>
-        <div className="aa-rail px-2 py-2 flex items-center gap-1.5 overflow-hidden min-w-0" aria-label={`${left.length} item menunggu dibagi`}>
-          {left.length === 0 && <span className="aa-zone mx-auto">rel kosong</span>}
-          {left.slice(0, compact ? 8 : 9).map((s, i) => {
-            const t = m.items.find((x) => x.id === s.item);
-            return (
-              <motion.span key={s.item} layoutId={reduce ? undefined : `aa-${s.item}`} layout="position" className="aa-mini" style={{ opacity: i === 0 ? 1 : 0.75 - i * 0.05 }} title={t.label}>
-                <Glyph k={t.glyph} size={14} />
-              </motion.span>
-            );
-          })}
-          {left.length > (compact ? 8 : 9) && <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>+{left.length - (compact ? 8 : 9)}</span>}
-        </div>
-      </div>
-      <Meters m={m} live={live} ghost={ghost} compact={compact} />
-    </div>
-  );
-}
-
-function Meters({ m, live, ghost, compact }) {
-  const risky = live.risks.length;
-  const ghostTxt = (a, b, f = (x) => x) => (ghost && f(a) !== f(b) ? <span style={{ color: 'var(--xp-info)' }}> → {f(b)}</span> : null);
-  const cell = (label, value, extra, tone) => (
-    <div className="min-w-0">
-      <div className="xp-kicker truncate" style={{ fontSize: compact ? 8.5 : undefined }}>
-        {label}
-      </div>
-      <div className={`xp-mono ${compact ? 'text-[14px]' : 'text-[18px]'} mt-0.5 leading-none`} style={{ color: tone ?? 'var(--xp-ink)' }}>
-        {value}
-        {extra && <span className="text-[12px]">{extra}</span>}
-      </div>
-    </div>
-  );
-  return (
-    <div className={`mt-3 grid gap-2 items-end ${compact ? 'grid-cols-4' : 'grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-4'}`}>
-      {cell('Cakupan', `${live.assigned}/${live.total}`, ghostTxt(live.assigned, ghost?.assigned, (x) => `${x}/${live.total}`), live.assigned < live.total ? 'var(--xp-caution)' : 'var(--xp-stable)')}
-      {cell('Berisiko', String(risky), ghost && ghost.risks.length !== risky ? <span style={{ color: 'var(--xp-info)' }}> → {ghost.risks.length}</span> : null, risky ? 'var(--xp-signal)' : 'var(--xp-stable)')}
-      {cell('Keyakinan', pct(live.confidence), null, live.confidence < 0.65 ? 'var(--xp-caution)' : 'var(--xp-ink)')}
-      <div className={`flex items-end gap-2 min-w-0 ${compact ? 'col-span-4 justify-between border-t pt-2' : ''}`} style={{ borderColor: 'rgba(237,232,221,0.07)' }}>
-        <div className="min-w-0">
-          <div className="xp-kicker" style={{ fontSize: compact ? 8.5 : undefined }}>
-            Keadilan · selisih beban
-          </div>
-          <div className={`xp-mono ${compact ? 'text-[14px]' : 'text-[18px]'} mt-0.5 leading-none`} style={{ color: live.spread > 0.45 ? 'var(--xp-signal)' : live.spread > 0.3 ? 'var(--xp-caution)' : 'var(--xp-stable)' }}>
-            {pct(live.spread)}
-            {ghost && Math.round(ghost.spread * 100) !== Math.round(live.spread * 100) && <span className="text-[12px]" style={{ color: 'var(--xp-info)' }}> → {pct(ghost.spread)}</span>}
-            <span className="text-[12px] ml-1.5" style={{ color: 'var(--xp-ink-4)' }}>
-              indeks {live.fairness.toFixed(2).replace('.', ',')}
-            </span>
-          </div>
-        </div>
-        <Beam spread={live.spread} ghost={ghost?.spread} />
-      </div>
-    </div>
-  );
-}
-
-/** A brass balance: the beam tilts with the spread between the heaviest and the lightest seat. */
-function Beam({ spread, ghost }) {
-  const ang = (s) => Math.min(20, s * 40);
-  const beam = (a, dashed) => (
-    <motion.div className="absolute inset-0" style={{ transformOrigin: '44px 12px' }} animate={{ rotate: -a }} transition={{ type: 'spring', stiffness: 90, damping: 9 }}>
-      <svg width="88" height="40" viewBox="0 0 88 40" aria-hidden>
-        <line x1="6" y1="12" x2="82" y2="12" stroke={dashed ? '#8fb3ff' : '#d8c7a0'} strokeWidth={dashed ? 1.5 : 2.5} strokeDasharray={dashed ? '3 3' : undefined} strokeLinecap="round" />
-        {!dashed && (
-          <>
-            <path d="M6 12 L1 24 M6 12 L11 24 M82 12 L77 24 M82 12 L87 24" stroke="rgba(216,199,160,0.55)" strokeWidth="1" />
-            <path d="M0 24 Q6 30 12 24 Z M76 24 Q82 30 88 24 Z" fill="#b08d57" />
-          </>
-        )}
-      </svg>
-    </motion.div>
-  );
-  return (
-    <div className="relative flex-none" style={{ width: 88, height: 40 }} role="img" aria-label={`Selisih beban ${pct(spread)}`}>
-      <svg className="absolute inset-0" width="88" height="40" viewBox="0 0 88 40" aria-hidden>
-        <path d="M44 12 L37 38 L51 38 Z" fill="#6b5536" />
-        <circle cx="44" cy="12" r="3" fill="#d8c7a0" />
-      </svg>
-      {ghost != null && Math.abs(ghost - spread) > 0.01 && beam(ang(ghost), true)}
-      {beam(ang(spread), false)}
-    </div>
   );
 }
 
@@ -558,7 +438,7 @@ function LoadBar({ m, a, load, drop, scale, lvl }) {
   );
 }
 
-function Token({ t, s, contested, selected, open, landed, reduce, onClick }) {
+function Token({ t, s, doubt, contested, selected, open, landed, reduce, onClick }) {
   const tilt = contested ? { rotate: -2.5, y: -3, x: 4 } : { rotate: 0, y: 0, x: 0 };
   return (
     <motion.button
@@ -567,6 +447,7 @@ function Token({ t, s, contested, selected, open, landed, reduce, onClick }) {
       layout="position"
       className="aa-token"
       data-sel={selected ? 'true' : 'false'}
+      data-doubt={doubt || undefined}
       data-contested={contested ? 'true' : 'false'}
       data-open={open ? 'true' : 'false'}
       data-testid={`token-${t.id}`}
@@ -643,7 +524,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
           </div>
           {!compact && (
             <div className="mt-2 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
-              Memegang: {mine.length ? mine.map((s) => item(s.item).label).join(' · ') : '—'}
+              {mine.length ? `Memegang ${mine.map((s) => item(s.item).label).join(', ')}` : 'Belum memegang tugas'}
             </div>
           )}
         </div>
@@ -655,14 +536,14 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
         return (
           <div key={`u-${t.id}`}>
             <div className="text-[12px]" style={{ color: '#c23a0c' }}>
-              Belum ter-cover · {fmt(t.load)} {m.cap.unit}
+              Belum ada yang memegang, butuh {fmt(t.load)} {m.cap.unit}
             </div>
             <div className="xp-serif text-[18px] leading-tight mt-0.5">{t.label}</div>
             <p className="xp-serif text-[14px] leading-snug mt-1" style={{ color: 'var(--xp-paper-ink-2)' }}>
               {UNCOVERED[step.reason] ?? reasonLabel(m, step.reason)}.{step.note ? ` ${step.note}` : ''}
             </p>
             <p className="xp-mono text-[12px] mt-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              Dicatat di unassigned_items · tutup lewat Penugasan Manual
+              Nanti kamu cari sendiri siapa yang mengisinya.
             </p>
           </div>
         );
@@ -677,11 +558,11 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
       );
       const manual = c && (
         <p className="xp-mono text-[12px] truncate" style={{ color: TONE.info }}>
-          → Penugasan Manual · beban {a.name} {fmt(live.load[a.id])} → {fmt(live.load[a.id] - t.load)} {m.cap.unit}
+          Beban {a.name} turun dari {fmt(live.load[a.id])} ke {fmt(live.load[a.id] - t.load)} {m.cap.unit}
         </p>
       );
       const why = c && (
-        <div className={`flex gap-1.5 ${compact ? 'overflow-x-auto aa-chips min-w-0 flex-1' : 'flex-wrap'}`} role="group" aria-label="Alasan mempertanyakan">
+        <div className={`flex gap-1.5 ${compact ? 'overflow-x-auto aa-chips min-w-0 flex-1' : 'flex-wrap'}`} role="group" aria-label="Alasan membagi ulang">
           {m.contest.map((r) => (
             <button key={r.id} type="button" className="aa-why flex-none" aria-pressed={c === r.id} onClick={() => onWhy(t.id, r.id)} data-testid={`why-${r.id}`}>
               {r.label}
@@ -712,7 +593,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
           </p>
           {step.violation && (
             <p className="mt-1 xp-mono text-[12px] flex items-center gap-1.5" style={{ color: '#c23a0c' }}>
-              <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Platform: pembagian ini melanggar aturan
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Pembagian ini melanggar aturan
             </p>
           )}
           {compact ? (
@@ -747,7 +628,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
                 <span className="xp-mono text-[12px]">{pct(step.confidence ?? 0)}</span>
                 {step.alt && (
                   <span className="xp-mono text-[12px] ml-auto truncate" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                    kandidat ke-2: {actor(step.alt)?.name}
+                    pilihan kedua: {actor(step.alt)?.name}
                   </span>
                 )}
               </div>
@@ -769,7 +650,7 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
                   why
                 ) : (
                   <button type="button" className={`aa-act flex-1 ${compact ? 'h-[38px]' : ''}`} data-tone="bad" data-on={c ? 'true' : 'false'} onClick={() => onContest(t.id)} aria-pressed={!!c} aria-keyshortcuts="P" data-testid="contest">
-                    <HelpCircle className="h-4 w-4" aria-hidden /> {c ? 'Dipertanyakan' : 'Pertanyakan'}
+                    <HelpCircle className="h-4 w-4" aria-hidden /> {c ? 'Dibagi ulang' : 'Bagi ulang'}
                   </button>
                 )}
               </div>
@@ -788,16 +669,16 @@ function Inspector({ m, sel, step, actor, item, shown, live, review, done, lande
     return (
       <div key="sum">
         <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          {done ? 'Ringkasan sistem' : 'Sistem sedang membagi'}
+          {done ? 'Cara sistem membagi' : 'Sistem sedang membagi'}
         </div>
         <p className={`xp-serif ${compact ? 'text-[13.5px] line-clamp-2' : 'text-[15px]'} leading-snug mt-0.5`}>{m.explanation.summary || `Tujuan: ${m.objective.label}.`}</p>
         {!compact && m.objective.note && (
           <p className="xp-mono text-[12px] mt-1.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            Tujuan · {m.objective.label}: {m.objective.note}
+            {m.objective.note}
           </p>
         )}
-        <p className={`xp-mono text-[10.5px] ${compact ? 'mt-1 truncate' : 'mt-1.5'}`} style={{ color: TONE.info }}>
-          {done ? (compact ? 'Ketuk tiket untuk melihat alasannya' : 'Ketuk tiket untuk melihat alasannya · ketuk nama untuk beban aktor') : 'Tekan Lewati untuk melihat hasil langsung'}
+        <p className={`xp-mono text-[13px] ${compact ? 'mt-1 truncate' : 'mt-1.5'}`} style={{ color: TONE.info }}>
+          {done ? 'Ketuk satu tugas untuk melihat alasannya' : ''}
         </p>
       </div>
     );
@@ -826,19 +707,19 @@ function Landed({ m, steps, review, final, actor, onReplay }) {
   return (
     <motion.div className="mx-auto w-full max-w-[820px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="xp-kicker">{c ? 'Diterima sebagian · sisanya ke Penugasan Manual' : 'Pembagian diterima'}</div>
+        <div className="xp-kicker">{c ? 'Sebagian diterima, sisanya kamu bagi sendiri' : 'Pembagian diterima'}</div>
         <div className="mt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
           <span className="xp-chip wm-pop" style={{ color: 'var(--xp-stable)', borderColor: 'rgba(98,255,182,0.35)' }}>
             {n - c} diterima
           </span>
           {c > 0 && (
             <span className="xp-chip wm-pop" style={{ color: 'var(--xp-info)', borderColor: 'rgba(143,179,255,0.4)' }}>
-              {c} dipertanyakan → manual
+              {c} dibagi ulang
             </span>
           )}
           {open > 0 && (
             <span className="xp-chip wm-pop" style={{ color: 'var(--xp-signal)', borderColor: 'rgba(255,91,31,0.4)' }}>
-              {open} belum ter-cover
+              {open} belum ada yang memegang
             </span>
           )}
           {final.risks.map((r) => (
@@ -850,7 +731,7 @@ function Landed({ m, steps, review, final, actor, onReplay }) {
       </div>
       {onReplay && (
         <button type="button" className="xp-btn h-10 text-[12.5px]" onClick={onReplay}>
-          <RotateCcw className="h-3.5 w-3.5" /> Main lagi
+          <RotateCcw className="h-3.5 w-3.5" /> Ulangi
         </button>
       )}
     </motion.div>

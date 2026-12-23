@@ -20,7 +20,7 @@ export function Lamps({ m, ev, ran, running, a, focus, setFocus, compact }) {
     <section className={`flow-lamps ${compact ? 'is-compact' : ''}`} aria-label="Papan uji">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <div className="xp-kicker">Papan uji</div>
+          <div className="xp-kicker">Yang harus terpenuhi</div>
           <div className="xp-mono text-[30px] leading-none mt-1" style={{ color: !known ? 'var(--xp-ink-3)' : ev.pass ? 'var(--xp-stable)' : 'var(--xp-caution)' }}>
             {running ? '···' : known ? `${pct}%` : '—'}
           </div>
@@ -87,7 +87,7 @@ export function Lamps({ m, ev, ran, running, a, focus, setFocus, compact }) {
                         {c.label}
                       </span>
                       {c.value && c.known && <span className="xp-mono text-[12px] shrink-0 opacity-80">{c.value}</span>}
-                      {!c.known && <span className="xp-mono text-[12px] shrink-0 opacity-60">uji</span>}
+                      {!c.known && <span className="text-[12px] shrink-0 opacity-60">belum tahu</span>}
                     </button>
                   </li>
                 );
@@ -127,7 +127,7 @@ export function Tray({ m, g, spent, armed, canAddPart, onDownPart, onKeyPart }) 
             <span className="min-w-0 text-left">
               <span className="block text-[12px] font-semibold leading-tight truncate">{p.label}</span>
               <span className="block xp-mono text-[12px] leading-tight mt-0.5 opacity-70">
-                {p.capacity != null ? `kap ${fmt(p.capacity)} · ` : ''}
+                {p.capacity != null ? `muat ${fmt(p.capacity)}, ` : ''}
                 {p.cost != null ? `${fmt(p.cost)} ${m.budgetUnit}` : m.typeLabel(p.type)}
               </span>
             </span>
@@ -144,7 +144,7 @@ export function Tray({ m, g, spent, armed, canAddPart, onDownPart, onKeyPart }) 
         {c.max_nodes != null && (
           <span style={{ color: 'var(--xp-ink-3)' }}>
             {g.nodes.length}/{c.max_nodes}
-            <i> node</i>
+            <i> stasiun</i>
           </span>
         )}
       </div>

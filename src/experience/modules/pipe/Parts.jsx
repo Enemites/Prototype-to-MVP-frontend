@@ -55,8 +55,8 @@ function SinkMeter({ y, n, sig }) {
   return (
     <g transform={`translate(0 ${y})`} pointerEvents="none">
       {n.vital && (
-        <text x={x - 6} y="4.4" textAnchor="end" className="mod-mono" fontSize="9" fill="#ff5b1f" letterSpacing="2" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
-          VITAL
+        <text x={x - 6} y="4.4" textAnchor="end" className="mod-mono" fontSize="12" fontWeight="600" fill="#ff5b1f" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+          Wajib
         </text>
       )}
       <rect x={x - 1.5} y="-1.5" width={w + 3} height="8" rx="4" fill="rgba(10,10,9,0.78)" stroke={locked ? GOLD : 'rgba(237,232,221,0.16)'} strokeWidth="1" />
@@ -160,8 +160,8 @@ export const NodeShape = memo(function NodeShape({ n, at, sig, night, flow, flow
       {n.role === 'sink' && !pending && <SinkMeter y={y1 + 4} n={n} sig={sig} />}
       <Plate y={y1 + (n.role === 'sink' && !pending ? 25 : 20)} name={n.name} stat={stat} tone={tone} ghost={ghost} dim={off} />
       {n.vital && (n.role !== 'sink' || pending) && (
-        <text y={y1 + 50} textAnchor="middle" className="mod-mono" fontSize="9" fill="#ff5b1f" letterSpacing="2" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
-          VITAL
+        <text y={y1 + 50} textAnchor="middle" className="mod-mono" fontSize="12" fontWeight="600" fill="#ff5b1f" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+          Wajib
         </text>
       )}
       {/* hit + couplings */}
@@ -260,7 +260,7 @@ export const PipeShape = memo(function PipeShape({ r, p, color, night, motif, se
         <g transform={`translate(${valveAt.x} ${valveAt.y - casing / 2 - 9})`} pointerEvents="none">
           <circle r="7" fill="#141413" stroke="#c9573f" strokeWidth="2" />
           <line x1="-7" y1="0" x2="7" y2="0" stroke="#c9573f" strokeWidth="1.5" transform={`rotate(${p.weight * 90})`} />
-          <text x="11" y="3.5" className="mod-mono" fontSize="9.5" fill="#ffc24b" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+          <text x="11" y="3.5" className="mod-mono" fontSize="12" fill="#ffc24b" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
             {Math.round(p.weight * 100)}%
           </text>
         </g>
@@ -376,7 +376,7 @@ export const TraceShape = memo(function TraceShape({ r, p, color, night, selecte
         <g transform={`translate(${gateAt.x} ${gateAt.y - w / 2 - 10})`} pointerEvents="none">
           <rect x="-8" y="-7" width="16" height="14" rx="3" fill="#141413" stroke="#c9573f" strokeWidth="1.6" />
           <path d="M-4,-4 h3 a4,4 0 0 1 0,8 h-3 z" fill="none" stroke="#ffc24b" strokeWidth="1.3" />
-          <text x="12" y="3.5" className="mod-mono" fontSize="9.5" fill="#ffc24b" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
+          <text x="12" y="3.5" className="mod-mono" fontSize="12" fill="#ffc24b" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.8)', strokeWidth: 3 }}>
             {Math.round(p.weight * 100)}%
           </text>
         </g>
@@ -407,10 +407,10 @@ export function NeedWindow({ n, future, ghost, vocab }) {
       {trail.length > 1 && <path d={trail.map((q, i) => `${i ? 'L' : 'M'}${vx(q.v).toFixed(1)},${py(q.p || 0.4).toFixed(1)}`).join(' ')} stroke="#e8ecf0" strokeOpacity="0.3" fill="none" />}
       {ghost && <circle cx={vx(ghost.v)} cy={py(ghost.p)} r="5" fill="none" stroke="#8fb3ff" strokeWidth="2" strokeDasharray="2 2" />}
       <circle cx={dot.x} cy={dot.y} r={lock ? 5.5 : 4.5} fill={lock ? GOLD : starving ? '#ff5b1f' : '#e8ecf0'} style={{ transition: 'cx 0.6s, cy 0.6s' }} />
-      <text x={S / 2} y={S + 14} textAnchor="middle" className="mod-mono" fontSize="8.5" fill="#738091">
+      <text x={S / 2} y={S + 14} textAnchor="middle" className="mod-mono" fontSize="12" fill="#8d99a8">
         {(vocab?.velocity ?? 'kecepatan').toLowerCase()} →
       </text>
-      <text x={-8} y={S / 2} textAnchor="middle" className="mod-mono" fontSize="8.5" fill="#738091" transform={`rotate(-90 -8 ${S / 2})`}>
+      <text x={-8} y={S / 2} textAnchor="middle" className="mod-mono" fontSize="12" fill="#8d99a8" transform={`rotate(-90 -8 ${S / 2})`}>
         {(vocab?.purity ?? 'kemurnian').toLowerCase()} →
       </text>
     </svg>

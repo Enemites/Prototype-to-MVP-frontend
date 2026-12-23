@@ -217,7 +217,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       : { icon: 'check', tone: 'good', label: 'Diterima', pop: true }
     : stage === 0 && text.trim()
       ? r.offType
-        ? { icon: 'ask', tone: 'caution', label: 'Fungsi berbeda dari yang diminta', ghost: true }
+        ? { icon: 'ask', tone: 'caution', label: `Yang diminta ${TYPE_LABEL[model.expected].toLowerCase()}`, ghost: true }
         : firstMissing
           ? { icon: iconOf(firstMissing), tone: 'caution', label: `Belum ada: ${firstMissing.label}`, ghost: true }
           : null
@@ -228,32 +228,20 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
   // after send, the reception line the slip earned is heard as it appears (voice plan: reception.*, narrator, P1)
   useSayOnShow(tierLine, { by: 'narrator', pri: 1, delay: 420 }, sent);
 
+  // one line: what is still missing for the reader, or what they will do with it
   const forecast = !text.trim()
-    ? `${model.recipient.name} menunggu ${TYPE_LABEL[model.expected].toLowerCase()} · ${DEPTH[model.depth].label.toLowerCase()}.`
+    ? ''
     : r.block
-      ? `${model.recipient.name} belum bisa menerima: ${r.block.text.toLowerCase()}.`
-      : `Bila dikirim: ${model.recipient.name} menerima ${typeLabel.toLowerCase()} · ${r.covered}/${lampTargets.length} tanda terbaca${
-          r.followUp ? ` · kemungkinan bertanya balik${firstMissing ? ` soal ${firstMissing.label.toLowerCase()}` : r.offType ? ' karena fungsinya beda' : ''}` : model.follow.allowed ? ' · tanpa pertanyaan balik' : ''
-        }.`;
+      ? ''
+      : r.followUp
+        ? `${model.recipient.name} mungkin bertanya balik${firstMissing ? ` soal ${firstMissing.label.toLowerCase()}` : ''}.`
+        : `${model.recipient.name} bisa langsung menindaklanjuti ini.`;
 
   /* ── pieces ─────────────────────────────────────────────────────── */
+  const over = r.chars > model.maxChars;
   const slipFooter = (
-    <div className="flex items-end gap-3">
-      <div className="leading-none">
-        <div className="text-[15px] font-semibold tabular-nums">{r.depth.words}</div>
-        <div className="text-[12px] mt-1" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          kata
-        </div>
-      </div>
-      <DepthMeter r={r} model={model} />
-      <div className="leading-none text-right">
-        <div className="text-[12px] tabular-nums" style={{ color: r.chars > model.maxChars ? '#b8432a' : 'var(--xp-paper-ink-2)' }}>
-          {model.maxChars - r.chars}
-        </div>
-        <div className="text-[12px] mt-1" style={{ color: 'var(--xp-paper-ink-3)' }}>
-          sisa
-        </div>
-      </div>
+    <div className="text-[13px] tabular-nums" style={{ color: over ? '#b8432a' : 'var(--xp-paper-ink-2)' }}>
+      {over ? `Kelebihan ${r.chars - model.maxChars} huruf` : `${r.depth.words} kata`}
     </div>
   );
 
@@ -264,7 +252,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
       number={model.slip.number}
       to={model.recipient.name}
       from={model.slip.from}
-      ask={`diminta: ${TYPE_LABEL[model.expected].toLowerCase()} · ${DEPTH[model.depth].label.toLowerCase()}${model.follow.allowed ? ` · boleh ditanya balik ×${model.follow.max_questions}` : ''}`}
+      ask=""
       type={r.type}
       auto={!chosen}
       expected={model.expected}
@@ -283,12 +271,12 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
     >
       {r.offType && stage === 0 && (
         <div className="relative z-[1] mx-4 sm:mx-5 mt-1 text-[12px]" style={{ color: '#9a6200' }}>
-          ◆ Terbaca sebagai {typeLabel.toLowerCase()}. Yang diminta {TYPE_LABEL[model.expected].toLowerCase()}. {model.follow.allowed ? 'Penerima mungkin bertanya balik.' : ''}
+          Ini terbaca sebagai {typeLabel.toLowerCase()}. Yang diminta {TYPE_LABEL[model.expected].toLowerCase()}.
         </div>
       )}
       {r.offTopic && stage === 0 && (
         <div className="relative z-[1] mx-4 sm:mx-5 mt-1 text-[12px]" style={{ color: '#9a6200' }}>
-          ◆ Belum menyinggung konteksnya ({model.relevance.terms.slice(0, 3).join(', ')}…)
+          Belum menyinggung {model.relevance.terms.slice(0, 3).join(', ')}.
         </div>
       )}
     </Slip>
@@ -326,22 +314,17 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
         <div className="flex items-start justify-between gap-3">
           <div className="leading-tight">
             <div className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              Tembusan · {model.slip.kind} No. {model.slip.number}
-            </div>
-            <div className="mt-1 text-[12.5px]">
-              <span className="ti-cap">Diterima</span> <b>{model.recipient.name}</b>
+              {model.slip.kind} untuk {model.recipient.name}
             </div>
           </div>
           <Stamp type={final.current?.action_data.response_type ?? r.type} size="lg" slam />
         </div>
         <p className="ti-carbon mt-3">{final.current?.action_data.text}</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
-          <span>{final.current?.action_data.word_count} kata</span>
           <span>
-            {r.covered}/{lampTargets.length} tanda terbaca
+            {r.covered} dari {lampTargets.length} hal terbaca
           </span>
-          <span>revisi {final.current?.action_data.revision_count}</span>
-          <span style={{ color: final.current?.action_data.follow_up_expected ? '#2f5fa8' : '#0f7a4d' }}>{final.current?.action_data.follow_up_expected ? '? penerima akan bertanya balik' : '✓ tanpa pertanyaan balik'}</span>
+          <span style={{ color: final.current?.action_data.follow_up_expected ? '#2f5fa8' : '#0f7a4d' }}>{final.current?.action_data.follow_up_expected ? 'Akan bertanya balik' : 'Tidak perlu bertanya balik'}</span>
         </div>
       </div>
     </motion.div>
@@ -350,9 +333,6 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
   return (
     <div ref={root} className="h-full">
       <ModuleStage
-        chip={sent ? 'Terkirim' : 'Tulis'}
-        chipTone={sent ? 'good' : 'signal'}
-        kicker={pack.kicker}
         title={pack.title}
         prompt={model.prompt}
         footer={
@@ -378,7 +358,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
         }
       >
         <div className="grid gap-3 sm:gap-4">
-          <div className="relative">
+          <div className="relative ti-stage" data-small={stage < 3 || undefined}>
             <Scene
               recipient={model.recipient}
               sender={model.slip.from}
@@ -397,14 +377,14 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
           <AnimatePresence>
             {sent && tierLine && (
               <motion.p
-                className="-mt-1 text-center xp-serif italic text-[15px] sm:text-[16px] px-4 leading-snug"
+                className="text-center xp-serif text-[17px] px-4 leading-snug"
                 style={{ color: 'var(--xp-ink)' }}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 }}
                 role="status"
               >
-                “{tierLine}”
+                {tierLine}
               </motion.p>
             )}
           </AnimatePresence>
@@ -434,7 +414,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
                 lamps(true)
               ) : (
                 <div className="grid gap-3">
-                  <div className="xp-kicker">Yang dibaca {model.recipient.name}</div>
+                  <div className="xp-kicker">Yang dicari {model.recipient.name}</div>
                   {lamps(false)}
                   {extraOpeners.length > 0 && (
                     <>
@@ -447,11 +427,6 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onRep
                         ))}
                       </div>
                     </>
-                  )}
-                  {revisions > 0 && (
-                    <div className="xp-mono text-[12px] flex items-center gap-1.5" style={{ color: 'var(--xp-ink-3)' }}>
-                      <Undo2 className="h-3 w-3" /> {revisions} revisi sebelum kirim
-                    </div>
                   )}
                 </div>
               ))}

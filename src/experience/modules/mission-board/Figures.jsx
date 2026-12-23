@@ -260,7 +260,7 @@ export function Bubble({ g, st, focus, ghost, size = 1, eta }) {
         {eta != null && eta > 0 && (
           <g transform="translate(18 -27)">
             <circle r="8.5" fill="#0d0d0c" stroke={eta <= 1 ? TONE.bad : TONE.warn} strokeWidth="1.5" />
-            <text textAnchor="middle" y="3.6" className="mod-mono" fontSize="10.5" fontWeight="600" fill={eta <= 1 ? TONE.bad : TONE.warn}>
+            <text textAnchor="middle" y="3.6" className="mod-mono" fontSize="12" fontWeight="600" fill={eta <= 1 ? TONE.bad : TONE.warn}>
               {eta}
             </text>
           </g>
@@ -370,7 +370,7 @@ export function VerbBadge({ arch, fresh, extra }) {
       <circle r="9" fill="#0d0d0c" stroke={col} strokeWidth="1.4" />
       <I x={-5.5} y={-5.5} width={11} height={11} color={col} strokeWidth={2.6} />
       {extra && (
-        <text x="12" y="4" className="mod-mono" fontSize="10" fontWeight="600" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
+        <text x="12" y="4" className="mod-mono" fontSize="12" fontWeight="600" fill={col} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
           {extra}
         </text>
       )}
@@ -387,7 +387,7 @@ export function Plate({ y = 18, name, stat, tone, ghost, dim, small }) {
         {name}
       </text>
       {stat && (
-        <text y={y + 14} textAnchor="middle" fontSize={small ? 9.5 : 10.5} className="mod-mono" fill={toneC} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.82)', strokeWidth: 3 }}>
+        <text y={y + 14} textAnchor="middle" fontSize={12} className="mod-mono" fill={toneC} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.82)', strokeWidth: 3 }}>
           {stat}
           {ghost && <tspan fill={TONE.info}> {ghost}</tspan>}
         </text>

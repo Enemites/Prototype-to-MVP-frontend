@@ -8,9 +8,8 @@ export default {
   module: 'flow',
   label: 'Rantai pasok',
   kicker: 'Distribusi Lebaran · H-10',
-  title: 'Isi rak Jakarta dan Bandung sebelum mudik',
-  prompt:
-    'Jaringan dari AI macet di sortir manual, rute Bandung berakhir di jembatan yang ditutup, dan QC belum dipasang sebelum toko. Rakit ulang jaringannya, lalu uji jalan satu hari distribusi.',
+  title: 'Kenapa barang tidak sampai ke Jakarta dan Bandung?',
+  prompt: 'Usulan AI macet di sortir manual dan melewati jembatan yang ditutup. Perbaiki, lalu coba jalankan satu hari.',
   parameters: {
     mode: 'input',
     editable: true,

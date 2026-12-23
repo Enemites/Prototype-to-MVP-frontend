@@ -120,7 +120,7 @@ function YardGround({ W, H, layers, motif = 'blueprint', night, pack, seed = 7, 
           <g key={i}>
             <rect x={x0} y={40} width={x1 - x0} height={H - 98} rx="22" fill={last ? 'rgba(255,210,125,0.025)' : 'rgba(237,232,221,0.028)'} stroke="rgba(237,232,221,0.06)" strokeDasharray="5 6" />
             <text x={(x0 + x1) / 2} y={30} textAnchor="middle" className="pl-zone" fill="rgba(237,232,221,0.6)">
-              {zoneName(pack, i, layers).toUpperCase()}
+              {zoneName(pack, i, layers)}
             </text>
           </g>
         );
@@ -263,7 +263,7 @@ function BoardGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }
       ))}
       {/* floorplan: one macro per column; workloads on the board */}
       {yards.map(({ i, last, x0, x1 }) => {
-        const label = zoneName(pack, i, layers).toUpperCase();
+        const label = zoneName(pack, i, layers);
         const ref = last ? `J${i + 1}` : `U${i + 1}`;
         const tw = (label.length + ref.length + 3) * 8.4 + 14;
         const cx = (x0 + x1) / 2;
@@ -294,11 +294,6 @@ function BoardGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }
         </g>
       ))}
       {/* silkscreen: part number and an alignment fiducial */}
-      {name && (
-        <text x={dx0 + 18} y={dy1 - 16} className="mod-mono" fontSize="10" letterSpacing="2" fill={silk}>
-          {name}
-        </text>
-      )}
       <g transform={`translate(${dx1 - 22} ${dy1 - 20})`} stroke={silk} fill="none">
         <circle r="6" />
         <path d="M-9,0 H9 M0,-9 V9" strokeOpacity="0.6" />
@@ -306,12 +301,6 @@ function BoardGround({ W, H, layers, night, pack, seed = 7, padX = 0, padY = 0 }
       {/* power rails (the service road of the die) with current packets */}
       <path d={`M${x0w},${roadY} L${x1w},${roadY}`} stroke={copper} strokeOpacity="0.75" strokeWidth="6" />
       <path d={`M${x0w},${roadY + 11} L${x1w},${roadY + 11}`} stroke={mix('#8a6a4e', '#463626', night)} strokeOpacity="0.8" strokeWidth="6" />
-      <text x={Math.max(14, -padX + 14)} y={roadY - 6} className="mod-mono" fontSize="8.5" letterSpacing="1.5" fill={silk}>
-        {rails[0]}
-      </text>
-      <text x={Math.max(14, -padX + 14)} y={roadY + 23} className="mod-mono" fontSize="8.5" letterSpacing="1.5" fill={silk}>
-        {rails[1]}
-      </text>
       {deco.stitch.map((x, i) => (
         <g key={`s${i}`}>
           {night > 0.3 && <circle cx={x} cy={roadY + 5.5} r="9" fill={LIGHT} opacity={0.08 * night} />}

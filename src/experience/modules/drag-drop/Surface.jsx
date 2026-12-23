@@ -544,7 +544,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
   const cols = Math.min(targets.length, 4);
 
   const forecastLine = () => {
-    if (locked) return { tone: 'info', text: 'Terkunci. Penempatan dikirim ke dunia simulasi.' };
+    if (locked) return { tone: 'info', text: 'Penempatan dicatat.' };
     if (bump) return { tone: 'bad', head: 'Ditolak', chip: bump.text.includes('penuh') ? 'Penuh' : 'Tidak bisa', text: bump.text };
     if (inHand && ghost?.a && ghost.target !== 'tray') {
       const t = targetById[ghost.target];
@@ -552,9 +552,9 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
       return { tone: ghost.a.tone, head: `${inHand.item.label} → ${t.label}`, chip: ghost.a.label, text: ghost.a.note || (ghost.bonus ? `Bonus: ${ghost.bonus.note}` : ''), parts, bonus: ghost.bonus };
     }
     if (inHand && hover === 'tray') return { tone: 'ink', head: `${inHand.item.label} → cadangan`, text: board.where[inHand.key] ? 'Dikeluarkan dari petak' : 'Sudah di cadangan' };
-    if (inHand) return { tone: 'ink', head: `${inHand.item.label} di tangan`, text: hand.via === 'tap' ? 'Ketuk petak tujuan. Lampu menunjukkan kecocokan' : 'Bawa ke petak. Lampu menunjukkan kecocokan' };
+    if (inHand) return { tone: 'ink', head: `${inHand.item.label} di tangan`, text: hand.via === 'tap' ? 'Ketuk tujuannya' : 'Lepas di tujuannya' };
     if (say) return { tone: 'ink', text: say };
-    return { tone: 'ink', text: 'Seret pion dari cadangan ke petak, atau ketuk pion, lalu ketuk petak.' };
+    return { tone: 'ink', text: 'Ketuk satu di bawah, lalu ketuk tujuannya. Bisa juga diseret.' };
   };
   const fl = forecastLine();
 
@@ -618,8 +618,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
 
         <div ref={trayRef} className="dd-tray" data-hover={hover === 'tray' ? 'y' : undefined} data-armed={hand && board.where[hand.key] ? 'y' : undefined} onClick={tapTray}>
           <div className="dd-tray-head">
-            <span className="xp-kicker">Cadangan</span>
-            <span className="xp-mono dd-tray-count">{left ? `${left} unit belum digelar` : 'semua tergelar'}</span>
+                        <span className="xp-mono dd-tray-count">{left ? `${left} belum ditempatkan` : 'Semua sudah ditempatkan'}</span>
             <span className="dd-tray-tools">
               <button type="button" className="dd-tool" onClick={(e) => (e.stopPropagation(), undo())} disabled={!history.length || locked} aria-label="Urungkan langkah terakhir (Z)" data-testid="dd-undo">
                 <Undo2 size={14} /> <span>Urungkan</span>
@@ -667,7 +666,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
         <AnimatePresence>
           {locked && (
             <motion.div className="dd-stamp" initial={{ scale: 1.6, opacity: 0, rotate: -14 }} animate={{ scale: 1, opacity: 1, rotate: -8 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }}>
-              <Lock size={16} /> Terkunci
+              <Check size={16} /> Diputuskan
             </motion.div>
           )}
         </AnimatePresence>
@@ -697,21 +696,18 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
 
   if (dock) return table;
 
-  const hint = rules.require_all ? (left ? `Gelar ${left} unit lagi` : 'Semua tergelar') : placed < minPlaced ? `Gelar minimal ${minPlaced} unit · ${placed} tergelar` : `${placed} unit tergelar`;
+  const hint = rules.require_all ? (left ? `${left} lagi belum ditempatkan` : '') : placed < minPlaced ? `Tempatkan ${minPlaced - placed} lagi` : '';
   const nInvalid = new Set(invalid.map((x) => `${x.item_id}|${x.target_id}`)).size;
   return (
     <ModuleStage
-      chip="Penempatan"
-      chipTone="info"
-      kicker={pack?.kicker}
-      title={pack?.title ?? 'Papan Gelar'}
+      title={pack?.title ?? 'Tempatkan'}
       prompt={pack?.prompt ?? model.prompt}
       wide
       footer={
         locked ? (
           <div className="mx-auto max-w-[560px] flex items-center justify-center gap-3 py-2">
             <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-stable)' }}>
-              Terkunci · {placed} unit · {movesRef.current} langkah
+              {placed} ditempatkan
             </span>
             {onReplay && (
               <button type="button" className="xp-btn" onClick={onReplay}>
@@ -720,7 +716,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onRepl
             )}
           </div>
         ) : (
-          <CommitBar ready={ready} hint={hint} label="Kunci penempatan" onCommit={commit} note={nInvalid ? `${nInvalid} penempatan bentrok akan dicatat` : undefined} />
+          <CommitBar ready={ready} hint={hint} label={`Putuskan ${placed} penempatan`} onCommit={commit} note={nInvalid ? `${nInvalid} penempatan bentrok` : undefined} />
         )
       }
     >
@@ -904,7 +900,7 @@ function Pad({ t, index, model, board, hand, hover, assess, snap, clash, clashIt
             </span>
           ))
         ) : (
-          <span className="dd-foot-idle">belum ada akibat</span>
+          <span className="dd-foot-idle" aria-hidden />
         )}
         {bonuses.map((b, i) => (
           <span key={i} className="dd-bonus" data-on={n >= b.min_units ? 'y' : undefined} title={b.note}>

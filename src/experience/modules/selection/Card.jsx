@@ -100,7 +100,7 @@ export function CardFace({ o, vitals, badge, onTable, compact }) {
       )}
       {onTable && (
         <span className="absolute inset-x-3 bottom-3 text-center text-[12px]" style={{ color: 'var(--xp-paper-ink-2)' }}>
-          di meja
+          dipilih
         </span>
       )}
     </div>
@@ -127,7 +127,7 @@ export function SlotFace({ o, vitals, rank, played, row }) {
         </span>
       </div>
       {!row && <Arrows o={o} vitals={vitals} max={2} dense />}
-      {played && <span className="sel-stamp wm-pop">Dimainkan</span>}
+      {played && <span className="sel-stamp wm-pop">Dipakai</span>}
     </div>
   );
 }

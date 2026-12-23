@@ -430,7 +430,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   type="button"
-                  className="h-9 w-9 shrink-0 grid place-items-center rounded-md hover:bg-white/10 active:scale-95"
+                  className="h-10 w-10 shrink-0 grid place-items-center rounded-md hover:bg-white/10 active:scale-95"
                   onClick={() => nudge(i, -1)}
                   aria-label={`Kurangi ${b.label}`}
                 >
@@ -441,7 +441,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
                 </span>
                 <button
                   type="button"
-                  className="h-9 w-9 shrink-0 grid place-items-center rounded-md hover:bg-white/10 active:scale-95"
+                  className="h-10 w-10 shrink-0 grid place-items-center rounded-md hover:bg-white/10 active:scale-95"
                   onClick={() => nudge(i, 1)}
                   aria-label={`Tambah ${b.label}`}
                 >

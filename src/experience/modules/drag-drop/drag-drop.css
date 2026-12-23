@@ -185,7 +185,7 @@
 .dd-token[data-clash='y'] .dd-coin { box-shadow: 0 0 0 2px var(--bad), 0 3px 0 #a89d86, 0 0 16px rgba(255, 91, 31, 0.5); }
 .dd-coin-zap { position: absolute; right: -4px; top: -4px; width: 15px; height: 15px; border-radius: 999px; display: grid; place-items: center; background: var(--bad); color: #1a0a04; box-shadow: 0 0 8px rgba(255, 91, 31, 0.8); }
 .dd-count { position: absolute; right: -10px; bottom: -6px; padding: 1px 5px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--cream); background: #171412; border: 1px solid rgba(237, 232, 221, 0.25); }
-.dd-token-name { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--cream); text-shadow: 0 1px 0 rgba(10, 10, 9, 0.9), 0 0 4px rgba(10, 10, 9, 0.8); pointer-events: none; }
+.dd-token-name { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--cream); text-shadow: 0 1px 0 rgba(10, 10, 9, 0.9), 0 0 4px rgba(10, 10, 9, 0.8); pointer-events: none; }
 
 /* ── tray (reserve) ─────────────────────────────────────────────────── */
 .dd-hud { position: sticky; top: 4px; z-index: 9; display: flex; flex-direction: column; gap: 6px; padding: 10px 16px 6px; border-radius: 14px; border: 1px solid var(--xp-line, rgba(237, 232, 221, 0.1)); background: #171513; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.9); }
@@ -276,4 +276,9 @@
 @media (prefers-reduced-motion: reduce) {
   .dd-socket[data-next='y']::after, .dd-bubble { animation: none; }
   .dd-coin { transition: none; }
+}
+
+/* fingers need 40 px */
+@media (pointer: coarse), (max-width: 699px) {
+  .dd-tool { width: 40px; height: 40px; }
 }

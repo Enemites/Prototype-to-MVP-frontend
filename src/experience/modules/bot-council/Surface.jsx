@@ -285,7 +285,7 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, onReplay, v
 
   return (
     <MotionConfig reducedMotion="user">
-      <ModuleStage chip="Dewan" chipTone="info" kicker={model.kicker} title={model.title} prompt={model.prompt} footer={footer} wide>
+      <ModuleStage title={model.title} prompt={model.prompt} footer={footer} wide>
         {body}
       </ModuleStage>
     </MotionConfig>

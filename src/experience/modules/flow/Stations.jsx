@@ -343,7 +343,7 @@ export const Station = memo(function Station({ n, s, issues, powered, typeLabel,
         {n.origin === 'user' && (
           <g transform={`translate(${x1 - 4} ${y0 + 6})`}>
             <rect x={-13} y={-7} width={26} height={13} rx={6.5} fill={C.gold} />
-            <text y={3} textAnchor="middle" fontSize="8.5" fontWeight="700" fill={C.ink} className="mod-mono">
+            <text y={3} textAnchor="middle" fontSize="11" fontWeight="700" fill={C.ink} className="mod-mono">
               BARU
             </text>
           </g>
@@ -355,7 +355,7 @@ export const Station = memo(function Station({ n, s, issues, powered, typeLabel,
         <text x={n.locked ? 6 : 0} y={plateY} textAnchor="middle" fontSize="13.5" fontWeight="600" fill="#ede8dd" fillOpacity="0.94" style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3.5, fontFamily: 'var(--xp-sans)' }}>
           {n.label}
         </text>
-        <text y={plateY + 15} textAnchor="middle" fontSize="11" className="mod-mono" fill={statColor} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
+        <text y={plateY + 15} textAnchor="middle" fontSize="12.5" className="mod-mono" fill={statColor} style={{ paintOrder: 'stroke', stroke: 'rgba(10,10,9,0.85)', strokeWidth: 3 }}>
           {stat}
           {ghostStat && <tspan fill={C.info}> → {ghostStat}</tspan>}
         </text>
@@ -456,7 +456,7 @@ export const Link = memo(function Link({ r, e, flow, max, flowing, fill, intoBlo
       {label && (
         <g transform={`translate(${label.x} ${label.y})`} pointerEvents="none">
           <rect x={-label.w / 2} y={-9} width={label.w} height={18} rx={9} fill="rgba(14,14,13,0.92)" stroke={label.tone === 'bad' ? C.bad : 'rgba(237,232,221,0.3)'} />
-          <text y={3.5} textAnchor="middle" fontSize="10" className="mod-mono" fill={label.tone === 'bad' ? C.bad : '#ede8dd'}>
+          <text y={3.5} textAnchor="middle" fontSize="12" className="mod-mono" fill={label.tone === 'bad' ? C.bad : '#ede8dd'}>
             {label.text}
           </text>
         </g>

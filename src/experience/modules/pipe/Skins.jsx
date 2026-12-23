@@ -416,7 +416,7 @@ export const Skin = memo(function Skin({ skin, n, night, util = 0, level = null,
           <Cyl x={-30} y={-42} w={40} h={58} c={c} level={level ?? 0.5} liquid={color} />
           <path d="M14,-40 V16 M20,-40 V16 M14,-30 H20 M14,-18 H20 M14,-6 H20 M14,6 H20" stroke={c.steel} strokeWidth="1" />
           <Cyl x={22} y={-8} w={16} h={24} c={c} />
-          <text x="-10" y="-14" textAnchor="middle" className="mod-mono" fontSize="9" fill="rgba(237,232,221,0.75)">
+          <text x="-10" y="-14" textAnchor="middle" className="mod-mono" fontSize="12" fill="rgba(237,232,221,0.75)">
             {Math.round((level ?? 0) * 100)}%
           </text>
         </g>
@@ -623,7 +623,7 @@ function BoardSkin({ skin, n, c, night, util, level, lit, color, color2, dirty, 
           ))}
           <Box x={-24} y={-28} w={50} h={46} d={12} c={c} fill={k.body} roof={k.top} />
           <rect x="-20" y="-24" width="42" height="14" rx="2" fill={k.cell} />
-          <text x="-16" y="-14" className="mod-mono" fontSize="8" fill={off ? c.steel : color} opacity={0.5 + util * 0.5}>{n.tag ?? 'DDR5'}</text>
+          <text x="-16" y="-14" className="mod-mono" fontSize="12" fill={off ? c.steel : color} opacity={0.5 + util * 0.5}>{n.tag ?? 'DDR5'}</text>
           <Leds x={-17} y={0} n={8} dx={5.2} share={util} color={color} dark={k.cell} r={1.5} />
           <Leds x={-17} y={9} n={8} dx={5.2} share={util * 0.8} color={color} dark={k.cell} r={1.5} seed={3} />
         </g>
@@ -883,8 +883,8 @@ function BoardWorkload({ skin, n, c, k, night, lit, dirty, short, color, off }) 
             return <rect key={i} x={-20 + i * 16} y={2 - h} width="10" height={h} fill={dirty && i % 2 ? '#ffc24b' : LIGHT} opacity={0.35 + night * 0.5} className={dirty && i % 3 === 0 ? 'wm-flicker' : undefined} style={{ transition: 'height 0.6s, y 0.6s' }} />;
           })}
           <line x1="-24" y1="2" x2="78" y2="2" stroke={short ? '#ff5b1f' : c.steel} strokeWidth="1" />
-          <text x="-22" y="-44" className="mod-mono" fontSize="7" fill="rgba(237,232,221,0.6)">{n.tag ?? 'MLPerf'}</text>
-          <text x="76" y="-44" textAnchor="end" className="mod-mono" fontSize="8" fill={lit > 0.85 ? '#62ffb6' : lit > 0.5 ? '#ffc24b' : '#ff5b1f'}>
+          <text x="-22" y="-44" className="mod-mono" fontSize="12" fill="rgba(237,232,221,0.6)">{n.tag ?? 'MLPerf'}</text>
+          <text x="76" y="-44" textAnchor="end" className="mod-mono" fontSize="12" fill={lit > 0.85 ? '#62ffb6' : lit > 0.5 ? '#ffc24b' : '#ff5b1f'}>
             {Math.round(lit * 100)}
           </text>
           <path d="M34,8 L48,8 L52,16 L30,16 Z" fill={c.concrete} />

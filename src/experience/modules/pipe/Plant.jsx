@@ -863,8 +863,8 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         pos: P(v),
         value: v.toLocaleString('id-ID', { minimumFractionDigits: g.decimals ?? 0, maximumFractionDigits: g.decimals ?? 0 }),
         unit: g.unit,
-        left: g.left ?? 'KURANG',
-        right: g.right ?? 'LEBIH',
+        left: g.left ?? 'kurang',
+        right: g.right ?? 'lebih',
         bands: (g.bands ?? []).map(([a, b, c]) => [clamp(P(a)), clamp(P(b)), c, 0.5]),
         color: band?.[2] ?? '#62ffb6',
         label: g.label,
@@ -1190,7 +1190,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
                         <circle r="12" fill="#ff5b1f" opacity="0.25" />
                         <path d="M-7,-7 L7,7 M7,-7 L-7,7" stroke="#ff5b1f" strokeWidth="2.6" />
                         <rect x="14" y="-24" width="160" height="22" rx="5" fill="#0d0d0c" stroke="#ff5b1f" strokeOpacity="0.6" />
-                        <text x="22" y="-9" className="mod-mono" fontSize="11" fill={h.shock > 2 ? '#ff5b1f' : '#d3d8de'}>
+                        <text x="22" y="-9" className="mod-mono" fontSize="12" fill={h.shock > 2 ? '#ff5b1f' : '#d3d8de'}>
                           {h.shock > 2 ? `guncangan · ${Math.round(h.shock)} tumpah` : 'lepas bersih'}
                         </text>
                       </g>
@@ -1445,7 +1445,7 @@ function BypassLoop({ r, share, color, look }) {
       <path d={r.d} stroke={color} strokeOpacity="0.4" strokeWidth={2 + share * 3} fill="none" strokeDasharray="6 4" strokeLinejoin="round" />
       <g transform={`translate(${r.mid.x},${r.mid.y})`}>
         <rect x="-28" y="-11" width="56" height="20" rx="10" fill="#0d0d0c" stroke="#ffc24b" strokeOpacity="0.7" />
-        <text textAnchor="middle" y="3.5" className="mod-mono" fontSize="10" fill="#ffc24b">
+        <text textAnchor="middle" y="3.5" className="mod-mono" fontSize="12" fill="#ffc24b">
           ≈ {Math.round(share * 100)}%
         </text>
       </g>

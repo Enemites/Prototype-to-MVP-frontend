@@ -158,9 +158,8 @@
   .flow-grammar { display: none; }
   .flow-foot { gap: 8px; }
   .flow-toolrow { gap: 6px; }
-  .flow-actions { flex-direction: column; gap: 4px; }
-  .flow-icon-btn { width: 30px; height: 21px; border-radius: 7px; }
-  .flow-icon-btn svg { width: 13px; height: 13px; }
+  .flow-actions { gap: 4px; }
+  .flow-icon-btn { width: 40px; height: 40px; }
   .flow-token { padding: 4px 10px 4px 4px; gap: 6px; border-radius: 10px; max-width: 160px; }
   .flow-token-ico { width: 30px; height: 30px; border-radius: 8px; }
   .flow-purse { display: none; }
@@ -176,4 +175,9 @@
 @media (prefers-reduced-motion: reduce) {
   .flow-station.is-new > g, .flow-shake, .flow-spark, .flow-ants, .flow-knob circle, .flow-run-lever, .flow-run-lever svg, .flow-lamp.is-bad .flow-bulb { animation: none !important; }
   .flow-meter span { transition: none; }
+}
+
+/* fingers need 40 px */
+@media (pointer: coarse), (max-width: 699px) {
+  .flow-lamp { min-height: 40px; }
 }

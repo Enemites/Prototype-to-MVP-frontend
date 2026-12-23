@@ -207,7 +207,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
       if (pick && pick !== 'custom') setPick(null);
       sfx.whoosh();
       haptic(10);
-      setSay(`Dunia lain: ${a.label}. Kepastian ${a.certainty.label}. Memutar…`);
+      setSay(`Membandingkan dengan ${a.label}.`);
     }
     tRef.current = 0;
     setT(0);
@@ -267,8 +267,8 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
   /* ── render ───────────────────────────────────────────────────── */
   const tick = m.ticks[k];
   const valueText = alt
-    ? `${tick?.label}. ${copy.real}: ${k === 0 ? m.committed.label : m.committed.segments[k - 1]?.title}. Dunia lain: ${k === 0 ? alt.label : alt.segments[k - 1]?.title}.`
-    : 'Pilih jalan yang tak diambil dulu.';
+    ? `${tick?.label}. ${copy.real}: ${k === 0 ? m.committed.label : m.committed.segments[k - 1]?.title}. Jalan lain: ${k === 0 ? alt.label : alt.segments[k - 1]?.title}.`
+    : 'Pilih satu jalan lain dulu.';
 
   const footer = landed ? (
     <Landed m={m} alt={alt} takeaway={takeaway} onReplay={onReplay} />
@@ -293,9 +293,10 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
       <div className={`at-table px-3 pt-4 pb-5 sm:px-7 sm:pt-6 sm:pb-7 ${landed ? 'at-landed' : ''}`} data-testid="at-table">
         <Bench m={m} alt={alt} viewed={viewed} onPick={chooseAlt} landed={landed} copy={copy} />
 
+        {alt && (
         <div className="mt-5">
           <div className="flex items-center gap-x-4 gap-y-1.5 flex-wrap">
-            <button type="button" className="xp-btn h-9 px-3.5 text-[12.5px]" onClick={togglePlay} disabled={!alt || landed} aria-label={playing ? 'Jeda pemutaran' : 'Putar dunia lain'} data-testid="at-play">
+            <button type="button" className="xp-btn h-9 px-3.5 text-[12.5px]" onClick={togglePlay} disabled={!alt || landed} aria-label={playing ? 'Jeda pemutaran' : 'Putar jalan lain'} data-testid="at-play">
               {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               {playing ? 'Jeda' : full && k >= m.N ? 'Putar ulang' : 'Putar'}
             </button>
@@ -342,6 +343,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onReplay, o
             />
           </div>
         </div>
+        )}
 
         {alt && <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
           <Board m={m} alt={alt} t={t} landed={landed} className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:pl-6 lg:border-l at-board" />

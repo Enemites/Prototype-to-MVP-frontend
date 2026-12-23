@@ -156,3 +156,12 @@
   .ti-wire-live, .ti-ping, .ti-bulb-glow, .ti-mark-flash { animation: none !important; }
   .ti-slip, .ti-receipt { transform: none; }
 }
+
+/* while you write, the reader stays in view but the page belongs to the sentence */
+.ti-stage[data-small] { max-width: 520px; margin-inline: auto; opacity: 0.85; }
+@media (max-width: 639px) { .ti-stage[data-small] { max-width: 260px; } }
+
+/* fingers need 40 px */
+@media (pointer: coarse), (max-width: 699px) {
+  .ti-opener { height: 40px; }
+}
