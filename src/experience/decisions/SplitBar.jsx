@@ -4,9 +4,9 @@ import { AlertTriangle, Minus, Plus } from 'lucide-react';
 import { payloadOf } from '../model';
 import { sfx } from '../sound';
 
-// Distinct identity palette deliberately avoiding vermilion (#ff5b1f) so danger markers never collide.
-const PALETTE = ['#58a6ff', '#38c994', '#d8a34a', '#b48cff', '#4ecdc4', '#e086b6'];
-const INK_ON = ['#08131f', '#071b14', '#1a1204', '#140b24', '#071a19', '#200a16'];
+// Original calm monochrome stone/cream palette so only delta/direction indicators (and critical markers) stand out.
+const PALETTE = ['#ece6d8', '#bdb6a6', '#8e8878', '#5f5b51', '#45423b', '#d8cfb8'];
+const INK_ON = ['#1a1915', '#1a1915', '#0d0d0c', '#ede8dd', '#ede8dd', '#1a1915'];
 const HATCH_CRIT = 'repeating-linear-gradient(-45deg, rgba(255,91,31,0.42) 0 5px, transparent 5px 10px)';
 
 const fmt = (n) => Number(n).toLocaleString('id-ID');
