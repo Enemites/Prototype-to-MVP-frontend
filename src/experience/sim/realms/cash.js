@@ -336,7 +336,7 @@ export const cash = {
           const good = Object.keys(ok).filter((k) => tier[k] === 'full').map((k) => ok[k]);
           const lack = Object.keys(bad).filter((k) => tier[k] !== 'full').map((k) => bad[k]);
           const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
-          return `${good.length ? `${cap(good.join(' dan '))}. ` : ''}${lack.length ? `${cap(lack.join(' dan '))}.` : ''}${resting >= 3 ? ' Separuh tim belum diberi tugas.' : ''}`;
+          return `${good.length ? `${cap(listOf(good))}. ` : ''}${lack.length ? `${cap(listOf(lack))}.` : ''}${resting >= 3 ? ' Separuh tim belum diberi tugas.' : ''}`;
         },
         note: ({ tier }) => (tier.erp === 'full' ? 'Kamu mendahulukan yang hilang selamanya malam ini. Jawaban untuk auditor bisa menyusul besok.' : 'Auditor bisa menunggu sehari. Catatan sistem tidak: malam ini terhapus.'),
       }),

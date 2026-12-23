@@ -1101,7 +1101,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onReplay, 
       </div>
     );
 
-  const hint = done ? 'Sudah dipakai' : running ? 'Sedang dijalankan' : !ran ? 'Coba jalankan dulu' : '';
+  const hint = done ? 'Sudah dipakai' : running ? 'Sedang dijalankan' : !ran ? 'Belum pernah dijalankan' : '';
   return (
     <ModuleStage
       title={m.title}

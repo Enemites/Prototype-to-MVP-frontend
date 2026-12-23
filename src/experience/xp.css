@@ -321,6 +321,9 @@
 .xp-textarea:focus-visible { outline: none; }
 .xp-textarea::placeholder { color: var(--xp-paper-ink-3); font-style: italic; }
 
+/* the news above a live question */
+.xp-news { font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--xp-ink); margin: 0 0 10px; padding-left: 10px; border-left: 2px solid var(--xp-signal); max-width: 60ch; }
+
 @media (prefers-reduced-motion: reduce) {
   .xp-root *, .xp-root *::before, .xp-root *::after {
     animation-duration: 0.001ms !important;

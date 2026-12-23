@@ -25,7 +25,7 @@ export function Ledger({ meters, values, ghost, pulse }) {
         return (
           <div key={m.id} className="sw-meter" role="listitem" aria-label={`${m.label}: ${fmt(v, m.unit)}${d ? `, pratinjau ${signed(d)}` : ''}`}>
             <div className="flex items-baseline justify-between gap-2 min-w-0">
-              <span className="xp-kicker truncate">{m.label}</span>
+              <span className="xp-kicker leading-tight">{m.label}</span>
               <span className="xp-mono text-[12.5px] whitespace-nowrap tabular-nums">
                 <motion.span key={`${m.id}-${pulse?.[m.id] ?? 0}`} initial={pulse?.[m.id] ? { color: tone(gd) } : false} animate={{ color: 'var(--xp-ink)' }} transition={{ duration: 1.2 }}>
                   {fmt(v)}

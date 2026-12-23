@@ -908,7 +908,7 @@ function VerdictCard({ m, summary, results, landed, reduce }) {
       </div>
       {landed && (
         <span className="plk-seal" aria-hidden>
-          Terkunci
+          Selesai
         </span>
       )}
     </motion.div>

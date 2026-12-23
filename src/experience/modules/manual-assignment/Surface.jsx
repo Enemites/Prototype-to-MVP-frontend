@@ -533,7 +533,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
         </div>
         {landed && (
           <motion.div className="ma-stamp" initial={reduce ? false : { scale: 1.6, opacity: 0, rotate: -14 }} animate={{ scale: 1, opacity: 0.9, rotate: -8 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }} aria-hidden>
-            Terkunci
+            Diputuskan
           </motion.div>
         )}
       </div>

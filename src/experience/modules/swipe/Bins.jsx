@@ -223,11 +223,6 @@ export const Bin = memo(function Bin({ action, pos, count, lean, armed, full, lo
               Penuh
             </motion.span>
           )}
-          {locked && (
-            <motion.span key="lock" className="sw-bin-stamp sw-bin-stamp-lock" initial={{ opacity: 0, scale: 1.8, rotate: 10 }} animate={{ opacity: 1, scale: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.05 * (pos === 'left' ? 0 : pos === 'right' ? 1 : pos === 'up' ? 2 : 3) }}>
-              Terkunci
-            </motion.span>
-          )}
         </AnimatePresence>
         <AnimatePresence>
           {floater && (

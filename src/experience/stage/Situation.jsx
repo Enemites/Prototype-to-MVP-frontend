@@ -27,7 +27,8 @@ export function Situation({ world, onBegin }) {
     [beat.scene, scenario, world.stakeholders]
   );
   const present = useIsPresent();
-  useVoiceChain([{ text: beat.headline, by: 'narrator', pri: 2, delay: 420 }], present);
+  // the sentence is on the page already: heard, not captioned
+  useVoiceChain([{ text: beat.headline, by: 'narrator', pri: 2, delay: 420, caption: false }], present);
   useReadAloud([first && scenario.roleLine, beat.headline, beat.story], present);
   const draining = world.threads.filter((t) => t.status !== 'resolved' && t.drain);
   const goals = world.vitals.filter((v) => v.goal);

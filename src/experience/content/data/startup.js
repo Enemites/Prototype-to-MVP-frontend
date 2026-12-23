@@ -3,7 +3,7 @@ export default {
   id: 'data-startup',
   module: 'data',
   label: 'Metrik startup',
-  title: 'Angka pekan kedelapan, sebelum rapat Senin',
+  title: 'Apa yang berubah di pekan kedelapan?',
   context: 'Pesaingmu, Gudangku, membuka promo empat pekan lalu.',
   data_points: [
     { id: 'signup', title: 'Pendaftar per pekan', display_mode: 'line_chart', unit: 'UMKM', series: [88, 96, 112, 131, 140, 138, 129, 124].map((value, i) => ({ label: `Pekan ${i + 1}`, value })), state_label: 'warning', source: 'arena', freshness: 'Senin 08.00', note: 'Puncaknya 140 di pekan kelima.' },

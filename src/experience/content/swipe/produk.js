@@ -7,8 +7,8 @@ export default {
   module: 'swipe',
   label: 'Potong rilis produk',
   kicker: 'Perencanaan rilis · 6 minggu',
-  title: 'Rilis ini hanya muat tiga fitur.',
-  prompt: 'Delapan fitur, satu tim. Pertahankan yang menggerakkan pengguna, buang yang tidak, tukar yang terlalu mahal dengan versi ringan.',
+  title: 'Fitur mana yang ikut rilis ini?',
+  prompt: 'Delapan fitur, dan timnya hanya sanggup tiga. Yang mahal bisa diganti versi ringannya.',
 
   direction_map: { right: 'tahan', left: 'buang', up: 'ringan', down: 'nanti' },
   reversibility: true,

@@ -150,19 +150,20 @@ export const MODULE_VOICE = {
   },
 };
 
-/** The arena (scenario) side: briefing, beat seams, mentor, outcomes, debrief. */
+/**
+ * The arena (scenario) side. The voice-over says the news of a situation, the
+ * one sentence the player is looking at, and the ending. A consequence is
+ * silent: that page is read (what was guessed, what moved, why), and a voice
+ * saying something else over it costs more attention than it gives.
+ */
 export const ARENA_VOICE = {
   lines: [
-    { path: 'brief[]', by: N, pri: 2, when: 'briefing (one after another)' },
-    { path: 'beats.*.headline', by: N, pri: 2, when: 'beat transition card (the seam: the voice-over bridges here)' },
-    { path: 'beats.*.title', by: N, pri: 2, when: 'the beat screen opens (a character may ask the question)' },
-    { path: 'advisor.good[]', by: 'mentor', pri: 1, when: 'after a good decision (sometimes)' },
-    { path: 'advisor.bad[]', by: 'mentor', pri: 1, when: 'after a bad decision (sometimes)' },
-    { path: 'advisor.idle[]', by: 'mentor', pri: 4, when: 'the player has been idle a while' },
+    { path: 'beats.*.headline', by: N, pri: 2, when: 'the situation opens (the picture and its one sentence)' },
+    { path: 'beats.*.live.script[].title', by: A, pri: 0, when: "a live beat's crisis fires (world pauses)" },
+    { path: 'beats.*.live.script[].text', by: R, pri: 2, when: 'a live entry is announced ahead' },
+    { path: 'beats.*.live.script[].warnText', by: R, pri: 2, when: 'a live entry is announced ahead' },
+    { path: 'beats.*.live.script[].after', by: R, pri: 2, when: 'a live entry happens' },
   ],
-  // outcome headline / why and ending title / reason live in closures; the
-  // extractor reads their string literals from sim/scenarios.js.
-  outcome: { headline: { by: N, pri: 1 }, why: { by: N, pri: 2 }, endingTitle: { by: N, pri: 2 }, endingReason: { by: N, pri: 2 } },
 };
 
 /** Platform anchors (content-agnostic). */
@@ -214,13 +215,37 @@ export function linesOfPack(moduleId, pack) {
   return out;
 }
 
-/** The voiced static lines of one arena scenario (not the closures). */
+/** Goals no player can miss at once: enough to reach every ending's wording. */
+const sample = [{ id: 'a', label: 'Satu' }, { id: 'b', label: 'Dua' }];
+
+/** Every ending of a scenario, as the debrief titles it (a partial one is matched by a pattern). */
+function endingsOf(scenario) {
+  const e = scenario.endings ?? {};
+  const out = [];
+  const ask = (x, ...a) => {
+    try {
+      const r = typeof x === 'function' ? x(...a) : x;
+      if (r?.title) out.push(r.title);
+    } catch {
+      /* an ending that needs a real run: its line uses a pattern */
+    }
+  };
+  ask(e.met);
+  for (const v of [{}, ...(scenario.vitals ?? []).map((x) => ({ [x.id]: -999 }))]) {
+    const full = new Proxy(v, { get: (t, k) => (k in t ? t[k] : 999) });
+    ask(e.failed, full);
+  }
+  ask(e.partial, { met: sample, missed: sample });
+  return [...new Set(out)];
+}
+
+/** The voiced lines of one arena scenario: its situations, live beats and endings. */
 export function linesOfScenario(scenario) {
   const out = [];
+  for (const text of endingsOf(scenario)) out.push({ text, by: N, pri: 2, who: null, when: 'the debrief opens', path: 'endings' });
   for (const r of ARENA_VOICE.lines) {
     for (const hit of walk(scenario, r.path)) {
-      const who = r.by === 'mentor' ? scenario.advisor ?? null : null;
-      out.push({ text: hit.text, by: r.by, pri: r.pri, who, when: r.when, path: r.path });
+      out.push({ text: hit.text, by: r.by, pri: r.pri, who: null, when: r.when, path: r.path });
     }
   }
   return out;

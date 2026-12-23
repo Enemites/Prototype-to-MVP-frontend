@@ -7,7 +7,7 @@ export default {
   label: 'Logistik maritim',
   kicker: 'Logistik · kapal kontainer MV Arunika',
   title: 'Seberapa yakin badainya bergeser?',
-  prompt: 'Kapalmu akan memotong lewat Selat Timur. Makin yakin kamu, makin sedikit BBM cadangan yang kamu sisakan untuk memutar.',
+  prompt: 'Kapalmu akan memotong lewat Selat Timur. Makin yakin kamu, makin sedikit BBM cadangan untuk berputar.',
 
   timing: 'after',
   revisable: true,

@@ -7,7 +7,7 @@ export default {
   label: 'Konvoi bantuan banjir',
   kicker: 'Posko lapangan · 05.40',
   title: 'Konvoi berangkat 06.00. Lewat mana?',
-  prompt: 'Dua belas truk logistik menuju tiga desa yang terisolasi banjir. Jembatan utama retak semalam. Penasihat posko punya jalur favorit masing-masing. Kamu yang memberi perintah.',
+  prompt: 'Dua belas truk menuju tiga desa yang terputus banjir. Jembatan utama retak semalam, dan kelima penasihat tidak sepakat.',
   parameters: {
     show_confidence: true,
     show_track_record: true,

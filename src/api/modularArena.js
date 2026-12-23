@@ -54,7 +54,10 @@ export function arenaError(error) {
   return (
     error.response?.data?.errors?.[0]?.message ||
     error.response?.data?.message ||
-    (typeof code === 'string' ? code : error.message) ||
-    'Arena gagal dimuat. Silakan coba kembali.'
+    (error.response?.status === 404 && 'Datanya belum tersedia di server.') ||
+    (error.response?.status >= 500 && 'Server sedang bermasalah. Coba lagi sebentar lagi.') ||
+    (typeof code === 'string' && /\s/.test(code) ? code : null) ||
+    (error.response || !error.message || /network|timeout|status code/i.test(error.message) ? null : error.message) ||
+    'Belum terhubung ke server. Periksa koneksi, lalu coba lagi.'
   );
 }

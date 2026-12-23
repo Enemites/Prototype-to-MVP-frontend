@@ -100,7 +100,7 @@ export default function Lab() {
         </header>
         <main className="flex-1 min-h-0">
           <Suspense fallback={<p className="h-full grid place-items-center text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>Memuat modul…</p>}>
-            <Comp key={`${mod.id}-${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} onReplay={replay} />
+            <Comp key={`${mod.id}-${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} />
           </Suspense>
         </main>
         {/* finished: the module keeps the screen, the next step waits under it */}
@@ -114,7 +114,7 @@ export default function Lab() {
               <RotateCcw className="h-4 w-4" /> Ulangi
             </button>
             <button type="button" className="xp-btn xp-btn-solid" onClick={() => go(next.id)}>
-              {taskOf(next)} <ArrowRight className="h-4 w-4" />
+              Berikutnya: {taskOf(next)} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         )}

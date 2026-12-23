@@ -109,7 +109,7 @@ function OptionCard({ o, base, model, on, isTarget, ghost, status, sug, onPick, 
         </motion.div>
       )}
       {isTarget && status === 'deferred' && !locked && (
-        <motion.button type="button" className="ps-tab" onClick={onReopen} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} aria-label="Buka bisikan yang disimpan">
+        <motion.button type="button" className="ps-tab" onClick={onReopen} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} aria-label="Buka saran yang disimpan">
           <MessageSquareDashed size={12} /> Buka saran yang disimpan
         </motion.button>
       )}

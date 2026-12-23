@@ -6,7 +6,7 @@ export default {
   module: 'pulse-lock',
   label: 'Logistik bencana',
   kicker: 'Logistik · tanggap darurat banjir',
-  title: 'Satu jembatan, empat arus bantuan',
+  title: 'Kapan tiap kelompok berangkat?',
   prompt:
     'Majukan waktu, lalu lepas tiap kelompok saat titiknya di daerah hijau. Beri jeda antara helikopter dan konvoi: pemandu radionya hanya satu.',
 

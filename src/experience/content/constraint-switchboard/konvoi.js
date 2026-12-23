@@ -7,8 +7,8 @@ export default {
   module: 'constraint-switchboard',
   label: 'Logistik bantuan',
   kicker: 'Posko banjir · 36 jam sebelum air naik lagi',
-  title: 'Konvoi air bersih ke tiga desa terisolasi',
-  prompt: 'Enam truk, satu jembatan retak, depo BBM menipis. Nyalakan batasan yang kamu pegang. Lihat rute mana yang masih terbuka dan berapa harganya bagi awak.',
+  title: 'Batasan mana yang kamu pegang untuk konvoi air?',
+  prompt: 'Enam truk, satu jembatan retak, BBM menipis. Tiap batasan membuka sebagian rute dan menutup yang lain.',
 
   // Parameters
   conflict_policy: 'record',

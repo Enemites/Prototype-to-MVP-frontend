@@ -6,8 +6,8 @@ export default {
   module: 'crisis-interrupt',
   label: 'Logistik',
   kicker: 'Konvoi vaksin · Jawa Timur',
-  title: 'Jalur utama tertutup longsor',
-  prompt: 'Konvoi berpendingin sedang menuju hub. Laporan masuk: jalan di depan tertutup longsor. Hujan belum berhenti. Makin lama menunggu, makin sempit pilihanmu.',
+  title: 'Longsor menutup jalan. Apa yang kamu lakukan?',
+  prompt: 'Konvoi berpendingin sedang menuju gudang, dan hujan belum berhenti.',
 
   // Parameters
   urgency: {

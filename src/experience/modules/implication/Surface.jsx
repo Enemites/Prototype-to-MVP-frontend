@@ -12,7 +12,7 @@ import { ModuleStage } from '../kit/Frame';
 const BACK = { reversible: 'Masih bisa dipulihkan.', partial: 'Hanya sebagian yang bisa dipulihkan.', irreversible: 'Tidak bisa dibatalkan.' };
 
 export default function Surface({ pack, mode = 'lab', onComplete }) {
-  const vars = useMemo(() => (pack.affected_variables ?? []).map((v) => ({ min: 0, max: 100, good: 'up', ...v, decimals: v.decimals ?? (Number.isInteger(v.delta) && Number.isInteger(v.value ?? 0) ? 0 : 1) })), [pack]);
+  const vars = useMemo(() => (pack.affected_variables ?? []).map((v) => ({ min: 0, max: 100, good: 'up', ...v, invert: v.good === 'down', decimals: v.decimals ?? (Number.isInteger(v.delta) && Number.isInteger(v.value ?? 0) ? 0 : 1) })), [pack]);
   // the worst change first: it is the one that needs an answer
   const sorted = useMemo(() => [...vars].sort((a, b) => (a.good === 'down' ? -a.delta : a.delta) / (a.max - a.min) - (b.good === 'down' ? -b.delta : b.delta) / (b.max - b.min)), [vars]);
   const chain = pack.causal_chain ?? [];

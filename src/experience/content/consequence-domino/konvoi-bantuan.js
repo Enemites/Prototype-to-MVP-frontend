@@ -7,7 +7,7 @@ export default {
   label: 'Logistik bencana',
   kicker: 'Logistik · tanggap darurat banjir',
   title: 'Konvoi lewat jalur gunung. Apa akibatnya?',
-  prompt: 'Jembatan utama putus, jadi 12 truk bantuan memutar lewat pegunungan. Susun lima akibatnya. Domino yang tidak tersambung akan goyah.',
+  prompt: 'Jembatan utama putus, jadi 12 truk bantuan memutar lewat pegunungan. Susun lima akibatnya.',
 
   chain_length: 5,
   partial_feedback: true,

@@ -25,15 +25,15 @@ export const AssessmentResults = ({ arenaId }) => {
       {result.assessments.length ? (
         result.assessments.map((a) => (
           <article key={a.input_id}>
-            <p>{a.results?.reason ?? 'Evidence sedang diproses.'}</p>
+            <p>{a.results?.reason ?? 'Buktinya sedang diperiksa.'}</p>
             <dl>
               <dt>Kompetensi</dt>
               <dd>{a.results?.competency ?? 'Belum dapat dinilai'}</dd>
-              <dt>Exp</dt>
+              <dt>Pengalaman</dt>
               <dd>{a.results?.exp ?? 'Belum tersedia'}</dd>
-              <dt>Debt</dt>
+              <dt>Utang belajar</dt>
               <dd>{a.results?.debt ?? 'Belum tersedia'}</dd>
-              <dt>Credential</dt>
+              <dt>Sertifikat</dt>
               <dd>
                 {a.results?.credential_status === 'not_issued'
                   ? 'Belum diterbitkan'
@@ -43,7 +43,7 @@ export const AssessmentResults = ({ arenaId }) => {
           </article>
         ))
       ) : (
-        <p>Evidence belum dinilai. Nilai kompetensi dan Exp belum tersedia.</p>
+        <p>Jawabanmu belum dinilai. Nilainya muncul di sini setelah selesai diperiksa.</p>
       )}
     </section>
   );

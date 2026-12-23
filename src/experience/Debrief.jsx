@@ -23,13 +23,7 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
     sfx.stamp();
   }, []);
   useReadAloud([e.title, e.reason, e.lesson?.text, e.lesson?.use], present);
-  useVoiceChain(
-    [
-      { text: e.title, by: 'narrator', pri: 2, delay: 450 },
-      { text: e.reason, by: 'narrator', pri: 2, delay: 300 },
-    ],
-    present
-  );
+  useVoiceChain([{ text: e.title, by: 'narrator', pri: 2, delay: 450, caption: false }], present);
   const goals = e.goals ?? [];
   const log = world.log ?? [];
   const t = e.turning;
@@ -90,7 +84,7 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
               <h2>{t.kind === 'better' ? 'Keputusan yang paling menentukan' : 'Keputusan yang menyelamatkanmu'}</h2>
               <div className="xp-turn">
                 <p className="xp-turn-what">
-                  {t.clock}. Keputusanmu: <b>{t.chose}</b>. {t.kind === 'better' ? 'Kalau' : 'Seandainya'} kamu <b>{t.instead}</b> dan sisanya sama, hasilnya begini.
+                  {t.clock}. Keputusanmu: <b>{t.chose.replace(/\.$/, '')}</b>. {t.kind === 'better' ? 'Kalau' : 'Seandainya'} kamu <b>{t.instead}</b> dan sisanya sama, hasilnya begini.
                 </p>
                 <table className="xp-turn-table">
                   <thead>

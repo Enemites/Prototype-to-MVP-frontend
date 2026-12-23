@@ -6,8 +6,8 @@ export default {
   module: 'crisis-interrupt',
   label: 'Produk & tim',
   kicker: 'Sprint 4 · tim produk',
-  title: 'Reviewer minta bukti sekarang',
-  prompt: 'Tim sedang mengejar demo. Tiba-tiba reviewer menolak menunggu: ia ingin bukti hari ini. Pilih satu reaksi sebelum pesan berikutnya datang.',
+  title: 'Reviewer minta bukti hari ini. Apa jawabanmu?',
+  prompt: 'Tim sedang mengejar demo, dan ia tidak mau menunggu sampai demonya siap.',
 
   // Parameters
   urgency: {

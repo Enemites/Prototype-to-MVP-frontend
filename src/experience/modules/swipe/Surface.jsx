@@ -452,7 +452,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
             ))}
             {!current && !inflight.length && (
               <motion.div className="sw-empty" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
-                <div className="xp-kicker">{locked ? 'Terkunci' : 'Antrean kosong'}</div>
+                <div className="xp-kicker">{locked ? 'Selesai' : 'Antrean kosong'}</div>
                 <div className="xp-serif text-[19px] leading-tight mt-1.5">{locked ? 'Triase dikirim.' : `${processed.length} kartu disortir.`}</div>
                 <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
                   {tally.map(({ a, n }) => (
@@ -517,7 +517,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
       footer={
         <CommitBar
           ready={ready}
-          hint={locked ? 'Terkunci' : inflight.length ? '' : queue.length ? `${queue.length} lagi` : 'Sortir satu dulu'}
+          hint={locked ? 'Selesai' : inflight.length ? '' : queue.length ? `${queue.length} lagi` : 'Sortir satu dulu'}
           label={`Selesai, ${processed.length} diputuskan`}
           onCommit={commit}
                   />

@@ -6,8 +6,8 @@ export default {
   label: 'Koridor bantuan',
   module_type: 'visual_mission_board',
   kicker: 'Logistik · tanggap bencana',
-  title: 'Obat harus tiba di Posko Lembah',
-  prompt: 'Banjir memutus jalan utama. Konvoi obat harus sampai sebelum gelap. Tiga langkah, hujan lebat sedang datang.',
+  title: 'Bagaimana obat sampai ke Posko Lembah?',
+  prompt: 'Banjir memutus jalan utama, dan obatnya harus tiba sebelum gelap. Kamu sempat tiga langkah.',
   parameters: {
     max_moves: 3,
     min_moves: 1,

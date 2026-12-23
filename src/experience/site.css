@@ -136,6 +136,6 @@
   .xs-lab-packs { order: 9; flex: 1 0 100%; margin: 0; padding: 0 8px; }
   .xs-lab-done { flex-wrap: wrap; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
   .xs-lab-done b { display: none; }
+  .xs-lab-done .xp-btn { flex: 1; white-space: nowrap; }
   .xs-lab-done .xp-btn-solid { order: -1; flex: 1 0 100%; }
-  .xs-lab-done .xp-btn { flex: 1; }
 }

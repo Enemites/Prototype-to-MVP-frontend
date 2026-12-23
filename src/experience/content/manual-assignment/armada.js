@@ -6,8 +6,8 @@ export default {
   module: 'manual-assignment',
   label: 'Armada pengiriman',
   kicker: 'Rantai pasok · 04.40 pagi',
-  title: 'Truk berpendingin mogok di tol',
-  prompt: 'B 9055 mogok di KM 34 dengan vaksin dan daging beku di manifest. Armada berangkat 05.30. Pindahkan muatannya. Rantai dingin dan larangan masuk kota tidak bisa ditawar.',
+  title: 'Truk pendingin mogok. Siapa membawa muatannya?',
+  prompt: 'Vaksin dan daging beku tertahan di KM 34. Armada berangkat 05.30. Muatan dingin harus tetap dingin, dan truk besar dilarang masuk kota.',
 
   unit: 'ton',
   require_all: true,

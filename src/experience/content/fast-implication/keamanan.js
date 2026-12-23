@@ -4,7 +4,7 @@ export default {
   module: 'fast-implication',
   label: 'Insiden siber',
   kicker: 'SOC · 02.47',
-  title: 'Akun admin login dari dua negara',
+  title: 'Akun admin masuk dari dua negara. Apa langkah pertamamu?',
   context: 'Pola login tidak wajar pada akun admin keuangan. Pilih respons pertama. Ketuk kartu untuk melihat dugaan akibatnya.',
   pending_actions: [
     { id: 'lock', kicker: 'Isolasi', label: 'Kunci akun sekarang', description: 'Hentikan akses seketika.', predicted_effect: 'Penggajian besok pagi bergantung pada akun ini.', severity_hint: 'warning', confidence: 0.8, scope: ['Operasional', 'Keuangan'] },

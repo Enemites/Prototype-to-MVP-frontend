@@ -46,6 +46,7 @@ export function useLiveWorld(arenaId) {
   const [arc, setArc] = useState([]);
   const [dismissed, setDismissed] = useState(() => new Set());
   const presentedAt = useRef(Date.now());
+  const said = useRef(null); // the vital the player expected to pay with
   const screenId = currentScreen?.screen_id;
 
   const vector = arenaState?.current_state_vector ?? arenaState?.state_vector ?? arenaState?.measurement_state?.state_vector;
@@ -77,6 +78,9 @@ export function useLiveWorld(arenaId) {
   const ended = arenaState && arenaState.status !== 'active';
   const phase = !arenaState ? 'loading' : ended ? 'ended' : transition ? 'transition' : busy && !applied ? 'committing' : applied ? 'outcome' : 'deciding';
 
+  // the price is read off the server's own numbers: the vital that got worse most, for its scale
+  const losses = vitals.map((v) => ({ id: v.id, w: ((v.invert ? v.delta : -v.delta) || 0) / Math.max(1e-9, v.max - v.min) })).filter((x) => x.w > 1e-6);
+  const price = losses.sort((a, b) => b.w - a.w)[0]?.id ?? null;
   const outcome = applied
     ? {
         headline: lastResult.implication?.title ?? lastResult.headline ?? 'Keputusan diterapkan.',
@@ -84,6 +88,8 @@ export function useLiveWorld(arenaId) {
         chain: lastResult.chain ?? [],
         deltas: Object.fromEntries(vitals.filter((v) => Math.abs(v.delta) > 1e-9).map((v) => [v.id, v.delta])),
         moodDeltas: {},
+        price,
+        guess: price && said.current ? { said: said.current, actual: price, hit: said.current === price } : null,
         next: true,
         tone: 'neutral',
       }
@@ -107,7 +113,8 @@ export function useLiveWorld(arenaId) {
   });
 
   const commit = useCallback(
-    (list) => {
+    (list, { guess = null } = {}) => {
+      said.current = guess;
       arena.submitScreen(
         list.map(({ module, output }) => ({
           request_id: crypto.randomUUID(),
@@ -164,6 +171,7 @@ export function useLiveWorld(arenaId) {
     actions: {
       begin: () => {},
       preview,
+      guess: () => (vitals.length > 1 ? vitals.map(({ id, label }) => ({ id, label })) : null),
       commit,
       advance: arena.completeScreen,
       complete: arena.completeScreen,

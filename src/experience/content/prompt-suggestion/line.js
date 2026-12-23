@@ -7,8 +7,8 @@ export default {
   module: 'prompt-suggestion',
   label: 'Lini produksi',
   kicker: 'Lantai pabrik · shift malam',
-  title: 'Lini 3 berhenti empat kali sejak pukul 22.00.',
-  prompt: 'Kamu boleh mengajukan satu pertanyaan ke kepala shift sebelum memutuskan apakah lini dihentikan. Tulis pertanyaanmu.',
+  title: 'Apa yang kamu tanyakan sebelum menghentikan Lini 3?',
+  prompt: 'Lini 3 berhenti empat kali sejak pukul 22.00. Kamu boleh mengajukan satu pertanyaan ke kepala shift.',
 
   // Host is a Text Input surface; its fields follow the Text Input schema.
   host: {

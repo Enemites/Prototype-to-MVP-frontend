@@ -163,9 +163,12 @@ function Question({ world, roles, active }) {
     const p = payloadOf(m);
     return (m.module_type ?? m.type) === 'implication' ? { title: p.title, text: p.explanation } : { text: p.content ?? p.text };
   });
-  useReadAloud([screen.title, sim ? beat.gist : screen.dispatch, ...narrative.flatMap((n) => [n.title, n.text])], active);
+  // a live screen has no page of its own for the news: it stands above the question
+  const news = !sim && beat.headline && beat.headline !== screen.title ? beat.headline : null;
+  useReadAloud([news, screen.title, sim ? beat.gist : screen.dispatch, ...narrative.flatMap((n) => [n.title, n.text])], active);
   return (
     <header className="xp-ask">
+      {news && <p className="xp-news">{news}</p>}
       <h1 className="xp-serif xp-question">{screen.title}</h1>
       {sim ? (
         <p className="xp-gist">{beat.gist}</p>

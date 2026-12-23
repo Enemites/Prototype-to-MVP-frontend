@@ -11,7 +11,7 @@
 // The track (track.json) decides which anchors speak; build.mjs warns about
 // a track line whose anchor is not in this list.
 
-import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -19,7 +19,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const src = join(root, 'src', 'experience');
 
-const { linesOfPack, linesOfScenario, ARENA_VOICE, PLATFORM_LINES, MODULE_VOICE } = await import(pathToFileURL(join(src, 'voice', 'plan.js')).href);
+const { linesOfPack, linesOfScenario, PLATFORM_LINES, MODULE_VOICE } = await import(pathToFileURL(join(src, 'voice', 'plan.js')).href);
 const { roleOf } = await import(pathToFileURL(join(src, 'voice', 'cast.js')).href);
 const { voiceKey, canon } = await import(pathToFileURL(join(src, 'voice', 'key.js')).href);
 
@@ -55,95 +55,6 @@ const scenFile = join(src, 'sim', 'scenarios.js');
 const { SCENARIOS } = await import(pathToFileURL(scenFile).href);
 for (const s of SCENARIOS) {
   for (const line of linesOfScenario(s)) add(line, { module: 'arena', pack: s.id });
-}
-
-// Outcome headline / why and ending title / reason are built inside closures
-// (resolve(), ending()). Their string literals are read from the source.
-const code = readFileSync(scenFile, 'utf8');
-
-/** The expression after `prop:` at index i, up to the next top-level , or }. */
-function exprAt(i) {
-  let depth = 0;
-  let q = null;
-  let j = i;
-  for (; j < code.length; j++) {
-    const c = code[j];
-    if (q) {
-      if (c === '\\') j++;
-      else if (c === q) q = null;
-      continue;
-    }
-    if (c === "'" || c === '"' || c === '`') q = c;
-    else if (c === '(' || c === '[' || c === '{') depth++;
-    else if (c === ')' || c === ']' || c === '}') {
-      if (depth === 0) break;
-      depth--;
-    } else if (c === ',' && depth === 0) break;
-  }
-  return code.slice(i, j);
-}
-
-/** String literals in an expression (template literals only without ${}). */
-function literals(expr) {
-  const found = [];
-  const re = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
-  let mm;
-  while ((mm = re.exec(expr))) {
-    const s = mm[1] ?? mm[2] ?? mm[3];
-    if (mm[3] !== undefined && s.includes('${')) continue;
-    found.push(s.replace(/\\(.)/g, '$1'));
-  }
-  return found;
-}
-
-const scenarioOfIndex = (i) => {
-  // the scenario whose `const <name> = {` starts before i
-  let best = null;
-  for (const s of SCENARIOS) {
-    const at = code.indexOf(`id: '${s.id}'`);
-    if (at >= 0 && at < i && (!best || at > best.at)) best = { at, s };
-  }
-  return best?.s ?? SCENARIOS[0];
-};
-
-for (const [prop, rule] of [
-  ['headline', ARENA_VOICE.outcome.headline],
-  ['why', ARENA_VOICE.outcome.why],
-]) {
-  const re = new RegExp(`\\b${prop}\\s*:\\s*`, 'g');
-  let mm;
-  while ((mm = re.exec(code))) {
-    const s = scenarioOfIndex(mm.index);
-    for (const text of literals(exprAt(mm.index + mm[0].length))) add({ text, by: rule.by, pri: rule.pri, path: `resolve().${prop}` }, { module: 'arena', pack: s.id });
-  }
-}
-{
-  const re = /ending\s*\(v\)\s*\{/g;
-  let mm;
-  while ((mm = re.exec(code))) {
-    const s = scenarioOfIndex(mm.index);
-    const body = exprAt(mm.index + mm[0].length);
-    for (const [prop, rule] of [
-      ['title', ARENA_VOICE.outcome.endingTitle],
-      ['reason', ARENA_VOICE.outcome.endingReason],
-    ]) {
-      const r2 = new RegExp(`\\b${prop}\\s*:\\s*`, 'g');
-      let m2;
-      while ((m2 = r2.exec(body))) {
-        const rest = body.slice(m2.index + m2[0].length);
-        const lit = literals(rest.slice(0, rest.search(/,\s*\w+\s*:|\}/) + 1 || undefined))[0];
-        if (lit) add({ text: lit, by: rule.by, pri: rule.pri, path: `ending().${prop}` }, { module: 'arena', pack: s.id });
-      }
-    }
-  }
-}
-
-// Outcome headlines the platform itself sets (e.g. a timed-out decision).
-{
-  const sim = readFileSync(join(src, 'sim', 'useSimWorld.js'), 'utf8');
-  const re = /\bheadline\s*=\s*'((?:[^'\\]|\\.)*)'/g;
-  let mm;
-  while ((mm = re.exec(sim))) add({ text: mm[1], by: ARENA_VOICE.outcome.headline.by, pri: ARENA_VOICE.outcome.headline.pri, path: 'useSimWorld.headline' }, { module: 'arena', pack: 'platform' });
 }
 
 // ── platform lines ────────────────────────────────────────────────────────

@@ -2,7 +2,8 @@
 """Voice track -> raw takes, generated locally with Kokoro-82M (open weights, Apache-2.0).
 
 Nothing is sent anywhere: the model runs on this machine. Kokoro speaks English
-(American `a*` and British `b*` voices), so `say` in track.json is English.
+(American `a*` and British `b*` voices), so it reads the earlier English track, track.en.json.
+The Indonesian track (track.json) is spoken by supertonic.py.
 
   pip install kokoro-onnx soundfile
   # model files (once): kokoro-v1.0.onnx and voices-v1.0.bin from
@@ -28,7 +29,7 @@ def main():
     import soundfile as sf
     from kokoro_onnx import Kokoro
 
-    track = json.load(open(os.path.join(ROOT, 'scripts', 'voice', 'track.json'), encoding='utf-8'))
+    track = json.load(open(os.path.join(ROOT, 'scripts', 'voice', 'track.en.json'), encoding='utf-8'))
     only = {x for x in a.only.split(',') if x}
     k = Kokoro(os.path.join(a.models, 'kokoro-v1.0.onnx'), os.path.join(a.models, 'voices-v1.0.bin'))
     os.makedirs(a.out, exist_ok=True)

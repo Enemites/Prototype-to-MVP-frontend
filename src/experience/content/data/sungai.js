@@ -3,7 +3,7 @@ export default {
   id: 'data-sungai',
   module: 'data',
   label: 'Siaga banjir',
-  title: 'Air Kali Raya naik, pukul 03.00',
+  title: 'Seberapa cepat Kali Raya naik?',
   context: 'Tanggul meluap di ketinggian 300 cm. Kamu akan menelepon camat setelah ini.',
   data_points: [
     { id: 'tma', title: 'Tinggi air', display_mode: 'line_chart', unit: 'cm', series: [180, 195, 214, 236, 262, 288].map((value, i) => ({ label: ['22.00', '23.00', '00.00', '01.00', '02.00', '03.00'][i], value })), state_label: 'critical', source: 'arena', freshness: '5 menit lalu', note: 'Dalam satu jam terakhir naik 26 cm.' },

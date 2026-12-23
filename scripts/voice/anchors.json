@@ -9,8 +9,8 @@
   "path": "title"
  },
  {
-  "key": "0ejbxac9s7d",
-  "text": "24 perawat untuk empat bangsal",
+  "key": "2b6xfpglqxh",
+  "text": "Bagi 24 perawat ke empat bangsal malam ini",
   "by": "narrator",
   "pri": 2,
   "module": "adjustable-bar",
@@ -18,8 +18,8 @@
   "path": "title"
  },
  {
-  "key": "0zw2lhpk2dc",
-  "text": "Rp 1,2 M untuk kuartal ini",
+  "key": "2bkddpmz4ly",
+  "text": "Bagi Rp 1,2 M untuk kuartal ini",
   "by": "narrator",
   "pri": 2,
   "module": "adjustable-bar",
@@ -189,8 +189,8 @@
   "path": "alternate_choices[].segments[].divergence"
  },
  {
-  "key": "03fybyssvva",
-  "text": "Menunggu membeli informasi cuaca — dibayar dengan waktu desa.",
+  "key": "119tmz7cfbw",
+  "text": "Menunggu memberi kepastian cuaca, dan desa menunggu lebih lama.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -378,8 +378,8 @@
   "path": "alternate_choices[].segments[].text"
  },
  {
-  "key": "17qpz8oze7k",
-  "text": "Jalan pintas berhasil — menurut model.",
+  "key": "0tj3s56wvij",
+  "text": "Jalan pintas berhasil, menurut model.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -405,8 +405,8 @@
   "path": "alternate_choices[].segments[].divergence"
  },
  {
-  "key": "0p1inqd6btg",
-  "text": "Titik pisah: γ melewati batas aman — dunia A mulai membayar.",
+  "key": "0yhr8qvbiwr",
+  "text": "Titik pisah: γ melewati batas aman. Dunia A mulai membayar.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -468,8 +468,8 @@
   "path": "alternate_choices[].lesson_markers[].text"
  },
  {
-  "key": "1wjk8td3uca",
-  "text": "Kamu membekukan scope. Bagaimana kalau tim dipecah?",
+  "key": "01xo34996dj",
+  "text": "Kamu membekukan daftar fitur. Apa jadinya kalau tidak?",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -477,8 +477,8 @@
   "path": "title"
  },
  {
-  "key": "0wddb4soi8c",
-  "text": "Tujuh tiket pindah ke 2.1. Desainer protes, tapi daftar uji QA jadi pendek.",
+  "key": "1p8t038f2wa",
+  "text": "Tujuh pekerjaan pindah ke versi 2.1. Desainer protes, tapi daftar uji QA jadi pendek.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -504,8 +504,8 @@
   "path": "committed_choice.segments[].text"
  },
  {
-  "key": "209p2tpx6ob",
-  "text": "Uji regresi penuh lulus dua kali berturut-turut.",
+  "key": "1x13qarhl6y",
+  "text": "Semua fitur lama diuji ulang dan lulus dua kali.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -549,8 +549,8 @@
   "path": "alternate_choices[].segments[].text"
  },
  {
-  "key": "08gv7djtnk2",
-  "text": "Konflik merge diselesaikan lembur. Satu orang izin sakit.",
+  "key": "0n7al72zy2c",
+  "text": "Penggabungan diselesaikan dengan lembur. Satu orang izin sakit.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -558,8 +558,8 @@
   "path": "alternate_choices[].segments[].text"
  },
  {
-  "key": "22ap6ega62s",
-  "text": "Rilis membawa lebih banyak fitur, lalu dua hotfix dalam 48 jam.",
+  "key": "1gcdawxjmnh",
+  "text": "Rilis membawa lebih banyak fitur, lalu dua perbaikan darurat dalam 48 jam.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -576,8 +576,8 @@
   "path": "alternate_choices[].segments[].text"
  },
  {
-  "key": "0yzw9bkrzu3",
-  "text": "Kontraktor mulai mengirim PR; antrean review memanjang.",
+  "key": "23j16wbjrbo",
+  "text": "Kontraktor mulai mengirim pekerjaan; antrean pemeriksaan memanjang.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -612,8 +612,8 @@
   "path": "alternate_choices[].segments[].text"
  },
  {
-  "key": "249ue5hmwz5",
-  "text": "Pemecahan menggandakan jalur kerja paralel — dan juga titik integrasinya.",
+  "key": "2cqbqqu9ujx",
+  "text": "Dua tim bekerja bersamaan, tetapi hasilnya harus digabung lagi nanti.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -630,8 +630,8 @@
   "path": "alternate_choices[].segments[].divergence"
  },
  {
-  "key": "149conpkjyp",
-  "text": "Kecepatan dibayar dengan stabilitas: risikonya koordinasi, bukan kode.",
+  "key": "1tttafb5s91",
+  "text": "Fiturnya lebih banyak, dan tim memperbaiki masalah setelah pengguna menemukannya.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -639,8 +639,8 @@
   "path": "alternate_choices[].segments[].divergence"
  },
  {
-  "key": "0nzz0zvnu07",
-  "text": "Orang baru memperlambat dulu: waktu senior pindah ke onboarding.",
+  "key": "0s0q224teyk",
+  "text": "Orang baru memperlambat dulu: waktu senior habis untuk menjelaskan.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -648,8 +648,8 @@
   "path": "alternate_choices[].segments[].divergence"
  },
  {
-  "key": "0nct1zqomdo",
-  "text": "Kode ditulis tanpa sejarahnya — bug lama kembali dalam bentuk baru.",
+  "key": "1lmvr1fw7qg",
+  "text": "Kode ditulis tanpa catatan lama, jadi bug yang pernah diperbaiki muncul lagi.",
   "by": "narrator",
   "pri": 2,
   "module": "alternate-timeline",
@@ -666,8 +666,8 @@
   "path": "alternate_choices[].lesson_markers[].text"
  },
  {
-  "key": "07fl6pzskvw",
-  "text": "Setiap tim tambahan adalah satu titik integrasi yang harus diuji.",
+  "key": "1oivw02esq7",
+  "text": "Setiap tim tambahan berarti satu penggabungan lagi yang harus diuji.",
   "by": "coach",
   "pri": 2,
   "module": "alternate-timeline",
@@ -675,8 +675,8 @@
   "path": "alternate_choices[].lesson_markers[].text"
  },
  {
-  "key": "0oclq4t9y87",
-  "text": "Membekukan scope membeli rilis yang tenang; harganya dua fitur tertunda.",
+  "key": "0uj50dd2kwu",
+  "text": "Membekukan daftar fitur membuat rilis tenang. Harganya dua fitur tertunda.",
   "by": "coach",
   "pri": 2,
   "module": "alternate-timeline",
@@ -693,8 +693,8 @@
   "path": "alternate_choices[].lesson_markers[].text"
  },
  {
-  "key": "1kqeleu8krk",
-  "text": "Kecepatan kontraktor bergantung pada konteks yang sempat diwariskan.",
+  "key": "07ovwnqfg7e",
+  "text": "Orang baru secepat penjelasan yang sempat mereka terima.",
   "by": "coach",
   "pri": 2,
   "module": "alternate-timeline",
@@ -702,1811 +702,323 @@
   "path": "alternate_choices[].lesson_markers[].text"
  },
  {
-  "key": "0fvveg8cl15",
-  "text": "Rp 4 M.",
+  "key": "1tx22rvt7a3",
+  "text": "Uangnya terlacak, dan orang masih percaya padamu.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
+  "module": "arena",
+  "pack": "cash",
+  "path": "endings"
+ },
+ {
+  "key": "09djzoq9ofy",
+  "text": "Kasusnya berpindah ke penyidik.",
+  "by": "narrator",
+  "pri": 2,
+  "module": "arena",
+  "pack": "cash",
+  "path": "endings"
+ },
+ {
+  "key": "0xjagh4kt7q",
+  "text": "Bank menarik pinjamannya.",
+  "by": "narrator",
+  "pri": 2,
+  "module": "arena",
+  "pack": "cash",
+  "path": "endings"
+ },
+ {
+  "key": "1rplw9f8j7y",
+  "text": "Kebocoran berhenti. Satu dan dua belum sampai sasaran.",
+  "by": "narrator",
+  "pri": 2,
+  "module": "arena",
+  "pack": "cash",
+  "path": "endings"
+ },
+ {
+  "key": "0esg8yjwe4b",
+  "text": "Rp 4 M keluar lewat sebelas transfer. Semuanya disetujui dengan akses yang sah.",
+  "by": "narrator",
+  "pri": 2,
   "module": "arena",
   "pack": "cash",
   "path": "beats.*.headline"
  },
  {
-  "key": "0f16z1bszbe",
-  "text": "Lima transaksi.",
+  "key": "1v9942t38k5",
+  "text": "Empat transaksi terlihat aneh. Waktumu cukup untuk menelusuri dua.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "cash",
   "path": "beats.*.headline"
  },
  {
-  "key": "1mn1dpmde6i",
-  "text": "Bocor.",
+  "key": "0rnjf4eqcbh",
+  "text": "Seorang wartawan menelepon. Dia sudah tahu angkanya.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "cash",
   "path": "beats.*.headline"
  },
  {
-  "key": "01azjzye46p",
-  "text": "Senin, 07.00.",
+  "key": "1wju1w73bt4",
+  "text": "Auditor tiba pukul sembilan. Gaji 2.300 orang harus cair hari ini.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "cash",
   "path": "beats.*.headline"
  },
  {
-  "key": "2a701w50hx0",
-  "text": "Rapat komisaris.",
+  "key": "0zt21kctqvi",
+  "text": "Tujuh komisaris memegang catatan langkahmu sejak Kamis.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "cash",
   "path": "beats.*.headline"
  },
  {
-  "key": "270n3e2jklu",
-  "text": "Rapi. Jejak yang bersih lebih meyakinkan daripada seribu kata.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "advisor.good[]",
-  "who": "Pak Johan"
- },
- {
-  "key": "1fihjwqynyf",
-  "text": "Itu langkah orang yang tidak punya apa-apa untuk disembunyikan.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "advisor.good[]",
-  "who": "Pak Johan"
- },
- {
-  "key": "07u1p4twj9g",
-  "text": "Itu akan muncul di catatan auditor. Siapkan penjelasannya dari sekarang.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "advisor.bad[]",
-  "who": "Pak Johan"
- },
- {
-  "key": "1wx7zyu3cls",
-  "text": "Mundur selangkah. Orang yang panik menimpa jejaknya sendiri.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "advisor.bad[]",
-  "who": "Pak Johan"
- },
- {
-  "key": "17juvtf1o3o",
-  "text": "Tenda di gerbang menjadi meja runding.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1ft7bjn4bzo",
-  "text": "Derek bergerak. Gerbang memanas.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1s582sf4li3",
-  "text": "Kontainer pendingin bergerak. Sisanya menunggu.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "09wckoe93v8",
-  "text": "Diam terbaca sebagai tidak peduli.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0dth357baly",
-  "text": "Dermaga bekerja melewati batas. Begitu juga orang-orangnya.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "28fmuuz8921",
-  "text": "Kapal pergi ke pelabuhan tetangga. Sebagian mungkin tidak kembali.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1v7v92qp6vw",
-  "text": "Yang paling rapuh lebih dulu. Yang lain menunggu.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1ksg7cor2kl",
-  "text": "Gerbang tenang, genset menyala. Malam yang panjang berakhir baik.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "23xa047tu86",
-  "text": "Gerbang tenang. Dua kontainer pendingin tidak tertolong.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "020ffakmb3x",
-  "text": "Kargo selamat. Gerbang pecah jadi dorong-dorongan.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1nhs0zu6zuy",
-  "text": "Malam ini semuanya terlambat sedikit.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1oof54e8w97",
-  "text": "Serikat menerima. Derek bergerak lagi besok pagi.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0myrfiqsd9m",
-  "text": "Serikat menunggu bukti. Sebagian derek bergerak.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1k8fuyaznyb",
-  "text": "Ruangan riuh. Gerbang tetap tertutup.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0jdbq7bl8b1",
-  "text": "Komisaris tahu sebelum siapa pun bertanya.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1fgrww3bagu",
-  "text": "Akhir pekan yang sunyi, jejak yang jelas.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "038qfxy9coe",
-  "text": "Orang luar membuka buku. Semua orang menahan napas.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0q9cco7s9d3",
-  "text": "Keran ditutup. Toko-toko mulai bertanya.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1e0ofmtz0qn",
-  "text": "Polanya terlihat: satu nama muncul tiga kali.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1phhi0qwjj9",
-  "text": "Sebagian besar terlihat wajar. Terlalu wajar.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "22dhm9d5799",
-  "text": "Beberapa benang mulai bisa ditarik.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0fb6955m393",
-  "text": "Beritanya terbit, dengan kalimatmu di paragraf kedua.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0grfx7x4ro4",
-  "text": "Kekosongan itu diisi orang lain.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "268h35ylirf",
-  "text": "Pembocornya ketemu. Begitu juga ketakutan di lantai tiga.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0fif13p0hb7",
-  "text": "Bank mendengar dari kamu, bukan dari koran.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "2glzoy27odn",
-  "text": "Auditor dilayani, log ditemukan, gaji cair jam sebelas.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0whas4c25o9",
-  "text": "Gaji telat sampai sore. Lantai toko ramai bertanya.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "2al23xysf0k",
-  "text": "Auditor puas. Log ERP masih tertutup.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "1l789bhbo2y",
-  "text": "Jejaknya ketemu. Auditor menunggu jawaban.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "162k0928tr3",
-  "text": "Komisaris mengangguk. Kamu diminta tetap memimpin.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "141i38ngidh",
-  "text": "Komisaris mencatat. Mereka ingin laporan tertulis.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0e0k35dj396",
-  "text": "Komisaris saling pandang. Rapat ditunda.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().headline"
- },
- {
-  "key": "0hs6slssj8g",
-  "text": "Kamu baru tiga minggu menjadi CFO interim Pasar Raya Group.",
+  "key": "20ub15qmtlw",
+  "text": "Kota melewati malam terpanas dengan lampu menyala.",
   "by": "narrator",
   "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "brief[]"
- },
- {
-  "key": "0v7g8vx9fjg",
-  "text": "Kemarin malam kamu menemukannya: Rp 4 M keluar dari rekening bank, tapi tidak pernah tercatat di buku besar.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "brief[]"
- },
- {
-  "key": "1wdm28a3ajd",
-  "text": "Audit eksternal dimulai Senin. Bank meninjau kovenan pinjaman bulan ini. Dan seseorang di gedung ini mungkin tahu lebih banyak darimu.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "brief[]"
- },
- {
-  "key": "0u1rvgzw16y",
-  "text": "Pilah transaksinya.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "beats.*.title"
- },
- {
-  "key": "1vev8lyn9e7",
-  "text": "Apa yang kamu katakan?",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "beats.*.title"
- },
- {
-  "key": "1vkiucn28zt",
-  "text": "“Jelaskan kepada kami apa yang terjadi.”",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "beats.*.title"
- },
- {
-  "key": "001xxfxoym9",
-  "text": "Datang tanpa pengawalan mengirim pesan yang tidak bisa dikirim lewat surat: kamu menganggap mereka serius.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "22ky6pugj4n",
-  "text": "Mengganti pekerja yang mogok membuka arus barang, dan mengubah sengketa upah menjadi soal harga diri.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "037dn9m24mu",
-  "text": "Serikat setuju karena permintaannya masuk akal: tidak ada yang mau disalahkan atas obat yang rusak.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "1d37mba4v0m",
-  "text": "Menunggu pihak lain menyelesaikan masalahmu memberi waktu bagi semua pihak untuk mengeras.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "0dv1sdpwdjv",
-  "text": "Serikat tidak hanya membaca jumlahnya, tapi urutannya: apa yang kamu dahulukan menunjukkan apa yang kamu dengar.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "0w5a57oo29y",
-  "text": "Pengakuan, janji yang bisa ditepati, dan tanggal: tiga hal yang membuat orang mau kembali bekerja.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "1bh1jt0ikou",
-  "text": "Jawaban tanpa pengakuan atau tanggal terdengar seperti menunda, bukan menyelesaikan.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "1k9p4irmres",
-  "text": "Melaporkan lebih dulu memindahkan pertanyaan dari “kenapa disembunyikan” menjadi “bagaimana kita menemukannya”.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "262sh74e2sn",
-  "text": "Kamu bergerak cepat tanpa gangguan, dan menanggung sendiri risikonya kalau ada yang bertanya kenapa diam.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "0mt0l7fvyjn",
-  "text": "Penyelidik independen membuat temuan dipercaya, tapi tim yang diperiksa merasa dicurigai.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "2dylhaq5x9s",
-  "text": "Membekukan pembayaran menghentikan kebocoran, tapi bisnis yang sehat juga butuh uang yang mengalir.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "2esn159tx3o",
-  "text": "Mengakui lebih dulu menggeser cerita dari “skandal yang ditutupi” menjadi “masalah yang sedang ditangani”.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "16ufibwm8xj",
-  "text": "Tanpa versimu, berita ditulis dari sumber yang tidak kamu kenal, dan bank membacanya lebih dulu.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "0svl77fqtri",
-  "text": "Memburu pembocor di tengah krisis memberi pesan bahwa masalahnya adalah orang yang bicara, bukan uang yang hilang.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "21bmqaw8hs6",
-  "text": "Kreditur yang diberi tahu lebih dulu cenderung memberi waktu; yang terkejut cenderung menarik pinjaman.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "0y4wuxdapm5",
-  "text": "Fakta, tanggung jawab, dan kontrol baru dengan tanggal: itu yang membuat kejadian terdengar selesai, bukan disembunyikan.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "1d4jezcpwv0",
-  "text": "Penjelasan tanpa angka atau kontrol baru terdengar seperti cerita, bukan perbaikan.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "resolve().why"
- },
- {
-  "key": "0vw3999cb5f",
-  "text": "Terminal lumpuh.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "145ov8oxcfc",
-  "text": "Alur pelayaran tersumbat.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "1xweqlqqikc",
-  "text": "Kapal bergerak, pekerja didengar.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "0xmn52sdtd1",
-  "text": "Derek bergerak, luka tertinggal.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "0ol0wdofjoi",
-  "text": "Kas habis sebelum derek bergerak. Pelayaran memindahkan rutenya ke pelabuhan tetangga.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "1uodc9ha6k3",
-  "text": "Antrean kapal melewati batas aman. Syahbandar menutup alur masuk.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "0jfgkt212h9",
-  "text": "Arus barang pulih dan serikat kembali bekerja dengan kesepakatan yang mereka percaya.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "1j40yn7k4yu",
-  "text": "Pelabuhan jalan lagi, tapi kepercayaan di gerbang masih harus dibangun ulang.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "11vd49hl6sc",
-  "text": "Kovenan pecah.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "1jy7lodlajl",
-  "text": "Kasus berpindah ke penyidik.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "0m8capdm2ru",
-  "text": "Kebocoran ditemukan, kepercayaan bertahan.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "0s6kskh4h43",
-  "text": "Lubang ditambal, pertanyaan tersisa.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().title"
- },
- {
-  "key": "1046g5n6z1y",
-  "text": "Kas jatuh di bawah batas pinjaman. Bank menarik fasilitas kreditnya.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "178z27a7wjy",
-  "text": "Risiko hukum melewati batas: komisaris menyerahkan kasusnya ke penyidik, dan namamu ikut diperiksa.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "0d1velj2s4s",
-  "text": "Jejak dana tertelusuri, kontrol diperbaiki, dan komisaris memintamu tetap memimpin keuangan.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "0rp2nlbnhhj",
-  "text": "Kebocoran berhenti, tapi tidak semua orang yakin ceritanya sudah lengkap.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "cash",
-  "path": "ending().reason"
- },
- {
-  "key": "0oypr2jl0za",
-  "text": "Uang tidak pernah benar-benar hilang. Ia pindah. Tugasmu menemukan ke mana.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "cash",
-  "path": "advisor.idle[]",
-  "who": "Pak Johan"
- },
- {
-  "key": "0i7e2oz4hlo",
-  "text": "Yang paling berbahaya di audit bukan selisihnya, tapi kesan bahwa kamu menyembunyikannya.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "cash",
-  "path": "advisor.idle[]",
-  "who": "Pak Johan"
- },
- {
-  "key": "18vw3p12ca7",
-  "text": "Ikuti tanda tangannya, bukan ceritanya.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "cash",
-  "path": "advisor.idle[]",
-  "who": "Pak Johan"
- },
- {
-  "key": "21lshzpjfly",
-  "text": "Pukul 17.52.",
-  "by": "narrator",
-  "pri": 1,
   "module": "arena",
   "pack": "grid",
-  "path": "beats.*.headline"
- },
- {
-  "key": "1jitb9ossz9",
-  "text": "Tiga jam terpanjang.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "beats.*.headline"
- },
- {
-  "key": "1aa1a5fibt3",
-  "text": "Pukul 21.15.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "beats.*.headline"
- },
- {
-  "key": "0m3zyihys85",
-  "text": "Denyutnya stabil. Bagus.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "advisor.good[]",
-  "who": "Pak Hendro"
- },
- {
-  "key": "1dxnacp874o",
-  "text": "Itu dispatch yang bersih.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "advisor.good[]",
-  "who": "Pak Hendro"
- },
- {
-  "key": "04kw9eaaom9",
-  "text": "Tenang. Grid ini pernah selamat dari dispatcher yang lebih buruk. Termasuk saya.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "advisor.bad[]",
-  "who": "Pak Hendro"
- },
- {
-  "key": "163wlb0seah",
-  "text": "Catat ini. Besok jadi bahan pelatihan.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "advisor.bad[]",
-  "who": "Pak Hendro"
- },
- {
-  "key": "0qcdi7q2y87",
-  "text": "Denyut grid kembali. Kota menjadi gelap bergiliran.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "0hvb0p06vd9",
-  "text": "Gas menyala. Kota tidak tahu betapa dekatnya tadi.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "04u8sn96fx1",
-  "text": "Industri mengalah. Kali ini.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "2eg19zi2kf7",
-  "text": "Beban tidak turun sendiri.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "0itm2ge9mro",
-  "text": "Kamu mencoba menyelamatkan semua. Cadangan menipis.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "1ghu7jgaloc",
-  "text": "Malam bergeser. Kamu memilih siapa yang menunggu.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "0b0hxdyscax",
-  "text": "Malam berlalu tanpa perintah.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
+  "path": "endings"
  },
  {
   "key": "1pnelmsrazq",
   "text": "Jaringan runtuh di tengah puncak.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "grid",
-  "path": "resolve().headline"
+  "path": "endings"
  },
  {
-  "key": "162mp0jhvhl",
-  "text": "Tiga jam, dan kota hampir tidak merasakan apa-apa.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "0vqngkx3tos",
-  "text": "Kota tetap menyala — dengan beberapa lubang gelap.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "2d3p6hrb0q9",
-  "text": "Grid bertahan. Banyak rumah tidak.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "0sh38a0ib0h",
-  "text": "Pasar bergerak tanpa kamu.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().headline"
- },
- {
-  "key": "1he6yozzotp",
-  "text": "Kamu memegang kendali dispatch untuk 11 juta pelanggan.",
+  "key": "2cjwnny0z6w",
+  "text": "Jaringan selamat. Satu dan dua belum sampai sasaran.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
   "pack": "grid",
-  "path": "brief[]"
+  "path": "endings"
  },
  {
-  "key": "2628evr5nta",
-  "text": "Suhu 38°C. Semua orang menyalakan AC. Dan dalam 20 menit, panel surya berhenti menyuplai.",
+  "key": "1n05def96r2",
+  "text": "Beban naik 9% dalam 20 menit, dan panel surya sebentar lagi berhenti.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
   "pack": "grid",
-  "path": "brief[]"
+  "path": "beats.*.headline"
  },
  {
-  "key": "0uj0xhtvgqd",
-  "text": "Frekuensi grid adalah denyut nadi sistem. Jika turun di bawah 49,6 Hz — pemadaman otomatis.",
+  "key": "1fm8o2qyaeb",
+  "text": "Tiga jam beban puncak. Sekarang kamu memegang jaringannya langsung.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
   "pack": "grid",
-  "path": "brief[]"
+  "path": "beats.*.headline"
  },
  {
-  "key": "1nfxc6yxoew",
-  "text": "Beban puncak datang. Apa langkah pertamamu?",
+  "key": "0ffeimas19n",
+  "text": "Badai memutus satu gardu. Lima tempat minta dinyalakan, cadangannya cukup untuk dua.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
   "pack": "grid",
-  "path": "beats.*.title"
+  "path": "beats.*.headline"
  },
  {
-  "key": "0e9jxl5915p",
-  "text": "Siapa yang dipulihkan lebih dulu?",
+  "key": "1vnrbrwx9lc",
+  "text": "Gardu menyala lagi. Kementerian meminta laporan malam ini juga.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
   "pack": "grid",
-  "path": "beats.*.title"
+  "path": "beats.*.headline"
  },
  {
-  "key": "0l3zjudecww",
-  "text": "Mengurangi beban adalah cara tercepat dan termurah — dibayar dengan kepercayaan publik.",
+  "key": "21lz2fkmhyd",
+  "text": "Kapal bergerak, dan pekerja kembali atas kemauan sendiri.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
-  "pack": "grid",
-  "path": "resolve().why"
+  "pack": "port",
+  "path": "endings"
  },
  {
-  "key": "0m1dkjfzapo",
-  "text": "Pasokan ditambah, keandalan terjaga — dengan harga per jam yang menyakitkan.",
+  "key": "0r8c5h7hoy8",
+  "text": "Alur pelayaran ditutup.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
-  "pack": "grid",
-  "path": "resolve().why"
+  "pack": "port",
+  "path": "endings"
  },
  {
-  "key": "0n624i8ef8t",
-  "text": "Beban digeser dari yang paling bisa menunggu ke yang paling tidak bisa.",
+  "key": "298j98i9j4i",
+  "text": "Kas terminal habis.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
-  "pack": "grid",
-  "path": "resolve().why"
+  "pack": "port",
+  "path": "endings"
  },
  {
-  "key": "1lgmfujc29i",
-  "text": "Menunggu adalah keputusan juga — dan grid menagihnya dalam hertz.",
+  "key": "12r4q5hka8q",
+  "text": "Terminal jalan lagi. Satu dan dua belum sampai sasaran.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
-  "pack": "grid",
-  "path": "resolve().why"
+  "pack": "port",
+  "path": "endings"
  },
  {
-  "key": "1qhh91oo06k",
-  "text": "Jaringan berjalan dengan sendirinya.",
+  "key": "008z0tdf4e9",
+  "text": "1.400 pekerja berhenti. 14 kapal menunggu di luar alur.",
   "by": "narrator",
   "pri": 2,
-  "module": "arena",
-  "pack": "grid",
-  "path": "resolve().why"
- },
- {
-  "key": "1ut2ad5jqji",
-  "text": "Blackout regional.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "grid",
-  "path": "ending().title"
- },
- {
-  "key": "13dyk0fmotw",
-  "text": "Kota tidur dengan lampu menyala.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "grid",
-  "path": "ending().title"
- },
- {
-  "key": "1apjilri8yc",
-  "text": "Grid selamat. Tagihan menunggu.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "grid",
-  "path": "ending().title"
- },
- {
-  "key": "0n8hrzd2cty",
-  "text": "Frekuensi jatuh melewati batas. Sistem proteksi memutus jaringan otomatis.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "grid",
-  "path": "ending().reason"
- },
- {
-  "key": "0ihc2j1yhzz",
-  "text": "Frekuensi stabil, biaya terkendali, kepercayaan publik terjaga.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "grid",
-  "path": "ending().reason"
- },
- {
-  "key": "0o82vgi8r0s",
-  "text": "Lampu menyala, tapi harganya akan dibicarakan di rapat besok pagi.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "grid",
-  "path": "ending().reason"
- },
- {
-  "key": "0l86m5pme0c",
-  "text": "Grid tidak peduli rapatmu. Ia hanya peduli pasokan sama dengan beban.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "grid",
-  "path": "advisor.idle[]",
-  "who": "Pak Hendro"
- },
- {
-  "key": "0xe3ff7omwd",
-  "text": "Waktu terbaik menyalakan peaker adalah lima menit yang lalu.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "grid",
-  "path": "advisor.idle[]",
-  "who": "Pak Hendro"
- },
- {
-  "key": "0s8q9adm2lh",
-  "text": "Saya pernah lihat frekuensi 49,5. Tidak mau lihat lagi.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "grid",
-  "path": "advisor.idle[]",
-  "who": "Pak Hendro"
- },
- {
-  "key": "2brh4d8vfgf",
-  "text": "Waktu habis. Dunia tidak menunggu.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "platform",
-  "path": "useSimWorld.headline"
- },
- {
-  "key": "0hycp3zw8x0",
-  "text": "Hari ke-3.",
-  "by": "narrator",
-  "pri": 1,
   "module": "arena",
   "pack": "port",
   "path": "beats.*.headline"
  },
  {
-  "key": "1deyh904mwn",
-  "text": "Satu dermaga.",
+  "key": "0sqwis22w80",
+  "text": "Satu dermaga bisa jalan hari ini. Cukup untuk dua kapal.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "port",
   "path": "beats.*.headline"
  },
  {
-  "key": "1pgnsu7h4oh",
-  "text": "Meja runding.",
+  "key": "220tu74wkj6",
+  "text": "Direksi memberi Rp 6 M untuk tawaran pertama. Usulan mereka: hampir semua ke upah.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "port",
   "path": "beats.*.headline"
  },
  {
-  "key": "0a5ho771bwq",
-  "text": "Malam, 23.40.",
+  "key": "2fc6rhnf6h7",
+  "text": "Kabar bohong memancing massa ke gerbang. Di dermaga, pendingin mulai mati.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "port",
   "path": "beats.*.headline"
  },
  {
-  "key": "19tckxyq78j",
-  "text": "Konferensi pers.",
+  "key": "2cqh8326w6k",
+  "text": "Serikat, wartawan, dan kementerian duduk di ruangan yang sama.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "port",
   "path": "beats.*.headline"
  },
  {
-  "key": "1ggngwc7niq",
-  "text": "Itu yang mereka tunggu: diperlakukan sebagai orang, bukan sebagai biaya.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "port",
-  "path": "advisor.good[]",
-  "who": "Bu Sekar"
- },
- {
-  "key": "0ds09d36ilg",
-  "text": "Bagus. Sekarang kamu punya yang lebih berharga dari waktu: kredibilitas.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "port",
-  "path": "advisor.good[]",
-  "who": "Bu Sekar"
- },
- {
-  "key": "2efnl7xhtsa",
-  "text": "Kepercayaan dibangun pakai sendok, dihabiskan pakai sekop.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "port",
-  "path": "advisor.bad[]",
-  "who": "Bu Sekar"
- },
- {
-  "key": "02604kzml4x",
-  "text": "Tidak apa. Meja runding cepat lupa kalau langkah berikutnya jujur.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "port",
-  "path": "advisor.bad[]",
-  "who": "Bu Sekar"
- },
- {
-  "key": "1wrmfa4pdh2",
-  "text": "Kamu memimpin operasi Terminal Peti Kemas Tanjung Sari.",
+  "key": "1ryallw0euy",
+  "text": "Kirimin tumbuh, dan uangnya masih cukup.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
-  "pack": "port",
-  "path": "brief[]"
+  "pack": "runway",
+  "path": "endings"
  },
  {
-  "key": "1ejwd67om0c",
-  "text": "Tiga hari lalu, 1.400 pekerja bongkar muat berhenti. Derek diam, 3.000 kontainer tertahan, dan kapal terus berdatangan.",
+  "key": "16n6id8rz94",
+  "text": "Kas habis sebelum rapat dewan.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
-  "pack": "port",
-  "path": "brief[]"
+  "pack": "runway",
+  "path": "endings"
  },
  {
-  "key": "160l98a4hbv",
-  "text": "Serikat menuntut upah dan keselamatan kerja. Pemilik kargo menuntut kapalnya bergerak. Keduanya punya alasan.",
+  "key": "0xzvl25lzjh",
+  "text": "Kirimin bertahan. Satu dan dua belum sampai sasaran.",
   "by": "narrator",
   "pri": 2,
   "module": "arena",
-  "pack": "port",
-  "path": "brief[]"
+  "pack": "runway",
+  "path": "endings"
  },
  {
-  "key": "22346d7g609",
-  "text": "Siapa yang dapat dermaga hari ini?",
+  "key": "1z8rtiylv0v",
+  "text": "Uang cukup untuk tujuh bulan. Rival baru dapat dana tiga kali lipat.",
   "by": "narrator",
   "pri": 2,
-  "module": "arena",
-  "pack": "port",
-  "path": "beats.*.title"
- },
- {
-  "key": "2ey4coqkfaq",
-  "text": "Bagi Rp 6 M untuk tawaran pertamamu.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "port",
-  "path": "beats.*.title"
- },
- {
-  "key": "0jiwcqftyhz",
-  "text": "“Kapan pelabuhan ini kembali normal?”",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "port",
-  "path": "beats.*.title"
- },
- {
-  "key": "2as51uw244o",
-  "text": "Orang yang mogok jarang marah soal uang saja. Biasanya soal tidak didengar.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "port",
-  "path": "advisor.idle[]",
-  "who": "Bu Sekar"
- },
- {
-  "key": "1o3qwnfr0k7",
-  "text": "Setiap jam kamu diam, rumor di gerbang menulis versinya sendiri.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "port",
-  "path": "advisor.idle[]",
-  "who": "Bu Sekar"
- },
- {
-  "key": "1ha3o4jujai",
-  "text": "Tanya dirimu: apa yang bisa kamu janjikan, dan benar-benar kamu tepati?",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "port",
-  "path": "advisor.idle[]",
-  "who": "Bu Sekar"
- },
- {
-  "key": "1qheih3wp3k",
-  "text": "Tujuh bulan.",
-  "by": "narrator",
-  "pri": 1,
   "module": "arena",
   "pack": "runway",
   "path": "beats.*.headline"
  },
  {
-  "key": "25554e859k4",
-  "text": "Tiket ×3.",
+  "key": "1mnvpw5ke6x",
+  "text": "Tiket bantuan naik tiga kali. Empat sampai langsung ke mejamu.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "runway",
   "path": "beats.*.headline"
  },
  {
-  "key": "0aiqcfdikfq",
-  "text": "Harga −30%.",
+  "key": "1i864sb3gnh",
+  "text": "Gudangku memotong harga 30% dan menelepon dua klien terbesarmu.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "runway",
   "path": "beats.*.headline"
  },
  {
-  "key": "1xjcte6p0ii",
-  "text": "Kuartal baru.",
+  "key": "0vuqk828sk3",
+  "text": "Anggaran bulan depan Rp 400 jt. Bagian penjualan minta separuhnya untuk iklan.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "runway",
   "path": "beats.*.headline"
  },
  {
-  "key": "29drif9pgwm",
-  "text": "Hari 1 dari 90.",
+  "key": "29iyu7qgge7",
+  "text": "Gudangku membuka cabang dari timur. Kamu punya sebulan untuk menahannya.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "runway",
   "path": "beats.*.headline"
  },
  {
-  "key": "0crcz33tuw2",
-  "text": "Jumat, 23.10.",
+  "key": "199qz7c39yz",
+  "text": "Server mati di puncak pesanan. Kontrak terbesar harus dijawab Senin.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "runway",
   "path": "beats.*.headline"
  },
  {
-  "key": "1mbw3ypvs6a",
-  "text": "Ruang dewan.",
+  "key": "1i8oqfp5iov",
+  "text": "Dewan memegang catatan lengkap keputusanmu.",
   "by": "narrator",
-  "pri": 1,
+  "pri": 2,
   "module": "arena",
   "pack": "runway",
   "path": "beats.*.headline"
  },
  {
-  "key": "0x3nav1zapv",
-  "text": "Rapi. Dewan suka angka yang bergerak ke arah yang benar.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.good[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "17ptu3t6k44",
-  "text": "Itu langkah orang yang sudah pernah terbakar.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.good[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "0omybsxqpaq",
-  "text": "Keputusan tadi… berani. Sangat berani.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.bad[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "13w329b0qp1",
-  "text": "Warren Buffett juga pernah rugi. Bedanya, dia tidak berhenti di situ.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.bad[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "2d3oth34olm",
-  "text": "Bekas luka ini nanti jadi cerita yang bagus di podcast.",
-  "by": "mentor",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.bad[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "06jtea4e954",
-  "text": "Mesin pertumbuhan menyala. Dan mulai panas.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "02llquuoa31",
-  "text": "Fondasi mengeras. Pasar bergerak tanpamu.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "21hzc51oxxe",
-  "text": "Napas lebih panjang. Fokus lebih pendek.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "1nl01sf8oxk",
-  "text": "Jangkauan melebar dalam semalam.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "2ajul47o6e5",
-  "text": "Antrean tidak hilang saat ditunda. Ia berbunga.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "0f30hn9gxj9",
-  "text": "Api terbesar padam. Tim kelelahan.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "1lc4lwez6lf",
-  "text": "Kamu membeli waktu dengan uang.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "1jlj6toow1k",
-  "text": "Pelanggan bertahan. Kas berdarah.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "0e10y44efiz",
-  "text": "Kamu bertarung di medan yang kamu pilih.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "264q1a1q0p1",
-  "text": "Benteng berdiri. Halaman depan terbuka.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "25qkbw3wdgc",
-  "text": "Dua api, dua kemenangan. Senin datang dengan tenang.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "23plp7gc3gc",
-  "text": "Server hidup. Kontrak menggantung.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "0ckt5lxo26d",
-  "text": "Deal aman. Server mati sampai subuh.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "0wo6fqe0qyp",
-  "text": "Tim tersebar terlalu tipis.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "1zjfgz29phq",
-  "text": "Dewan mencatat. Belum sepenuhnya yakin.",
-  "by": "narrator",
-  "pri": 1,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().headline"
- },
- {
-  "key": "0lm4jcqaoua",
-  "text": "Kamu memimpin Kirimin — aplikasi yang menghubungkan 1.200 UMKM dengan kurir lokal.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "brief[]"
- },
- {
-  "key": "08t3v936ixm",
-  "text": "Uang di bank cukup untuk tujuh bulan. Pagi ini, rival terbesarmu mengumumkan pendanaan baru.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "brief[]"
- },
- {
-  "key": "0klh43osjxa",
-  "text": "Setiap keputusan menggeser dunia. Tidak ada jawaban benar — hanya konsekuensi.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "brief[]"
- },
- {
-  "key": "1sst7pb055z",
-  "text": "Apa langkah pertamamu?",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "beats.*.title"
- },
- {
-  "key": "00ukjbv7dtz",
-  "text": "Triase antrean pagi ini.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "beats.*.title"
- },
- {
-  "key": "2cd9xhp2kok",
-  "text": "Bagaimana kamu merespons perang harga?",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "beats.*.title"
- },
- {
-  "key": "2fnnay9z5iz",
-  "text": "Bagi Rp 1,2 M untuk 90 hari ke depan.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "beats.*.title"
- },
- {
-  "key": "2atmjij2vyd",
-  "text": "Pegang pasarmu. Rebut yang belum dimiliki siapa pun.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "beats.*.title"
- },
- {
-  "key": "217cpzu0olp",
-  "text": "Kamu punya enam orang. Tempatkan mereka.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "beats.*.title"
- },
- {
-  "key": "1imypslpi8a",
-  "text": "“Kenapa kami harus percaya rencana 90 harimu?”",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "beats.*.title"
- },
- {
-  "key": "1pggerpuy09",
-  "text": "Iklan membawa pengguna lebih cepat daripada kemampuan produk untuk melayani mereka.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "0k5icemvbvq",
-  "text": "Kualitas naik, tapi momentum yang hilang memberi ruang bagi rival yang baru kaya.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "1tyisho9rjk",
-  "text": "Uang masuk, tapi CEO yang sibuk pitching berarti keputusan produk tertunda.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "03kvcxdfdf5",
-  "text": "Mitra membawa volume — termasuk volume masalah yang belum siap kamu tangani.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "245mhkz0o5h",
-  "text": "Harga rendah menahan churn, tapi setiap transaksi kini memperpendek runway.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "1fn9prvq1q1",
-  "text": "Fitur yang benar-benar menyelesaikan masalah lebih sulit ditiru daripada diskon.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "08yhaja33h3",
-  "text": "Revenue enterprise terkunci, sementara segmen kecil menjadi target empuk rival.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "0s3k20xq557",
-  "text": "Anggaran adalah strategi yang ditulis dalam angka. Dunia membaca prioritasmu dari sini.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "0uxpi5928n5",
-  "text": "Angka, trade-off, dan garis waktu — tiga hal yang membuat rencana terdengar nyata.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "17x8636cy2b",
-  "text": "Rencana tanpa angka atau pengorbanan terdengar seperti harapan, bukan strategi.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "resolve().why"
- },
- {
-  "key": "16zolxbgsgx",
-  "text": "Kas habis.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "ending().title"
- },
- {
-  "key": "0539f8btup6",
-  "text": "Kirimin selamat — dan tumbuh.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "ending().title"
- },
- {
-  "key": "0ex3pefpotu",
-  "text": "Selamat, dengan bekas luka.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "ending().title"
- },
- {
-  "key": "1invrumrgmr",
-  "text": "Runway menyentuh nol sebelum pertumbuhan menutup biaya.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "ending().reason"
- },
- {
-  "key": "11epwmfy5t3",
-  "text": "Runway aman, produk kuat, traksi bergerak. Dewan memperpanjang mandatmu.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "ending().reason"
- },
- {
-  "key": "0ygg3egz0rc",
-  "text": "Kirimin bertahan, tapi setiap kemenangan dibayar dengan sesuatu yang lain.",
-  "by": "narrator",
-  "pri": 2,
-  "module": "arena",
-  "pack": "runway",
-  "path": "ending().reason"
- },
- {
-  "key": "22nfah2z9xj",
-  "text": "Diam juga keputusan. Biasanya yang paling mahal.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.idle[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "2d2pbw2zhrj",
-  "text": "Tidak ada pilihan yang bersih di sini. Pilih kotoran yang paling bisa kamu bersihkan nanti.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.idle[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "1cgu6gzww8h",
-  "text": "Coba tanya: kalau ini salah, seberapa cepat aku tahu?",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.idle[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "1t995us5d3v",
-  "text": "Founder yang menunggu informasi sempurna biasanya menunggu sampai kasnya habis.",
-  "by": "mentor",
-  "pri": 4,
-  "module": "arena",
-  "pack": "runway",
-  "path": "advisor.idle[]",
-  "who": "Bu Ratna"
- },
- {
-  "key": "1cbg5qqhjtz",
-  "text": "Armada subuh, Gudang Cikarang",
+  "key": "2c7phh0ha2v",
+  "text": "Sistem membagi sepuluh rute subuh. Setuju?",
   "by": "narrator",
   "pri": 2,
   "module": "auto-assignment",
@@ -2523,8 +1035,8 @@
   "path": "title"
  },
  {
-  "key": "27to3ap9lvf",
-  "text": "Posko banjir Kampung Melayu",
+  "key": "05jdgrfwas5",
+  "text": "Sistem membagi delapan peran posko. Setuju?",
   "by": "narrator",
   "pri": 2,
   "module": "auto-assignment",
@@ -2701,8 +1213,8 @@
   "who": "Pak Teguh"
  },
  {
-  "key": "1pp94wuxjnu",
-  "text": "Canary membantu, tapi tanpa rollback teruji, 5% yang gagal tetap tidak bisa dipulihkan cepat.",
+  "key": "25om82rq2t8",
+  "text": "Membantu, tetapi 5% pelanggan yang gagal bayar tetap tidak bisa dipulihkan cepat.",
   "by": "character",
   "pri": 1,
   "module": "bot-council",
@@ -2711,8 +1223,8 @@
   "who": "Laras"
  },
  {
-  "key": "247x5f64t59",
-  "text": "Kita matikan promo dan balik ke gateway lama secara manual. Lambat, tapi bisa.",
+  "key": "1f2giifbwfr",
+  "text": "Kita matikan promo dan balik ke sistem lama secara manual. Lambat, tapi bisa.",
   "by": "character",
   "pri": 1,
   "module": "bot-council",
@@ -2721,8 +1233,8 @@
   "who": "Dimas"
  },
  {
-  "key": "2ej0flaad4i",
-  "text": "Saya jadwalkan latihan rollback besok pagi.",
+  "key": "11r61p8higz",
+  "text": "Saya jadwalkan latihannya besok pagi.",
   "by": "character",
   "pri": 1,
   "module": "bot-council",
@@ -2741,8 +1253,8 @@
   "who": "Dimas"
  },
  {
-  "key": "0cswbb7b5ty",
-  "text": "Saya siapkan sakelar canary dan daftar audit.",
+  "key": "04dsde70x8c",
+  "text": "Saya siapkan pembagian 5% dan daftar pemeriksaannya.",
   "by": "character",
   "pri": 1,
   "module": "bot-council",
@@ -2761,8 +1273,8 @@
   "who": "Hendra"
  },
  {
-  "key": "1g79r00rh7a",
-  "text": "Oke. Pager saya menyala Jumat malam.",
+  "key": "1vndginswq9",
+  "text": "Baik. Saya siaga Jumat malam.",
   "by": "character",
   "pri": 1,
   "module": "bot-council",
@@ -2771,8 +1283,8 @@
   "who": "Laras"
  },
  {
-  "key": "1j3bsuush5e",
-  "text": "Kita bayar mahal untuk rasa aman.",
+  "key": "05z0v6t8rud",
+  "text": "Promonya tetap jalan, dengan biaya lama.",
   "by": "character",
   "pri": 1,
   "module": "bot-council",
@@ -2781,8 +1293,8 @@
   "who": "Dimas"
  },
  {
-  "key": "29b2kb443g3",
-  "text": "Semoga auditor tidak menemukan apa pun.",
+  "key": "0c6611uphho",
+  "text": "Saya catat bahwa data kartu belum diperiksa.",
   "by": "character",
   "pri": 1,
   "module": "bot-council",
@@ -2801,8 +1313,8 @@
   "who": "Hendra"
  },
  {
-  "key": "0gp6shh215a",
-  "text": "Migrasi gateway pembayaran: Jumat ini, atau tunda?",
+  "key": "0l8aepzhwur",
+  "text": "Pindah sistem pembayaran Jumat ini, atau tunda?",
   "by": "narrator",
   "pri": 2,
   "module": "bot-council",
@@ -2810,8 +1322,8 @@
   "path": "title"
  },
  {
-  "key": "1vks9fvwoqn",
-  "text": "Tunda dua minggu. Rollback belum pernah diuji.",
+  "key": "09m3dkp89np",
+  "text": "Tunda dua minggu. Jalan pulangnya belum pernah diuji.",
   "by": "character",
   "pri": 3,
   "module": "bot-council",
@@ -2820,8 +1332,8 @@
   "who": "Laras"
  },
  {
-  "key": "10k2l2jdcx0",
-  "text": "Rilis Jumat. Promo 11.11 butuh biaya transaksi baru.",
+  "key": "14tsr4h2i66",
+  "text": "Pindah Jumat. Promo 11.11 butuh biaya transaksi yang lebih murah.",
   "by": "character",
   "pri": 3,
   "module": "bot-council",
@@ -2830,8 +1342,8 @@
   "who": "Dimas"
  },
  {
-  "key": "1etq063sbe3",
-  "text": "Boleh jalan, tapi canary 5% dulu dan audit token.",
+  "key": "0o0saxdft6c",
+  "text": "Boleh jalan, tapi ke 5% pelanggan dulu.",
   "by": "character",
   "pri": 3,
   "module": "bot-council",
@@ -3008,8 +1520,8 @@
   "path": "impact_summary.title"
  },
  {
-  "key": "26x6kpwqrq2",
-  "text": "Scope dibekukan hari ini",
+  "key": "1xz5u0t0he4",
+  "text": "Daftar fitur dibekukan. Apa yang terjadi berikutnya?",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3017,8 +1529,8 @@
   "path": "title"
  },
  {
-  "key": "05xn3k4569l",
-  "text": "Pembekuan langsung memangkas tiket aktif — inilah domino yang pertama tersentuh.",
+  "key": "2acrkxc9g4p",
+  "text": "Pembekuan langsung mengurangi pekerjaan yang sedang berjalan.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3026,8 +1538,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "1fhvbgjfnqv",
-  "text": "Dengan tiket lebih sedikit, QA bisa menguji ulang alur inti; bug kritis turun.",
+  "key": "23u4h0fbexl",
+  "text": "Dengan pekerjaan lebih sedikit, penguji sempat mengulang uji fitur inti.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3035,8 +1547,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "17z8i637ns0",
-  "text": "Karena hanya alur yang stabil yang aman ditampilkan, cerita demo ikut menyempit.",
+  "key": "21bcoyidez4",
+  "text": "Hanya fitur yang sudah stabil yang aman ditampilkan.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3044,8 +1556,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "1o2sr6zy649",
-  "text": "Demo sempit yang tidak pernah crash lebih meyakinkan daripada demo lebar yang goyah.",
+  "key": "29pck0plh6e",
+  "text": "Investor melihat demo yang tidak pernah berhenti di tengah jalan.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3053,8 +1565,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "1lqekyk7z2f",
-  "text": "Velocity naik di papan, tapi itu efek pengukuran — tidak menggerakkan domino berikutnya.",
+  "key": "0g4jmdrfwjk",
+  "text": "Jumlahnya terlihat naik karena pekerjaannya berkurang, dan itu tidak mengubah apa pun setelahnya.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3062,8 +1574,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "26b3pl6wjwx",
-  "text": "Churn tidak tersentuh dalam dua minggu: rilisnya bahkan belum sampai ke pengguna.",
+  "key": "2apvvzi77ta",
+  "text": "Dalam dua minggu rilisnya belum sampai ke pengguna.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3080,8 +1592,8 @@
   "path": "impact_summary.title"
  },
  {
-  "key": "1n49lnly3hy",
-  "text": "Konvoi dialihkan lewat jalur gunung",
+  "key": "0mfto7lzvmd",
+  "text": "Konvoi lewat jalur gunung. Apa akibatnya?",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3089,8 +1601,8 @@
   "path": "title"
  },
  {
-  "key": "1z1p46ud077",
-  "text": "Tanjakan panjang dengan muatan penuh langsung menguras solar — akibat pertama yang terukur.",
+  "key": "04hrv5ngkj5",
+  "text": "Tanjakan panjang dengan muatan penuh langsung menguras solar. Akibat pertama yang terukur.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3116,8 +1628,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "29bpa8czyya",
-  "text": "Selama konvoi tertahan, posko terus memakai air — stok jatuh di bawah satu hari.",
+  "key": "0fstghoowcg",
+  "text": "Selama konvoi tertahan, posko terus memakai air. Stok jatuh di bawah satu hari.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3134,8 +1646,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "0iv5vk6xmwg",
-  "text": "Donasi memang naik, tapi karena berita — bukan karena konvoi dialihkan.",
+  "key": "1ygby8k43fv",
+  "text": "Donasi memang naik, tetapi penyebabnya liputan berita.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3170,8 +1682,8 @@
   "path": "title"
  },
  {
-  "key": "2c5n0bmhf3c",
-  "text": "A digerakkan langsung oleh X — tidak ada perantara.",
+  "key": "2fcnn9o3h96",
+  "text": "A digerakkan langsung oleh X. Tidak ada perantara.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3206,8 +1718,8 @@
   "path": "hidden_rule.why.*"
  },
  {
-  "key": "1le0q5xf36z",
-  "text": "P tidak bersambung ke X maupun akibatnya — mata rantai palsu.",
+  "key": "05jnsayawdc",
+  "text": "P tidak bersambung ke X maupun akibatnya. Mata rantai palsu.",
   "by": "narrator",
   "pri": 2,
   "module": "consequence-domino",
@@ -3260,8 +1772,8 @@
   "path": "constraints[].on_text"
  },
  {
-  "key": "1mruiwcsgsw",
-  "text": "Cadangan BBM rumah sakit diambil — posko lain kekurangan.",
+  "key": "1z0col4etpt",
+  "text": "Cadangan BBM rumah sakit diambil. Posko lain kekurangan.",
   "by": "system",
   "pri": 1,
   "module": "constraint-switchboard",
@@ -3278,8 +1790,8 @@
   "path": "constraints[].off_text"
  },
  {
-  "key": "1ou329ie4me",
-  "text": "Jembatan retak kembali masuk rute — tercepat, paling berisiko.",
+  "key": "0ufiregavuu",
+  "text": "Jembatan retak kembali masuk rute. Tercepat, paling berisiko.",
   "by": "system",
   "pri": 1,
   "module": "constraint-switchboard",
@@ -3287,8 +1799,8 @@
   "path": "constraints[].off_text"
  },
  {
-  "key": "0f4dwu6c7lo",
-  "text": "Truk diisi penuh — berat di tikungan berlumpur.",
+  "key": "1qivwp4ceey",
+  "text": "Truk diisi penuh. Berat di tikungan berlumpur.",
   "by": "system",
   "pri": 1,
   "module": "constraint-switchboard",
@@ -3296,8 +1808,8 @@
   "path": "constraints[].off_text"
  },
  {
-  "key": "1lp13e4219m",
-  "text": "Rute bukit menambah 3 jam — mustahil tiba sebelum 18.00.",
+  "key": "0s0qr8312zh",
+  "text": "Rute bukit menambah 3 jam. Mustahil tiba sebelum 18.00.",
   "by": "announcer",
   "pri": 1,
   "module": "constraint-switchboard",
@@ -3314,8 +1826,8 @@
   "path": "conflicts[].reason"
  },
  {
-  "key": "1lzixpmztch",
-  "text": "Tidak ada rute dan cara muat yang tersisa — konvoi tidak bisa berangkat dengan batasan ini.",
+  "key": "0wv6qm2plok",
+  "text": "Tidak ada rute dan cara muat yang tersisa. Konvoi tidak bisa berangkat dengan batasan ini.",
   "by": "announcer",
   "pri": 1,
   "module": "constraint-switchboard",
@@ -3323,8 +1835,8 @@
   "path": "empty_space_reason"
  },
  {
-  "key": "1q32fzkjnrx",
-  "text": "Konvoi air bersih ke tiga desa terisolasi",
+  "key": "0rk10it396h",
+  "text": "Batasan mana yang kamu pegang untuk konvoi air?",
   "by": "narrator",
   "pri": 2,
   "module": "constraint-switchboard",
@@ -3422,8 +1934,8 @@
   "path": "constraints[].on_text"
  },
  {
-  "key": "1l5hxcixlfi",
-  "text": "Kepala penjualan dan legal meninjau tiap layar demo — antrean dua hari.",
+  "key": "039xmcoxkst",
+  "text": "Kepala penjualan dan legal meninjau tiap layar demo. Antrean dua hari.",
   "by": "system",
   "pri": 1,
   "module": "constraint-switchboard",
@@ -3449,8 +1961,8 @@
   "path": "constraints[].off_text"
  },
  {
-  "key": "1br4meblc7p",
-  "text": "Build langsung masuk cabang rilis — lebih cepat, lebih rapuh.",
+  "key": "26019gijxxs",
+  "text": "Build langsung masuk cabang rilis. Lebih cepat, lebih rapuh.",
   "by": "system",
   "pri": 1,
   "module": "constraint-switchboard",
@@ -3494,8 +2006,8 @@
   "path": "conflicts[].reason"
  },
  {
-  "key": "1imw7b2k0y0",
-  "text": "Batasan apa yang kamu pegang untuk rilis v2?",
+  "key": "1ktt97z4bgx",
+  "text": "Batasan mana yang kamu pasang untuk rilis v2?",
   "by": "narrator",
   "pri": 2,
   "module": "constraint-switchboard",
@@ -3521,8 +2033,8 @@
   "path": "urgency.escalations[].cue"
  },
  {
-  "key": "0ghc3r1bn4y",
-  "text": "Suhu kargo naik 2 °C — pendingin bekerja keras.",
+  "key": "0opndnjqevs",
+  "text": "Suhu kargo naik 2 °C. Pendingin bekerja keras.",
   "by": "announcer",
   "pri": 0,
   "module": "crisis-interrupt",
@@ -3530,8 +2042,8 @@
   "path": "urgency.escalations[].cue"
  },
  {
-  "key": "0fx6c5xtoo0",
-  "text": "Konvoi berbelok ke pesisir — 60 km lebih panjang.",
+  "key": "0h1nkvoe4g8",
+  "text": "Konvoi berbelok ke pesisir, 60 km lebih panjang.",
   "by": "radio",
   "pri": 1,
   "module": "crisis-interrupt",
@@ -3566,8 +2078,8 @@
   "path": "outcome.*.text"
  },
  {
-  "key": "0ldi70lkwso",
-  "text": "Jalur utama tertutup longsor",
+  "key": "01mjx7nd5q3",
+  "text": "Longsor menutup jalan. Apa yang kamu lakukan?",
   "by": "narrator",
   "pri": 2,
   "module": "crisis-interrupt",
@@ -3575,8 +2087,8 @@
   "path": "title"
  },
  {
-  "key": "0gpaeltbqst",
-  "text": "Ruas pesisir bisa ditutup sebelum hub — 50:50.",
+  "key": "15v8ypdja5f",
+  "text": "Ruas pesisir bisa ditutup sebelum hub, 50:50.",
   "by": "radio",
   "pri": 2,
   "module": "crisis-interrupt",
@@ -3710,8 +2222,8 @@
   "path": "interrupt_event.title"
  },
  {
-  "key": "24olfu9gou9",
-  "text": "Pesan kedua masuk: \"Ada update?\" — kepercayaan reviewer turun.",
+  "key": "2fqi3ed7gjx",
+  "text": "Pesan kedua masuk: \"Ada update?\". Kepercayaan reviewer turun.",
   "by": "announcer",
   "pri": 0,
   "module": "crisis-interrupt",
@@ -3737,8 +2249,8 @@
   "path": "outcome.*.text"
  },
  {
-  "key": "21wxnb4olzu",
-  "text": "Reviewer memberi batas: satu metrik, lusa.",
+  "key": "262him896bq",
+  "text": "Reviewer memberi batas: satu ukuran, lusa.",
   "by": "radio",
   "pri": 1,
   "module": "crisis-interrupt",
@@ -3746,8 +2258,8 @@
   "path": "outcome.*.text"
  },
  {
-  "key": "13kck3tm4l7",
-  "text": "Reviewer menilai sendiri — tanpa konteks dari tim.",
+  "key": "0fivos4idgi",
+  "text": "Reviewer menilai sendiri, tanpa penjelasan dari tim.",
   "by": "radio",
   "pri": 1,
   "module": "crisis-interrupt",
@@ -3755,8 +2267,8 @@
   "path": "outcome.*.text"
  },
  {
-  "key": "1rtp9wy4211",
-  "text": "Reviewer minta bukti sekarang",
+  "key": "0ol680k9pmu",
+  "text": "Reviewer minta bukti hari ini. Apa jawabanmu?",
   "by": "narrator",
   "pri": 2,
   "module": "crisis-interrupt",
@@ -3782,8 +2294,8 @@
   "path": "deferred_effect.*.text"
  },
  {
-  "key": "1e7f9k6dd7n",
-  "text": "Reviewer menyebut satu metrik — demo bisa dibidik tepat.",
+  "key": "08u9pk79yok",
+  "text": "Reviewer menyebut satu ukuran, jadi demo bisa disiapkan untuk itu.",
   "by": "radio",
   "pri": 2,
   "module": "crisis-interrupt",
@@ -3809,8 +2321,8 @@
   "path": "title"
  },
  {
-  "key": "1tv3q2yb5f6",
-  "text": "Minggu ke-8 setelah rival masuk",
+  "key": "278dzqvehva",
+  "text": "Apa yang berubah di pekan kedelapan?",
   "by": "narrator",
   "pri": 2,
   "module": "data",
@@ -3818,8 +2330,8 @@
   "path": "title"
  },
  {
-  "key": "1hkkfesbey0",
-  "text": "Air Kali Raya naik",
+  "key": "1c9wnalpjuc",
+  "text": "Seberapa cepat Kali Raya naik?",
   "by": "narrator",
   "pri": 2,
   "module": "data",
@@ -3890,8 +2402,8 @@
   "path": "conflicts[].note"
  },
  {
-  "key": "1jfqh5lpoyf",
-  "text": "Muat bantuan sebelum air naik lagi",
+  "key": "0t9ghbc8rmm",
+  "text": "Ke mana 13 muatan bantuan ini?",
   "by": "narrator",
   "pri": 2,
   "module": "drag-drop",
@@ -4016,8 +2528,8 @@
   "path": "conflicts[].note"
  },
  {
-  "key": "29pe1erexl7",
-  "text": "Server mati, deal terbesar menggantung",
+  "key": "0iozrwvn3no",
+  "text": "Siapa mengerjakan apa malam ini?",
   "by": "narrator",
   "pri": 2,
   "module": "drag-drop",
@@ -4025,8 +2537,8 @@
   "path": "title"
  },
  {
-  "key": "0xfy29hgy7v",
-  "text": "Akun admin login dari dua negara",
+  "key": "0dpz8scni7v",
+  "text": "Akun admin masuk dari dua negara. Apa langkah pertamamu?",
   "by": "narrator",
   "pri": 2,
   "module": "fast-implication",
@@ -4160,8 +2672,8 @@
   "path": "content.messages.pass"
  },
  {
-  "key": "17lka347uqz",
-  "text": "Mesin belum bekerja — lihat gelembung di atas node.",
+  "key": "0mxhvux12mu",
+  "text": "Mesin belum bekerja. Lihat gelembung di atas node.",
   "by": "narrator",
   "pri": 1,
   "module": "flow",
@@ -4196,8 +2708,8 @@
   "path": "content.messages.fail"
  },
  {
-  "key": "06zn0o6u99a",
-  "text": "Isi rak Jakarta dan Bandung sebelum mudik",
+  "key": "1mxmi74ffmt",
+  "text": "Kenapa barang tidak sampai ke Jakarta dan Bandung?",
   "by": "narrator",
   "pri": 2,
   "module": "flow",
@@ -4205,8 +2717,8 @@
   "path": "title"
  },
  {
-  "key": "1mts44pmgea",
-  "text": "Antrean IGD turun separuh; bangsal anak kewalahan.",
+  "key": "1kiyblfm2hu",
+  "text": "Antrean IGD turun separuh. Dua anak jatuh di bangsal.",
   "by": "narrator",
   "pri": 1,
   "module": "implication",
@@ -4214,8 +2726,8 @@
   "path": "headline"
  },
  {
-  "key": "13pdh5iox7f",
-  "text": "Kapasitas tidak hilang saat dipindahkan; ia meninggalkan lubang di tempat asalnya.",
+  "key": "0khw7wtgdtl",
+  "text": "Perawat yang membantu IGD diambil dari bangsal yang malam itu juga penuh.",
   "by": "narrator",
   "pri": 2,
   "module": "implication",
@@ -4241,8 +2753,8 @@
   "path": "why"
  },
  {
-  "key": "1t4utng3q9v",
-  "text": "Pangsa bertahan, kas terbakar lebih cepat dari rencana.",
+  "key": "1jvitedgz0p",
+  "text": "Pelanggan kembali. Umur kas berkurang 1,4 bulan.",
   "by": "narrator",
   "pri": 1,
   "module": "implication",
@@ -4250,8 +2762,8 @@
   "path": "headline"
  },
  {
-  "key": "0x9ah0lw2g4",
-  "text": "Perang harga membeli waktu dengan uang. Gudangku punya lebih banyak uang.",
+  "key": "068p511u4ru",
+  "text": "Gudangku punya uang lebih banyak, jadi mereka sanggup menahan harga ini lebih lama darimu.",
   "by": "narrator",
   "pri": 2,
   "module": "implication",
@@ -4259,8 +2771,8 @@
   "path": "why"
  },
  {
-  "key": "0s23v4vv0h3",
-  "text": "Truk berpendingin mogok di tol",
+  "key": "1dn0h3u7yk3",
+  "text": "Truk pendingin mogok. Siapa membawa muatannya?",
   "by": "narrator",
   "pri": 2,
   "module": "manual-assignment",
@@ -4277,8 +2789,8 @@
   "path": "title"
  },
  {
-  "key": "2bwiitwdzif",
-  "text": "Raka memegang setengah sprint",
+  "key": "1x9mbwic021",
+  "text": "Raka memegang setengah pekerjaan. Siapa yang mengambil alih?",
   "by": "narrator",
   "pri": 2,
   "module": "manual-assignment",
@@ -4385,8 +2897,8 @@
   "path": "content.signals[].on_land.text"
  },
  {
-  "key": "0grccc98qne",
-  "text": "Obat harus tiba di Posko Lembah",
+  "key": "2be1we31e0m",
+  "text": "Bagaimana obat sampai ke Posko Lembah?",
   "by": "narrator",
   "pri": 2,
   "module": "mission-board",
@@ -4511,8 +3023,8 @@
   "path": "content.ask.title"
  },
  {
-  "key": "0nwrx9ckr2r",
-  "text": "QA Shield dipasang di Jalur Rilis.",
+  "key": "1zdus3g21eg",
+  "text": "Satu putaran uji lagi dijalankan.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4520,8 +3032,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "1rzn1sueh6g",
-  "text": "PO memutuskan feature flag; tim ditarik ke rapat.",
+  "key": "1ffzd6sz8b7",
+  "text": "Pemilik Produk menutup fitur itu sementara; tim ditarik ke rapat.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4529,8 +3041,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "0xfahzh1r59",
-  "text": "Checkout baru ditunda ke v3.1.",
+  "key": "1wew7409ih7",
+  "text": "Halaman bayar baru ditunda ke rilis berikutnya.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4538,8 +3050,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "1kmqj5e9t1d",
-  "text": "Tes rapuh dikarantina; pipeline hijau.",
+  "key": "007l0ztpqbz",
+  "text": "Uji yang acak dipisahkan. Penguji bisa lanjut.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4547,8 +3059,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "0noxry2f36o",
-  "text": "Runner CI ditambah.",
+  "key": "1ca98bvobdb",
+  "text": "Mesin uji ditambah.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4574,8 +3086,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "12lf9cudthe",
-  "text": "Tim Dukungan membantu triase bug.",
+  "key": "0gutu4vxp9f",
+  "text": "Tim Dukungan membantu memilah laporan.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4583,8 +3095,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "0o2qe38qu4x",
-  "text": "Audit menemukan sertifikat kedaluwarsa.",
+  "key": "11fry1lqrf4",
+  "text": "Ternyata izin keamanannya hampir habis.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4592,8 +3104,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "251bv27d7v0",
-  "text": "Vendor memperpanjang sertifikat.",
+  "key": "1yi7s1ln6yq",
+  "text": "Izinnya diperpanjang.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4601,8 +3113,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "0q7nmq1lb8p",
-  "text": "Ekspor CSV ikut rilis.",
+  "key": "0yqcyxpfvtr",
+  "text": "Fitur unduh ikut rilis.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4610,8 +3122,8 @@
   "path": "content.actions[].text"
  },
  {
-  "key": "0gombc437r9",
-  "text": "Demo dadakan menyedot Tim Inti dari rilis.",
+  "key": "11vn0qlu6ew",
+  "text": "Demo dadakan menarik Tim Inti dari rilis.",
   "by": "radio",
   "pri": 1,
   "module": "mission-board",
@@ -4619,8 +3131,8 @@
   "path": "content.signals[].on_land.text"
  },
  {
-  "key": "0fuas0w7n0r",
-  "text": "Rilis v3 keluar pukul 17.00",
+  "key": "1gl6i8kvihx",
+  "text": "Rilis jam 17.00 tetap jalan?",
   "by": "narrator",
   "pri": 2,
   "module": "mission-board",
@@ -4628,8 +3140,8 @@
   "path": "title"
  },
  {
-  "key": "0e795cnhy63",
-  "text": "Lonjakan bug di checkout.",
+  "key": "0texk0su9hi",
+  "text": "Halaman bayar sering berhenti.",
   "by": "announcer",
   "pri": 2,
   "module": "mission-board",
@@ -4763,8 +3275,8 @@
   "path": "script[].after"
  },
  {
-  "key": "13bi1gsllkg",
-  "text": "Filter suplai PLL dipasang — jitter kembali normal.",
+  "key": "12mpjxcg68z",
+  "text": "Filter suplai PLL dipasang. Jitter kembali normal.",
   "by": "radio",
   "pri": 2,
   "module": "pipe",
@@ -5015,8 +3527,8 @@
   "path": "script[].text"
  },
  {
-  "key": "0f9417s4b22",
-  "text": "Matahari akan terbenam — PLTS turun drastis.",
+  "key": "1ovie2i6i4b",
+  "text": "Matahari akan terbenam. PLTS turun drastis.",
   "by": "radio",
   "pri": 2,
   "module": "pipe",
@@ -5033,8 +3545,8 @@
   "path": "script[].text"
  },
  {
-  "key": "2cvbti4sq3r",
-  "text": "Badai mendekat dari selatan — Gardu Selatan berisiko.",
+  "key": "1mjvjb7gjp4",
+  "text": "Badai mendekat dari selatan. Gardu Selatan berisiko.",
   "by": "radio",
   "pri": 2,
   "module": "pipe",
@@ -5222,8 +3734,8 @@
   "path": "script[].after"
  },
  {
-  "key": "28owa5c7azr",
-  "text": "Pool koneksi database dipulihkan — ledger kembali normal.",
+  "key": "187v61n306u",
+  "text": "Pool koneksi database dipulihkan. Ledger kembali normal.",
   "by": "radio",
   "pri": 2,
   "module": "pipe",
@@ -5357,8 +3869,8 @@
   "path": "platform.tenSeconds"
  },
  {
-  "key": "0vxcfu0a4x8",
-  "text": "Obat dan air harus sampai di Pos Timur sebelum gelap.",
+  "key": "24ujs6y8udv",
+  "text": "Jalur mana untuk obat dan air ke Pos Timur?",
   "by": "narrator",
   "pri": 2,
   "module": "prompt-suggestion",
@@ -5393,8 +3905,8 @@
   "path": "suggestions[].suggestion"
  },
  {
-  "key": "1odjs2up0ua",
-  "text": "Lini 3 berhenti empat kali sejak pukul 22.00.",
+  "key": "09mh9pyjcm0",
+  "text": "Apa yang kamu tanyakan sebelum menghentikan Lini 3?",
   "by": "narrator",
   "pri": 2,
   "module": "prompt-suggestion",
@@ -5456,8 +3968,8 @@
   "path": "suggestions[].suggestion"
  },
  {
-  "key": "1imlhk6qali",
-  "text": "Scope, tim, dan skrip bertemu di satu titik. Demo mengalir, investor melihat produk utuh.",
+  "key": "0agh4gb4f1l",
+  "text": "Fitur, tim, dan skrip siap di waktu yang sama. Demo berjalan tanpa jeda.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5465,8 +3977,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "0j3mhnaally",
-  "text": "Semua siap, tapi di tepi. Demo jalan dengan satu-dua jeda canggung.",
+  "key": "2asc3kn3v80",
+  "text": "Semua siap di menit terakhir. Demo jalan dengan dua jeda canggung.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5474,8 +3986,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "234xhmavvgv",
-  "text": "Dibekukan terlalu cepat: fitur kunci belum masuk, cerita demo kehilangan puncaknya.",
+  "key": "0utt7h4jl32",
+  "text": "Dikunci terlalu cepat: fitur yang paling ingin dilihat investor belum masuk.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5483,8 +3995,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "03wuetpsegw",
-  "text": "Dikunci terlambat: build terakhir masuk tengah malam, tidak ada waktu gladi.",
+  "key": "23759nu27c5",
+  "text": "Dikunci terlambat: versi terakhir masuk tengah malam, tidak ada waktu latihan.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5492,8 +4004,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "0bwz6y07pof",
-  "text": "Scope sudah beku tapi tim masih panik — demo bergantung pada keberuntungan.",
+  "key": "1ss6j20zcd3",
+  "text": "Daftar fitur sudah beku, tetapi tim masih lembur saat demo dimulai.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5501,8 +4013,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "0vhbv59mv0b",
-  "text": "Ada lajur yang tidak pernah terkunci. Besok pagi masih ada yang berubah.",
+  "key": "0y7gn71mgeu",
+  "text": "Satu hal tidak pernah dikunci, jadi besok pagi masih berubah.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5519,8 +4031,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "1qffvynkeja",
-  "text": "Tiga ritme, satu panggung",
+  "key": "0n6ts74wroa",
+  "text": "Kapan kamu mengunci fitur, jadwal, dan skrip demo?",
   "by": "narrator",
   "pri": 2,
   "module": "pulse-lock",
@@ -5564,8 +4076,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "0ixt372qhzb",
-  "text": "Arus tidak punya ritme bersama — gudang penuh, relawan menunggu, truk kosong.",
+  "key": "1l1jb2tfogg",
+  "text": "Jadwalnya tidak bertemu: gudang penuh, relawan menunggu, truk kosong.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5591,8 +4103,8 @@
   "path": "outcomes.*.text"
  },
  {
-  "key": "1kxiiwhm3m7",
-  "text": "Satu jembatan, empat arus bantuan",
+  "key": "0qihn8lochg",
+  "text": "Kapan tiap kelompok berangkat?",
   "by": "narrator",
   "pri": 2,
   "module": "pulse-lock",
@@ -5600,8 +4112,8 @@
   "path": "title"
  },
  {
-  "key": "0mtnrj3fona",
-  "text": "Semua lajur selaras di tengah jendela — akibat hilir paling ringan.",
+  "key": "1pzd1ezkwla",
+  "text": "Semua lajur selaras di tengah jendela. Akibat hilir paling ringan.",
   "by": "narrator",
   "pri": 1,
   "module": "pulse-lock",
@@ -5672,8 +4184,8 @@
   "path": "title"
  },
  {
-  "key": "2c3gop1whlz",
-  "text": "Checkout melambat sejak rilis 4.12",
+  "key": "1d4vwjsduh6",
+  "text": "Checkout melambat. Apa yang kamu lakukan dulu?",
   "by": "narrator",
   "pri": 2,
   "module": "selection",
@@ -5690,8 +4202,8 @@
   "path": "title"
  },
  {
-  "key": "2epi9q2m4em",
-  "text": "Satu tim resusitasi, lima pasien",
+  "key": "0dxylww5nrc",
+  "text": "Siapa yang ditangani lebih dulu?",
   "by": "narrator",
   "pri": 2,
   "module": "selection",
@@ -5744,8 +4256,8 @@
   "path": "mission"
  },
  {
-  "key": "2evzj4zfhi6",
-  "text": "Kabut pagi mulai naik dari lembah — jarak pandang akan menyempit.",
+  "key": "13vjfli8u9m",
+  "text": "Kabut pagi mulai naik dari lembah. Jarak pandang akan menyempit.",
   "by": "radio",
   "pri": 2,
   "module": "spatial",
@@ -5834,8 +4346,8 @@
   "path": "script[].options[].after"
  },
  {
-  "key": "06i5ai1xl7n",
-  "text": "Pertahankan pangsa pasar sampai Hari 90.",
+  "key": "19j8caprzl2",
+  "text": "Pertahankan pangsa pasar sampai Hari 30.",
   "by": "narrator",
   "pri": 2,
   "module": "spatial",
@@ -5996,8 +4508,8 @@
   "path": "script[].after"
  },
  {
-  "key": "1xzgf7ttwie",
-  "text": "Tetap lewat Selat Timur?",
+  "key": "0tmshwwrbsa",
+  "text": "Seberapa yakin badainya bergeser?",
   "by": "narrator",
   "pri": 2,
   "module": "stake-wager",
@@ -6014,8 +4526,8 @@
   "path": "title"
  },
  {
-  "key": "1v11d5mmdi5",
-  "text": "Berapa kredibilitas yang kamu pertaruhkan?",
+  "key": "1mx9wb688fp",
+  "text": "Apakah Lumbung impas dalam 12 bulan?",
   "by": "narrator",
   "pri": 2,
   "module": "stake-wager",
@@ -6077,8 +4589,8 @@
   "path": "consequence_map.*.*.note"
  },
  {
-  "key": "0id2glqfvyo",
-  "text": "HR senang — makro ikut masuk.",
+  "key": "0yy81k04onx",
+  "text": "HR senang. Makro ikut masuk.",
   "by": "narrator",
   "pri": 1,
   "module": "swipe",
@@ -6212,8 +4724,8 @@
   "path": "consequence_map.*.*.note"
  },
  {
-  "key": "0fk52e1riig",
-  "text": "Tujuh permintaan menunggu di gerbang.",
+  "key": "0xfazj7y70g",
+  "text": "Mana yang kamu izinkan masuk?",
   "by": "narrator",
   "pri": 2,
   "module": "swipe",
@@ -6293,8 +4805,8 @@
   "path": "consequence_map.*.*.note"
  },
  {
-  "key": "18uel36zv6q",
-  "text": "Ada yang bergantung — aman.",
+  "key": "0fzlk8tgzlc",
+  "text": "Ada yang bergantung. Aman.",
   "by": "narrator",
   "pri": 1,
   "module": "swipe",
@@ -6446,8 +4958,8 @@
   "path": "title"
  },
  {
-  "key": "0fv7spoqmiu",
-  "text": "Aktivasi naik — tim penuh.",
+  "key": "25r1f3v24wj",
+  "text": "Aktivasi naik. Tim penuh.",
   "by": "narrator",
   "pri": 1,
   "module": "swipe",
@@ -6734,8 +5246,8 @@
   "path": "consequence_map.*.*.note"
  },
  {
-  "key": "2ftir89cj8m",
-  "text": "Rilis ini hanya muat tiga fitur.",
+  "key": "1r8na1c1tqu",
+  "text": "Fitur mana yang ikut rilis ini?",
   "by": "narrator",
   "pri": 2,
   "module": "swipe",
@@ -6743,8 +5255,8 @@
   "path": "title"
  },
  {
-  "key": "0bxew2z6ro7",
-  "text": "Ruangan hening. Lalu ketua dewan mengangguk.",
+  "key": "1oerv3cj33r",
+  "text": "Ketua dewan mengangguk. Rapat lanjut ke pelaksanaan.",
   "by": "narrator",
   "pri": 1,
   "module": "text-input",
@@ -6752,8 +5264,8 @@
   "path": "reception.strong"
  },
  {
-  "key": "0qnmf9wb1nd",
-  "text": "Dewan mencatat. Satu kursi masih ragu.",
+  "key": "0nk1snr4opw",
+  "text": "Dewan mencatat. Satu orang masih ragu dan akan bertanya.",
   "by": "narrator",
   "pri": 1,
   "module": "text-input",
@@ -6761,8 +5273,8 @@
   "path": "reception.partial"
  },
  {
-  "key": "1y7m56fqd2t",
-  "text": "Dewan saling pandang.",
+  "key": "0ogvptysopz",
+  "text": "Dewan belum tahu apa yang akan kamu kerjakan.",
   "by": "narrator",
   "pri": 1,
   "module": "text-input",
@@ -6770,8 +5282,8 @@
   "path": "reception.thin"
  },
  {
-  "key": "1b8jbk4jusn",
-  "text": "Dewan menunggu jawabanmu.",
+  "key": "0giy2ol3nkv",
+  "text": "Apa prioritasmu 90 hari ke depan?",
   "by": "narrator",
   "pri": 2,
   "module": "text-input",
@@ -6806,8 +5318,8 @@
   "path": "reception.thin"
  },
  {
-  "key": "1es0qv7eifv",
-  "text": "Antrean IGD naik tiga kali lipat.",
+  "key": "0mcyvpv3wcn",
+  "text": "Kenapa antrean IGD naik tiga kali lipat?",
   "by": "narrator",
   "pri": 2,
   "module": "text-input",
@@ -6851,8 +5363,8 @@
   "path": "title"
  },
  {
-  "key": "0h8pfxek4ti",
-  "text": "Kebijakan banjir sebelum musim hujan",
+  "key": "10hvlxyvhd1",
+  "text": "Kebijakan banjir mana yang dipakai?",
   "by": "narrator",
   "pri": 2,
   "module": "voting",
@@ -6900,8 +5412,8 @@
   "who": "Asosiasi Pasar"
  },
  {
-  "key": "1qx8p3ghkp6",
-  "text": "Data menunjukkan drainase menutup 60% genangan — tetapi permukaan tanah turun 8 cm per tahun.",
+  "key": "26xdbofxnk7",
+  "text": "Data menunjukkan drainase menutup 60% genangan, tetapi permukaan tanah turun 8 cm per tahun.",
   "by": "character",
   "pri": 3,
   "module": "voting",
@@ -6929,8 +5441,8 @@
   "path": "title"
  },
  {
-  "key": "1yg68part9z",
-  "text": "Argumen Aktor 1 untuk Opsi A — konten mengisi alasan di sini.",
+  "key": "1uzl5xn3zuj",
+  "text": "Argumen Aktor 1 untuk Opsi A. Konten mengisi alasan di sini.",
   "by": "character",
   "pri": 3,
   "module": "voting",
@@ -6949,8 +5461,8 @@
   "who": "Aktor 2"
  },
  {
-  "key": "1noupu6n603",
-  "text": "Aktor 3 belum memutuskan — ia akan mengikuti ke mana ketua menjatuhkan suara.",
+  "key": "07yw9ht20nk",
+  "text": "Aktor 3 belum memutuskan. Ia akan mengikuti ke mana ketua menjatuhkan suara.",
   "by": "character",
   "pri": 3,
   "module": "voting",
@@ -6979,8 +5491,8 @@
   "who": "Aktor 5"
  },
  {
-  "key": "23xuvbmpvef",
-  "text": "Channel mana yang didanai kuartal ini?",
+  "key": "2cxdkle2p08",
+  "text": "Jalur penjualan mana yang didanai kuartal ini?",
   "by": "narrator",
   "pri": 2,
   "module": "voting",
@@ -6988,8 +5500,8 @@
   "path": "title"
  },
  {
-  "key": "2ci674ydpz1",
-  "text": "Konten murah dan menumpuk. Butuh tiga bulan, tapi biaya per pelanggan turun terus.",
+  "key": "0m50l5r0omu",
+  "text": "Konten murah. Butuh tiga bulan, tapi setelah itu biaya per pelanggan turun terus.",
   "by": "character",
   "pri": 3,
   "module": "voting",
@@ -6998,8 +5510,8 @@
   "who": "Dimas"
  },
  {
-  "key": "07df29z6dec",
-  "text": "Iklan memberi angka minggu depan. Dewan butuh traksi sebelum rapat.",
+  "key": "0vtpf9p4syc",
+  "text": "Iklan memberi pelanggan minggu depan, sebelum rapat dengan investor.",
   "by": "character",
   "pri": 3,
   "module": "voting",
@@ -7018,8 +5530,8 @@
   "who": "Raka"
  },
  {
-  "key": "1ozhkqeooha",
-  "text": "Sales langsung paling terukur. Distributor memotong margin 18%.",
+  "key": "100jau3ivoi",
+  "text": "Penjualan langsung paling mudah diukur. Distributor meminta potongan 18%.",
   "by": "character",
   "pri": 3,
   "module": "voting",

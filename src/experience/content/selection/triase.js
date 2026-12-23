@@ -6,8 +6,8 @@ export default {
   module: 'selection',
   label: 'Triase IGD',
   kicker: 'Kesehatan · IGD malam',
-  title: 'Satu tim resusitasi, lima pasien',
-  prompt: 'Pukul 02.10. Tim resusitasi hanya bisa menangani satu pasien dalam satu waktu. Urutkan tiga pasien yang ditangani lebih dulu. Urutan pertama mendapat perhatian penuh.',
+  title: 'Siapa yang ditangani lebih dulu?',
+  prompt: 'Pukul 02.10. Tim resusitasi hanya bisa menangani satu pasien dalam satu waktu. Urutkan tiga dari lima pasien.',
 
   selection_mode: 'ranked',
   required: true,

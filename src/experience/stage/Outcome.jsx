@@ -6,7 +6,6 @@ import { useReadAloud } from '../voice/useVoice';
 import { Person as Figure } from '../people/Person';
 import { reactionScene } from '../people/cast';
 import { SceneCard } from './SceneCard';
-import { useVoiceChain } from './Narrative';
 import { costText } from './Situation';
 
 const WORD = { good: 'membaik', bad: 'memburuk', neutral: 'tetap' };
@@ -58,13 +57,6 @@ export function Outcome({ outcome: o, world, onContinue, busy }) {
   const present = useIsPresent();
   const vital = (id) => vitals.find((v) => v.id === id);
   const old = !o.changes;
-  useVoiceChain(
-    [
-      { text: o.headline, by: 'narrator', pri: 1, delay: 260 },
-      { text: old ? o.why : null, by: 'narrator', pri: 2, delay: 300 },
-    ],
-    present
-  );
   const changes = old
     ? vitals.filter((v) => o.deltas?.[v.id] != null).map((v) => ({ id: v.id, rows: [] }))
     : o.changes.map((c) => ({ ...c, rows: c.rows })).sort((a, b) => Math.abs(b.w) - Math.abs(a.w));

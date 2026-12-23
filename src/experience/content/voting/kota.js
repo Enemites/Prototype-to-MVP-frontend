@@ -6,8 +6,8 @@ export default {
   module: 'voting',
   label: 'Tata kelola kota',
   kicker: 'Simulasi tata kelola · sidang darurat banjir',
-  title: 'Kebijakan banjir sebelum musim hujan',
-  prompt: 'Enam fraksi dewan kota, satu suara masing-masing, dan setiap fraksi memegang satu veto. Opsi yang diveto gugur. Kamu memimpin sidang: suaramu dan vetomu juga dihitung.',
+  title: 'Kebijakan banjir mana yang dipakai?',
+  prompt: 'Enam fraksi, satu suara masing-masing, dan tiap fraksi boleh menolak satu usulan. Usulan yang ditolak gugur. Suaramu juga dihitung.',
 
   ballot_type: 'veto',
   quorum: { min: 5, label: 'lima dari tujuh kursi' },

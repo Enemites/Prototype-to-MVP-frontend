@@ -121,13 +121,12 @@ export function SlotFace({ o, vitals, rank, played, row }) {
             {rank != null ? `#${rank} · ` : ''}
             {o.kicker}
           </span>
-          <span className="block text-[15px] sm:text-[16px] font-extrabold leading-[1.05] truncate" style={{ fontVariationSettings: "'wdth' 80" }}>
+          <span className="block text-[15px] sm:text-[16px] font-extrabold leading-[1.05] line-clamp-2" style={{ fontVariationSettings: "'wdth' 80" }}>
             {o.label}
           </span>
         </span>
       </div>
       {!row && <Arrows o={o} vitals={vitals} max={2} dense />}
-      {played && <span className="sel-stamp wm-pop">Dipakai</span>}
     </div>
   );
 }

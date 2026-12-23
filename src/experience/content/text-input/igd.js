@@ -7,9 +7,9 @@ export default {
   module: 'text-input',
   label: 'IGD malam',
   kicker: 'Catatan jaga · 23.10',
-  title: 'Antrean IGD naik tiga kali lipat.',
+  title: 'Kenapa antrean IGD naik tiga kali lipat?',
 
-  prompt: 'Sejak pukul 22.00 waktu tunggu triase naik dari 12 ke 38 menit. Tulis dugaanmu untuk tim jaga: apa penyebabnya, dan apa yang akan membuktikannya?',
+  prompt: 'Sejak pukul 22.00 waktu tunggu naik dari 12 ke 38 menit. Tulis dugaanmu, dan apa yang akan membuktikannya.',
   placeholder: 'Dugaan saya, antrean naik karena…',
   recipient: { name: 'Tim Jaga IGD', role: 'kepala perawat + dokter jaga', skin: 'ward' },
   slip: { kind: 'Catatan jaga', from: 'Koordinator', number: '2310' },

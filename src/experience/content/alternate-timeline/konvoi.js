@@ -7,7 +7,7 @@ export default {
   label: 'Konvoi logistik',
   kicker: 'Logistik · konvoi obat pascabanjir',
   title: 'Konvoi memutar lewat pesisir. Bagaimana kalau lewat gunung?',
-  prompt: 'Enam desa menunggu obat dan vaksin. Kamu memilih jalur pesisir yang 140 km lebih jauh. Putar dunia yang tak terjadi, cari titik pisahnya, dan simpan satu pelajaran.',
+  prompt: 'Enam desa menunggu obat dan vaksin. Kamu memilih pesisir, 140 km lebih jauh. Bandingkan dengan jalan lain, lalu bawa satu pelajaran.',
 
   reveal_mode: 'replay',
   require_full_replay: true,

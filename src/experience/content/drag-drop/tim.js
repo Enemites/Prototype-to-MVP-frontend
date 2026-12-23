@@ -9,8 +9,8 @@ export default {
   module: 'drag-drop',
   label: 'Operasi tim',
   kicker: 'Jumat 22.40 · dua api sekaligus',
-  title: 'Server mati, deal terbesar menggantung',
-  prompt: 'Enam orang, tiga tempat. Siapa turun ke ruang server, siapa menemani klien, siapa tidur supaya Senin masih ada yang segar?',
+  title: 'Siapa mengerjakan apa malam ini?',
+  prompt: 'Server mati dan kontrak terbesar belum dijawab. Enam orang, tiga tempat. Yang tidur malam ini segar hari Senin.',
 
   // ── Parameters ───────────────────────────────────────────────────────
   parameters: { snap_rule: 'free' },

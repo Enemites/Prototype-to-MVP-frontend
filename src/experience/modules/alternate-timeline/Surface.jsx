@@ -365,7 +365,7 @@ function Landed({ m, alt, takeaway, onReplay }) {
     <motion.div className="mx-auto w-full max-w-[820px] flex flex-col sm:flex-row items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="flex-1 min-w-0 text-center sm:text-left">
         <div className="xp-kicker">Pelajaran disimpan</div>
-        <div className="xp-serif text-[14px] leading-snug mt-0.5 truncate" style={{ color: 'var(--xp-ink)' }}>
+        <div className="xp-serif text-[14px] leading-snug mt-0.5" style={{ color: 'var(--xp-ink)' }}>
           “{takeaway}”
         </div>
         <div className="mt-1.5 flex flex-wrap justify-center sm:justify-start gap-1.5">
