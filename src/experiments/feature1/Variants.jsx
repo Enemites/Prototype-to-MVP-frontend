@@ -42,7 +42,7 @@ function Details({ o }) {
       {o.tags?.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
           {o.tags.map((t) => (
-            <span key={t} className="xp-mono text-[10px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
+            <span key={t} className="xp-mono text-[12px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
               {t}
             </span>
           ))}
@@ -92,25 +92,25 @@ export function CompactCards({ options, level, lifted, onLift, tension }) {
                 {level >= 2 ? (
                   <VerbBadge verb={o.verb} big={level >= 3} tight={axis} />
                 ) : (
-                  <span className="xp-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+                  <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
                     {o.kicker}
                   </span>
                 )}
-                <span className="xp-mono text-[10px] opacity-50">{i + 1}</span>
+                <span className="text-[12px] opacity-50">{i + 1}</span>
               </div>
               {level >= 3 && (
                 <div className="mt-2 flex flex-col items-center">
                   <TargetArt o={o} size={axis ? 50 : 60} />
-                  <span className={`mt-0.5 font-semibold text-center leading-tight ${axis ? 'text-[10.5px] sm:text-[11.5px]' : 'text-[11.5px]'}`} style={{ color: 'var(--xp-paper-ink-2)' }}>
+                  <span className={`mt-0.5 font-semibold text-center leading-tight ${axis ? 'text-[12px]' : 'text-[12px]'}`} style={{ color: 'var(--xp-paper-ink-2)' }}>
                     {targetName(o)}
                   </span>
                 </div>
               )}
-              <div className={`xp-display leading-[1.05] ${axis ? 'mt-2 text-[11.5px] sm:text-[14px] break-words' : level >= 3 ? 'mt-2 text-[14px]' : 'mt-2 text-[17px]'}`} style={{ color: 'var(--xp-paper-ink)' }}>
+              <div className={`xp-display leading-[1.05] ${axis ? 'mt-2 text-[12px] sm:text-[14px] break-words' : level >= 3 ? 'mt-2 text-[14px]' : 'mt-2 text-[17px]'}`} style={{ color: 'var(--xp-paper-ink)' }}>
                 {o.label}
               </div>
               {level >= 3 && (
-                <div className={`mt-2 inline-flex items-center gap-1 xp-mono ${axis ? 'rounded-md px-1.5 py-0.5 text-[9.5px] sm:text-[10.5px] sm:rounded-full sm:px-2' : 'rounded-full px-2 py-0.5 text-[10.5px]'}`} style={{ background: 'rgba(181,50,31,0.1)', color: '#9a2f1d' }}>
+                <div className={`mt-2 inline-flex items-center gap-1 xp-mono ${axis ? 'rounded-md px-1.5 py-0.5 text-[12px] sm:rounded-full sm:px-2' : 'rounded-full px-2 py-0.5 text-[12px]'}`} style={{ background: 'rgba(181,50,31,0.1)', color: '#9a2f1d' }}>
                   − {o.cost}
                 </div>
               )}
@@ -195,7 +195,7 @@ export function SceneChoice({ options, setting, role, lifted, onLift, people }) 
                 <span className="grid place-items-center rounded-full" style={{ width: 18, height: 18, background: on ? 'rgba(0,0,0,0.12)' : V.color, color: '#15130f' }}>
                   <I className="h-[11px] w-[11px]" strokeWidth={2.6} />
                 </span>
-                <span className="xp-mono text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.1em] font-semibold">{V.label}</span>
+                <span className="text-[12px] font-semibold">{V.label}</span>
               </motion.span>
             </button>
           );
@@ -209,7 +209,7 @@ export function SceneChoice({ options, setting, role, lifted, onLift, people }) 
                 {VERBS[pick.verb].label}
               </span>
               <span className="text-[15px] font-semibold">{targetName(pick)}</span>
-              <span className="xp-mono text-[10.5px] rounded-full px-2 py-0.5" style={{ background: 'rgba(255,106,61,0.12)', color: '#ff9a7a' }}>
+              <span className="xp-mono text-[12px] rounded-full px-2 py-0.5" style={{ background: 'rgba(255,106,61,0.12)', color: '#ff9a7a' }}>
                 − {pick.cost}
               </span>
             </div>
@@ -219,7 +219,7 @@ export function SceneChoice({ options, setting, role, lifted, onLift, people }) 
             </p>
           </>
         ) : (
-          <p className="xp-mono text-[11px] tracking-[0.06em]" style={{ color: 'var(--xp-ink-3)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
             Ketuk orang atau benda di adegan.
           </p>
         )}

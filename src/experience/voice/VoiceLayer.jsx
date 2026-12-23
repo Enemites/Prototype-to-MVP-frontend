@@ -1,6 +1,6 @@
 // PLATFORM · what the player sees of the voice layer.
-//   <VoiceCaption/>  a small "who is speaking" chip at the top while a line is
-//                    heard (mounted once in App); only its skip button takes taps.
+//   <VoiceCaption/>  a small "who is speaking" chip while a line is heard
+//                    (mounted once in App). It docks in the page's `data-voice-slot`.
 //   <VoiceButton/>   the voice-over control for a HUD: cycles Semua → Penting →
 //                    Mati on tap; long-press / right-click opens speed + history.
 //   <ReadButton/>    the read-aloud toggle ("Bacakan layar"): the device voice
@@ -90,12 +90,15 @@ export function VoiceCaption() {
   const { current } = useVoiceState();
   const [host, setHost] = useState(null);
   const wrap = useRef(null);
-  useEffect(() => setHost(document.body), []);
+  // a page with a header offers `data-voice-slot`: the chip stands in for the page title
+  // while the line plays, so it never lies over anything that can be read or tapped
+  useLayoutEffect(() => setHost(document.querySelector('[data-voice-slot]') ?? document.body), [current?.id]);
   const show = Boolean(host && current && current.caption);
-  const dy = useClearance(show, wrap);
-  if (!host) return null;
+  const docked = Boolean(host && host !== document.body);
+  const dy = useClearance(show && !docked, wrap);
+  if (!host?.isConnected) return null;
   return createPortal(
-    <div ref={wrap} className="vx-cap-wrap" style={dy ? { transform: `translateY(${dy}px)` } : undefined} aria-live="polite">
+    <div ref={wrap} className={docked ? 'vx-cap-dock' : 'vx-cap-wrap'} style={dy ? { transform: `translateY(${dy}px)` } : undefined} aria-live="polite">
       <AnimatePresence>
         {show && (
           <motion.div

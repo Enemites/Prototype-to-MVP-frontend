@@ -73,7 +73,7 @@ export function Statement({ module, onChange, onPreview, people = [] }) {
           {listeners.map((p, i) => (
             <div key={p.id} className="flex flex-col items-center w-[64px]">
               <Figure who={p} mood={value.trim() ? -0.3 + room * 1.05 - (i === listeners.length - 1 ? 0.2 : 0) : -0.05} size={54} />
-              <span className="xp-mono text-[9px] text-center leading-tight mt-0.5 line-clamp-1" style={{ color: 'var(--xp-ink-3)' }}>
+              <span className="xp-mono text-[12px] text-center leading-tight mt-0.5 line-clamp-1" style={{ color: 'var(--xp-ink-3)' }}>
                 {p.name}
               </span>
             </div>
@@ -83,10 +83,10 @@ export function Statement({ module, onChange, onPreview, people = [] }) {
       <motion.div initial={{ opacity: 0, y: 16, rotate: -0.6 }} animate={{ opacity: 1, y: 0, rotate: -0.3 }} className="xp-paper relative">
         <div className="relative z-[1] px-5 pt-4 pb-3">
           <div className="flex items-center justify-between">
-            <span className="xp-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {p.prompt ?? 'Pernyataanmu'}
             </span>
-            <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {words} kata
             </span>
           </div>
@@ -104,7 +104,7 @@ export function Statement({ module, onChange, onPreview, people = [] }) {
             <motion.div className="h-full" style={{ background: ready ? '#0a7a4b' : 'var(--xp-paper-ink)' }} animate={{ width: `${progress * 100}%` }} />
           </div>
           {min > 0 && (
-            <div className="mt-1.5 xp-mono text-[10px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <div className="mt-1.5 xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {ready ? 'Cukup untuk diputuskan. Lebih tajam lebih baik.' : `${Math.max(0, min - value.trim().length)} karakter lagi`}
             </div>
           )}
@@ -118,7 +118,7 @@ export function Statement({ module, onChange, onPreview, people = [] }) {
         ))}
       </div>
       {p.signals?.length > 0 && (
-        <p className="mt-3 text-center xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+        <p className="mt-3 text-center xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
           Jawaban kuat biasanya punya: {p.signals.join(' · ')}
         </p>
       )}

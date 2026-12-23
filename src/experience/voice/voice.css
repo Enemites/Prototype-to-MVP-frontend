@@ -12,6 +12,11 @@
   pointer-events: none; /* the chip never takes a tap meant for the game */
 }
 
+/* docked in a header: takes the title's place while the line plays */
+.vx-cap-dock { display: contents; }
+[data-voice-slot]:has(.vx-cap) > :not(.vx-cap-dock) { display: none; }
+.vx-cap-dock .vx-cap { max-width: 100%; box-shadow: none; align-self: flex-start; }
+
 .vx-cap {
   display: inline-flex;
   align-items: center;
@@ -38,16 +43,14 @@
   width: 24px;
   border-radius: 999px;
   border: 1.5px solid currentColor;
-  font: 600 9.5px/1 var(--xp-mono, ui-monospace, monospace);
+  font: 600 12px/1 var(--xp-mono, ui-monospace, monospace);
   letter-spacing: 0.02em;
 }
 .vx-badge-ic { flex: none; height: 16px; width: 16px; margin: 0 4px; }
 
 .vx-cap-name {
   flex: none;
-  font: 500 10px/1 var(--xp-mono, ui-monospace, monospace);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 13px/1 var(--xp-sans, system-ui, sans-serif);
   color: var(--xp-ink-2, rgba(237, 232, 221, 0.7));
   white-space: nowrap;
 }
@@ -99,9 +102,7 @@
 .vx-menu-right { right: 0; }
 .vx-menu-left { left: 0; }
 .vx-menu-k {
-  font: 500 9.5px/1.2 var(--xp-mono, ui-monospace, monospace);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 500 12px/1.2 var(--xp-mono, ui-monospace, monospace);
   color: var(--xp-ink-3, rgba(237, 232, 221, 0.46));
   margin: 8px 0 5px;
 }

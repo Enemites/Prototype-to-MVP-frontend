@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, CornerDownLeft } from 'lucide-react';
-import { DIRECTION, formatDelta, deltaTone, toneColor, payloadOf } from '../model';
+import { formatDelta, deltaTone, toneColor } from '../model';
 import { voice } from '../voice/engine';
 import { roleOf } from '../voice/cast';
 import { useReadAloud } from '../voice/useVoice';
@@ -92,92 +92,6 @@ export function useVoiceChain(lines, on = true) {
   }, [key, on]);
 }
 
-/** Words arrive like a dispatch on a wire: fast, never blocking. */
-function Wire({ text = '', delay = 0, className = '', style }) {
-  const words = String(text).split(/(\s+)/);
-  const per = Math.min(0.018, 1.1 / Math.max(1, words.length));
-  return (
-    <p className={className} style={style}>
-      {words.map((w, i) =>
-        /\s+/.test(w) ? (
-          w
-        ) : (
-          <motion.span key={i} initial={{ opacity: 0, filter: 'blur(3px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ delay: delay + i * per, duration: 0.35 }}>
-            {w}
-          </motion.span>
-        )
-      )}
-    </p>
-  );
-}
-
-export function Dispatch({ screen, beat, direction, clock, narrative = [], whispers = [], voiced = false }) {
-  // the beat's question is an anchor once its screen is in front of the player
-  // (beats.*.title, P2): silent unless the track gives it a line (a character
-  // asking it). The read-aloud reads the question and the situation.
-  useVoiceChain([{ text: screen?.title, by: 'narrator', pri: 2, delay: 420 }], voiced);
-  useReadAloud(
-    [
-      screen?.title,
-      screen?.dispatch,
-      ...narrative.flatMap((m) => {
-        const p = payloadOf(m);
-        return (m.module_type ?? m.type) === 'implication' ? [p.title, p.explanation] : [p.content ?? p.text];
-      }),
-    ],
-    voiced
-  );
-  if (!screen) return null;
-  return (
-    <header className="max-w-[720px]" aria-live="polite">
-      <div className="flex items-center gap-2 flex-wrap">
-        {direction && (
-          <span className="xp-chip" style={{ color: 'var(--xp-ink)', borderColor: 'var(--xp-line-3)' }}>
-            {DIRECTION[direction]?.label ?? direction}
-          </span>
-        )}
-        {clock && <span className="xp-kicker">{clock}</span>}
-        {beat?.headline && !clock?.toLowerCase().includes(beat.headline.replace(/\.$/, '').toLowerCase()) && (
-          <span className="xp-kicker hidden sm:inline" style={{ color: 'var(--xp-ink-4)' }}>
-            · {beat.headline}
-          </span>
-        )}
-      </div>
-      {screen.title && (
-        <motion.h1
-          key={screen.screen_id}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="xp-serif mt-3 text-[28px] sm:text-[34px] leading-[1.08] tracking-[-0.01em]"
-          style={{ fontWeight: 500 }}
-        >
-          {screen.title}
-        </motion.h1>
-      )}
-      {screen.dispatch && (
-        <Wire key={`d-${screen.screen_id}`} text={screen.dispatch} delay={0.15} className="xp-serif mt-3 text-[17px] leading-[1.6]" style={{ color: 'var(--xp-ink-2)' }} />
-      )}
-      {narrative.map((m, i) => {
-        const p = payloadOf(m);
-        if ((m.module_type ?? m.type) === 'implication')
-          return (
-            <div key={i} className="mt-4 pl-4 border-l" style={{ borderColor: 'var(--xp-line-3)' }}>
-              <div className="xp-serif text-[18px]">{p.title}</div>
-              <p className="xp-serif text-[15.5px] mt-1" style={{ color: 'var(--xp-ink-2)' }}>
-                {p.explanation}
-              </p>
-            </div>
-          );
-        return <Wire key={i} text={p.content ?? p.text} delay={0.3} className="xp-serif mt-3 text-[17px] leading-[1.6] whitespace-pre-wrap" style={{ color: 'var(--xp-ink-2)' }} />;
-      })}
-      {whispers.map((m, i) => (
-        <Whisper key={i} text={payloadOf(m).hint} />
-      ))}
-    </header>
-  );
-}
-
 export function Whisper({ text, onPaper = false }) {
   if (!text) return null;
   return (
@@ -189,7 +103,7 @@ export function Whisper({ text, onPaper = false }) {
       role="note"
     >
       <div className="flex gap-2 pt-3">
-        <span className="xp-mono text-[10px] mt-[3px] shrink-0" style={{ color: onPaper ? 'var(--xp-signal)' : 'var(--xp-caution)' }}>
+        <span className="xp-mono text-[12px] mt-[3px] shrink-0" style={{ color: onPaper ? 'var(--xp-signal)' : 'var(--xp-caution)' }}>
           ◆
         </span>
         <p className="xp-serif italic text-[14.5px] leading-snug" style={{ color: onPaper ? 'var(--xp-paper-ink-2)' : 'var(--xp-ink-2)' }}>
@@ -305,7 +219,7 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: base + chain.length * 0.28 + i * 0.07 }}
-                className="xp-mono text-[11.5px] rounded-md px-2 py-1 border"
+                className="xp-mono text-[12px] rounded-md px-2 py-1 border"
                 style={{ borderColor: 'var(--xp-line-2)' }}
               >
                 <span style={{ color: 'var(--xp-ink-3)' }}>{v.label}</span>{' '}
@@ -328,7 +242,7 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
                 style={{ borderColor: 'var(--xp-line)' }}
               >
                 <Figure who={p} mood={p.mood ?? d} react={d > 0 ? 'nod' : 'shake'} size={34} round />
-                <span className="xp-mono text-[11.5px] leading-tight">
+                <span className="xp-mono text-[12px] leading-tight">
                   <span style={{ color: 'var(--xp-ink-2)' }}>{p.name}</span>{' '}
                   <span style={{ color: d > 0 ? 'var(--xp-stable)' : 'var(--xp-signal)' }}>{d > 0 ? '▲ lebih puas' : '▼ kurang puas'}</span>
                 </span>
@@ -355,7 +269,7 @@ export function Outcome({ outcome, vitals, people = [], onContinue, busy, ending
           <button ref={btn} className="xp-btn xp-btn-solid h-12 px-6 text-[14px]" onClick={onContinue} disabled={busy}>
             {ending ? 'Lihat akhir realm' : 'Lanjut'} <ArrowRight className="h-4 w-4" />
           </button>
-          <span className="hidden sm:flex items-center gap-1.5 xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
+          <span className="hidden sm:flex items-center gap-1.5 xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
             <span className="xp-kbd">
               <CornerDownLeft className="h-2.5 w-2.5" />
             </span>

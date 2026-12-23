@@ -18,7 +18,7 @@ export function SceneCard({ scene, height = 200, className = '', delay = 0, capt
     >
       <Scene setting={scene.setting} cast={scene.cast} height={height} label={label} />
       {caption && (
-        <figcaption className="absolute left-3 bottom-2.5 xp-mono text-[10.5px] tracking-[0.04em] rounded-full px-2.5 py-1" style={{ background: 'rgba(13,13,12,0.72)', color: 'var(--xp-ink-2)' }}>
+        <figcaption className="absolute left-3 bottom-2.5 text-[12px] rounded-full px-2.5 py-1" style={{ background: 'rgba(13,13,12,0.72)', color: 'var(--xp-ink-2)' }}>
           {caption}
         </figcaption>
       )}

@@ -8,7 +8,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Shuffle, Copy, Trash2, Check, X } from 'lucide-react';
 import '../../experience/xp.css';
-import { SCENARIOS } from '../../experience/sim/scenarios';
+import '../../experience/stage/stage.css';
+import { FROZEN } from '../../experiments/feature1/cases';
 import { Dock } from '../../experience/decisions/Dock';
 import { HoldToCommit } from '../../experience/decisions/HoldToCommit';
 import { VitalsStrip } from '../../experience/stage/Instruments';
@@ -54,7 +55,7 @@ function speak(text) {
 function useCase(caseKey, three) {
   return useMemo(() => {
     const c = CASES.find((x) => x.key === caseKey) ?? CASES[0];
-    const scenario = SCENARIOS.find((s) => s.id === c.realm);
+    const scenario = FROZEN[c.realm];
     const beat = scenario.beats[c.beat];
     const decision = beat.decision;
     const people = scenario.stakeholders ?? [];
@@ -65,8 +66,7 @@ function useCase(caseKey, three) {
     });
     const options = three ? all.filter((o) => !o.drop) : all;
     const module = { ...decision.module, payload: { ...decision.module.payload, options: decision.module.payload.options.filter((o) => options.some((x) => x.id === o.id)) } };
-    const world = { vitals: Object.fromEntries(scenario.vitals.map((v) => [v.id, v.value])), stakeholders: people };
-    return { c, scenario, beat, decision, module, options, people, world };
+    return { c, scenario, beat, decision, module, options, people };
   }, [caseKey, three]);
 }
 
@@ -117,7 +117,7 @@ export default function Feature1() {
       looked.current.add(id);
       lifts.current += 1;
       const out = { selected_option_ids: [id] };
-      setForecast(K.decision.forecast?.(out, K.world) ?? null);
+      setForecast(K.decision.forecasts[id] ?? null);
       if (voiceOn) {
         const o = K.options.find((x) => x.id === id);
         const lvl = Number(variant.slice(1));
@@ -142,7 +142,7 @@ export default function Feature1() {
       const sel = output?.selected_option_ids?.[0];
       if (sel && !looked.current.has(sel)) looked.current.add(sel);
       if (sel) lifts.current += 1;
-      setForecast(output ? K.decision.forecast?.(output, K.world) ?? null : null);
+      setForecast(K.decision.forecasts[sel] ?? null);
       if (voiceOn && sel) speak(K.options.find((x) => x.id === sel)?.label);
     },
     [K, voiceOn]
@@ -208,7 +208,7 @@ export default function Feature1() {
         <nav className="xp-noscroll flex gap-2 overflow-x-auto pb-1" aria-label="Varian">
           {VARIANTS.map((v) => (
             <button key={v.id} type="button" onClick={() => setVariant(v.id)} className="shrink-0 rounded-[12px] border px-3 py-2 text-left" style={{ borderColor: variant === v.id ? 'var(--xp-ink)' : 'var(--xp-line-2)', background: variant === v.id ? 'var(--xp-ink)' : 'transparent', color: variant === v.id ? 'var(--xp-bg)' : 'var(--xp-ink)' }}>
-              <div className="xp-mono text-[10px] tracking-[0.12em] opacity-70">{v.short}</div>
+              <div className="text-[12px] opacity-70">{v.short}</div>
               <div className="text-[13px] font-semibold whitespace-nowrap">{v.name}</div>
             </button>
           ))}
@@ -249,8 +249,8 @@ export default function Feature1() {
               <button type="button" className="xp-btn xp-btn-solid h-11 px-5 mt-5" onClick={() => setPhase('choose')}>
                 Lihat pilihan <ArrowRight className="h-4 w-4" />
               </button>
-              <p className="xp-mono text-[10.5px] mt-3" style={{ color: 'var(--xp-ink-3)' }}>
-                Waktu mulai dihitung saat pilihan muncul, berhenti saat kamu menahan tombol. Tanpa hitung mundur.
+              <p className="text-[12px] mt-3" style={{ color: 'var(--xp-ink-3)' }}>
+                Waktu mulai dihitung saat pilihan muncul, berhenti saat kamu memutuskan. Tanpa hitung mundur.
               </p>
             </div>
           )}
@@ -259,7 +259,7 @@ export default function Feature1() {
             <div>
               <div className="xp-kicker mb-2">2 · Pilih (dihitung) · {K.beat.title}</div>
               <div className="-mx-4 sm:-mx-5">
-                <VitalsStrip vitals={K.scenario.vitals} forecast={forecast} compact />
+                <VitalsStrip vitals={K.scenario.vitals} forecast={forecast} />
               </div>
               <div className="mt-3">
                 <PeopleStrip people={K.people} forecast={forecast} />
@@ -270,7 +270,7 @@ export default function Feature1() {
                   <>
                     <CompactCards options={K.options} level={level} lifted={lifted} onLift={lift} tension={K.scenario.tension} />
                     <div className="mt-5 flex justify-center">
-                      <HoldToCommit key={`${variant}-${caseKey}`} ready={!!lifted} label={lifted ? 'Tahan untuk memutuskan' : 'Angkat satu kartu dulu'} onCommit={() => finish(lifted)} />
+                      <HoldToCommit key={`${variant}-${caseKey}`} ready={!!lifted} label={lifted ? 'Putuskan' : 'Pilih satu kartu dulu'} onCommit={() => finish(lifted)} />
                     </div>
                   </>
                 )}
@@ -278,7 +278,7 @@ export default function Feature1() {
                   <>
                     <SceneChoice options={K.options} setting={K.c.setting} role={K.scenario.role} lifted={lifted} onLift={lift} people={K.people} />
                     <div className="mt-4 flex justify-center">
-                      <HoldToCommit key={`${variant}-${caseKey}`} ready={!!lifted} label={lifted ? 'Tahan untuk memutuskan' : 'Ketuk satu sasaran dulu'} onCommit={() => finish(lifted)} />
+                      <HoldToCommit key={`${variant}-${caseKey}`} ready={!!lifted} label={lifted ? 'Putuskan' : 'Ketuk satu sasaran dulu'} onCommit={() => finish(lifted)} />
                     </div>
                   </>
                 )}
@@ -303,13 +303,13 @@ export default function Feature1() {
               </div>
               <p className="mt-4 text-[14px] font-semibold">Seberapa mudah memahami isi pilihan-pilihannya?</p>
               <div className="mt-2 flex gap-1.5 items-center">
-                <span className="text-[11px]" style={{ color: 'var(--xp-ink-3)' }}>sulit</span>
+                <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>sulit</span>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} type="button" onClick={() => setEase(n)} className="h-10 w-10 rounded-full border text-[14px] font-semibold" style={{ borderColor: 'var(--xp-line-3)', background: ease === n ? 'var(--xp-ink)' : 'transparent', color: ease === n ? 'var(--xp-bg)' : 'var(--xp-ink)' }}>
                     {n}
                   </button>
                 ))}
-                <span className="text-[11px]" style={{ color: 'var(--xp-ink-3)' }}>mudah</span>
+                <span className="text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>mudah</span>
               </div>
               <button type="button" disabled={!ease || intended == null} className="xp-btn xp-btn-solid h-11 px-5 mt-5" onClick={record}>
                 Simpan hasil <ArrowRight className="h-4 w-4" />
@@ -344,12 +344,12 @@ export default function Feature1() {
         <section className="mt-8">
           <div className="flex items-center gap-2">
             <h2 className="xp-kicker">Hasil di browser ini ({rows.length} percobaan)</h2>
-            <button type="button" className="xp-btn xp-btn-ghost h-8 px-2.5 text-[11.5px] ml-auto" onClick={() => navigator.clipboard?.writeText(JSON.stringify(rows, null, 1))} disabled={!rows.length}>
+            <button type="button" className="xp-btn xp-btn-ghost h-8 px-2.5 text-[12px] ml-auto" onClick={() => navigator.clipboard?.writeText(JSON.stringify(rows, null, 1))} disabled={!rows.length}>
               <Copy className="h-3.5 w-3.5" /> Salin JSON
             </button>
             <button
               type="button"
-              className="xp-btn xp-btn-ghost h-8 px-2.5 text-[11.5px]"
+              className="xp-btn xp-btn-ghost h-8 px-2.5 text-[12px]"
               onClick={() => {
                 if (!rows.length || !window.confirm('Hapus semua hasil di browser ini?')) return;
                 setRows([]);
@@ -363,7 +363,7 @@ export default function Feature1() {
           <div className="mt-3 overflow-x-auto xp-noscroll">
             <table className="w-full text-[13px] min-w-[620px]">
               <thead>
-                <tr className="text-left xp-mono text-[10.5px] tracking-[0.06em]" style={{ color: 'var(--xp-ink-3)' }}>
+                <tr className="text-left text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
                   <th className="py-1.5 pr-3 font-normal">Varian</th>
                   <th className="py-1.5 pr-3 font-normal">Percobaan</th>
                   <th className="py-1.5 pr-3 font-normal">Kata terlihat</th>
@@ -422,7 +422,7 @@ function Stat({ k, v }) {
   return (
     <div className="rounded-[10px] border px-3 py-2" style={{ borderColor: 'var(--xp-line-2)' }}>
       <div className="xp-display text-[22px] leading-none">{v}</div>
-      <div className="xp-mono text-[10px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
+      <div className="xp-mono text-[12px] mt-1" style={{ color: 'var(--xp-ink-3)' }}>
         {k}
       </div>
     </div>

@@ -77,7 +77,7 @@ export function FlowSketch({ module, onChange, onPreview, readOnly = false }) {
                       border: `1px solid ${n.state === 'error' ? 'var(--xp-signal)' : 'var(--xp-line-2)'}`,
                     }}
                   >
-                    <div className="xp-mono text-[9px] tracking-[0.12em] uppercase mb-1 flex items-center gap-1" style={{ opacity: 0.55 }}>
+                    <div className="text-[12px] mb-1 flex items-center gap-1" style={{ opacity: 0.55 }}>
                       {locked && <Lock className="h-2.5 w-2.5" />}
                       Langkah {i + 1}
                     </div>

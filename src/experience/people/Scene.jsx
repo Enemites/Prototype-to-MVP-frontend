@@ -132,10 +132,10 @@ const SETTINGS = {
         <rect x="0" y={G - 114} width={W} height="6" fill="#55504a" />
         <rect x="120" y={G - 150} width="12" height="150" fill="#3a3632" />
         <rect x="508" y={G - 150} width="12" height="150" fill="#3a3632" />
-        {/* hung low on the fence, behind legs: faces stay clear */}
-        <rect x="150" y={G - 96} width="340" height="30" rx="2" fill="#efe6d3" transform={`rotate(-1.5 320 ${G - 81})`} />
-        <text x="320" y={G - 74} textAnchor="middle" fontFamily="var(--xp-display, Archivo, sans-serif)" fontWeight="900" fontSize="21" fill="#b5321f" transform={`rotate(-1.5 320 ${G - 81})`}>
-          KESELAMATAN DULU, BARU KAPAL
+        {/* short, between the two people: nobody covers a letter */}
+        <rect x="256" y={G - 98} width="128" height="34" rx="2" fill="#efe6d3" transform={`rotate(-1.5 320 ${G - 81})`} />
+        <text x="320" y={G - 72} textAnchor="middle" fontFamily="var(--xp-display, Archivo, sans-serif)" fontWeight="900" fontSize="26" fill="#b5321f" transform={`rotate(-1.5 320 ${G - 81})`}>
+          MOGOK
         </text>
       </>
     ),

@@ -50,8 +50,10 @@ export function SplitBar({ module, onChange, onPreview }) {
     });
   };
 
-  // Defaults are a valid decision; show their forecast immediately.
+  // Defaults are a valid decision, unless the content says they are somebody's
+  // proposal: then the player has to move it or take it knowingly.
   useEffect(() => {
+    if (p.require_touch) return;
     onChange?.({ values });
     onPreview?.({ values });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,6 +62,14 @@ export function SplitBar({ module, onChange, onPreview }) {
   return (
     <div className="w-full max-w-[760px] mx-auto px-0.5 sm:px-4">
       {p.prompt && <p className="xp-kicker text-center mb-3">{p.prompt}</p>}
+      {p.require_touch && !touched && (
+        <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
+          Pembagian awal ini {p.proposal}.
+          <button type="button" className="underline underline-offset-4 min-h-[32px]" style={{ color: 'var(--xp-ink)' }} onClick={() => publish(values)}>
+            Pakai apa adanya
+          </button>
+        </p>
+      )}
       {linked ? <Linked bars={bars} values={values} initial={initialValues} total={p.total} unit={p.unit} onChange={publish} touched={touched} /> : <Faders bars={bars} values={values} initial={initialValues} unit={p.unit} onChange={publish} />}
     </div>
   );
@@ -175,12 +185,9 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-6">
-        <span className="xp-mono text-[11px]" style={{ color: 'var(--xp-ink-3)' }}>
-          0
-        </span>
-        <span className="xp-mono text-[11px]" style={{ color: 'var(--xp-ink-2)' }}>
-          total {fmt(total)} {unit} · terbagi habis
+      <div className="flex items-baseline justify-between mb-5">
+        <span className="xp-mono text-[12px] ml-auto" style={{ color: 'var(--xp-ink-2)' }}>
+          total {fmt(total)} {unit}
         </span>
       </div>
       <div ref={track} className="relative h-[66px] sm:h-[70px] rounded-[12px] flex overflow-visible select-none" style={{ background: 'var(--xp-bg-3)' }}>
@@ -241,7 +248,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
                   <span aria-hidden className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full" style={{ background: '#ffc24b', boxShadow: '0 0 0 1.5px rgba(13,13,12,0.7)' }} />
                 )}
                 {w >= 26 && (
-                  <span className="relative z-[1] text-[11.5px] sm:text-[12px] font-bold truncate sm:hidden" style={{ fontVariationSettings: "'wdth' 85" }}>
+                  <span className="relative z-[1] text-[12px] font-bold truncate sm:hidden" style={{ fontVariationSettings: "'wdth' 85" }}>
                     {b.label}
                   </span>
                 )}
@@ -335,12 +342,12 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
             />
             {!touched && i === 0 && (
               <motion.span
-                className="absolute -bottom-7 xp-mono text-[10px] whitespace-nowrap px-2 py-0.5 rounded"
+                className="absolute -bottom-7 text-[12px] font-semibold whitespace-nowrap px-2 py-0.5 rounded"
                 style={{ background: 'var(--xp-ink)', color: 'var(--xp-bg)' }}
                 animate={{ x: [0, 6, -6, 0] }}
                 transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.8 }}
               >
-                ⟷ tarik
+                ⟷ geser
               </motion.span>
             )}
           </div>
@@ -348,7 +355,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
       </div>
       <div className="h-6 mt-2 flex items-center justify-center">
         {(drag ?? hover) != null && bars[drag ?? hover] && (
-          <span className="xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-2)' }}>
+          <span className="text-[12px]" style={{ color: 'var(--xp-ink-2)' }}>
             {drag != null ? `${bars[drag].label} ⟷ ${bars[drag + 1]?.label}` : `${bars[hover].label}${bars[hover].hint ? ` · ${bars[hover].hint}` : ''}`}
           </span>
         )}
@@ -406,10 +413,16 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
                 />
               )}
               <span className="h-3 w-3 rounded-full shrink-0" style={{ background: color, boxShadow: '0 0 0 1px rgba(0,0,0,0.4)' }} aria-hidden />
-              <div className="min-w-0 flex-1 flex items-center gap-1.5 text-left">
-                <span className="text-[13px] font-semibold leading-snug break-words">{b.label}</span>
+              <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-1.5 text-left">
+                <span className="text-[14px] font-semibold leading-snug break-words">{b.label}</span>
                 {isCrit && <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: '#ff6a3d' }} aria-label="Zona kritis" />}
                 {isTense && !isCrit && <span className="h-2 w-2 rounded-full shrink-0" style={{ background: '#ffc24b' }} aria-label="Zona tegang" />}
+                {(b.hint || b.keep != null) && (
+                  <span className="basis-full text-[12px] leading-snug" style={{ color: 'var(--xp-ink-2)' }}>
+                    {b.hint}
+                    {b.keep != null && `${b.hint ? ' · ' : ''}tetap di ${fmt(b.keep)}`}
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
@@ -440,7 +453,7 @@ function Linked({ bars, values, initial, total, unit, onChange, touched }) {
                 {(delta !== 0 || dir !== 0) && (
                   <span
                     data-testid={delta !== 0 ? `splitbar-delta-${b.id}` : undefined}
-                    className="inline-flex items-center gap-0.5 xp-mono text-[11px] font-bold tabular-nums leading-none px-1.5 py-1 rounded-md border"
+                    className="inline-flex items-center gap-0.5 xp-mono text-[12px] font-bold tabular-nums leading-none px-1.5 py-1 rounded-md border"
                     style={{
                       color: indTone > 0 ? '#62ffb6' : '#ff8a5c',
                       background: indTone > 0 ? 'rgba(98,255,182,0.14)' : 'rgba(255,138,92,0.14)',
@@ -482,7 +495,7 @@ function Faders({ bars, values, initial, unit, onChange }) {
               {delta !== 0 && (
                 <span
                   data-testid={`splitbar-delta-${b.id}`}
-                  className="xp-mono text-[10.5px] font-bold tabular-nums leading-none px-1.5 py-0.5 rounded border"
+                  className="xp-mono text-[12px] font-bold tabular-nums leading-none px-1.5 py-0.5 rounded border"
                   style={{
                     color: delta > 0 ? '#62ffb6' : '#ff8a5c',
                     background: delta > 0 ? 'rgba(98,255,182,0.14)' : 'rgba(255,138,92,0.14)',
@@ -507,8 +520,8 @@ function Faders({ bars, values, initial, unit, onChange }) {
                 aria-label={b.label}
               />
             </div>
-            <span className="text-[11.5px] font-semibold text-center leading-tight">{b.label}</span>
-            {unit && <span className="xp-mono text-[9.5px]" style={{ color: 'var(--xp-ink-3)' }}>{unit}</span>}
+            <span className="text-[12px] font-semibold text-center leading-tight">{b.label}</span>
+            {unit && <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>{unit}</span>}
           </label>
         );
       })}

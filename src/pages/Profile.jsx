@@ -1,384 +1,193 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import apiClient from '@/api/apiClient';
-import { useNavigate } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
-import ArchetypeRadar from '@/components/profile/ArchetypeRadar';
-import BadgeDisplay from '@/components/profile/BadgeDisplay';
-import MonthlyProgress from '@/components/profile/MonthlyProgress';
-import { cn } from "@/lib/utils";
-import { Archive, BarChart3, Camera, Gauge, Loader2, ShieldCheck, Target, TrendingUp, UserRound, Zap } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import apiClient from '../api/apiClient';
+import { SitePage } from '../experience/SiteHeader';
+import { SCENARIOS } from '../experience/sim/scenarios';
+import { doneOf, loadRun } from '../experience/sim/store';
 
-const archetypeConfig = {
-  risk_taker: { icon: Zap, label: 'Risk Taker' },
-  analyst: { icon: BarChart3, label: 'Analyst' },
-  builder: { icon: Target, label: 'Builder' },
-  strategist: { icon: Gauge, label: 'Strategist' }
-};
-
+/**
+ * Progress is measured by two things a player can improve: goals met at the
+ * end, and how often the guess about the cost was right. Both live on this
+ * device, so the page works without an account.
+ */
 export default function Profile() {
-  const [profile, setProfile] = useState(null);
-  const [achievements, setAchievements] = useState([]);
-  const [artifacts, setArtifacts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    loadProfile();
-  }, []);
-
-  const loadProfile = async () => {
-    try {
-      // Check if user is authenticated
-      if (!apiClient.auth.isAuthenticated()) {
-        navigate('/login?redirect=/profile');
-        return;
-      }
-
-      const user = await apiClient.auth.me();
-
-      const profiles = await apiClient.entities.UserProfile.filter({ created_by: user.email });
-      if (profiles.length === 0 || !profiles[0].calibration_completed) {
-        navigate(createPageUrl('Calibration'));
-        return;
-      }
-
-      setProfile(profiles[0]);
-
-      const userAchievements = await apiClient.api.user.getAchievements(user.email);
-      const userArtifacts = await apiClient.api.user.getArtifacts(user.email);
-
-      setAchievements(userAchievements);
-      setArtifacts(userArtifacts);
-      setIsLoading(false);
-    } catch (error) {
-      console.error('Error loading profile:', error);
-      // If authentication failed, redirect to login
-      navigate('/login?redirect=/profile');
-    }
-  };
-
-  const handleFileChange = async (event) => {
-    try {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      if (file.size > 5 * 1024 * 1024) {
-        window.alert('Ukuran file terlalu besar. Maksimal 5MB.');
-        return;
-      }
-
-      setIsUploading(true);
-
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        try {
-          const result = reader.result;
-          if (typeof result !== 'string') return;
-
-          const base64Data = result.split(',')[1] || '';
-          if (!base64Data) return;
-
-          const updatedProfile = await apiClient.entities.UserProfile.uploadAvatar(base64Data);
-
-          setProfile((prev) => {
-            if (!prev) return updatedProfile;
-            return {
-              ...prev,
-              avatar_url: updatedProfile.avatar_url || prev.avatar_url
-            };
-          });
-        } catch (error) {
-          console.error('Failed to upload avatar:', error);
-          window.alert('Gagal meng-upload foto profil. Silakan coba lagi.');
-        } finally {
-          setIsUploading(false);
-        }
-      };
-
-      reader.readAsDataURL(file);
-    } catch (error) {
-      console.error('Avatar upload error:', error);
-      setIsUploading(false);
-    } finally {
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen nx-page relative overflow-hidden flex items-center justify-center">
-        <div className="absolute inset-0 pointer-events-none nx-bg-wires opacity-[0.7]" />
-        <div className="absolute inset-0 pointer-events-none nx-bg-dots opacity-[0.22]" />
-        <motion.div
-          className="flex flex-col items-center gap-4"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-        >
-          <div className="nx-panel nx-sharp px-8 py-8 text-center">
-            <div className="nx-crosshair -top-3 -left-3" />
-            <div className="nx-crosshair -bottom-3 -right-3" />
-            <div className="w-16 h-16 border border-[rgba(91,220,255,0.35)] bg-[rgba(91,220,255,0.12)] flex items-center justify-center mx-auto">
-              <UserRound className="w-8 h-8 text-ink-1" />
-            </div>
-            <p className="mt-4 text-[var(--ink-2)] font-semibold">Loading profile...</p>
-          </div>
-        </motion.div>
-      </div>
-    );
-  }
-
-  const archetype = archetypeConfig[profile.primary_archetype] || archetypeConfig.analyst;
-  const Icon = archetype.icon;
-  const totalXp = (profile.xp_risk_taker || 0) + (profile.xp_analyst || 0) +
-    (profile.xp_builder || 0) + (profile.xp_strategist || 0);
-
-  const stats = [
-    { icon: Gauge, value: profile.current_difficulty, label: 'Current Level', accent: 'bg-accent-primary/10 border-accent-primary/35' },
-    { icon: Zap, value: totalXp, label: 'Total XP', accent: 'bg-accent-secondary/10 border-accent-secondary/35' },
-    { icon: BarChart3, value: profile.highest_difficulty_conquered || 0, label: 'Highest Conquered', accent: 'bg-white/5 border-white/14' },
-    { icon: Target, value: profile.total_arenas_completed || 0, label: 'Arenas Completed', accent: 'bg-white/5 border-white/14' }
-  ];
-
+  const rows = useMemo(() => SCENARIOS.map((s) => ({ s, done: doneOf(s.id), run: loadRun(s.id, s.beats) })), []);
+  const played = rows.filter((r) => r.done);
+  const hit = played.reduce((a, r) => a + (r.done.hit ?? 0), 0);
+  const guessed = played.reduce((a, r) => a + (r.done.guessed ?? 0), 0);
+  const next = rows.find((r) => r.run) ?? rows.find((r) => !r.done) ?? rows.slice().sort((a, b) => a.done.best / a.done.of - b.done.best / b.done.of)[0];
   return (
-    <div className="min-h-screen nx-page relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none nx-bg-wires opacity-[0.7]" />
-      <div className="absolute inset-0 pointer-events-none nx-bg-dots opacity-[0.22]" />
-
-      <div className="nx-stage relative pt-24 md:pt-28">
-        {/* Profile Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          {/* Archetype Icon or Avatar */}
-          <div className="relative inline-block mb-6 group">
-            <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleFileChange} 
-                accept="image/*" 
-                className="hidden" 
-            />
-            <motion.div
-              className={cn(
-                "w-28 h-28 nx-sharp border border-[rgba(91,220,255,0.3)] bg-[rgba(91,220,255,0.12)] flex items-center justify-center overflow-hidden cursor-pointer relative"
-              )}
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.2, type: "spring" }}
-              onClick={() => fileInputRef.current.click()}
-            >
-              {profile.avatar_url ? (
-                  <img 
-                    src={profile.avatar_url.startsWith('http') ? profile.avatar_url : `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}${profile.avatar_url}`} 
-                    alt="Profile" 
-                    className="w-full h-full object-cover" 
-                  />
-              ) : (
-                  <Icon className="w-14 h-14 text-[var(--ink)]" />
-              )}
-              
-              {/* Overlay for upload hint */}
-              <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                 <Camera className="w-8 h-8 text-white" />
-              </div>
-              
-              {isUploading && (
-                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
-                      <Loader2 className="w-8 h-8 text-ink-1 animate-spin" />
-                  </div>
-              )}
-            </motion.div>
-          </div>
-
-          <h1 className={cn("text-4xl md:text-5xl font-bold mb-3 text-[var(--ink)]")}>
-            {archetype.label}
-          </h1>
-
-          <p className="nx-ink-muted capitalize text-lg">
-            {profile.domain?.replace('_', ' ')} • {profile.aspiration?.replace('_', ' ')}
-          </p>
-        </motion.div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          {stats.map((stat, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.1 }}
-              className="group nx-panel nx-sharp p-5 text-center"
-            >
-              <div className={cn("w-11 h-11 border mx-auto mb-3 flex items-center justify-center", stat.accent)}>
-                <stat.icon className="w-5 h-5 text-[var(--ink)]" />
-              </div>
-              <p className="text-3xl font-bold text-[var(--ink)] nx-mono mb-1">{stat.value}</p>
-              <p className="text-xs nx-ink-muted">{stat.label}</p>
-            </motion.div>
-          ))}
+    <SitePage narrow>
+      <h1 className="xs-h1">Kemajuanmu</h1>
+      {played.length === 0 ? (
+        <div className="xs-empty">
+          Belum ada realm yang kamu selesaikan. Setelah satu selesai, halaman ini menunjukkan sasaran yang tercapai dan seberapa sering tebakanmu kena.
+          <br />
+          <Link className="xp-btn xp-btn-solid" to={`/realms?play=${next.s.id}`}>
+            {next.run ? 'Lanjutkan' : 'Mulai'} {next.s.title} <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-
-        {/* Monthly Progress */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45 }}
-          className="mb-10"
-        >
-          <MonthlyProgress
-            monthlyArenas={profile.monthly_arenas || []}
-            currentStreak={profile.current_streak || 0}
-            longestStreak={profile.longest_streak || 0}
-          />
-        </motion.div>
-
-        {/* Archetype Radar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="nx-panel nx-sharp p-8 mb-8"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 border border-[rgba(91,220,255,0.3)] bg-[rgba(91,220,255,0.12)] flex items-center justify-center nx-sharp">
-              <Target className="w-5 h-5 text-ink-1" />
-            </div>
-            <h2 className="text-[var(--ink)] font-black text-xl tracking-[-0.04em]">Archetype Distribution</h2>
-          </div>
-
-          <ArchetypeRadar profile={profile} />
-
-          {/* XP Breakdown */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t-2 border-[var(--ink)]">
-            {Object.entries(archetypeConfig).map(([key, config]) => {
-              const xp = profile[`xp_${key}`] || 0;
-              const ConfigIcon = config.icon;
-              const isPrimary = key === profile.primary_archetype;
-              return (
-                <div key={key} className="text-center group">
-                  <div className={cn(
-                    "w-8 h-8 border mx-auto mb-2 flex items-center justify-center",
-                    isPrimary ? "bg-[rgba(77,255,199,0.18)] border-[rgba(77,255,199,0.5)]" : "bg-[rgba(123,107,255,0.12)] border-[rgba(123,107,255,0.35)]"
-                  )}>
-                    <ConfigIcon className="w-4 h-4 text-[var(--ink)]" />
-                  </div>
-                  <p className={cn("font-mono text-2xl font-bold", isPrimary ? "text-[var(--acid-lime)]" : "text-[var(--ink)]")}>{xp}</p>
-                  <p className="text-xs nx-ink-muted">{config.label}</p>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
-
-        {/* Badges */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="nx-panel nx-sharp p-8 mb-8"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 border border-[rgba(91,220,255,0.3)] bg-[rgba(91,220,255,0.12)] flex items-center justify-center nx-sharp">
-              <ShieldCheck className="w-5 h-5 text-ink-1" />
-            </div>
-            <div>
-              <h2 className="text-[var(--ink)] font-black text-xl tracking-[-0.04em]">Badges/Achievements</h2>
-              <p className="text-sm nx-ink-muted">Proof of your battles</p>
-            </div>
-          </div>
-          <BadgeDisplay achievements={achievements} />
-        </motion.div>
-
-        {/* Portfolio Artifacts */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-          className="nx-panel nx-sharp p-8"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 border border-[rgba(91,220,255,0.3)] bg-[rgba(91,220,255,0.12)] flex items-center justify-center nx-sharp">
-              <Archive className="w-5 h-5 text-ink-1" />
-            </div>
-            <div>
-              <h2 className="text-[var(--ink)] font-black text-xl tracking-[-0.04em]">Portfolio Artifacts</h2>
-              <p className="text-sm nx-ink-muted">Problems you've conquered</p>
-            </div>
-          </div>
-
-          {artifacts.length > 0 ? (
-            <div className="space-y-4">
-              {artifacts.map((artifact, index) => (
-                <motion.div
-                  key={artifact.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.8 + index * 0.1 }}
-                  className="nx-panel-static nx-sharp p-5 group"
-                >
-                  <div className="flex items-start justify-between gap-4 mb-3">
-                    <div className="flex-1 min-w-0">
-                      <span className="nx-mono text-xs nx-ink-faint">
-                        {artifact.problem_id}
-                      </span>
-                      <h3 className="text-[var(--ink)] font-black truncate tracking-[-0.02em]">{artifact.problem_title}</h3>
-                    </div>
-                    <span className={cn(
-                      "shrink-0 px-3 py-1.5 nx-sharp text-xs nx-mono font-bold border-2 border-[var(--ink)]",
-                      artifact.difficulty <= 3 ? "bg-[var(--acid-lime)]/40 text-[var(--ink)]" :
-                        artifact.difficulty <= 6 ? "bg-[var(--acid-yellow)]/50 text-[var(--ink)]" :
-                          "bg-[var(--acid-orange)]/25 text-[var(--ink)]"
-                    )}>
-                      Difficulty {artifact.difficulty}
-                    </span>
-                  </div>
-
-                  <p className="nx-ink-muted text-sm mb-2">
-                    Conquered as{' '}
-                    <span className="text-[var(--ink)] capitalize font-semibold underline decoration-[var(--acid-orange)] decoration-[3px] underline-offset-4">
-                      {artifact.archetype_role?.replace('_', ' ')}
-                    </span>
-                  </p>
-
-                  {artifact.insight && (
-                    <p className="text-sm italic nx-ink-muted bg-[var(--paper-2)] border-2 border-[var(--ink)] nx-sharp px-3 py-2 mt-3">
-                      "{artifact.insight}"
-                    </p>
-                  )}
-
-                  {artifact.level_up_verified && (
-                    <div className="flex items-center gap-1.5 mt-3">
-                      <TrendingUp className="w-3.5 h-3.5 text-ink-1" />
-                      <span className="text-xs text-[var(--ink)] font-semibold">
-                        Level Up Verified
-                      </span>
-                    </div>
-                  )}
-                </motion.div>
+      ) : (
+        <>
+          {guessed > 0 && (
+            <section className="xs-big">
+              <b>
+                {hit} dari {guessed}
+              </b>
+              <p>
+                tebakanmu tentang harga sebuah keputusan kena.{' '}
+                {hit / guessed >= 0.6 ? 'Kamu sering melihat harganya sebelum terjadi.' : 'Sebelum memutuskan, tanya: angka mana yang tidak disebut di kartunya?'}
+              </p>
+            </section>
+          )}
+          <section className="xs-sec">
+            <h2 className="xs-h2">Yang kamu latih</h2>
+            <div style={{ marginTop: 10 }}>
+              {rows.map(({ s, done, run }) => (
+                <Skill key={s.id} s={s} done={done} run={run} />
               ))}
             </div>
-          ) : (
-            <div className="text-center py-16">
-              <div className="w-16 h-16 bg-[rgba(91,220,255,0.12)] border border-[rgba(91,220,255,0.3)] mx-auto mb-4 flex items-center justify-center nx-sharp">
-              <Archive className="w-8 h-8 text-ink-1" />
-              </div>
-              <p className="text-lg text-[var(--ink)] font-semibold mb-2">
-                Belum ada artifact
-              </p>
-              <p className="nx-ink-muted max-w-sm mx-auto">
-                Selesaikan realm untuk mengumpulkan bukti pertempuranmu
-              </p>
-            </div>
-          )}
-        </motion.div>
-      </div>
+          </section>
+          <Link className="xp-btn xp-btn-solid xs-next" to={`/realms?play=${next.s.id}`}>
+            {next.run ? 'Lanjutkan' : next.done ? 'Main lagi' : 'Mulai'} {next.s.title} <ArrowRight className="h-4 w-4" />
+          </Link>
+        </>
+      )}
+      <Account />
+      <p className="xs-note">Kemajuan realm disimpan di perangkat ini dan tidak dikirim ke mana pun.</p>
+    </SitePage>
+  );
+}
+
+function Skill({ s, done, run }) {
+  const change = done?.before ? done.met - done.before.met : 0;
+  return (
+    <div className="xs-skill">
+      <b>{s.learn}</b>
+      <span>{done ? `${done.best} dari ${done.of} sasaran` : run ? `Di keputusan ke-${run.step}` : 'Belum dicoba'}</span>
+      <i style={{ '--w': `${done ? (done.best / done.of) * 100 : 0}%` }} aria-hidden />
+      <small>
+        {s.title}
+        {done?.guessed ? `, tebakan terakhir kena ${done.hit} dari ${done.guessed}` : ''}
+        {change > 0 ? `, naik ${change} sasaran dari percobaan sebelumnya` : ''}
+      </small>
     </div>
   );
 }
+
+/** What the server keeps, only for people who signed in. */
+function Account() {
+  const authed = apiClient.auth.isAuthenticated();
+  const [data, setData] = useState(null);
+  const [state, setState] = useState(authed ? 'loading' : 'guest');
+  const [note, setNote] = useState('');
+  const file = useRef(null);
+  useEffect(() => {
+    if (!authed) return undefined;
+    let on = true;
+    (async () => {
+      try {
+        const user = await apiClient.auth.me();
+        const [profile] = (await apiClient.entities.UserProfile.filter({ created_by: user.email })) ?? [];
+        const [badges, artifacts] = await Promise.all([apiClient.api.user.getAchievements(user.email).catch(() => []), apiClient.api.user.getArtifacts(user.email).catch(() => [])]);
+        if (on) {
+          setData({ user, profile, kept: [...(badges ?? []), ...(artifacts ?? [])] });
+          setState('ready');
+        }
+      } catch {
+        if (on) setState('error');
+      }
+    })();
+    return () => {
+      on = false;
+    };
+  }, [authed]);
+
+  if (state === 'guest')
+    return (
+      <section className="xs-sec">
+        <h2 className="xs-h2">Akun</h2>
+        <p className="xs-lead">
+          Kamu bermain tanpa akun. <Link className="xs-link" to="/login?redirect=/profile">Masuk</Link> kalau ingin membuat realm sendiri dengan AI.
+        </p>
+      </section>
+    );
+
+  const upload = (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) {
+      setNote('Fotonya lebih dari 5 MB. Pilih yang lebih kecil.');
+      return;
+    }
+    setNote('Mengunggah foto…');
+    const r = new FileReader();
+    r.onloadend = async () => {
+      try {
+        const p = await apiClient.entities.UserProfile.uploadAvatar(String(r.result).split(',')[1] ?? '');
+        setData((d) => ({ ...d, profile: { ...d.profile, avatar_url: p.avatar_url || d.profile?.avatar_url } }));
+        setNote('Foto diganti.');
+      } catch {
+        setNote('Foto gagal diunggah. Coba lagi.');
+      }
+    };
+    r.readAsDataURL(f);
+  };
+  const p = data?.profile;
+  return (
+    <section className="xs-sec">
+      <h2 className="xs-h2">Akun</h2>
+      {state === 'loading' && <p className="xs-lead">Memuat akunmu…</p>}
+      {state === 'error' && <p className="xs-lead">Akunmu belum bisa dimuat. Kemajuan di atas tetap aman di perangkat ini.</p>}
+      {state === 'ready' && (
+        <>
+          <div className="xs-me">
+            {p?.avatar_url ? <img src={avatarSrc(p.avatar_url)} alt="" /> : <span aria-hidden>{(data.user.name || data.user.full_name || data.user.email || '?')[0].toUpperCase()}</span>}
+            <div>
+              <b>{data.user.name || data.user.full_name || data.user.email}</b>
+              <small>{p?.total_arenas_completed ? `${p.total_arenas_completed} realm AI selesai` : 'Belum ada realm AI yang selesai'}</small>
+            </div>
+            {p && (
+              <button type="button" className="xp-btn" onClick={() => file.current?.click()}>
+                Ganti foto
+              </button>
+            )}
+            <input ref={file} type="file" accept="image/*" hidden onChange={upload} />
+          </div>
+          {note && (
+            <p className="xs-note" role="status">
+              {note}
+            </p>
+          )}
+          {data.kept.length > 0 && (
+            <ul className="xs-rows" style={{ marginTop: 12 }}>
+              {data.kept.slice(0, 8).map((b) => (
+                <li key={b.id ?? b.title ?? b.name}>
+                  <span>
+                    {b.title ?? b.name}
+                    {b.description && <small>{b.description}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <button
+        type="button"
+        className="xp-btn"
+        style={{ marginTop: 16 }}
+        onClick={() => {
+          apiClient.auth.clearAllData();
+          window.location.href = '/realms';
+        }}
+      >
+        Keluar dari akun
+      </button>
+    </section>
+  );
+}
+
+const avatarSrc = (u) => (/^(https?:|data:)/.test(u) ? u : `${import.meta.env.VITE_API_BASE_URL || ''}${u}`);

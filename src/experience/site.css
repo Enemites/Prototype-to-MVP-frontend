@@ -1,0 +1,106 @@
+/* PLATFORM · pages outside the table: home, lobby, progress, account. */
+.xs-root { overflow: auto; }
+.xs-frame { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.xs-head { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 60px; padding: 0 8px 0 16px; }
+.xs-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; font-weight: 800; font-variation-settings: 'wdth' 84; }
+.xs-brand img { width: 28px; height: 28px; border-radius: 6px; }
+.xs-head nav { display: flex; align-items: center; }
+.xs-head nav > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 600; color: var(--xp-ink-2); }
+.xs-head nav > a:hover, .xs-head nav > a.active { color: var(--xp-ink); }
+.xs-head nav > a.active { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.xs-main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 12px 16px 48px; }
+.xs-narrow { max-width: 720px; }
+.xs-foot { display: flex; gap: 8px; justify-content: center; padding: 16px; }
+.xs-foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 14px; color: var(--xp-ink-2); }
+.xs-foot a:hover { color: var(--xp-ink); text-decoration: underline; text-underline-offset: 4px; }
+.xs-h1 { font: 500 clamp(28px, 7vw, 44px)/1.08 var(--xp-serif); letter-spacing: -0.018em; text-wrap: balance; }
+.xs-lead { margin-top: 10px; font-size: 16px; line-height: 1.5; color: var(--xp-ink-2); max-width: 58ch; }
+.xs-h2 { font-size: 20px; font-weight: 750; font-variation-settings: 'wdth' 88; }
+.xs-sec { margin-top: 36px; }
+
+/* realm cards */
+.xs-realms { display: grid; gap: 16px; margin-top: 20px; }
+.xs-realm { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; border: 1px solid var(--xp-line-2); background: var(--xp-bg-2); transition: border-color 0.18s, transform 0.18s; }
+.xs-realm:hover, .xs-realm:focus-within { border-color: var(--xp-ink-3); }
+.xs-realm-pic { height: 132px; }
+.xs-realm-pic > figure, .xs-realm-pic svg { height: 100% !important; border-radius: 0 !important; }
+.xs-realm-body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
+.xs-realm h3 { font-size: 21px; line-height: 1.16; font-weight: 750; font-variation-settings: 'wdth' 88; text-wrap: balance; }
+.xs-realm-what { margin-top: 6px; font-size: 15px; line-height: 1.42; color: var(--xp-ink-2); }
+.xs-realm-what b { color: var(--xp-ink); font-weight: 600; }
+.xs-realm-meta { margin-top: 8px; font-size: 13px; color: var(--xp-ink-2); }
+.xs-realm-done { margin-top: 6px; font-size: 14px; font-weight: 600; }
+.xs-realm-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 14px; }
+.xs-realm-act .xp-btn { min-height: 48px; font-size: 15px; flex: 1 1 auto; }
+.xs-realm-act .xp-btn-ghost { flex: 0 1 auto; padding: 0 12px; }
+.xs-realm[data-next] { border-color: var(--xp-ink-3); }
+
+/* home: the first decision, playable where you stand */
+.xs-hero { display: grid; gap: 20px; }
+.xs-table { scroll-margin-top: 12px; border: 1px solid var(--xp-line-3); border-radius: 18px; background: var(--xp-bg-2); overflow: hidden; }
+.xs-table > header { padding: 14px 16px 0; }
+.xs-table-tag { font-size: 13px; color: var(--xp-ink-2); }
+.xs-table-body { padding: 14px 16px 16px; }
+.xs-table .xp-vitals-wrap { padding: 12px 16px 0; }
+.xs-table .xp-decide { display: block; }
+.xs-table .xp-decide-scroll { overflow: visible; }
+.xs-table .xp-page { padding: 14px 16px 16px; max-width: none; }
+.xs-table .xp-bar { position: sticky; bottom: 0; z-index: 5; padding-bottom: 14px; }
+.xs-table .xp-out { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.xs-steps { display: grid; gap: 16px; margin-top: 14px; }
+.xs-steps li { padding-top: 12px; border-top: 1px solid var(--xp-line-2); font-size: 15px; line-height: 1.48; color: var(--xp-ink-2); }
+.xs-steps b { display: block; font-size: 17px; color: var(--xp-ink); margin-bottom: 2px; }
+
+/* forms and tables */
+.xs-form { display: grid; gap: 18px; margin-top: 22px; }
+.xs-field label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.xs-field input { width: 100%; min-height: 50px; padding: 0 14px; font-size: 16px; color: var(--xp-ink); background: var(--xp-bg-3); border: 1px solid var(--xp-ink-3); border-radius: 12px; }
+.xs-field input:focus { outline: 2px solid var(--xp-ink); outline-offset: 2px; }
+.xs-field input[aria-invalid='true'] { border-color: var(--xp-signal); }
+.xs-field small, .xs-err { display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--xp-ink-2); }
+.xs-field .xs-err, .xs-err { color: #ff9066; }
+.xs-pw { position: relative; }
+.xs-pw input { padding-right: 104px; }
+.xs-pw button { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--xp-ink-2); }
+.xs-form .xp-btn-solid { min-height: 52px; font-size: 16px; }
+.xs-link { color: var(--xp-ink); text-decoration: underline; text-underline-offset: 4px; }
+.xs-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 12px; background: var(--xp-bg-3); }
+.xs-seg button { min-height: 42px; padding: 0 14px; border-radius: 9px; font-size: 15px; font-weight: 600; color: var(--xp-ink-2); }
+.xs-seg button[data-on] { background: var(--xp-ink); color: var(--xp-bg); }
+.xs-rows li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 0; border-top: 1px solid var(--xp-line-2); font-size: 15px; line-height: 1.4; }
+.xs-rows li > :last-child { margin-left: auto; text-align: right; flex: none; }
+.xs-rows small { display: block; font-size: 14px; color: var(--xp-ink-2); }
+.xs-rows .n { font: 600 15px var(--xp-mono); }
+.xs-empty { margin-top: 18px; padding: 20px; border: 1px solid var(--xp-line-2); border-radius: 14px; font-size: 16px; line-height: 1.5; }
+.xs-empty .xp-btn { margin-top: 14px; min-height: 48px; font-size: 15px; }
+.xs-skill { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--xp-line-2); font-size: 15px; }
+.xs-skill i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: linear-gradient(var(--xp-ink), var(--xp-ink)) no-repeat 0 / var(--w) 100% var(--xp-line-2); }
+
+@media (max-width: 420px) { .xs-brand span { display: none; } }
+@media (min-width: 640px) {
+  .xs-head { padding: 0 20px 0 24px; }
+  .xs-main { padding: 20px 24px 64px; }
+  .xs-realms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xs-realm-pic { height: 168px; }
+  .xs-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+}
+@media (min-width: 1000px) {
+  .xs-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
+  .xs-hero > :first-child { position: sticky; top: 24px; padding-top: 28px; }
+}
+.xs-account { max-width: 440px; margin: 0 auto; }
+.xs-pw[data-plain] input { padding-right: 14px; }
+.xs-next { margin-top: 24px; min-height: 52px; padding: 0 24px; font-size: 16px; }
+.xs-note { margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--xp-ink-2); }
+.xs-skill b { font-weight: 600; }
+.xs-skill > span { font-variant-numeric: tabular-nums; color: var(--xp-ink-2); }
+.xs-skill small { grid-column: 1 / -1; font-size: 13px; color: var(--xp-ink-2); }
+.xs-big { display: grid; gap: 4px; margin-top: 18px; padding: 18px 20px; border: 1px solid var(--xp-line-2); border-radius: 16px; background: var(--xp-bg-2); }
+.xs-big b { font: 500 34px/1.1 var(--xp-serif); }
+.xs-big p { font-size: 16px; line-height: 1.45; color: var(--xp-ink-2); }
+.xs-me { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 16px; }
+.xs-me > img, .xs-me > span { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--xp-bg-3); font-weight: 700; }
+.xs-me small { display: block; font-size: 14px; color: var(--xp-ink-2); }
+.xs-me .xp-btn { margin-left: auto; }
+.xs-rows li[data-me] { background: var(--xp-bg-3); padding-inline: 12px; border-radius: 10px; }
+.xs-rows .n { min-width: 28px; }

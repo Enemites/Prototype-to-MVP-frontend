@@ -77,7 +77,7 @@ export default function Lab() {
             <LayoutGrid className="h-3.5 w-3.5" />
             <span className="text-left leading-tight">
               <span className="block text-[12.5px] font-semibold">{mod.label}</span>
-              <span className="block text-[10.5px]" style={{ color: 'var(--th-text-3)' }}>
+              <span className="block text-[12px]" style={{ color: 'var(--th-text-3)' }}>
                 {mod.name}
               </span>
             </span>
@@ -151,14 +151,14 @@ export default function Lab() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[13.5px] font-semibold">{m.label}</span>
-                        <span className="mod-mono text-[9.5px] uppercase tracking-[0.12em]" style={{ color: m.status === 'defined' ? 'var(--good)' : 'var(--warn)' }}>
+                        <span className="text-[12px]" style={{ color: m.status === 'defined' ? 'var(--good)' : 'var(--warn)' }}>
                           {STATUS[m.status] ?? m.status}
                         </span>
                       </div>
                       <div className="text-[12px] mt-0.5" style={{ color: 'var(--th-text-2)' }}>
                         {m.name}
                       </div>
-                      <div className="text-[11.5px] mt-1 leading-snug" style={{ color: 'var(--th-text-3)' }}>
+                      <div className="text-[12px] mt-1 leading-snug" style={{ color: 'var(--th-text-3)' }}>
                         {m.summary}
                       </div>
                     </button>
@@ -192,7 +192,7 @@ export default function Lab() {
                 <p className="mt-2 text-[13px]" style={{ color: 'var(--th-text-2)' }}>
                   Inilah yang dikirim modul ke realm / world model saat selesai — skema yang sama untuk semua paket konten.
                 </p>
-                <pre data-testid="module-output" className="mt-3 text-[11px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
+                <pre data-testid="module-output" className="mt-3 text-[12px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
                   {JSON.stringify(result, null, 2)}
                 </pre>
               </>
@@ -216,7 +216,7 @@ export default function Lab() {
                         <li key={t}>{t}</li>
                       ))}
                     </ul>
-                    <p className="mt-2 text-[11.5px]" style={{ color: 'var(--th-text-3)' }}>
+                    <p className="mt-2 text-[12px]" style={{ color: 'var(--th-text-3)' }}>
                       Konten tidak bisa menambah warna, bentuk, gestur, atau aturan tampil.
                     </p>
                   </section>
@@ -225,7 +225,7 @@ export default function Lab() {
                 <p className="mt-1 text-[12.5px]" style={{ color: 'var(--th-text-2)' }}>
                   Hanya data. Tidak ada gambar, warna, atau kode — semua visual di layar dihasilkan platform dari data ini.
                 </p>
-                <pre className="mt-2 text-[11px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto max-h-[60vh]" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
+                <pre className="mt-2 text-[12px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto max-h-[60vh]" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
                   {json}
                 </pre>
               </>
