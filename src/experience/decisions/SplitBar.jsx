@@ -240,7 +240,7 @@ function Linked({ quiet, bars, values, initial, total, unit, onChange, touched }
           total {fmt(total)} {unit}
         </span>
       </div>}
-      <div ref={track} className="relative h-[66px] sm:h-[70px] rounded-[12px] flex overflow-visible select-none" style={{ background: 'var(--xp-bg-3)' }}>
+      <div ref={track} className={`relative h-[66px] sm:h-[70px] rounded-[12px] flex overflow-visible select-none ${quiet ? 'mt-7' : ''}`} style={{ background: 'var(--xp-bg-3)' }}>
         {bars.map((b, i) => {
           const w = ((values[b.id] ?? 0) / total) * 100;
           const color = PALETTE[i % PALETTE.length];

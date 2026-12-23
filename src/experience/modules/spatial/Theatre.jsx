@@ -1501,7 +1501,7 @@ function LensBar({ pack, lens, setLens, counts, siteCounts, showKey = true }) {
   const [open, setOpen] = useState(false);
   const shownList = open || lens ? list : [];
   return (
-    <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-16px)]" onPointerDown={(e) => e.stopPropagation()}>
+    <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-64px)]" onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-1 rounded-full p-1 overflow-x-auto mod-scroll" role="toolbar" aria-label="Lensa relasi" style={{ background: 'rgba(13,17,24,0.84)', border: '1px solid var(--xp-line-2)', backdropFilter: 'blur(4px)' }}>
         <button type="button" className="mod-chip h-6 text-[12px]" aria-pressed={!lens} onClick={() => setLens(null)} title="Peta bersih: wilayah, jalan, unit">
           <LayersIcon className="h-3 w-3" /> Peta

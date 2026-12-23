@@ -11,7 +11,7 @@ export default {
   brief: 'Hari kampanye belanja. Pinjaman harus disetujui dalam hitungan detik, padahal datanya kotor.',
   seed: 31,
   motif: 'circuit',
-  mission: 'Setujui cepat tanpa mengorbankan akurasi sampai 19.00.',
+  mission: 'Setujui pinjaman cepat dan tepat sampai 19.00.',
   zones: { source: 'Sumber data', middle: ['Penampungan', 'Pembersihan', 'Model'], sink: 'Pengguna skor' },
   verdicts: { good: 'Kampanye lancar, audit lolos.', mixed: 'Kampanye lewat, dengan antrean.', bad: 'SLA runtuh di tengah kampanye.' },
   clock: { format: 'time', start: 540, per: 5 },

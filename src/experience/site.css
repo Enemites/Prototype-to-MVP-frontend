@@ -158,5 +158,7 @@
   .xs-lab-group button { flex-direction: column; gap: 7px; padding: 11px 12px; }
   .xs-lab-group small { display: none; }
   .xs-lab-say { font-size: 20px; }
-  .xs-lab-go .xp-btn { flex: 1; padding: 0 10px; }
+  .xs-lab-go .xp-btn { flex: 0 1 auto; min-width: 0; padding: 4px 14px; white-space: normal; line-height: 1.2; font-variation-settings: 'wdth' 90; }
+  .xs-lab-go .xp-btn-solid { flex: 1 1 0; }
+  .xs-lab-go svg { flex: none; }
 }
