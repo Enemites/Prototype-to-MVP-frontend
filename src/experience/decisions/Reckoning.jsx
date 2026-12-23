@@ -1,66 +1,63 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 import { payloadOf } from '../model';
 import { sfx } from '../sound';
-import { Person as Figure } from '../people/Person';
 
 /**
- * Pertanggungjawaban: three sentences about your own run, each with one blank
- * filled from memory. The room holds the same record, so every answer can be
- * checked without anyone judging how it is written.
+ * Pertanggungjawaban: your own decisions on the table, each with what came of
+ * it. Which one cost the most? The room holds the same record, so the answer
+ * can be checked. A server may ask more than one part; each is its own set.
  */
-export function Reckoning({ module, people = [], onChange }) {
+export function Reckoning({ module, onChange }) {
   const p = payloadOf(module);
   const parts = p.parts ?? [];
   const [answers, setAnswers] = useState({});
-  const [open, setOpen] = useState(parts[0]?.id);
-  const asker = people.find((x) => x.id === p.asker);
 
   const answer = (part, id) => {
     const next = { ...answers, [part.id]: id };
     setAnswers(next);
-    sfx.tick();
-    setOpen(parts.find((x) => !next[x.id])?.id ?? null);
+    sfx.lift();
     const left = parts.length - Object.keys(next).length;
     onChange?.({ answers: next, ...(left ? { partial: true, left } : {}) });
   };
 
   return (
     <div className="xp-reckon">
-      {asker && (
-        <span className="xp-reckon-face" aria-hidden>
-          <Figure who={asker} mood={asker.mood} size={72} />
-        </span>
-      )}
-      <ol className="xp-paper xp-reckon-paper">
-        {parts.map((part, i) => {
-          const said = part.options.find((o) => o.id === answers[part.id]);
-          const on = open === part.id;
-          const waiting = !said && !on;
-          return (
-            <li key={part.id} data-part={part.id} data-on={on || undefined} style={{ opacity: waiting ? 0.55 : 1 }}>
-              <button type="button" className="xp-reckon-line" onClick={() => setOpen(part.id)} aria-expanded={on}>
-                {part.lead} <span className="xp-blank">{said?.label ?? (on ? 'pilih di bawah' : '…')}</span>
-              </button>
-              <AnimatePresence initial={false}>
-                {on && (
-                  <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
-                    <div className="xp-reckon-opts" role="radiogroup" aria-label={part.lead}>
-                      {part.options.map((o) => (
-                        <button key={o.id} type="button" role="radio" aria-checked={answers[part.id] === o.id} data-on={answers[part.id] === o.id || undefined} onClick={() => answer(part, o.id)}>
-                          {o.meta && <small>{o.meta}</small>}
-                          {o.label}
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <span className="sr-only">{`Bagian ${i + 1} dari ${parts.length}`}</span>
-            </li>
-          );
-        })}
-      </ol>
+      {parts.map((part) => (
+        <div key={part.id} data-part={part.id}>
+          {parts.length > 1 && <p className="xp-kicker mb-2">{part.lead}</p>}
+          <div className="xp-cards xp-reckon-opts" data-n={part.options.length} role="radiogroup" aria-label={part.lead}>
+            {part.options.map((o, i) => {
+              const on = answers[part.id] === o.id;
+              return (
+                <motion.button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className="xp-paper xp-choice"
+                  data-on={on || undefined}
+                  data-dim={(answers[part.id] && !on) || undefined}
+                  onClick={() => answer(part, o.id)}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: i * 0.04 }}
+                >
+                  <span className="xp-choice-top">
+                    <span className="xp-choice-label">{o.label}</span>
+                    <span className="xp-choice-tick" aria-hidden>
+                      {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                    </span>
+                  </span>
+                  {o.note && <span className="xp-choice-does">{o.note}</span>}
+                  {o.meta && <span className="xp-choice-meta text-[13px]">{o.meta}</span>}
+                </motion.button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

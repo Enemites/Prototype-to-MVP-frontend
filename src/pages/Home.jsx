@@ -68,9 +68,6 @@ function FirstDecision({ s, onMore }) {
   const world = useSimWorld(FIRST);
   const [draft, setDraft] = useState(null);
   const { phase, actions, screen, beat } = world;
-  // situation and choice share this page, so the decision is open from the start
-  const { begin } = actions;
-  useEffect(() => begin(), [begin]);
   // the consequence is read from its first line, wherever the choice was made
   const table = useRef(null);
   useEffect(() => {
@@ -108,7 +105,7 @@ function FirstDecision({ s, onMore }) {
       >
         <header className="xp-ask">
           <h2 className="xp-serif xp-question">{beat.headline}</h2>
-          <p className="xp-gist">{beat.gist}</p>
+          <p className="xp-gist">{beat.story}</p>
           <p className="mt-2 font-semibold text-[16px]">{screen.title}</p>
         </header>
       </Dock>

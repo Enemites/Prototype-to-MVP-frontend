@@ -784,6 +784,13 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
       el.scrollTo({ left: target, behavior: 'smooth' });
     }
   };
+  // in a realm the page before this one gave the brief: the world just starts
+  useEffect(() => {
+    if (mode !== 'arena' || rt.started) return undefined;
+    const t = setTimeout(() => rt.start(), 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, rt.started]);
   const jumpToSinks = () => {
     const activeSinks = Object.values(s.nodes).filter((n) => n.role === 'sink' && n.state !== 'pending');
     if (!activeSinks.length) return;
@@ -1280,7 +1287,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
               />
             )}
           </AnimatePresence>
-          {!rt.started && <Coach line={pack.brief} how="Kalau ada yang kurang, pilihannya muncul di sini." onStart={() => (rt.start(), jumpToSinks())} />}
+          {!rt.started && mode !== 'arena' && <Coach line={pack.brief} how="Kalau ada yang kurang, pilihannya muncul di sini." onStart={() => (rt.start(), jumpToSinks())} />}
         </div>
 
         {/* ── tools + horizon ── */}

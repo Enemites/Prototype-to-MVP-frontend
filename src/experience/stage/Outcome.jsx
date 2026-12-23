@@ -14,7 +14,7 @@ const shows = (v) => v && Math.abs(v.delta ?? 0) >= 0.5 / 10 ** (v.decimals ?? 0
 /** labels and roles only: sentences may open with a name */
 const low = (s) => (/^.[A-Z]/.test(s) ? s : s.replace(/^./, (c) => c.toLowerCase()));
 
-/** One changed vital: how much, which way in words, and why. */
+/** One changed vital: how much, which way, and the strongest reason. The rest is behind the vital itself. */
 export function Change({ v, delta, rows = [], big, children }) {
   const tone = deltaTone(v, delta);
   const main = rows[0];
@@ -24,7 +24,7 @@ export function Change({ v, delta, rows = [], big, children }) {
         <b>{v.label}</b>
         <span className="xp-change-n" style={{ color: toneColor[tone] }}>
           <span aria-hidden>{delta > 0 ? '▲' : '▼'}</span> {formatDelta(v, delta)}
-          {v.unit === '%' ? '' : ` ${v.unit}`} <em>{WORD[tone]}</em>
+          {v.unit === '%' ? '' : ` ${v.unit}`} {(big || v.invert) && <em>{WORD[tone]}</em>}
         </span>
         {big && (
           <span className="xp-change-to">
@@ -34,15 +34,6 @@ export function Change({ v, delta, rows = [], big, children }) {
       </p>
       {children}
       {main && <p className="xp-change-why">{main.why}.</p>}
-      {rows.length > 1 && (
-        <ul className="xp-change-more">
-          {rows.slice(1, big ? 3 : 2).map((r, i) => (
-            <li key={i}>
-              {formatDelta({ decimals: Number.isInteger(r.delta) ? 0 : 1 }, r.delta)}: {r.why}
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
@@ -80,8 +71,18 @@ export function Outcome({ outcome: o, world, onContinue, busy }) {
     <motion.section className="xp-decide" aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
       <div className="xp-decide-scroll xp-scroll">
         <div className="xp-page xp-out">
+          {scene && (
+            <figure className="xp-react">
+              <SceneCard scene={scene} height="100%" className="h-full" label={`${topWho.name} bereaksi`} />
+              {top.why && (
+                <figcaption>
+                  “{top.why}.” <span>{topWho.name}</span>
+                </figcaption>
+              )}
+            </figure>
+          )}
           <div className="xp-out-main">
-            <p className="xp-clock">{o.timedOut ? `Waktu habis. Yang berjalan: ${o.choice}` : o.choice}</p>
+            <p className="xp-clock xp-out-choice">{o.timedOut ? `Waktu habis. Yang berjalan: ${o.choice}` : o.choice}</p>
             <h1 className="xp-serif xp-headline xp-headline-s">{o.headline ?? 'Keputusanmu dijalankan.'}</h1>
             {reckon && (
               <ul className="xp-checks">
@@ -89,8 +90,7 @@ export function Outcome({ outcome: o, world, onContinue, busy }) {
                   <li key={i.id} data-ok={i.ok || undefined}>
                     <span aria-hidden>{i.ok ? <Check className="h-4 w-4" strokeWidth={3} /> : <X className="h-4 w-4" strokeWidth={3} />}</span>
                     <p>
-                      <b>{i.label.replace(/^./, (c) => c.toUpperCase())}:</b> {i.ok ? `${i.said}. Cocok.` : `kamu menjawab “${i.said}”. Catatannya: “${i.truth}”.`}
-                      {!i.ok && <small>{i.evidence}</small>}
+                      {i.ok ? 'Memang itu yang paling mahal:' : `Kamu menjawab “${i.said}”. Yang paling mahal ternyata:`} <b>{i.truth}</b>.<small>{i.evidence}</small>
                     </p>
                   </li>
                 ))}
@@ -126,17 +126,7 @@ export function Outcome({ outcome: o, world, onContinue, busy }) {
             {o.why && <p className="xp-story mt-4">{o.why}</p>}
           </div>
           <aside className="xp-out-side">
-            {scene && (
-              <figure className="xp-react">
-                <SceneCard scene={scene} height="100%" className="h-full" label={`${topWho.name} bereaksi`} />
-                {top.why && (
-                  <figcaption>
-                    “{top.why}.” <span>{topWho.name}</span>
-                  </figcaption>
-                )}
-              </figure>
-            )}
-            {feel.length > 1 && (
+            {!reckon && feel.length > 1 && (
               <ul className="xp-feel">
                 {feel.slice(1, 3).map((f) => {
                   const p = people.find((x) => x.id === f.id);
@@ -162,12 +152,14 @@ export function Outcome({ outcome: o, world, onContinue, busy }) {
                 ))}
                 {closed.map((t) => (
                   <li key={t.id}>
-                    <b>Selesai:</b> {t.title}.
+                    <span className="sr-only">Selesai: </span>
+                    <s>{t.title}</s>
                   </li>
                 ))}
               </ul>
             )}
-            {o.note && (
+            {/* a live server may send a mentor's line; the demo lets the consequence speak */}
+            {o.note && world.mode !== 'sim' && (
               <div className="xp-mentor">
                 {scenario?.advisor && <Figure who={{ ...scenario.advisor, id: 'mentor' }} mood={0.15} size={44} round />}
                 <p>
@@ -185,7 +177,7 @@ export function Outcome({ outcome: o, world, onContinue, busy }) {
       </div>
       <div className="xp-bar" data-ready>
         <button type="button" className="xp-btn xp-btn-solid xp-cta" onClick={onContinue} disabled={busy} autoFocus>
-          {o.next || world.mode !== 'sim' ? 'Lanjut' : 'Lihat hasil akhirnya'} <ArrowRight className="h-4 w-4" />
+          {world.nextClock ? `Lanjut ke ${world.nextClock.replace(/^Pukul/, 'pukul').replace(/, rapat.*| sampai .*/, '')}` : world.mode !== 'sim' ? 'Lanjut' : 'Lihat hasil akhirnya'} <ArrowRight className="h-4 w-4" />
         </button>
       </div>
     </motion.section>

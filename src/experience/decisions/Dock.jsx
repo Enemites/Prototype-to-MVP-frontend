@@ -33,15 +33,16 @@ function hintFor(m, out) {
     case 'selection':
       return 'Pilih satu dulu';
     case 'swipe':
-      return p.slots ? `Isi ${p.slots.max} tempat “${p.slots.label}”` : `${out?.left ?? p.items?.length ?? ''} kartu lagi`;
+      if (p.slots) return `${p.actions?.find((a) => a.id === p.slots.action)?.label ?? p.slots.label} ${p.slots.max - (out?.processed_items ?? []).filter((x) => x.action === p.slots.action).length} lagi`;
+      return `${out?.left ?? p.items?.length ?? ''} kartu lagi`;
     case 'adjustable_bar':
-      return 'Geser pembatasnya, atau pakai usulannya';
+      return 'Geser pembatasnya';
     case 'drag_and_drop':
-      return 'Tempatkan minimal satu orang';
+      return `Tempatkan ${p.items?.length ?? ''} orang`;
     case 'text_input':
       return 'Tulis jawabanmu dulu';
     case 'account_statement':
-      return `Lengkapi ${out?.left ?? p.parts?.length} kalimat lagi`;
+      return 'Pilih satu keputusanmu';
     default:
       return 'Lengkapi keputusan ini';
   }
@@ -51,7 +52,7 @@ function hintFor(m, out) {
 function actFor(m, out) {
   const p = payloadOf(m);
   if (moduleType(m) === 'selection' && out?.selected_option_ids?.length === 1) return `Putuskan: ${p.options.find((o) => (o.action_id ?? o.id) === out.selected_option_ids[0])?.label}`;
-  if (moduleType(m) === 'account_statement') return 'Sampaikan jawaban ini';
+  if (moduleType(m) === 'account_statement') return 'Ini yang paling mahal';
   if (moduleType(m) === 'text_input') return 'Kirim jawaban';
   return 'Putuskan';
 }

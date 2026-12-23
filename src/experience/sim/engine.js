@@ -45,7 +45,7 @@ export function guessable(scenario, run, output) {
   const beat = scenario.beats[run.beatId];
   if (!output || beat.decision.live || beat.decision.kind === 'reckon') return null;
   const shown = new Set(beat.decision.shows(output, worldOf(scenario, run)).map((x) => x.vital));
-  return scenario.vitals.filter((v) => !shown.has(v.id)).map((v) => ({ id: v.id, label: v.label }));
+  return scenario.vitals.filter((v) => !shown.has(v.id)).map((v) => ({ id: v.id, label: v.label, short: v.short ?? v.label }));
 }
 
 /** One decision: the world after it, and everything the outcome screen needs. */
@@ -240,7 +240,7 @@ const wordsIn = (x) => String(x ?? '').split(/\s+/).filter(Boolean).length;
 /** Enough to read what is on the decision screen at an easy pace (180 words a minute), then to think. */
 export function secondsFor(beat, module) {
   const p = module?.payload ?? {};
-  let n = wordsIn(beat.question) + wordsIn(beat.gist);
+  let n = wordsIn(beat.question);
   for (const o of p.options ?? []) n += wordsIn(o.label) + wordsIn(o.description) + wordsIn(o.meta);
   for (const i of p.items ?? []) n += wordsIn(i.label) + wordsIn(i.meta) + wordsIn(i.description);
   for (const z of p.zones ?? []) n += wordsIn(z.label) + wordsIn(z.hint);

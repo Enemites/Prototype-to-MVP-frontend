@@ -1,6 +1,6 @@
 // DEMO CONTENT · Pelabuhan Mogok: a container terminal on day three of a strike.
 
-import { choice, triage, split, crew, reckon, listOf } from '../kit';
+import { choice, triage, split, crew, reckon, missedLine } from '../kit';
 
 export const port = {
   id: 'port',
@@ -43,8 +43,7 @@ export const port = {
     p1: {
       clock: 'Hari 3, pukul 06.10',
       headline: '1.400 pekerja berhenti. 14 kapal menunggu di luar alur.',
-      gist: 'Serikat menolak bicara lewat telepon. Pelayaran mengancam pindah pekan depan.',
-      story: 'Ratusan orang berkumpul di gerbang sejak subuh. Mereka ingin bertemu langsung.',
+      story: 'Serikat menolak bicara lewat telepon. Pemilik kapal mengancam pindah pekan depan.',
       question: 'Apa langkah pertamamu?',
       hint: 'Lihat Kepercayaan pekerja. Angka itu menentukan siapa yang mau bekerja lagi nanti.',
       scene: { setting: 'gate', cast: [{ who: { id: 'orator', name: 'Orator serikat', role: 'serikat pekerja' }, pose: 'megaphone', x: 420, s: 1.05, flip: true }, { who: { id: 'w1', name: 'Pekerja dermaga', role: 'buruh pelabuhan' }, pose: 'sign', sign: 'DENGAR KAMI', x: 240, s: 0.84 }] },
@@ -123,9 +122,8 @@ export const port = {
     p2: {
       clock: 'Hari 3, pukul 14.00',
       headline: 'Satu dermaga bisa jalan hari ini. Cukup untuk dua kapal.',
-      gist: 'Yang tidak dibongkar bisa ditahan, atau dialihkan ke pelabuhan tetangga.',
-      story: 'Beberapa pengawas yang tidak ikut mogok bisa menjalankan satu dermaga.',
-      question: 'Dua kapal mana yang dibongkar hari ini?',
+      story: 'Beberapa pengawas yang tidak ikut mogok bisa menjalankannya.',
+      question: 'Dua mana yang kamu bongkar hari ini?',
       hint: 'Cari muatan yang nilainya hilang kalau menunggu sampai besok.',
       timer: true,
       tick: null,
@@ -191,7 +189,7 @@ export const port = {
         next: 'p3',
         headline: ({ by, names }) => {
           const spoiled = by.hold.includes('reefer');
-          return `${by.unload.length ? `Dermaga dipakai ${names('unload')}.` : 'Dermaga kosong seharian.'} ${spoiled ? 'Udang beku busuk di alur.' : by.hold.length ? `Yang ditahan: ${names('hold')}.` : 'Tidak ada yang ditahan.'}`;
+          return `${by.unload.length ? 'Muatannya turun sebelum gelap.' : 'Dermaga kosong seharian.'} ${spoiled ? 'Di alur, udang beku mulai busuk.' : by.hold.length ? `Yang masih menunggu: ${names('hold')}.` : 'Tidak ada yang rusak.'}`;
         },
         note: ({ by }) => (by.hold.includes('reefer') || by.hold.includes('coffee') ? 'Udang punya 30 jam, kopi satu malam. Obat punya lima hari walau teleponnya paling sering.' : 'Kamu melihat batas waktu muatannya, dan memakai pengalihan untuk sisanya.'),
       }),
@@ -199,8 +197,7 @@ export const port = {
     p3: {
       clock: 'Hari 4, pukul 09.00',
       headline: 'Direksi memberi Rp 6 M untuk tawaran pertama. Usulan mereka: hampir semua ke upah.',
-      gist: 'Serikat membaca apa yang kamu dahulukan. Dua operator jatuh dari derek tahun ini.',
-      story: 'Pak Darto duduk dengan tangan terlipat. Empat tuntutan ada di mejanya.',
+      story: 'Serikat membaca apa yang kamu dahulukan. Dua operator jatuh dari derek tahun ini.',
       question: 'Bagaimana kamu membagi Rp 6 M?',
       hint: '“Tetap di” adalah jumlah yang membuat keadaan tidak berubah. Di bawahnya, angkanya turun.',
       scene: { setting: 'board', cast: [{ who: 'union', pose: 'crossed', x: 445, s: 1, flip: true }, { who: 'you', pose: 'clipboard', x: 200, s: 1 }] },
@@ -210,10 +207,10 @@ export const port = {
         step: 250,
         proposal: 'usulan direksi',
         bars: [
-          { id: 'wage', label: 'Upah', hint: 'Kepercayaan pekerja', start: 4000, base: 2000, fx: { workers: [5, 'Upah naik, dan itu memang diminta', 'Kenaikan upahnya di bawah harapan'] }, feel: { union: [0.1, 'Upahnya lumayan', 'Upahnya belum cukup'] } },
-          { id: 'safety', label: 'Keselamatan derek', hint: 'Kepercayaan pekerja, Arus barang', start: 500, base: 1000, fx: { workers: [8, 'Pagar dan sabuk derek diganti pekan ini, seperti yang diminta sejak dua orang jatuh', 'Tidak ada yang berubah di derek tempat dua orang jatuh'], flow: [5, 'Derek yang aman dijalankan lagi', 'Separuh operator menolak naik derek lama'] }, feel: { union: [0.2, 'Ini yang kami tunggu sejak Pak Slamet jatuh', 'Dua orang jatuh, dan ini tawarannya'] } },
-          { id: 'status', label: 'Karyawan tetap', hint: 'Kepercayaan pekerja', start: 500, base: 1000, fx: { workers: [3, '300 pekerja kontrak diangkat', 'Pengangkatan ditunda lagi'] } },
-          { id: 'reserve', label: 'Simpan', hint: 'Kas terminal', start: 1000, base: 2000, fx: { cash: [2, 'Sisa tawaran kembali ke kas', 'Hampir seluruh dana terpakai'] }, feel: { ministry: [0.1, 'Kasnya masih aman', 'Kasnya menipis'] } },
+          { id: 'wage', label: 'Upah', hint: 'Pekerja', start: 4000, base: 2000, fx: { workers: [5, 'Upah naik, dan itu memang diminta', 'Kenaikan upahnya di bawah harapan'] }, feel: { union: [0.1, 'Upahnya lumayan', 'Upahnya belum cukup'] } },
+          { id: 'safety', label: 'Keselamatan derek', hint: 'Pekerja dan arus', start: 500, base: 1000, fx: { workers: [8, 'Pagar dan sabuk derek diganti pekan ini, seperti yang diminta sejak dua orang jatuh', 'Tidak ada yang berubah di derek tempat dua orang jatuh'], flow: [5, 'Derek yang aman dijalankan lagi', 'Separuh operator menolak naik derek lama'] }, feel: { union: [0.2, 'Ini yang kami tunggu sejak Pak Slamet jatuh', 'Dua orang jatuh, dan ini tawarannya'] } },
+          { id: 'status', label: 'Karyawan tetap', hint: 'Pekerja', start: 500, base: 1000, fx: { workers: [3, '300 pekerja kontrak diangkat', 'Pengangkatan ditunda lagi'] } },
+          { id: 'reserve', label: 'Simpan', hint: 'Kas', start: 1000, base: 2000, fx: { cash: [2, 'Sisa tawaran kembali ke kas', 'Hampir seluruh dana terpakai'] }, feel: { ministry: [0.1, 'Kasnya masih aman', 'Kasnya menipis'] } },
         ],
         close: ({ v }) => (v.safety >= 1500 ? ['p_fall', 'p_talks'] : ['p_talks']),
         next: 'p4',
@@ -224,8 +221,7 @@ export const port = {
     p4: {
       clock: 'Hari 4, pukul 23.40',
       headline: 'Kabar bohong memancing massa ke gerbang. Di dermaga, pendingin mulai mati.',
-      gist: 'Enam orang untuk dua tempat. Siapa pun yang bekerja malam ini lelah besok.',
-      story: 'Orang mendorong pagar karena mendengar perundingan batal.',
+      story: 'Orang mendorong pagar karena mendengar perundingan batal. Yang bekerja malam ini lelah besok.',
       question: 'Siapa mengerjakan apa malam ini?',
       hint: 'Seragam keamanan memancing massa. Cari wajah yang sudah dipercaya.',
       timer: true,
@@ -283,24 +279,22 @@ export const port = {
     p5: {
       clock: 'Hari 5, pukul 10.00',
       headline: 'Serikat, wartawan, dan kementerian duduk di ruangan yang sama.',
-      gist: 'Pak Darto membawa catatan lima hari terakhir. Jawab dari ingatanmu.',
-      story: '“Sebelum kami kembali bekerja,” kata Pak Darto, “ceritakan apa yang sudah terjadi menurut Anda.”',
-      question: '“Apa yang sudah kita bayar selama lima hari ini?”',
-      hint: 'Ketuk angka di atas untuk melihat apa saja yang mengubahnya.',
+      story: 'Pak Darto: “Sebelum kami kembali bekerja, jujur dulu.”',
+      question: '“Keputusan Anda yang mana yang paling mahal?”',
       scene: { setting: 'press', cast: [{ who: 'you', pose: 'talk', x: 320, s: 1.05 }, { who: 'union', pose: 'crossed', x: 530, s: 0.82, flip: true }] },
       tick: null,
       decision: reckon('p5_press', {
         asker: 'union',
-        stakes: { hit: { workers: [5, 'Pekerja mendengar versi yang sama dengan yang mereka alami'], flow: [7, 'Satu regu kembali ke derek siang itu'] }, miss: { workers: [-3, 'Ruangan riuh karena ceritanya berbeda dari yang mereka alami'] } },
+        stakes: { hit: { workers: [11, 'Pekerja mendengar versi yang sama dengan yang mereka alami'], flow: [15, 'Tiga regu kembali ke derek siang itu'] }, miss: { workers: [-3, 'Ruangan riuh karena ceritanya berbeda dari yang mereka alami'] } },
         feelWho: ['union', 'ministry'],
         close: ['p_talks'],
-        headline: (n) => ['Pak Darto menutup catatannya dan keluar.', 'Satu regu kembali bekerja. Sisanya menunggu bukti.', 'Dua regu kembali ke derek siang itu.', 'Pak Darto menjabat tanganmu. Tiga regu kembali siang itu.'][n],
+        headline: (n) => (n ? 'Pak Darto menjabat tanganmu. Tiga regu kembali siang itu.' : 'Pak Darto menutup catatannya dan keluar.'),
       }),
     },
   },
   endings: {
     met: { title: 'Kapal bergerak, dan pekerja kembali atas kemauan sendiri.', reason: 'Keempat sasaran tercapai di hari kelima.' },
-    partial: ({ met, missed }) => ({ title: `Terminal jalan lagi. ${listOf(missed.map((g, i) => (i ? g.label.toLowerCase() : g.label)))} belum sampai sasaran.`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
+    partial: ({ met, missed }) => ({ title: `Terminal jalan lagi. ${missedLine(missed, met)}`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
     failed: (v) => (v.cash <= 0 ? { title: 'Kas terminal habis.', reason: 'Denda dan ganti rugi melewati uang yang ada. Pelayaran memindahkan rutenya.' } : { title: 'Alur pelayaran ditutup.', reason: '40 kapal menunggu, jadi syahbandar menutup alur masuk.' }),
   },
   failure: (v) => v.cash <= 0 || v.queue >= 40,

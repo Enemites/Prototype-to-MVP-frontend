@@ -1,7 +1,7 @@
 // DEMO CONTENT · Runway: a seed-stage logistics startup with seven months of
 // cash. Every effect carries its reason; see sim/kit.js for the shapes.
 
-import { choice, triage, split, crew, reckon, rowsOf, feelOf, listOf } from '../kit';
+import { choice, triage, split, crew, reckon, rowsOf, feelOf, missedLine } from '../kit';
 
 const pct = (x) => Math.round(x * 100);
 
@@ -46,8 +46,7 @@ export const runway = {
     b1: {
       clock: 'Pekan 1',
       headline: 'Uang cukup untuk tujuh bulan. Rival baru dapat dana tiga kali lipat.',
-      gist: 'Dewan ingin tumbuh. Tim ingin membereskan sistem. Uangnya cukup untuk satu.',
-      story: 'Pelanggan baru mulai turun dua pekan terakhir. Pagi ini Gudangku, pesaing terbesarmu, mengumumkan pendanaan besar.',
+      story: 'Dewan ingin tumbuh, tim ingin membereskan sistem. Uangnya cukup untuk satu.',
       question: 'Langkah besar mana yang kamu ambil?',
       hint: 'Tanyakan ke tiap kartu: siapa yang mengerjakan tambahan pekerjaannya?',
       scene: { setting: 'board', cast: [{ who: 'board', pose: 'point', x: 440, s: 1, flip: true }, { who: 'team', pose: 'shrug', x: 210, s: 0.94 }] },
@@ -134,9 +133,8 @@ export const runway = {
     b2g: {
       clock: 'Pekan 3',
       headline: 'Tiket bantuan naik tiga kali. Empat sampai langsung ke mejamu.',
-      gist: 'Waktumu cukup untuk menangani dua sendiri. Sisanya ditunda, atau diredakan dengan uang.',
-      story: 'Pukul 07.40, 212 tiket belum terjawab. Tim bantuan cuma dua orang.',
-      question: 'Mana dua tiket yang kamu tangani sendiri?',
+      story: 'Pukul 07.40, 212 tiket belum terjawab, dan tim bantuan cuma dua orang.',
+      question: 'Dua mana yang kamu tangani sendiri?',
       hint: 'Cari tiket yang menjadi sumber tiket lain.',
       timer: true,
       scene: { setting: 'startup', cast: [{ who: 'you', pose: 'phone', x: 200, s: 1.05 }, { who: 'customers', pose: 'worry', x: 445, s: 0.95, flip: true }] },
@@ -201,11 +199,11 @@ export const runway = {
         base: { morale: [-3, 'Empat eskalasi sebelum pukul delapan pagi'] },
         close: ({ by }) => (by.handle.includes('kurir') ? ['t_support'] : []),
         next: 'b3',
-        headline: ({ by, names }) =>
+        headline: ({ by }) =>
           by.handle.includes('kurir')
-            ? `Kamu menangani ${names('handle')}. 90 tiket hilang bersama satu perbaikan.`
+            ? '90 tiket hilang bersama satu perbaikan.'
             : by.handle.length
-              ? `Kamu menangani ${names('handle')}. Aplikasi kurir tetap mati, dan tiketnya kembali besok.`
+              ? 'Aplikasi kurir tetap mati, dan 90 tiketnya kembali besok.'
               : 'Tidak ada yang kamu tangani sendiri. Antreannya kembali besok.',
         note: ({ by }) => (by.handle.includes('kurir') ? 'Kamu memilih sumbernya. Pelanggan paling besar belum tentu masalah paling besar.' : 'Angka “90 tiket terkait” ada di kartu kurir. Satu perbaikan di sana menghapus hampir separuh antrean.'),
       }),
@@ -214,8 +212,7 @@ export const runway = {
     b2r: {
       clock: 'Pekan 3',
       headline: 'Gudangku memotong harga 30% dan menelepon dua klien terbesarmu.',
-      gist: 'Uang mereka tiga kali lebih banyak. Kamu perlu membalas dengan cara lain, atau membayar.',
-      story: 'Promonya beredar di semua grup WhatsApp pemilik toko.',
+      story: 'Promonya beredar di semua grup pemilik toko. Uang mereka tiga kali lebih banyak darimu.',
       question: 'Bagaimana kamu membalas perang harga?',
       hint: 'Lihat angka Pesanan mulus. Fitur baru butuh dasar yang rapi.',
       scene: { setting: 'street', cast: [{ who: 'customers', pose: 'shrug', x: 240, s: 1 }, { who: 'investor', pose: 'crossed', x: 455, s: 0.9, flip: true }] },
@@ -280,8 +277,7 @@ export const runway = {
     b3: {
       clock: 'Pekan 5',
       headline: 'Anggaran bulan depan Rp 400 jt. Bagian penjualan minta separuhnya untuk iklan.',
-      gist: 'Ini usulan mereka. Uang yang kamu tambah di satu tempat selalu diambil dari tempat lain.',
-      story: 'Kepala penjualan sudah mengisi pembagiannya dan menunggu persetujuanmu.',
+      story: 'Uang yang kamu tambah di satu tempat selalu diambil dari tempat lain.',
       question: 'Bagaimana kamu membagi Rp 400 jt?',
       hint: '“Tetap di” adalah jumlah yang membuat keadaan tidak berubah. Di bawahnya, angkanya turun.',
       tick: null,
@@ -292,9 +288,9 @@ export const runway = {
         step: 20,
         proposal: 'usulan bagian penjualan',
         bars: [
-          { id: 'ads', label: 'Iklan', hint: 'Pelanggan baru', start: 200, base: 120, fx: { traction: [26, 'Iklan tetap berjalan di kota yang sudah terlayani', 'Iklan dikurangi, pendaftar ikut turun'] }, feel: { board: [0.2, 'Iklannya jalan terus', 'Iklannya dipotong'] } },
-          { id: 'product', label: 'Produk', hint: 'Pesanan mulus', start: 100, base: 120, fx: { quality: [6, 'Dua orang khusus menjaga data stok', 'Perbaikan stok ditunda lagi'] }, feel: { team: [0.2, 'Kami dapat orang tambahan', 'Kami diminta bertahan dengan yang ada'] } },
-          { id: 'support', label: 'Bantuan pelanggan', hint: 'Tenaga tim', start: 40, base: 80, fx: { morale: [9, 'Shift malam akhirnya diisi orang baru', 'Dua orang yang sama menjaga tiket siang dan malam'], quality: [2, 'Keluhan tertangani sebelum jadi salah kirim', 'Keluhan baru dibaca setelah barangnya sampai'] }, feel: { customers: [0.15, 'Ada yang mengangkat telepon', 'Teleponnya tidak diangkat'] } },
+          { id: 'ads', label: 'Iklan', hint: 'Pelanggan', start: 200, base: 120, fx: { traction: [26, 'Iklan tetap berjalan di kota yang sudah terlayani', 'Iklan dikurangi, pendaftar ikut turun'] }, feel: { board: [0.2, 'Iklannya jalan terus', 'Iklannya dipotong'] } },
+          { id: 'product', label: 'Produk', hint: 'Mulus', start: 100, base: 120, fx: { quality: [6, 'Dua orang khusus menjaga data stok', 'Perbaikan stok ditunda lagi'] }, feel: { team: [0.2, 'Kami dapat orang tambahan', 'Kami diminta bertahan dengan yang ada'] } },
+          { id: 'support', label: 'Bantuan pelanggan', hint: 'Tenaga', start: 40, base: 80, fx: { morale: [9, 'Shift malam akhirnya diisi orang baru', 'Dua orang yang sama menjaga tiket siang dan malam'], quality: [2, 'Keluhan tertangani sebelum jadi salah kirim', 'Keluhan baru dibaca setelah barangnya sampai'] }, feel: { customers: [0.15, 'Ada yang mengangkat telepon', 'Teleponnya tidak diangkat'] } },
           { id: 'save', label: 'Simpan', hint: 'Umur kas', start: 60, base: 80, fx: { runway: [0.2, 'Sisa uang memperpanjang umur kas', 'Hampir tidak ada yang disimpan'] }, feel: { investor: [0.2, 'Ada yang disisihkan', 'Semuanya dibelanjakan'] } },
         ],
         next: 'b3s',
@@ -306,8 +302,7 @@ export const runway = {
     b3s: {
       clock: 'Pekan 5 sampai 9',
       headline: 'Gudangku membuka cabang dari timur. Kamu punya sebulan untuk menahannya.',
-      gist: 'Tiap kota yang kamu pegang menambah pelanggan. Waktu berjalan sendiri, dan bisa dijeda.',
-      story: 'Kamu memegang tiga tim di peta: satu membuka cabang, satu menjaga harga, satu mengantar barang.',
+      story: 'Kamu memegang tiga tim di peta. Tiap kota yang kamu pegang menambah pelanggan.',
       question: 'Tahan pasarmu sampai Hari 30.',
       tick: { runway: [-1, 'Sebulan gaji dan sewa terbayar'] },
       live: true,
@@ -349,8 +344,7 @@ export const runway = {
     b4: {
       clock: 'Pekan 9, Jumat 23.10',
       headline: 'Server mati di puncak pesanan. Kontrak terbesar harus dijawab Senin.',
-      gist: 'Enam orang, dan pekerjaannya butuh lebih dari enam. Satu hal pasti kurang.',
-      story: 'Tim sudah bekerja sebelas jam. Bagian hukum Maju Jaya mengirim 40 halaman revisi.',
+      story: 'Enam orang, dan pekerjaannya butuh lebih banyak. Satu hal pasti kurang.',
       question: 'Siapa mengerjakan apa malam ini?',
       hint: 'Titik di tiap orang menunjukkan kemampuannya. Hitung dulu berapa orang tersisa untuk Senin.',
       timer: true,
@@ -409,24 +403,22 @@ export const runway = {
     b5: {
       clock: 'Pekan 10, rapat dewan',
       headline: 'Dewan memegang catatan lengkap keputusanmu.',
-      gist: 'Mereka ingin tahu apakah kamu paham apa yang terjadi. Jawab dari ingatanmu.',
-      story: 'Bu Vina membuka rapat: “Sebelum kami lanjutkan mendanai, ceritakan dulu apa yang sudah kita bayar.”',
-      question: '“Apa harga dari semua keputusanmu?”',
-      hint: 'Ketuk angka di atas untuk melihat apa saja yang mengubahnya.',
+      story: 'Bu Vina: “Sebelum kami lanjutkan mendanai, jujur dulu.”',
+      question: '“Keputusan Anda yang mana yang paling mahal?”',
       tick: null,
       scene: { setting: 'board', cast: [{ who: 'board', pose: 'point', x: 430, s: 1.05, flip: true }, { who: 'you', pose: 'idle', x: 200, s: 0.95 }] },
       decision: reckon('b5_board', {
         asker: 'board',
-        stakes: { hit: { runway: [0.4, 'Dewan mencairkan sebagian dana tahap berikutnya'] }, miss: { runway: [-0.2, 'Dewan menahan dana sampai laporannya benar'] } },
+        stakes: { hit: { runway: [0.9, 'Dewan mencairkan sebagian dana tahap berikutnya'] }, miss: { runway: [-0.2, 'Dewan menahan dana sampai laporannya benar'] } },
         feelWho: ['board', 'investor'],
         close: [],
-        headline: (n) => ['Jawabanmu tidak cocok dengan catatan dewan.', 'Satu jawaban cocok. Dewan meminta laporan tertulis.', 'Dewan mengangguk, dengan satu koreksi.', 'Semua jawaban cocok dengan catatan dewan. Dananya dicairkan.'][n],
+        headline: (n) => (n ? 'Bu Vina mengangguk. Dananya dicairkan.' : 'Catatan dewan berkata lain. Dananya ditahan dulu.'),
       }),
     },
   },
   endings: {
     met: { title: 'Kirimin tumbuh, dan uangnya masih cukup.', reason: 'Keempat sasaran tercapai di rapat dewan pekan ke-10.' },
-    partial: ({ met, missed }) => ({ title: `Kirimin bertahan. ${listOf(missed.map((g, i) => (i ? g.label.toLowerCase() : g.label)))} belum sampai sasaran.`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
+    partial: ({ met, missed }) => ({ title: `Kirimin bertahan. ${missedLine(missed, met)}`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
     failed: () => ({ title: 'Kas habis sebelum rapat dewan.', reason: 'Umur kas menyentuh nol, jadi gaji pekan ini tidak terbayar.' }),
   },
   failure: (v) => v.runway <= 0,

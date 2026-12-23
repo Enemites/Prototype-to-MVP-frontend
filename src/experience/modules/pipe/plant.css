@@ -53,11 +53,6 @@
 .pl-tap { transform-box: fill-box; transform-origin: center; animation: pl-tap 1.3s ease-in-out infinite; }
 @keyframes pl-hold { from { stroke-dashoffset: 63; } to { stroke-dashoffset: 0; } }
 .pl-hold { transform: rotate(-90deg); animation: pl-hold 1.6s linear infinite; }
-@keyframes pl-nudge-in { from { opacity: 0; transform: translate(-50%, calc(-100% - 10px)) scale(0.92); } to { opacity: 1; transform: translate(-50%, calc(-100% - 18px)) scale(1); } }
-.pl-nudge-card { transform: translate(-50%, calc(-100% - 18px)); animation: pl-nudge-in 0.35s cubic-bezier(.2,.9,.3,1.2) both; }
-@keyframes pl-nudge-in-below { from { opacity: 0; transform: translate(-50%, 10px) scale(0.92); } to { opacity: 1; transform: translate(-50%, 18px) scale(1); } }
-.pl-nudge-card.pl-nudge-below { transform: translate(-50%, 18px); animation-name: pl-nudge-in-below; }
-.pl-nudge-card { pointer-events: none; }
 .pl-nudge { animation: pl-nudge-fade 0.4s ease-out both; }
 @keyframes pl-nudge-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pl-starve-dot { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
@@ -68,7 +63,6 @@
   .pl-confetti, .pl-burst-ring, .pl-sweep { animation: none !important; opacity: 0; }
   .pl-badge { animation: none !important; }
   .pl-flash { animation: none !important; opacity: 0; }
-  .pl-nudge-card { animation: none !important; }
   .pl-crew { transition: none !important; }
 }
 

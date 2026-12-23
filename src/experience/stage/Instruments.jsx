@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, AlertTriangle } from 'lucide-react';
 import { formatValue, formatDelta, deltaTone, toneColor, inDanger, clamp } from '../model';
-import { goalText } from './Situation';
+import { goalText, goalShort } from './Situation';
 import { Sheet } from './Overlays';
 
 /** Smoothly counts a number toward its target (instrument needle feel). */
@@ -80,7 +80,7 @@ export function Vital({ v, ghost, promise, showDelta, onOpen }) {
         </motion.b>
         <small className={d != null || promise ? 'xp-vital-unit-off' : unitOf(v).length > 3 ? 'xp-vital-unit-long' : ''}>{unitOf(v)}</small>
         {d != null ? (
-          <em style={{ color: toneColor[deltaTone(v, d)] }}>
+          <em className="xp-vital-d" style={{ color: toneColor[deltaTone(v, d)] }}>
             {d > 0 ? '▲' : '▼'}
             {formatDelta(v, d).replace(/^[+−]/, '')}
           </em>
@@ -92,6 +92,15 @@ export function Vital({ v, ghost, promise, showDelta, onOpen }) {
       </span>
       <Gauge v={v} value={shown} ghost={ghost} />
       {v.goal && <span className="xp-vital-goal">{goalText(v)}</span>}
+      <span className="xp-vital-sub">
+        {d != null ? (
+          <em style={{ color: toneColor[deltaTone(v, d)] }}>
+            {d > 0 ? '▲' : '▼'} {formatDelta(v, d).replace(/^[+−]/, '')}
+          </em>
+        ) : (
+          v.goal && goalShort(v)
+        )}
+      </span>
     </Tag>
   );
 }

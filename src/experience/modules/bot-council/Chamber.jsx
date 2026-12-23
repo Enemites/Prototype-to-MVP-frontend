@@ -341,7 +341,7 @@ export function Chamber({ model, st, narrow, ghost, dragOver, setDragOver, done,
               aria-label={`Gabungkan dengan ${a.name}: ${syn.label}`}
               title={syn.stance}
             >
-              <Link2 className="h-3 w-3" /> {narrow ? 'gabung' : `gabung · ${syn.label}`}
+              <Link2 className="h-3 w-3" /> gabungkan
             </motion.button>
           );
         })}

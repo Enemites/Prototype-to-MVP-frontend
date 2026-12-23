@@ -44,9 +44,10 @@
 .xs-table .xp-vitals-wrap { padding: 12px 16px 0; }
 .xs-table .xp-decide { display: block; }
 .xs-table .xp-decide-scroll { overflow: visible; }
+.xs-table .xp-out > * { grid-column: 1; grid-row: auto; }
 .xs-table .xp-page { padding: 14px 16px 16px; max-width: none; }
 .xs-table .xp-bar { position: sticky; bottom: 0; z-index: 5; padding-bottom: 14px; }
-.xs-table .xp-out { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.xs-table .xp-out { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; }
 .xs-steps { display: grid; gap: 16px; margin-top: 14px; }
 .xs-steps li { padding-top: 12px; border-top: 1px solid var(--xp-line-2); font-size: 15px; line-height: 1.48; color: var(--xp-ink-2); }
 .xs-steps b { display: block; font-size: 17px; color: var(--xp-ink); margin-bottom: 2px; }

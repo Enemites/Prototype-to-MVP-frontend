@@ -1,6 +1,6 @@
 // DEMO CONTENT · Kas Bocor: an interim CFO with Rp 4 billion missing.
 
-import { choice, triage, crew, reckon, listOf } from '../kit';
+import { choice, triage, crew, reckon, listOf, missedLine } from '../kit';
 
 export const cash = {
   id: 'cash',
@@ -21,7 +21,7 @@ export const cash = {
   vitals: [
     { id: 'trace', label: 'Dana terlacak', short: 'Terlacak', unit: '%', what: 'Bagian dari Rp 4 M yang sudah diketahui ke mana perginya.', value: 8, min: 0, max: 100, decimals: 0 },
     { id: 'legal', label: 'Risiko hukum', short: 'Risiko', unit: '%', what: 'Kemungkinan kasus ini berpindah ke penyidik. Makin rendah makin baik.', value: 34, min: 0, max: 100, decimals: 0, danger: { above: 70 }, invert: true },
-    { id: 'trust', label: 'Kepercayaan', unit: '%', what: 'Seberapa percaya komisaris, bank, dan karyawan pada kantor keuangan.', value: 56, min: 0, max: 100, decimals: 0, danger: { below: 30 } },
+    { id: 'trust', label: 'Kepercayaan', short: 'Percaya', unit: '%', what: 'Seberapa percaya komisaris, bank, dan karyawan pada kantor keuangan.', value: 56, min: 0, max: 100, decimals: 0, danger: { below: 30 } },
     { id: 'cash', label: 'Kas', unit: 'Rp M', what: 'Uang di bank. Pinjaman bank mensyaratkan minimal Rp 30 M.', value: 38, min: 0, max: 80, decimals: 1, danger: { below: 30 } },
   ],
   goals: [
@@ -43,8 +43,7 @@ export const cash = {
     c1: {
       clock: 'Kamis, pukul 21.30',
       headline: 'Rp 4 M keluar lewat sebelas transfer. Semuanya disetujui dengan akses yang sah.',
-      gist: 'Kamu belum tahu akses siapa. Belum ada orang lain yang tahu soal ini.',
-      story: 'Kantor sudah sepi. Selisihnya naik tiap bulan sejak Juni.',
+      story: 'Belum ada orang lain yang tahu, dan selisihnya naik tiap bulan sejak Juni.',
       question: 'Apa yang kamu lakukan malam ini?',
       hint: 'Dua hal berjalan bersamaan: uangnya masih bisa keluar, dan orang akan bertanya sejak kapan kamu tahu.',
       scene: { setting: 'office', cast: [{ who: 'you', pose: 'worry', x: 300, s: 1.08 }] },
@@ -122,9 +121,8 @@ export const cash = {
     c2: {
       clock: 'Jumat, pukul 08.00',
       headline: 'Empat transaksi terlihat aneh. Waktumu cukup untuk menelusuri dua.',
-      gist: 'Yang tidak ditelusuri bisa kamu tandai sebagai dugaan, atau anggap wajar.',
-      story: 'Setiap tanda yang salah membuat seseorang di gedung ini dituduh.',
-      question: 'Dua mana yang kamu telusuri sampai ke dokumennya?',
+      story: 'Tanda yang salah membuat seseorang di gedung ini dituduh.',
+      question: 'Dua mana yang kamu telusuri?',
       hint: 'Aneh belum tentu salah. Cari yang tidak punya penjelasan biasa.',
       timer: true,
       tick: { legal: [2, 'Setiap hari tanpa laporan resmi menambah pertanyaan'] },
@@ -132,8 +130,8 @@ export const cash = {
       decision: triage('c2_ledger', {
         actions: [
           { id: 'dig', label: 'Telusuri', dir: 'right', tone: 'info' },
-          { id: 'clear', label: 'Anggap wajar', dir: 'left', tone: 'good' },
-          { id: 'flag', label: 'Tandai dugaan', dir: 'up', tone: 'caution' },
+          { id: 'clear', label: 'Wajar', dir: 'left', tone: 'good' },
+          { id: 'flag', label: 'Curigai', dir: 'up', tone: 'caution' },
         ],
         slots: { action: 'dig', max: 2, label: 'Ditelusuri', full: 'Waktumu habis untuk dua penelusuran' },
         fallback: 'clear',
@@ -188,11 +186,11 @@ export const cash = {
           },
         ],
         next: 'c3',
-        headline: ({ by, names }) =>
+        headline: ({ by }) =>
           by.dig.includes('vendor') && by.dig.includes('ghost')
             ? 'Rekening PT Cahaya Abadi dan gaji Andi dibuka orang yang sama.'
             : by.dig.length
-              ? `Kamu menelusuri ${names('dig')}. ${by.dig.includes('vendor') || by.dig.includes('ghost') ? 'Satu ujung benangnya ketemu.' : 'Dokumennya lengkap, dan jejaknya belum ada.'}`
+              ? by.dig.includes('vendor') || by.dig.includes('ghost') ? 'Satu ujung benangnya ketemu. Ujung lainnya masih gelap.' : 'Dokumennya lengkap semua, dan pelakunya belum ada.'
               : 'Belum ada yang ditelusuri. Jejaknya masih samar.',
         note: ({ by }) => (by.dig.includes('interco') ? 'Transfer terbesar menarik perhatian lebih dulu. Padahal perjanjiannya ada. Ruko kosong dan rekening baru tidak punya penjelasan biasa.' : 'Kamu memilih dari kejanggalannya. Jumlah terbesar ternyata yang paling mudah dijelaskan.'),
       }),
@@ -200,9 +198,8 @@ export const cash = {
     c3: {
       clock: 'Sabtu, pukul 10.15',
       headline: 'Seorang wartawan menelepon. Dia sudah tahu angkanya.',
-      gist: 'Beritanya terbit sore ini, dengan atau tanpa jawabanmu. Bank belum menelepon.',
-      story: '“Ada selisih Rp 4 M di laporan Pasar Raya. Benar?” Grup karyawan sudah ramai.',
-      question: 'Apa yang kamu lakukan sebelum beritanya terbit?',
+      story: 'Beritanya terbit sore ini, dengan atau tanpa jawabanmu. Bank belum menelepon.',
+      question: 'Apa yang kamu lakukan dulu?',
       hint: 'Pikirkan siapa yang paling dirugikan kalau tahu dari koran.',
       timer: true,
       scene: { setting: 'press', cast: [{ who: { id: 'jurnalis', name: 'Wartawan', role: 'wartawan ekonomi' }, pose: 'phone', x: 445, s: 1, flip: true }, { who: 'you', pose: 'worry', x: 200, s: 1 }] },
@@ -277,8 +274,7 @@ export const cash = {
     c4: {
       clock: 'Senin, pukul 07.00',
       headline: 'Auditor tiba pukul sembilan. Gaji 2.300 orang harus cair hari ini.',
-      gist: 'Tiga pekerjaan, enam orang. Kebutuhannya melebihi yang kamu punya.',
-      story: 'Satu lagi: catatan sistem yang menunjukkan nama pemberi persetujuan terhapus otomatis malam ini.',
+      story: 'Satu lagi: catatan sistem yang menyimpan nama pemberi persetujuan terhapus otomatis malam ini.',
       question: 'Siapa mengerjakan apa pagi ini?',
       hint: 'Dua dari tiga pekerjaan ini bisa dilanjutkan besok. Satu tidak.',
       timer: true,
@@ -299,7 +295,7 @@ export const cash = {
             label: 'Dampingi auditor',
             hint: 'Bu Nadia, sepanjang hari',
             need: 6,
-            unit: 'paham buku',
+            unit: 'audit',
             capacity: 4,
             full: { fx: { legal: [-9, 'Setiap pertanyaan auditor dijawab dengan dokumen'], trust: [5, 'Auditor memuji kerapian timmu ke komisaris'] }, feel: { auditor: [0.3, 'Dokumennya lengkap'] }, line: 'Semua pertanyaan terjawab' },
             short: { fx: { legal: [4, 'Sebagian pertanyaan auditor dijawab “menyusul”'] }, line: 'Sebagian jawaban menyusul' },
@@ -344,24 +340,22 @@ export const cash = {
     c5: {
       clock: 'Senin, pukul 16.00',
       headline: 'Tujuh komisaris memegang catatan langkahmu sejak Kamis.',
-      gist: 'Mereka ingin tahu apakah kamu menilai dirimu dengan jujur. Jawab dari ingatanmu.',
-      story: 'Pak Surya: “Uangnya sudah kami dengar. Sekarang ceritakan harga dari cara Anda mencarinya.”',
-      question: '“Apa harga dari cara Anda menangani ini?”',
-      hint: 'Ketuk angka di atas untuk melihat apa saja yang mengubahnya.',
+      story: 'Pak Surya: “Uangnya sudah kami dengar. Sekarang jujur saja.”',
+      question: '“Keputusan Anda yang mana yang paling mahal?”',
       tick: null,
       scene: { setting: 'board', cast: [{ who: 'board', pose: 'crossed', x: 445, s: 1, flip: true }, { who: 'you', pose: 'talk', x: 200, s: 1 }] },
       decision: reckon('c5_board', {
         asker: 'board',
-        stakes: { hit: { trust: [4, 'Penilaianmu cocok dengan catatan komisaris'], legal: [-3, 'Pengakuanmu tercatat dalam risalah rapat'] }, miss: { trust: [-3, 'Komisaris membacakan catatan yang berbeda'] } },
+        stakes: { hit: { trust: [9, 'Penilaianmu cocok dengan catatan komisaris'], legal: [-6, 'Pengakuanmu tercatat dalam risalah rapat'] }, miss: { trust: [-3, 'Komisaris membacakan catatan yang berbeda'] } },
         feelWho: ['board', 'auditor'],
         close: ['c_open', 'c_secret'],
-        headline: (n) => ['Pak Surya membacakan catatan yang berbeda dari jawabanmu.', 'Satu jawaban cocok. Komisaris meminta laporan tertulis.', 'Komisaris menerima penjelasanmu, dengan satu koreksi.', 'Semua jawabanmu cocok dengan catatan. Kamu diminta tetap memimpin.'][n],
+        headline: (n) => (n ? 'Pak Surya menutup catatannya. Kamu diminta tetap memimpin.' : 'Pak Surya membacakan catatan yang berbeda dari jawabanmu.'),
       }),
     },
   },
   endings: {
     met: { title: 'Uangnya terlacak, dan orang masih percaya padamu.', reason: 'Keempat sasaran tercapai di rapat komisaris hari Senin.' },
-    partial: ({ met, missed }) => ({ title: `Kebocoran berhenti. ${listOf(missed.map((g, i) => (i ? g.label.toLowerCase() : g.label)))} belum sampai sasaran.`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
+    partial: ({ met, missed }) => ({ title: `Kebocoran berhenti. ${missedLine(missed, met)}`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
     failed: (v) => (v.cash <= 24 ? { title: 'Bank menarik pinjamannya.', reason: 'Kas jatuh jauh di bawah syarat pinjaman.' } : { title: 'Kasusnya berpindah ke penyidik.', reason: 'Risiko hukum melewati batas, dan namamu ikut diperiksa.' }),
   },
   failure: (v) => v.cash <= 24 || v.legal >= 85,

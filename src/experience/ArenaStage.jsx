@@ -7,7 +7,7 @@ import { composeScreen, moduleId, payloadOf, computePressure } from './model';
 import { VitalsStrip } from './stage/Instruments';
 import { Notes } from './stage/Rails';
 import { Readout } from './stage/Readout';
-import { Situation } from './stage/Situation';
+import { Lead, Situation } from './stage/Situation';
 import { Outcome } from './stage/Outcome';
 import { useVoiceChain, Whisper } from './stage/Narrative';
 import { Timer, ExperienceLayer, Sheet } from './stage/Overlays';
@@ -21,8 +21,9 @@ import { voice } from './voice/engine';
 
 /**
  * The table. One thing on it at a time:
- *   Situasi (what is happening) → Putuskan (what you do, and what you think it
- *   will cost) → Akibat (what it did, and why) → … → Debrief.
+ *   Putuskan (what is happening, what you do, and what you think it will cost)
+ *   → Akibat (what it did, and why) → … → Debrief. A live beat opens with a
+ *   page of its own, because the controls take the whole screen after it.
  * Source-agnostic: `world` comes from the demo engine or a live backend. A
  * live world has no `situation` phase and sends plain screens; it gets the
  * same decide and outcome pages.
@@ -152,29 +153,27 @@ export function ArenaStage({ world, onExit, onReplay, onReplayFrom, onNext, next
   );
 }
 
-/** The question, the one line needed to answer it, and the rest on request. */
+/** What is happening and what is asked, right above the choices. */
 function Question({ world, roles, active }) {
-  const { beat, screen, scenario } = world;
-  const [more, setMore] = useState(false);
-  const [help, setHelp] = useState(false);
-  const sim = world.mode === 'sim';
+  if (world.mode === 'sim') return <Lead world={world} active={active} />;
+  return <LiveQuestion world={world} roles={roles} active={active} />;
+}
+
+function LiveQuestion({ world, roles, active }) {
+  const { beat, screen } = world;
   useVoiceChain([{ text: screen.title, by: 'narrator', pri: 2, delay: 420 }], active);
   const narrative = roles.narrative.map((m) => {
     const p = payloadOf(m);
     return (m.module_type ?? m.type) === 'implication' ? { title: p.title, text: p.explanation } : { text: p.content ?? p.text };
   });
   // a live screen has no page of its own for the news: it stands above the question
-  const news = !sim && beat.headline && beat.headline !== screen.title ? beat.headline : null;
-  useReadAloud([news, screen.title, sim ? beat.gist : screen.dispatch, ...narrative.flatMap((n) => [n.title, n.text])], active);
+  const news = beat.headline && beat.headline !== screen.title ? beat.headline : null;
+  useReadAloud([news, screen.title, screen.dispatch, ...narrative.flatMap((n) => [n.title, n.text])], active);
   return (
     <header className="xp-ask">
       {news && <p className="xp-news">{news}</p>}
       <h1 className="xp-serif xp-question">{screen.title}</h1>
-      {sim ? (
-        <p className="xp-gist">{beat.gist}</p>
-      ) : (
-        screen.dispatch && <p className="xp-gist whitespace-pre-wrap">{screen.dispatch}</p>
-      )}
+      {screen.dispatch && <p className="xp-gist whitespace-pre-wrap">{screen.dispatch}</p>}
       {narrative.map((n, i) => (
         <p key={i} className="xp-gist whitespace-pre-wrap">
           {n.title && <b>{n.title} </b>}
@@ -194,28 +193,6 @@ function Question({ world, roles, active }) {
                 <FlowSketch module={m} readOnly />
               </div>
             )
-          )}
-        </div>
-      )}
-      {sim && (
-        <div className="xp-ask-more">
-          <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>
-            {more ? 'Tutup situasi' : 'Baca situasinya lagi'}
-          </button>
-          {beat.hint && (
-            <button type="button" aria-expanded={help} onClick={() => setHelp(!help)}>
-              {help ? 'Tutup petunjuk' : 'Petunjuk'}
-            </button>
-          )}
-          {more && (
-            <p>
-              {beat.headline} {beat.story}
-            </p>
-          )}
-          {help && (
-            <p>
-              <b>{scenario.advisor?.name}:</b> {beat.hint}
-            </p>
           )}
         </div>
       )}

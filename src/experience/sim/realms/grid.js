@@ -3,7 +3,7 @@
 // docs/product/FOCUSED_REALMS.md: nominal 50 Hz, 49.5 Hz as the floor in an
 // emergency. MW and rupiah are illustrative.
 
-import { choice, triage, reckon, rowsOf, feelOf, listOf } from '../kit';
+import { choice, triage, reckon, rowsOf, feelOf, missedLine } from '../kit';
 
 const pct = (x) => Math.round(x * 100);
 
@@ -48,9 +48,8 @@ export const grid = {
     e1: {
       clock: 'Pukul 17.52',
       headline: 'Beban naik 9% dalam 20 menit, dan panel surya sebentar lagi berhenti.',
-      gist: 'Cadangan 180 MW cukup untuk satu gangguan. Kalau dua datang bersamaan, tidak cukup.',
-      story: 'Semua orang menyalakan AC. Tiga wilayah di layar sudah berwarna merah.',
-      question: 'Dari mana kamu mendapat ruang sebelum puncak pukul 18.30?',
+      story: 'Cadanganmu cukup untuk satu gangguan. Kalau dua datang bersamaan, tidak cukup.',
+      question: 'Dari mana tambahannya, sebelum pukul 18.30?',
       hint: 'Ada dua cara menyeimbangkan listrik: menambah pasokan atau mengurangi pemakaian.',
       timer: true,
       scene: { setting: 'control', cast: [{ who: 'you', pose: 'phone', x: 240, s: 1.05 }, { who: 'mentor', pose: 'point', x: 450, s: 0.95, flip: true }] },
@@ -126,8 +125,7 @@ export const grid = {
     e2: {
       clock: 'Pukul 18.00 sampai 21.00',
       headline: 'Tiga jam beban puncak. Sekarang kamu memegang jaringannya langsung.',
-      gist: 'Listrik mengalir dari kiri ke kanan. Jaga RS dan permukiman tetap terlayani sampai pukul 21.00.',
-      story: 'Langkahmu tadi sudah mengubah keadaan awal jaringan ini.',
+      story: 'Jaga rumah sakit dan permukiman tetap menyala sampai pukul 21.00.',
       question: 'Jaga listrik menyala sampai pukul 21.00.',
       live: true,
       scene: { setting: 'control', cast: [{ who: { id: 'crew', name: 'Regu lapangan', role: 'regu lapangan' }, pose: 'phone', x: 460, s: 0.95, flip: true }, { who: 'you', pose: 'desk', x: 230, s: 1.05 }] },
@@ -174,9 +172,8 @@ export const grid = {
     e3: {
       clock: 'Pukul 21.15',
       headline: 'Badai memutus satu gardu. Lima tempat minta dinyalakan, cadangannya cukup untuk dua.',
-      gist: 'Gardu selesai diperbaiki pukul 23.30. Siapa yang tidak bisa menunggu sampai saat itu?',
-      story: 'Semua telepon masuk bersamaan, dan semua mengaku paling darurat.',
-      question: 'Dua tempat mana yang dinyalakan dulu?',
+      story: 'Semua mengaku paling darurat. Gardunya selesai diperbaiki pukul 23.30.',
+      question: 'Dua mana yang kamu nyalakan dulu?',
       hint: 'Bandingkan berapa lama tiap tempat bisa bertahan dengan pukul 23.30.',
       timer: true,
       scene: { setting: 'street', cast: [{ who: 'citizens', pose: 'worry', x: 210, s: 1 }, { who: 'vital', pose: 'phone', x: 445, s: 0.95, flip: true }] },
@@ -236,30 +233,28 @@ export const grid = {
           },
         ],
         next: 'e4',
-        headline: ({ by, names }) =>
-          by.priority.length ? `${names('priority').replace(/^./, (c) => c.toUpperCase())} menyala. ${by.priority.includes('rs') ? 'Yang lain menunggu sampai 23.30.' : 'ICU RS Harapan gelap pukul 22.20.'}` : 'Tidak ada yang dinyalakan. ICU RS Harapan gelap pukul 22.20.',
+        headline: ({ by }) =>
+          by.priority.includes('rs') ? 'ICU RS Harapan tetap menyala. Yang lain menunggu sampai 23.30.' : 'ICU RS Harapan gelap pukul 22.20.',
         note: ({ by }) => (by.priority.includes('rs') && by.priority.includes('steel') ? 'Kamu memilih dua yang rusaknya permanen kalau menunggu. Yang lain punya cadangan sampai lewat 23.30.' : 'Pompa air dan bank bisa bertahan lewat 23.30. RS satu jam, tungku dua jam. Urutannya ada di waktu tunggu mereka.'),
       }),
     },
     e4: {
       clock: 'Pukul 23.40',
       headline: 'Gardu menyala lagi. Kementerian meminta laporan malam ini juga.',
-      gist: 'Pak Arif punya rekaman lengkap dari ruang kendali. Jawab dari ingatanmu.',
-      story: '“Besok pagi saya berdiri di depan wartawan. Saya perlu tahu apa yang sebenarnya terjadi.”',
-      question: '“Apa harga dari keputusanmu malam ini?”',
-      hint: 'Ketuk angka di atas untuk melihat apa saja yang mengubahnya.',
+      story: 'Pak Arif: “Besok pagi saya berdiri di depan wartawan. Jujur saja.”',
+      question: '“Keputusan Anda yang mana yang paling mahal?”',
       scene: { setting: 'control', cast: [{ who: 'ministry', pose: 'phone', x: 440, s: 1, flip: true }, { who: 'you', pose: 'talk', x: 210, s: 1 }] },
       decision: reckon('e4_report', {
         asker: 'ministry',
-        stakes: { hit: { trust: [3, 'Penjelasannya jujur dan cocok dengan rekaman'] }, miss: { trust: [-3, 'Penjelasannya dikoreksi wartawan keesokan harinya'] } },
+        stakes: { hit: { trust: [7, 'Penjelasannya jujur dan cocok dengan rekaman'] }, miss: { trust: [-3, 'Penjelasannya dikoreksi wartawan keesokan harinya'] } },
         feelWho: ['ministry'],
-        headline: (n) => ['Laporanmu tidak cocok dengan rekaman ruang kendali.', 'Satu bagian laporanmu cocok. Sisanya dikoreksi.', 'Laporanmu dipakai, dengan satu koreksi.', 'Laporanmu cocok dengan rekaman. Pak Arif membacakannya apa adanya.'][n],
+        headline: (n) => (n ? 'Laporanmu cocok dengan rekaman. Pak Arif membacakannya apa adanya.' : 'Rekaman ruang kendali berkata lain. Laporanmu dikoreksi.'),
       }),
     },
   },
   endings: {
     met: { title: 'Kota melewati malam terpanas dengan lampu menyala.', reason: 'Keempat sasaran tercapai pukul 23.40.' },
-    partial: ({ met, missed }) => ({ title: `Jaringan selamat. ${listOf(missed.map((g, i) => (i ? g.label.toLowerCase() : g.label)))} belum sampai sasaran.`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
+    partial: ({ met, missed }) => ({ title: `Jaringan selamat. ${missedLine(missed, met)}`, reason: met.length ? `Yang aman: ${met.map((g) => g.label.toLowerCase()).join(', ')}.` : 'Belum ada sasaran yang tercapai.' }),
     failed: () => ({ title: 'Jaringan runtuh di tengah puncak.', reason: 'Frekuensi jatuh di bawah 49,5 Hz dan wilayah diputus satu per satu.' }),
   },
   failure: (v) => v.freq < 49.5,

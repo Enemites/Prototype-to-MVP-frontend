@@ -72,17 +72,15 @@ export function CrewBoard({ module, onChange, onPreview }) {
       <div className="w-full">
         {p.prompt && <p className="xp-kicker mb-2">{p.prompt}</p>}
         <div data-zone="" className="xp-pool" data-empty={!pool.length || undefined}>
-          {pool.length ? pool.map((it) => <Token key={it.id} item={it} jobs={jobs} {...handlers(it)} />) : <p className="xp-pool-note">Semua sudah punya tugas. Ketuk nama untuk memindahkannya.</p>}
+          {pool.length ? pool.map((it) => <Token key={it.id} item={it} jobs={jobs} {...handlers(it)} />) : <p className="xp-pool-note">Mau menukar? Ketuk namanya.</p>}
         </div>
-        <p className="xp-pool-cue" role="status">
+        <p className="xp-pool-cue" role="status" hidden={!person && !pool.length}>
           {person ? (
             <>
               Ke mana <b>{person.label}</b>?
             </>
-          ) : pool.length ? (
-            'Pilih satu orang, lalu pilih tempatnya.'
           ) : (
-            ' '
+            'Pilih satu orang, lalu pilih tempatnya.'
           )}
         </p>
         <div className="xp-zones" data-n={zones.length}>
@@ -134,6 +132,7 @@ function Token({ item, jobs = [], small, add, picked, onPick, onDragOver, onDrop
   const [dragging, setDragging] = useState(false);
   const droppedAt = useRef(0);
   const skills = jobs.filter((z) => item.skill);
+  const best = [...skills].sort((a, b) => (item.skill[b.id] ?? 0) - (item.skill[a.id] ?? 0))[0];
   return (
     <motion.button
       type="button"
@@ -177,7 +176,7 @@ function Token({ item, jobs = [], small, add, picked, onPick, onDragOver, onDrop
         skills.map((z) => {
           const n = item.skill[z.id] ?? 0;
           return (
-            <span key={z.id} className="xp-skill">
+            <span key={z.id} className="xp-skill" data-best={z === best || undefined}>
               <span>{z.unit}</span>
               <span aria-hidden>{n ? '●'.repeat(n) : '–'}</span>
               <span className="sr-only">{n}</span>

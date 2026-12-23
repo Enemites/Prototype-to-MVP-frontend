@@ -1,10 +1,11 @@
 // Demo world: drives one realm (sim/engine.js) and hands the stage the same
 // world shape the live adapter does.
 //
-//   situation → deciding → committing → outcome → situation … → ended
+//   deciding → committing → outcome → deciding … → ended
 //
-// Nothing here is random. The clock only starts when the choices are on
-// screen, a choice left unmade says beforehand what it will count as, and the
+// A live beat opens with `situation` first: the news, then the controls.
+// Nothing here is random. The clock only starts at the first touch on the
+// choices, a choice left unmade says beforehand what it will count as, and the
 // run is saved after every decision so leaving costs nothing.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -13,12 +14,13 @@ import { scenarioById } from './scenarios';
 import * as sim from './engine';
 import { clearRun, prefs, recordDone, saveRun } from './store';
 
-const COMMIT_MS = 420;
+const COMMIT_MS = 240;
 
 export function useSimWorld(scenarioId, { from = null } = {}) {
   const scenario = scenarioById(scenarioId);
   const [run, setRun] = useState(() => from ?? sim.start(scenario));
-  const [phase, setPhase] = useState('situation');
+  const opens = useCallback((r) => (scenario.beats[r.beatId]?.live ? 'situation' : 'deciding'), [scenario]);
+  const [phase, setPhase] = useState(() => opens(run));
   const [pending, setPending] = useState(null); // the decided run, shown as an outcome before it becomes the present
   const [countdown, setCountdown] = useState(null);
   const [noTimer, setNoTimer] = useState(prefs.noTimer);
@@ -36,14 +38,26 @@ export function useSimWorld(scenarioId, { from = null } = {}) {
   const module = useMemo(() => (phase === 'outcome' || phase === 'ended' ? null : sim.moduleOf(scenario, run)), [scenario, run, phase]);
   ref.current = { run, phase, beat, module };
 
-  const begin = useCallback(() => {
-    const s = ref.current;
-    if (s.phase !== 'situation') return;
+  // a new decision on the table: nothing chosen, no clock yet
+  useEffect(() => {
+    if (phase !== 'deciding') return;
     draft.current = null;
     openedAt.current = Date.now();
-    const secs = s.beat.timer && !prefs.noTimer ? sim.secondsFor(s.beat, s.module) : 0;
-    setCountdown(secs ? { expiresAt: Date.now() + secs * 1000, total: secs, fallback: s.beat.decision.fallbackLabel } : null);
-    setPhase('deciding');
+  }, [phase, beatId]);
+
+  const begin = useCallback(() => {
+    if (ref.current.phase === 'situation') setPhase('deciding');
+  }, []);
+
+  /** Reading is free. The clock of an urgent decision starts when a hand is on it. */
+  const touch = useCallback(() => {
+    const s = ref.current;
+    if (s.phase !== 'deciding' || !s.beat.timer || s.beat.decision.kind === 'choice' || prefs.noTimer) return;
+    setCountdown((c) => {
+      if (c) return c;
+      const secs = sim.secondsFor(s.beat, s.module);
+      return { expiresAt: Date.now() + secs * 1000, total: secs, fallback: s.beat.decision.fallbackLabel };
+    });
   }, []);
 
   const commit = useCallback(
@@ -70,14 +84,14 @@ export function useSimWorld(scenarioId, { from = null } = {}) {
     const s = ref.current;
     if (s.phase !== 'outcome') return;
     if (!s.run.over) {
-      setPhase('situation');
+      setPhase(opens(s.run));
       return;
     }
     const v = sim.verdict(scenario, s.run);
     const record = recordDone(scenario.id, { met: v.goals.filter((g) => g.met).length, of: v.goals.length, hit: v.guesses.hit, guessed: v.guesses.total });
     setEnding({ ...v, record });
     setPhase('ended');
-  }, [scenario]);
+  }, [scenario, opens]);
 
   // when the time runs out, what is on the table is what happens
   useEffect(() => {
@@ -99,8 +113,8 @@ export function useSimWorld(scenarioId, { from = null } = {}) {
   const pushExperience = useCallback((e) => setEvents((x) => [...x, { id: uid('ex'), ...e }]), []);
   const dismissExperience = useCallback((id) => setEvents((x) => x.filter((e) => e.id !== id)), []);
   const actions = useMemo(
-    () => ({ begin, commit, advance, setDraft, guess, setTimer, pushFeed, pushExperience, dismissExperience }),
-    [begin, commit, advance, setDraft, guess, setTimer, pushFeed, pushExperience, dismissExperience]
+    () => ({ begin, touch, commit, advance, setDraft, guess, setTimer, pushFeed, pushExperience, dismissExperience }),
+    [begin, touch, commit, advance, setDraft, guess, setTimer, pushFeed, pushExperience, dismissExperience]
   );
 
   const goals = useMemo(() => Object.fromEntries(scenario.goals.map((g) => [g.vital, g])), [scenario]);
@@ -137,6 +151,7 @@ export function useSimWorld(scenarioId, { from = null } = {}) {
     pressure,
     tier: pressureTier(pressure),
     outcome: phase === 'outcome' ? pending : null,
+    nextClock: phase === 'outcome' && pending?.next ? scenario.beats[pending.next].clock : null,
     ending,
     countdown,
     timerOff: noTimer,

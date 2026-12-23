@@ -104,8 +104,8 @@ export function SplitBar({ module, onChange, onPreview }) {
     <div className={`w-full mx-auto px-0.5 ${p.quiet ? '' : 'max-w-[760px] sm:px-4'}`}>
       {p.prompt && <p className="xp-kicker text-center mb-3">{p.prompt}</p>}
       {p.require_touch && !touched && (
-        <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
-          Pembagian awal ini {p.proposal}.
+        <p className="mb-2 flex flex-wrap items-center gap-x-3 text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>
+          Ini {p.proposal}.
           <button type="button" className="underline underline-offset-4 min-h-[32px]" style={{ color: 'var(--xp-ink)' }} onClick={() => publish(values)}>
             Pakai apa adanya
           </button>
@@ -472,7 +472,7 @@ function Linked({ quiet, bars, values, initial, total, unit, onChange, touched }
                     <motion.span key={levelOf(b, curVal)} initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="inline-block">
                       {levelOf(b, curVal)}
                     </motion.span>
-                    {b.keep != null && `${b.hint ? ' · ' : ''}tetap di ${fmt(b.keep)}`}
+                    {b.keep != null && (curVal > b.keep ? ' naik' : curVal < b.keep ? ' turun' : ' tetap')}
                   </span>
                 )}
               </div>

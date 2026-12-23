@@ -17,7 +17,7 @@ export function PriceGuess({ options, onGuess, onSkip, first }) {
       </p>
       <div className="xp-guess-row" data-n={options.length} style={{ '--n': options.length }}>
         {options.map((o) => (
-          <GuessChip key={o.id} label={o.label} off={held != null && held !== o.id} onHeld={(on) => setHeld((h) => (on ? o.id : h === o.id ? null : h))} onCommit={() => onGuess(o.id)} />
+          <GuessChip key={o.id} label={o.label} short={o.short} off={held != null && held !== o.id} onHeld={(on) => setHeld((h) => (on ? o.id : h === o.id ? null : h))} onCommit={() => onGuess(o.id)} />
         ))}
       </div>
       <button type="button" className="xp-guess-skip" onClick={onSkip}>
@@ -27,8 +27,8 @@ export function PriceGuess({ options, onGuess, onSkip, first }) {
   );
 }
 
-function GuessChip({ label, off, onHeld, onCommit }) {
-  const { progress, mode, press, release, click, cancel } = useCommitFill({ ready: !off, onCommit });
+function GuessChip({ label, short = label, off, onHeld, onCommit }) {
+  const { progress, mode, press, release, click, cancel } = useCommitFill({ ready: !off, onCommit, auto: 650 });
   const live = mode === 'auto' || mode === 'hold';
   useEffect(() => {
     if (mode !== 'done') onHeld(live);
@@ -39,6 +39,7 @@ function GuessChip({ label, off, onHeld, onCommit }) {
       type="button"
       className="xp-guess-chip"
       data-guess={label}
+      aria-label={label}
       disabled={off}
       onPointerDown={(e) => {
         if (e.button > 0) return;
@@ -52,7 +53,7 @@ function GuessChip({ label, off, onHeld, onCommit }) {
       onContextMenu={(e) => e.preventDefault()}
     >
       <span className="xp-guess-fill" style={{ width: `${progress * 100}%` }} aria-hidden />
-      <span style={{ color: progress > 0.5 ? 'var(--xp-bg)' : undefined }}>{mode === 'auto' ? 'Ketuk untuk batal' : label}</span>
+      <span style={{ color: progress > 0.5 ? 'var(--xp-bg)' : undefined }}>{mode === 'auto' ? 'Batal?' : short}</span>
       <span className="sr-only" role="status">
         {live ? `Menebak ${label} dan memutuskan. Ketuk lagi untuk batal.` : ''}
       </span>

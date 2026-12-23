@@ -3,7 +3,7 @@ import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, Check, Minus, RotateCcw, X } from 'lucide-react';
 import { formatValue, ENDING } from './model';
 import { useVoiceChain } from './stage/Narrative';
-import { goalText, costText } from './stage/Situation';
+import { goalText } from './stage/Situation';
 import { useReadAloud } from './voice/useVoice';
 import { sfx } from './sound';
 import { Person as Figure } from './people/Person';
@@ -12,9 +12,9 @@ const low = (s) => (/^.[A-Z]/.test(s) ? s : s.replace(/^./, (c) => c.toLowerCase
 const num = (g, x) => Number(x).toLocaleString('id-ID', { minimumFractionDigits: g.decimals ?? 0, maximumFractionDigits: g.decimals ?? 0 });
 
 /**
- * The end, in the order it teaches: did it work, which decision carried it
- * (measured by replaying the run, not by opinion), how well you saw the price
- * coming, one principle with your own evidence, and who is left with it.
+ * The end: did it work, the one decision that would have changed it (measured
+ * by replaying the run, not by opinion), who feels what now, and how well you
+ * saw the price coming. The rest is one tap away.
  */
 export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onExit, resultsSlot }) {
   const e = world.ending ?? {};
@@ -22,12 +22,19 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
   useEffect(() => {
     sfx.stamp();
   }, []);
-  useReadAloud([e.title, e.reason, e.lesson?.text, e.lesson?.use], present);
+  useReadAloud([e.title, !e.goals?.length && e.reason], present);
   useVoiceChain([{ text: e.title, by: 'narrator', pri: 2, delay: 450, caption: false }], present);
   const goals = e.goals ?? [];
+  // how far a value still is from its goal
+  const miss = (x, value) => {
+    const { atLeast, atMost } = world.vitals.find((v) => v.id === x.vital).goal;
+    return Math.max(atLeast != null ? atLeast - value : 0, atMost != null ? value - atMost : 0);
+  };
   const log = world.log ?? [];
   const t = e.turning;
   const g = e.guesses;
+  // the strongest reason to stay: one decision away from a different ending
+  const again = !!onReplayFrom && t?.kind === 'better';
   const guessed = log.filter((x) => x.outcome?.guess);
   const label = (id) => world.vitals.find((v) => v.id === id)?.label ?? id;
   const before = e.record?.before;
@@ -44,12 +51,18 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
     <motion.div className="xp-debrief" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="xp-debrief-scroll xp-scroll">
         <div className="xp-page">
+          {onExit && (
+            <button type="button" className="xp-debrief-out" onClick={onExit}>
+              Lobi
+            </button>
+          )}
           <p className="xp-clock">
             {world.scenario?.title}
             {!goals.length && e.type ? `. ${ENDING[e.type]?.label ?? 'Selesai'}` : '. Hasil akhir'}
           </p>
           <h1 className="xp-serif xp-headline">{e.title ?? 'Realm selesai.'}</h1>
-          {e.reason && <p className="xp-story">{e.reason}</p>}
+          {/* the list below already says which goals are safe */}
+          {e.reason && !goals.length && <p className="xp-story">{e.reason}</p>}
 
           {goals.length > 0 && (
             <ul className="xp-result" aria-label="Sasaran">
@@ -81,63 +94,58 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
 
           {t && (
             <section>
-              <h2>{t.kind === 'better' ? 'Keputusan yang paling menentukan' : 'Keputusan yang menyelamatkanmu'}</h2>
+              <h2>{t.kind === 'better' ? 'Kalau satu hal diganti' : 'Keputusan yang menyelamatkanmu'}</h2>
               <div className="xp-turn">
                 <p className="xp-turn-what">
-                  {t.clock}. Keputusanmu: <b>{t.chose.replace(/\.$/, '')}</b>. {t.kind === 'better' ? 'Kalau' : 'Seandainya'} kamu <b>{t.instead}</b> dan sisanya sama, hasilnya begini.
+                  {t.clock}. Kalau {t.kind === 'better' ? '' : 'saja '}kamu <b>{t.instead}</b>:
                 </p>
-                <table className="xp-turn-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Sasaran</th>
-                      <th scope="col">Kamu</th>
-                      <th scope="col">Kalau diganti</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                {t.failed ? (
+                  <p className="xp-lesson-e">Permainanmu berhenti lebih awal.</p>
+                ) : (
+                  <ul className="xp-alt">
                     {goals.map((x, i) => {
                       const alt = t.goals[i];
-                      const moved = Math.abs(alt.value - x.value) > 0.004 * x.span;
+                      if (Math.abs(alt.value - x.value) <= 0.004 * x.span) return null;
                       return (
-                        <tr key={x.vital} style={{ color: moved ? undefined : 'var(--xp-ink-2)' }}>
-                          <td>{x.label}</td>
-                          <td>
-                            {num(x, x.value)} {x.met ? '✓' : ''}
-                          </td>
-                          <td style={{ fontWeight: moved ? 700 : 400, color: !moved ? undefined : alt.met && !x.met ? 'var(--xp-stable)' : !alt.met && x.met ? 'var(--xp-signal)' : undefined }}>
-                            {moved ? num(x, alt.value) : 'sama'} {moved && alt.met ? '✓' : ''}
-                          </td>
-                        </tr>
+                        <li key={x.vital} data-tone={alt.met && !x.met ? 'good' : !alt.met && x.met ? 'bad' : undefined}>
+                          <span>{x.label}</span>
+                          <b>
+                            {num(x, x.value)} → {num(x, alt.value)}
+                          </b>
+                          <small>{alt.met !== x.met ? (alt.met ? 'tercapai' : 'lepas') : alt.met ? '' : miss(x, alt.value) < miss(x, x.value) ? 'mendekat' : 'menjauh'}</small>
+                        </li>
                       );
                     })}
-                  </tbody>
-                </table>
-                {t.failed && <p className="xp-lesson-e">Dengan pilihan itu, permainanmu berhenti lebih awal.</p>}
-                {onReplayFrom && t.kind === 'better' && (
-                  <button type="button" className="xp-btn xp-btn-solid" onClick={() => onReplayFrom(t.index)}>
-                    <RotateCcw className="h-4 w-4" /> Coba lagi dari titik ini
-                  </button>
+                  </ul>
                 )}
               </div>
             </section>
           )}
 
-          {e.lesson && (
+          {people.length > 0 && (
             <section>
-              <h2>Yang bisa kamu bawa keluar</h2>
-              <p className="xp-lesson">{e.lesson.text}</p>
-              <p className="xp-lesson-e">Buktinya di permainanmu. {e.lesson.evidence}</p>
-              <p className="xp-lesson-u">
-                <small>Pakai di luar sini</small>
-                {e.lesson.use}
-              </p>
+              <h2>Mereka sekarang</h2>
+              <ul className="xp-carry" style={{ '--n': people.length }}>
+                {people.map((p) => (
+                  <li key={p.id} title={why[p.id] ? `“${why[p.id].why}.”` : undefined}>
+                    <Figure who={p} mood={p.mood ?? 0} react={p.d > 0.05 ? 'nod' : p.d < -0.05 ? 'shake' : null} size={56} round />
+                    <b>{p.name}</b>
+                    <small data-tone={p.d > 0.05 ? 'good' : p.d < -0.05 ? 'bad' : undefined}>{p.d > 0.05 ? 'lebih percaya' : p.d < -0.05 ? 'kecewa' : 'tetap'}</small>
+                  </li>
+                ))}
+              </ul>
+              {why[people[0].id] && people[0].d < -0.05 && (
+                <p className="xp-lesson-e">
+                  “{why[people[0].id].why}.” {people[0].name}
+                </p>
+              )}
             </section>
           )}
 
           {g?.total > 0 && (
-            <section>
+            <section className="xp-guessed">
               <h2>
-                Tebakanmu soal harga: {g.hit} dari {g.total} kena
+                Tebakanmu kena {g.hit} dari {g.total}
               </h2>
               <div className="xp-pips" aria-hidden>
                 {guessed.map((x) => (
@@ -146,10 +154,12 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
                   </i>
                 ))}
               </div>
-              <p className="xp-lesson-e">
-                {g.blind ? `Yang paling sering luput: ${low(label(g.blind.vital))}${g.blind.times > 1 ? `, ${g.blind.times} kali` : ''}. Di permainan berikutnya, tanyakan angka itu lebih dulu.` : 'Kamu melihat semua harganya sebelum terjadi.'}
-                {before?.guessed ? ` Sebelumnya ${before.hit} dari ${before.guessed}.` : ''}
-              </p>
+              {(g.blind?.times > 1 || before?.guessed > 0) && (
+                <p className="xp-lesson-e">
+                  {g.blind?.times > 1 ? `Yang paling sering luput: ${low(label(g.blind.vital))}, ${g.blind.times} kali. ` : ''}
+                  {before?.guessed ? `Sebelumnya ${before.hit} dari ${before.guessed}.` : ''}
+                </p>
+              )}
             </section>
           )}
 
@@ -157,40 +167,6 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
             <section>
               <h2>Penilaian</h2>
               {resultsSlot}
-            </section>
-          )}
-
-          {people.length > 0 && (
-            <section>
-              <h2>Siapa yang menanggung keputusanmu</h2>
-              <ul className="xp-carry">
-                {people.map((p) => (
-                  <li key={p.id}>
-                    <Figure who={p} mood={p.mood ?? 0} react={p.d > 0.05 ? 'nod' : p.d < -0.05 ? 'shake' : null} size={56} round />
-                    <p>
-                      <b>{p.name}</b>, {low(p.role)}: {p.d > 0.05 ? 'lebih percaya padamu' : p.d < -0.05 ? 'kepercayaannya turun' : 'tidak berubah'}.
-                      {why[p.id] && (
-                        <small>
-                          “{why[p.id].why}.” {why[p.id].clock}
-                        </small>
-                      )}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              {e.unresolved?.length > 0 && (
-                <>
-                  <p className="mt-4 text-[15px] font-semibold">Yang belum selesai</p>
-                  <ul className="xp-left">
-                    {e.unresolved.map((x) => (
-                      <li key={x.id}>
-                        {x.title}
-                        {x.drain && <small>{costText(x, world.vitals)}</small>}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
             </section>
           )}
 
@@ -208,25 +184,31 @@ export function Debrief({ world, onReplay, onReplayFrom, onNext, nextTitle, onEx
                     </li>
                   ))}
                 </ol>
+                {again && onReplay && (
+                  <button type="button" className="xp-btn mt-3" onClick={onReplay}>
+                    Main dari awal
+                  </button>
+                )}
               </details>
             </section>
           )}
         </div>
       </div>
       <div className="xp-bar xp-debrief-bar" data-ready>
-        {onReplay && (
-          <button type="button" className={`xp-btn ${onNext ? '' : 'xp-btn-solid'}`} onClick={onReplay}>
-            Main dari awal
+        {again ? (
+          <button type="button" className="xp-btn xp-btn-solid" onClick={() => onReplayFrom(t.index)}>
+            <RotateCcw className="h-4 w-4 shrink-0" /> Ulangi {t.clock.split(',')[0].replace(/^Pukul/, 'pukul')}
           </button>
+        ) : (
+          onReplay && (
+            <button type="button" className={`xp-btn ${onNext ? '' : 'xp-btn-solid'}`} onClick={onReplay}>
+              Main dari awal
+            </button>
+          )
         )}
         {onNext && (
-          <button type="button" className="xp-btn xp-btn-solid" onClick={onNext}>
-            {nextTitle ? `Lanjut: ${nextTitle}` : 'Realm berikutnya'} <ArrowRight className="h-4 w-4 shrink-0" />
-          </button>
-        )}
-        {onExit && (
-          <button type="button" className="xp-btn xp-btn-ghost" onClick={onExit}>
-            Lobi
+          <button type="button" className={`xp-btn ${again ? '' : 'xp-btn-solid'}`} onClick={onNext}>
+            {nextTitle ?? 'Realm berikutnya'} <ArrowRight className="h-4 w-4 shrink-0" />
           </button>
         )}
       </div>

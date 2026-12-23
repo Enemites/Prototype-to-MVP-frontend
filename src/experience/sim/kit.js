@@ -22,6 +22,10 @@ export const rowsOf = (fx, source, kind = 'choice') =>
 /** { person: [delta, why] } → feelings. */
 export const feelOf = (moods, source) => Object.entries(moods ?? {}).map(([id, [delta, why]]) => ({ id, delta, why, source }));
 
+/** The ending in one breath: one or two goals by name, more than that by count. */
+export const missedLine = (missed, met) =>
+  missed.length > 2 ? (met.length ? `Baru ${met.length} dari ${met.length + missed.length} sasaran tercapai.` : 'Belum ada sasaran yang tercapai.') : `${listOf(missed.map((g, i) => (i ? g.label.toLowerCase() : g.label)))} belum sampai sasaran.`;
+
 export const listOf = (names) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} dan ${names.at(-1)}`);
 
 /* ── one card out of a few ─────────────────────────────────────────────── */
@@ -181,7 +185,7 @@ export function split(id, { total, unit, step, bars, proposal, headline, note, n
     module: () => ({
       module_instance_id: id,
       module_type: 'adjustable_bar',
-      payload: { mode: 'linked', total, unit, proposal, require_touch: true, bars: bars.map((b) => ({ id: b.id, label: b.label, hint: b.hint, keep: b.base, min: 0, max: total, step, default: b.start })) },
+      payload: { mode: 'linked', quiet: true, total, unit, proposal, require_touch: true, bars: bars.map((b) => ({ id: b.id, label: b.label, hint: b.hint, keep: b.base, min: 0, max: total, step, default: b.start })) },
     }),
     shows: () => [],
     resolve(output, w) {
@@ -280,7 +284,7 @@ export function crew(id, { people, zones, toll, next, open, close, headline, not
       const r = (x) => (typeof x === 'function' ? x(ctx) : x);
       const full = jobs.filter((z) => s.tier[z.id] === 'full');
       return {
-        choice: full.length ? `Terpenuhi: ${listOf(full.map((z) => z.label.toLowerCase()))}` : 'Tidak ada pos yang terpenuhi',
+        choice: full.length ? `Diutamakan: ${listOf(full.map((z) => z.label.toLowerCase()))}` : 'Orang dibagi ke semua tugas',
         choiceId: jobs.map((z) => s.tier[z.id]).join('-'),
         rows,
         feel,
@@ -313,11 +317,10 @@ export function crew(id, { people, zones, toll, next, open, close, headline, not
 /* ── answer for it ─────────────────────────────────────────────────────── */
 
 /**
- * The last beat of a realm. Instead of a blank page graded by keywords, the
- * player reconstructs their own run from memory: what fell furthest, which
- * decision did it, what must be guarded next. The room holds the same record
- * (the ledger), so the answer can be checked honestly.
- * stakes: { hit: fx, miss: fx } per right / wrong part.
+ * The last beat of a realm: which of your own decisions cost the most? The
+ * cards are the player's own run, each with what came of it, and the room
+ * holds the same record (the ledger), so the answer can be checked.
+ * stakes: { hit: fx, miss: fx }.
  */
 export function reckon(id, { asker, stakes, headline, note, feelWho, close }) {
   return {
@@ -342,10 +345,10 @@ export function reckon(id, { asker, stakes, headline, note, feelWho, close }) {
       const hits = items.filter((x) => x.ok).length;
       const rows = items.flatMap((x) => rowsOf(x.ok ? stakes.hit : stakes.miss, x.ok ? `Benar soal ${x.label}` : `Keliru soal ${x.label}`));
       return {
-        choice: `${hits} dari ${items.length} jawaban sesuai catatan`,
+        choice: hits ? 'Jawabanmu cocok' : 'Jawabanmu meleset',
         choiceId: `h${hits}`,
         rows,
-        feel: feelWho.map((pid) => ({ id: pid, delta: (hits - 1.4) * 0.22, why: hits >= 2 ? 'Jawabanmu cocok dengan catatan mereka' : 'Catatan mereka berkata lain', source: 'Pertanggungjawaban' })),
+        feel: feelWho.map((pid) => ({ id: pid, delta: hits ? 0.35 : -0.2, why: hits ? 'Setidaknya dia jujur' : 'Bukan itu yang saya catat', source: 'Pertanggungjawaban' })),
         next: null,
         close,
         headline: headline(hits),
@@ -359,58 +362,25 @@ export function reckon(id, { asker, stakes, headline, note, feelWho, close }) {
 }
 
 function partsOf(run) {
-  const { scenario, log, vitals } = run;
+  const { log } = run;
   const span = (id) => run.scale[id].span;
   const good = (id) => run.scale[id].good;
-  const label = (id) => scenario.vitals.find((v) => v.id === id).label;
-  const rows = log.flatMap((e) => e.outcome.rows.map((r) => ({ ...r, step: e.step })));
 
-  // 1 · which vital was hit hardest, over the whole run
-  const lost = scenario.vitals
-    .map((v) => ({ id: v.id, w: rows.filter((r) => r.vital === v.id).reduce((n, r) => n + Math.min(0, (r.delta * good(v.id)) / span(v.id)), 0) }))
-    .sort((a, b) => a.w - b.w);
   const near = (list, tie = 0.12) => list.filter((x) => x.w <= list[0].w * (1 - tie)).map((x) => x.id);
 
-  // 2 · which decision took the most away
+  // which decision took the most away
   const cost = log
     .map((e) => ({ id: `s${e.step}`, e, w: e.outcome.rows.filter((r) => r.kind === 'choice').reduce((n, r) => n + Math.min(0, (r.delta * good(r.vital)) / span(r.vital)), 0) }))
     .sort((a, b) => a.w - b.w);
 
-  // 3 · which goal is furthest away now
-  const gap = scenario.goals
-    .map((g) => {
-      const v = vitals.find((x) => x.id === g.vital);
-      return { id: g.vital, w: (-(g.atLeast != null ? g.atLeast - v.value : v.value - g.atMost)) / span(g.vital) };
-    })
-    .sort((a, b) => a.w - b.w);
-
-  const worst = lost[0];
-  const worstRow = rows.filter((r) => r.vital === worst.id).sort((a, b) => a.delta * good(a.vital) - b.delta * good(b.vital))[0];
-  const vitalOptions = scenario.vitals.map((v) => ({ id: v.id, label: v.label }));
   return [
     {
-      id: 'price',
-      lead: 'Yang paling banyak terkuras selama ini adalah',
-      short: 'yang paling terkuras',
-      options: vitalOptions,
-      truth: near(lost),
-      evidence: worstRow ? `${label(worst.id)}: ${worstRow.why}.` : '',
-    },
-    {
       id: 'cause',
-      lead: 'Keputusan yang paling mahal adalah',
+      lead: 'Yang paling mahal',
       short: 'keputusan termahal',
-      options: log.map((e) => ({ id: `s${e.step}`, label: e.choice, meta: e.clock })),
+      options: log.map((e) => ({ id: `s${e.step}`, label: e.choice, meta: e.clock, note: e.outcome.headline })),
       truth: near(cost),
-      evidence: cost[0] ? `${cost[0].e.clock}: ${cost[0].e.outcome.priceText ?? cost[0].e.outcome.headline}` : '',
-    },
-    {
-      id: 'next',
-      lead: 'Karena itu, yang saya jaga lebih dulu adalah',
-      short: 'yang harus dijaga',
-      options: vitalOptions,
-      truth: near(gap.map((x) => ({ ...x, w: x.w - 1 })), 0.02),
-      evidence: `${label(gap[0].id)} paling dekat dengan batasnya, atau paling jauh dari sasarannya.`,
+      evidence: cost[0]?.e.outcome.priceText ?? cost[0]?.e.outcome.headline ?? '',
     },
   ];
 }
