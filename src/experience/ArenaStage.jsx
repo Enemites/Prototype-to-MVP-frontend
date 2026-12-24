@@ -77,12 +77,13 @@ export function ArenaStage({ world, onExit, onReplay, onReplayFrom, onNext, next
     <div className="xp-root" data-live={(isOps && deciding) || undefined} style={{ '--p': live ? computePressure(vitals, null) : world.pressure }}>
       <div className="xp-layer xp-table">
         <TopBar world={world} clock={live?.clock} onExit={onExit} onNotes={() => setNotes(true)} deciding={deciding} />
-        {phase !== 'ended' && <VitalsStrip vitals={vitals} promise={deciding ? promise : null} forecast={deciding ? forecast : null} showDelta={phase === 'outcome'} explain />}
+        {/* on the outcome page the meters are the page */}
+        {phase !== 'ended' && phase !== 'outcome' && <VitalsStrip vitals={vitals} promise={deciding ? promise : null} forecast={deciding ? forecast : null} threads={world.threads} explain />}
         <main className="xp-main">
           <AnimatePresence mode="wait" initial={false}>
             {phase === 'situation' && <Situation key={`s-${screenId}`} world={world} onBegin={actions.begin} />}
             {showDecide && world.screen && (
-              <motion.div key={`d-${screenId}`} className="xp-fill" initial={{ opacity: 0 }} animate={{ opacity: phase === 'committing' && !isOps ? 0.35 : 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} aria-busy={phase === 'committing'}>
+              <motion.div key={`d-${screenId}`} className="xp-fill" initial={{ opacity: 0 }} animate={{ opacity: phase === 'committing' && !isOps ? 0.35 : 1 }} exit={{ opacity: 0, transition: { duration: 0.09 } }} transition={{ duration: 0.2 }} aria-busy={phase === 'committing'}>
                 {isOps ? (
                   <div className="xp-ops xp-scroll">
                     {deciding && (
@@ -202,7 +203,7 @@ function LiveQuestion({ world, roles, active }) {
 
 function TopBar({ world, clock, onExit, onNotes, deciding }) {
   const [asking, setAsking] = useState(false);
-  const { scenario, step, steps, phase } = world;
+  const { scenario, phase } = world;
   const sim = world.mode === 'sim';
   const close = useCallback(() => setAsking(false), []);
   // leaving the table silences it: no line trails into the lobby
@@ -220,20 +221,9 @@ function TopBar({ world, clock, onExit, onNotes, deciding }) {
       </button>
       <div className="xp-top-title" data-voice-slot>
         <b>{scenario?.title}</b>
-        {steps > 0 ? (
-          <span className="xp-steps">
-            <span className="xp-steps-dots" aria-hidden>
-              {Array.from({ length: steps }, (_, i) => (
-                <i key={i} data-done={i + 1 < step || undefined} data-now={i + 1 === step || undefined} />
-              ))}
-            </span>
-            {phase === 'ended' ? 'Selesai' : `${step} dari ${steps}`}
-          </span>
-        ) : (
-          now && <span className="xp-steps">{now}</span>
-        )}
+        {sim ? <Trail log={world.log} live={phase !== 'ended'} /> : now && <span className="xp-steps">{now}</span>}
       </div>
-      {steps > 0 && now && <span className="xp-top-clock">{now}</span>}
+      {sim && now && <span className="xp-top-clock">{now}</span>}
       <Timer countdown={world.countdown} active={deciding} />
       <SoundMenu timer={sim ? { on: !world.timerOff, set: world.actions.setTimer } : null} />
       <button type="button" className="xp-btn xp-btn-ghost xp-top-notes" onClick={onNotes} aria-label={`Catatan, ${openCount} masalah belum selesai`}>
@@ -241,7 +231,7 @@ function TopBar({ world, clock, onExit, onNotes, deciding }) {
         {openCount > 0 && <i aria-hidden>{openCount}</i>}
       </button>
       <Sheet open={asking} onClose={close} title="Keluar dari realm?">
-        <p className="xp-leave">{sim ? `Kemajuanmu tersimpan di perangkat ini. Kamu bisa melanjutkan dari keputusan ke-${Math.min(world.phase === 'outcome' ? step + 1 : step, steps)}.` : 'Realm ini tetap berjalan di server. Kamu bisa membukanya lagi dari tautan yang sama.'}</p>
+        <p className="xp-leave">{sim ? 'Kemajuanmu tersimpan di perangkat ini. Kamu bisa melanjutkannya kapan saja, tepat dari sini.' : 'Realm ini tetap berjalan di server. Kamu bisa membukanya lagi dari tautan yang sama.'}</p>
         <div className="xp-leave-act">
           <button type="button" className="xp-btn xp-btn-solid" onClick={leave}>
             {sim ? 'Simpan dan keluar' : 'Keluar'}
@@ -252,5 +242,27 @@ function TopBar({ world, clock, onExit, onNotes, deciding }) {
         </div>
       </Sheet>
     </header>
+  );
+}
+
+/**
+ * The road so far: one stroke per decision, up for what it won, down for what
+ * it cost. It grows with every decision and promises no end, because a realm
+ * does not know its own length.
+ */
+function Trail({ log = [], live }) {
+  const w = (e, sign) => (e.outcome?.changes ?? []).reduce((n, c) => n + Math.max(0, sign * c.w), 0);
+  const h = (x) => Math.min(10, 2 + x * 26);
+  const list = log.slice(-14);
+  return (
+    <span className="xp-trail" role="img" aria-label={log.length ? `${log.length} keputusan sudah diambil` : 'Keputusan pertama'}>
+      {list.map((e) => (
+        <i key={e.step}>
+          <b style={{ height: h(w(e, 1)) }} />
+          <u style={{ height: h(w(e, -1)) }} />
+        </i>
+      ))}
+      {live && <em />}
+    </span>
   );
 }

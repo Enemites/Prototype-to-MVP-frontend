@@ -1,16 +1,16 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { formatDelta, formatValue, deltaTone, toneColor } from '../model';
 import { useReadAloud } from '../voice/useVoice';
 import { Person as Figure } from '../people/Person';
 import { reactionScene } from '../people/cast';
+import { sfx } from '../sound';
+import { Hits } from './Hits';
 import { SceneCard } from './SceneCard';
 import { costText } from './Situation';
 
 const WORD = { good: 'membaik', bad: 'memburuk', neutral: 'tetap' };
-/** a change too small for the number on screen to move is not news */
-const shows = (v) => v && Math.abs(v.delta ?? 0) >= 0.5 / 10 ** (v.decimals ?? 0);
 /** labels and roles only: sentences may open with a name */
 const low = (s) => (/^.[A-Z]/.test(s) ? s : s.replace(/^./, (c) => c.toLowerCase()));
 
@@ -38,52 +38,55 @@ export function Change({ v, delta, rows = [], big, children }) {
   );
 }
 
+/** How many guesses in a row were right, this one included. */
+const streakOf = (log = []) => {
+  let n = 0;
+  for (const e of log.filter((x) => x.outcome?.guess).reverse()) {
+    if (!e.outcome.guess.hit) break;
+    n++;
+  }
+  return n;
+};
+
 /**
- * The answer to a decision, in the order the player is asking: was I right,
- * what got worse and why, what else moved, who carries it, what stays open.
+ * The answer to a decision, felt before it is read: the news in one line, the
+ * meters taking their hits one by one, one reason, and the faces of the
+ * people it touched. Everything else is one tap away, on the thing itself.
  * A live server sends less (headline, why, deltas): the same page shows that.
  */
 export function Outcome({ outcome: o, world, onContinue, busy }) {
   const { vitals, stakeholders: people, scenario } = world;
   const present = useIsPresent();
   const vital = (id) => vitals.find((v) => v.id === id);
-  const old = !o.changes;
-  const changes = old
-    ? vitals.filter((v) => o.deltas?.[v.id] != null).map((v) => ({ id: v.id, rows: [] }))
-    : o.changes.map((c) => ({ ...c, rows: c.rows })).sort((a, b) => Math.abs(b.w) - Math.abs(a.w));
-  const price = changes.find((c) => c.id === o.price) ?? null;
-  const others = changes.filter((c) => c !== price && shows(vital(c.id)));
+  const reckon = o.items?.[0]?.truth != null;
+  const price = reckon ? null : (o.price ?? null);
+  const items = vitals.map((v) => {
+    const c = o.changes?.find((x) => x.id === v.id);
+    return { v, delta: v.delta || (o.price === v.id ? c?.own : 0) || 0, why: c?.rows[0]?.why };
+  });
   const feel = o.feel ?? Object.entries(o.moodDeltas ?? {}).map(([id, delta]) => ({ id, delta }));
-  const top = feel[0];
-  const topWho = people.find((p) => p.id === top?.id);
+  const faces = feel.map((f) => ({ ...f, who: people.find((p) => p.id === f.id) })).filter((f) => f.who).slice(0, 4);
+  const [speaker, setSpeaker] = useState(faces[0]?.id ?? null);
+  const top = faces.find((f) => f.id === speaker);
   const scene = useMemo(
-    () => (topWho ? reactionScene({ setting: world.beat?.scene?.setting ?? scenario?.scene?.setting, people, deltas: { [top.id]: top.delta }, role: scenario?.role }) : null),
-    // the reaction is built once: people as they were when it landed
+    () => (top ? reactionScene({ setting: world.beat?.scene?.setting ?? scenario?.scene?.setting, people, deltas: { [top.id]: top.delta }, role: scenario?.role }) : null),
+    // the reaction is built once per face: people as they were when it landed
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [o]
+    [o, speaker]
   );
   useReadAloud([o.headline, o.guess ? guessLine(o.guess, vital) : null, o.priceText, o.why, o.note], present);
   const opened = (o.opened ?? []).map((id) => world.threads.find((t) => t.id === id)).filter(Boolean);
   const closed = (o.closed ?? []).map((id) => world.threads.find((t) => t.id === id)).filter(Boolean);
-  const reckon = o.items?.[0]?.truth != null;
   const crewItems = !reckon && o.items?.some((i) => i.line) ? o.items : null;
   return (
-    <motion.section className="xp-decide" aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+    <motion.section className="xp-decide" aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.14 }}>
       <div className="xp-decide-scroll xp-scroll">
         <div className="xp-page xp-out">
-          {scene && (
-            <figure className="xp-react">
-              <SceneCard scene={scene} height="100%" className="h-full" label={`${topWho.name} bereaksi`} />
-              {top.why && (
-                <figcaption>
-                  “{top.why}.” <span>{topWho.name}</span>
-                </figcaption>
-              )}
-            </figure>
-          )}
           <div className="xp-out-main">
             <p className="xp-clock xp-out-choice">{o.timedOut ? `Waktu habis. Yang berjalan: ${o.choice}` : o.choice}</p>
-            <h1 className="xp-serif xp-headline xp-headline-s">{o.headline ?? 'Keputusanmu dijalankan.'}</h1>
+            <motion.h1 className="xp-serif xp-headline xp-headline-s" initial={{ opacity: 0, y: 10, scale: 1.03 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}>
+              {o.headline ?? 'Keputusanmu dijalankan.'}
+            </motion.h1>
             {reckon && (
               <ul className="xp-checks">
                 {o.items.map((i) => (
@@ -98,62 +101,55 @@ export function Outcome({ outcome: o, world, onContinue, busy }) {
             )}
             {crewItems && (
               <ul className="xp-posts">
-                {crewItems.map((i) => (
-                  <li key={i.id} data-ok={i.ok || undefined}>
+                {crewItems.map((i, k) => (
+                  <motion.li key={i.id} data-ok={i.ok || undefined} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.12 + k * 0.09 }}>
                     <b>{i.line}</b>
-                    <small>
-                      {i.who} · {i.action}
-                    </small>
-                  </li>
+                    <small>{i.action}</small>
+                  </motion.li>
                 ))}
               </ul>
             )}
-            {price && !reckon && vital(price.id) && (
-              <Change big v={vital(price.id)} delta={vital(price.id).delta || price.own} rows={price.rows}>
-                <p className="xp-verdict" data-hit={o.guess ? String(o.guess.hit) : undefined}>
-                  {o.guess ? guessLine(o.guess, vital) : 'Ini yang paling memburuk.'}
-                </p>
-              </Change>
-            )}
-            {!old && !price && !reckon && <p className="xp-verdict">Tidak ada yang memburuk karena keputusan ini.</p>}
-            {others.length > 0 && (
-              <div className="xp-others">
-                {others.map((c) => (
-                  <Change key={c.id} v={vital(c.id)} delta={vital(c.id).delta} rows={c.rows} />
-                ))}
-              </div>
-            )}
+            {items.length > 0 && <Hits items={items} price={price} guess={o.guess ?? null} streak={streakOf(world.log)} />}
             {o.why && <p className="xp-story mt-4">{o.why}</p>}
           </div>
           <aside className="xp-out-side">
-            {!reckon && feel.length > 1 && (
+            {scene && (
+              <figure className="xp-react">
+                <motion.div key={speaker} className="h-full" initial={{ opacity: 0.2 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+                  <SceneCard scene={scene} height="100%" className="h-full" label={`${top.who.name} bereaksi`} />
+                </motion.div>
+                {top.why && (
+                  <figcaption>
+                    “{top.why}.” <span>{top.who.name}</span>
+                  </figcaption>
+                )}
+              </figure>
+            )}
+            {!reckon && faces.length > 1 && (
               <ul className="xp-feel">
-                {feel.slice(1, 3).map((f) => {
-                  const p = people.find((x) => x.id === f.id);
-                  return (
-                    p && (
-                      <li key={f.id}>
-                        <Figure who={p} mood={p.mood} react={f.delta > 0 ? 'nod' : 'shake'} size={36} round />
-                        <span>
-                          <b>{p.name}</b> {f.why ?? (f.delta > 0 ? 'lebih percaya padamu' : 'kecewa')}
-                        </span>
-                      </li>
-                    )
-                  );
-                })}
+                {faces.map((f) => (
+                  <li key={f.id}>
+                    <button type="button" data-tone={f.delta > 0 ? 'good' : 'bad'} aria-pressed={speaker === f.id} aria-label={`${f.who.name}, ${f.delta > 0 ? 'lebih percaya padamu' : 'kecewa'}`} onClick={() => (sfx.tick(), setSpeaker(f.id))}>
+                      <Figure who={f.who} mood={f.who.mood} react={f.delta > 0 ? 'nod' : 'shake'} size={40} round />
+                      <span>{f.who.name}</span>
+                    </button>
+                  </li>
+                ))}
               </ul>
             )}
             {(opened.length > 0 || closed.length > 0) && (
               <ul className="xp-threads-new">
                 {opened.map((t) => (
                   <li key={t.id} data-open>
-                    <b>Masalah baru:</b> {t.title}.{t.drain ? ` ${costText(t, vitals)}.` : ''}
+                    <span className="sr-only">Masalah baru: </span>
+                    <b>{t.title}</b>
+                    {t.drain && <small>{costText(t, vitals)}</small>}
                   </li>
                 ))}
                 {closed.map((t) => (
                   <li key={t.id}>
-                    <span className="sr-only">Selesai: </span>
-                    <s>{t.title}</s>
+                    <b>{t.title}</b>
+                    <small>beres</small>
                   </li>
                 ))}
               </ul>

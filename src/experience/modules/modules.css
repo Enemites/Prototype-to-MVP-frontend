@@ -224,3 +224,18 @@
 .sel-float, .ma-float, .mb-float, .cd-float, .vot-float { zoom: calc(1 / var(--fit, 1)); }
 /* …and their contents take the stage's zoom again, so the lifted card looks like the one on the table */
 .sel-float > *, .ma-float > *, .mb-float > *, .cd-float > * { zoom: var(--fit, 1); }
+
+/* kit/Tally: the one number a surface is about */
+.mk-tally { flex: 1; min-width: 0; }
+.mk-tally p { position: relative; display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 1; color: var(--xp-ink-2); white-space: nowrap; }
+.mk-tally p b { font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--xp-caution); font-variant-numeric: tabular-nums; transition: color 0.3s; }
+.mk-tally[data-full] p b { color: var(--xp-stable); }
+.mk-tally em { margin-left: 4px; font-style: normal; font-size: 22px; font-weight: 700; color: var(--xp-stable); animation: mk-throw 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.mk-tally em[data-bad] { color: var(--xp-signal); }
+@keyframes mk-throw { 0% { opacity: 0; transform: translateY(16px) scale(0.6); } 14% { opacity: 1; transform: translateY(-3px) scale(1.18); } 26%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.mk-tally > span { position: relative; display: block; height: 10px; margin-top: 8px; border-radius: 6px; background: var(--xp-line-2); overflow: hidden; }
+.mk-tally > span i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--xp-caution); transition: width 0.55s cubic-bezier(0.2, 0.9, 0.3, 1), background 0.3s; }
+.mk-tally[data-full] > span i { background: var(--xp-stable); }
+.mk-tally > span u { position: absolute; top: 0; bottom: 0; background: #fff; animation: mk-flash 0.9s ease-out both; }
+@keyframes mk-flash { from { opacity: 0.95; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mk-tally em, .mk-tally > span u { animation: none; } .mk-tally > span i { transition: none; } }

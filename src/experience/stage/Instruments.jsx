@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Check, AlertTriangle } from 'lucide-react';
 import { formatValue, formatDelta, deltaTone, toneColor, inDanger, clamp } from '../model';
 import { goalText, goalShort } from './Situation';
@@ -35,7 +34,7 @@ const unitOf = (v) => (v.unit === 'idx' ? '' : v.unit ?? '');
 export const metGoal = (v, x = v.value) => (v.goal ? (v.goal.atLeast != null ? x >= v.goal.atLeast - 1e-9 : x <= v.goal.atMost + 1e-9) : null);
 
 /** The scale of one vital: where it is, where it must get, where it breaks. */
-export function Gauge({ v, value = v.value, ghost }) {
+export function Gauge({ v, value = v.value, ghost, moved }) {
   const danger = inDanger({ ...v, value });
   const zone = v.danger?.below != null ? { left: '0%', width: `${pct(v, v.danger.below)}%` } : v.danger?.above != null ? { left: `${pct(v, v.danger.above)}%`, right: '0%' } : null;
   const goal = v.goal?.atLeast ?? v.goal?.atMost;
@@ -43,6 +42,8 @@ export function Gauge({ v, value = v.value, ghost }) {
     <span className="xp-scale" aria-hidden>
       {zone && <i className="xp-scale-zone" style={zone} />}
       <i className="xp-scale-fill" style={{ width: `${pct(v, value)}%`, background: danger ? 'var(--xp-signal)' : 'var(--xp-ink)' }} />
+      {/* the stretch this decision added or took away */}
+      {moved && <i className="xp-scale-moved" style={{ left: `${Math.min(pct(v, moved[0]), pct(v, moved[1]))}%`, width: `${Math.abs(pct(v, moved[1]) - pct(v, moved[0]))}%`, background: toneColor[moved[2]] }} />}
       {ghost && <i className="xp-scale-ghost" style={{ left: `${Math.min(pct(v, v.value + ghost[0]), pct(v, v.value + ghost[1]))}%`, width: `${Math.abs(pct(v, v.value + ghost[1]) - pct(v, v.value + ghost[0]))}%` }} />}
       {goal != null && <i className="xp-scale-goal" style={{ left: `${pct(v, goal)}%` }} />}
     </span>
@@ -57,16 +58,16 @@ function Mark({ danger, met, className }) {
 
 /**
  * One vital: name, value, scale with its goal. `promise` marks what the card
- * in hand buys; `showDelta` keeps the last change in view. Tapping it answers
- * "kenapa segini?".
+ * in hand buys; `drain` is what an unsolved problem takes from it every time.
+ * Tapping it answers "kenapa segini?".
  */
-export function Vital({ v, ghost, promise, showDelta, onOpen }) {
+export function Vital({ v, ghost, promise, drain, onOpen }) {
   const shown = useCountUp(v.value);
   const danger = inDanger(v);
   const met = metGoal(v);
-  const d = showDelta && Math.abs(v.delta ?? 0) >= 0.5 / 10 ** (v.decimals ?? 0) ? v.delta : null;
   const Tag = onOpen ? 'button' : 'div';
-  const say = `${v.label} ${formatValue(v)} ${unitOf(v) ?? ''}${v.goal ? `, sasaran ${goalText(v)}${met ? ', tercapai' : ''}` : ''}${danger ? ', bahaya' : ''}`;
+  const leak = drain ? formatDelta({ decimals: Number.isInteger(drain) ? 0 : 1 }, drain) : null;
+  const say = `${v.label} ${formatValue(v)} ${unitOf(v) ?? ''}${v.goal ? `, sasaran ${goalText(v)}${met ? ', tercapai' : ''}` : ''}${danger ? ', bahaya' : ''}${leak ? `, ${leak} tiap keputusan` : ''}`;
   return (
     <Tag className="xp-vital" data-vital={v.id} data-danger={danger || undefined} data-promise={promise || undefined} {...(onOpen ? { type: 'button', onClick: () => onOpen(v.id), 'aria-label': `${say}. Lihat penyebabnya.` } : { 'aria-label': say })}>
       <span className="xp-vital-name">
@@ -75,57 +76,49 @@ export function Vital({ v, ghost, promise, showDelta, onOpen }) {
         <Mark danger={danger} met={met} className="xp-vital-mark-name" />
       </span>
       <span className="xp-vital-line">
-        <motion.b animate={d != null ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 0.3 }}>
-          {formatValue(v, shown)}
-        </motion.b>
-        <small className={d != null || promise ? 'xp-vital-unit-off' : unitOf(v).length > 3 ? 'xp-vital-unit-long' : ''}>{unitOf(v)}</small>
-        {d != null ? (
-          <em className="xp-vital-d" style={{ color: toneColor[deltaTone(v, d)] }}>
-            {d > 0 ? '▲' : '▼'}
-            {formatDelta(v, d).replace(/^[+−]/, '')}
-          </em>
-        ) : promise ? (
-          <em style={{ color: 'var(--xp-stable)' }}>{(v.invert ? '▼' : '▲').repeat(promise)}</em>
-        ) : (
-          <Mark danger={danger} met={met} className="xp-vital-mark-line" />
-        )}
+        <b>{formatValue(v, shown)}</b>
+        <small className={promise ? 'xp-vital-unit-off' : unitOf(v).length > 3 ? 'xp-vital-unit-long' : ''}>{unitOf(v)}</small>
+        {promise ? <em style={{ color: 'var(--xp-stable)' }}>{(v.invert ? '▼' : '▲').repeat(promise)}</em> : <Mark danger={danger} met={met} className="xp-vital-mark-line" />}
       </span>
       <Gauge v={v} value={shown} ghost={ghost} />
-      {v.goal && <span className="xp-vital-goal">{goalText(v)}</span>}
-      <span className="xp-vital-sub">
-        {d != null ? (
-          <em style={{ color: toneColor[deltaTone(v, d)] }}>
-            {d > 0 ? '▲' : '▼'} {formatDelta(v, d).replace(/^[+−]/, '')}
-          </em>
-        ) : (
-          v.goal && goalShort(v)
-        )}
+      <span className="xp-vital-foot">
+        {v.goal && <span className="xp-vital-goal">{goalText(v)}</span>}
+        {v.goal && <span className="xp-vital-sub">{goalShort(v)}</span>}
+        {leak && <span className="xp-vital-leak">↻{leak}</span>}
       </span>
     </Tag>
   );
 }
 
-export function VitalsStrip({ vitals, forecast, promise, showDelta, explain }) {
+/** What the unsolved problems take from each vital, every decision. */
+export const drainsOf = (threads = []) => {
+  const by = {};
+  for (const t of threads) if (t.status !== 'resolved') for (const [id, [d]] of Object.entries(t.drain ?? {})) (by[id] ??= []).push({ title: t.title, d });
+  return by;
+};
+
+export function VitalsStrip({ vitals, forecast, promise, threads, explain }) {
   const [open, setOpen] = useState(null);
   const close = useCallback(() => setOpen(null), []);
   const v = vitals.find((x) => x.id === open);
+  const leaks = drainsOf(threads);
   if (!vitals.length) return null;
   return (
     <div className="xp-vitals-wrap">
       <div className="xp-vitals" style={{ '--vn': vitals.length }} data-many={vitals.length > 4 || undefined}>
         {vitals.map((x) => (
-          <Vital key={x.id} v={x} ghost={forecast?.vitals?.[x.id]} promise={promise?.[x.id]} showDelta={showDelta} onOpen={explain ? setOpen : undefined} />
+          <Vital key={x.id} v={x} ghost={forecast?.vitals?.[x.id]} promise={promise?.[x.id]} drain={leaks[x.id]?.reduce((n, l) => n + l.d, 0)} onOpen={explain ? setOpen : undefined} />
         ))}
       </div>
       <Sheet open={!!v} onClose={close} title={v?.label ?? ''}>
-        {v && <Why v={v} />}
+        {v && <Why v={v} leaks={leaks[v.id]} />}
       </Sheet>
     </div>
   );
 }
 
 /** "Kenapa segini?": what it means, where it must be, every change with its reason. */
-function Why({ v }) {
+function Why({ v, leaks = [] }) {
   const causes = v.causes ?? [];
   const steps = [];
   for (const c of causes) {
@@ -142,6 +135,11 @@ function Why({ v }) {
         {v.goal && <span>{metGoal(v) ? `Sasaran tercapai (${goalText(v)})` : `Sasaran ${goalText(v)}`}</span>}
       </p>
       <Gauge v={v} />
+      {leaks.map((l) => (
+        <p key={l.title} className="xp-why-leak">
+          <b>↻ {formatDelta({ decimals: Number.isInteger(l.d) ? 0 : 1 }, l.d)}</b> tiap keputusan, selama belum beres: {l.title.replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase())}.
+        </p>
+      ))}
       <h3>Kenapa segini</h3>
       <ol>
         <li>

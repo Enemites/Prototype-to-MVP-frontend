@@ -347,7 +347,7 @@ export default function SelectionSurface({ pack, mode = 'lab', vitals: vitalsPro
       action_data: actionData(m, ids, changes, true),
       captured_at: new Date().toISOString(),
     };
-    setTimeout(() => onComplete?.(out), reduce ? 300 : 1500);
+    setTimeout(() => onComplete?.(out), 260);
   };
 
   /* ── forecast for the dials ───────────────────────────────────── */

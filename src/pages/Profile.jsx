@@ -65,7 +65,7 @@ function Skill({ s, done, run }) {
   return (
     <div className="xs-skill">
       <b>{s.learn}</b>
-      <span>{done ? `${done.best} dari ${done.of} sasaran` : run ? `Di keputusan ke-${run.step}` : 'Belum dicoba'}</span>
+      <span>{done ? `${done.best} dari ${done.of} sasaran` : run ? 'Sedang berjalan' : 'Belum dicoba'}</span>
       <i style={{ '--w': `${done ? (done.best / done.of) * 100 : 0}%` }} aria-hidden />
       <small>
         {s.title}

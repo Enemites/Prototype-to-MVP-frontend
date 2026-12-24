@@ -9,7 +9,7 @@ export default {
   label: 'Rantai pasok',
   kicker: 'Distribusi Lebaran · H-10',
   title: 'Kenapa barang tidak sampai ke Jakarta dan Bandung?',
-  prompt: 'AI mengusulkan alur ini. Jalankan satu hari, lihat di mana macetnya, lalu perbaiki.',
+  prompt: 'AI mengusulkan alur ini, dan barangnya sudah mulai macet.',
   parameters: {
     mode: 'input',
     editable: true,

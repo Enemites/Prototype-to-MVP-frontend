@@ -11,7 +11,7 @@ export default {
   kicker: 'Desain interaksi murni',
   title: 'Rakit mesinnya sampai setiap Tujuan menyala',
   prompt:
-    'Struktur awal dari AI belum bekerja: ada node yang terlepas, cabang yang menabrak hambatan, dan satu proses yang kewalahan. Sambungkan, sisipkan, ganti, atau lepas node, lalu uji jalan.',
+    'Ada bagian yang terlepas, ada cabang yang buntu, dan ada yang kewalahan.',
   parameters: {
     mode: 'input',
     editable: true,

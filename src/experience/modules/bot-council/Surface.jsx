@@ -192,7 +192,7 @@ export default function BotCouncil({ pack, mode = 'lab', onComplete, vitals, onC
     haptic([20, 50, 30]);
     react(st);
     const out = outputOf(model, st);
-    setTimeout(() => onComplete?.(out), 1100);
+    setTimeout(() => onComplete?.(out), 260);
   };
 
   const lead = byId(st.selected) ?? byId(st.followed[0]);

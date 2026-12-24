@@ -68,7 +68,6 @@ export function Dock({ modules, vitals, people = [], children, guessFor, fallbac
   const committed = useRef(false);
   const outputsRef = useRef({});
   const bar = useRef(null);
-  const [skipGuess, setSkipGuess] = useState(false);
 
   const required = modules.filter((m) => !m.locked && m.required !== false);
   const ready = required.length > 0 && required.every((m) => outputs[moduleId(m)] && !outputs[moduleId(m)].partial);
@@ -145,16 +144,16 @@ export function Dock({ modules, vitals, people = [], children, guessFor, fallbac
       </div>
       {required.length > 0 && (
         <div ref={bar} className="xp-bar" data-ready={ready || undefined}>
-          {ready && guesses?.length > 1 && !skipGuess ? (
+          {ready && guesses?.length > 1 ? (
             <PriceGuess
               key={JSON.stringify(guesses)}
               options={guesses}
               first={first}
               onGuess={(id) => commit({ guess: id })}
-              onSkip={() => setSkipGuess(true)}
+              onSkip={() => commit()}
             />
           ) : (
-            <HoldToCommit key={skipGuess ? 'plain' : 'c'} autoStart={skipGuess} global={hotkeys} ready={ready} label={only ? actFor(only, out) : 'Putuskan'} hint={waiting ? hintFor(waiting, outputs[moduleId(waiting)]) : ''} onCommit={() => commit()} />
+            <HoldToCommit global={hotkeys} ready={ready} label={only ? actFor(only, out) : 'Putuskan'} hint={waiting ? hintFor(waiting, outputs[moduleId(waiting)]) : ''} onCommit={() => commit()} />
           )}
           {(remaining > 0 || (fallback && !ready)) && (
             <p className="xp-bar-note">

@@ -916,7 +916,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
 
   useEffect(() => {
     if (!s.ended) return undefined;
-    const id = setTimeout(() => onComplete?.(outputOf(rt.state)), 900);
+    const id = setTimeout(() => onComplete?.(outputOf(rt.state)), 420);
     return () => clearTimeout(id);
   }, [s.ended]); // eslint-disable-line react-hooks/exhaustive-deps
   const selNode = sel?.kind === 'node' ? s.nodes[sel.id] : null;

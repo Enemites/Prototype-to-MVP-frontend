@@ -107,12 +107,11 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   const commit = () => {
     if (locked || !ready) return;
     setLocked(true);
-    sfx.commit?.();
     setTimeout(() => sfx.stamp?.(), 160);
     haptic([14, 50, 24]);
     setSay(`Taruhan dipasang: ${w.tier.label}, keyakinan ${w.confidence} persen, ${fmt(m, w.risk)} ${m.budget.unit}.`);
     const out = { module_type: 'stake_wager', feature_type: 'experimental_candidate', action_data: actionData(m, w, just), captured_at: new Date().toISOString() };
-    setTimeout(() => onComplete?.(out), reduce ? 300 : 1400);
+    setTimeout(() => onComplete?.(out), 260);
   };
 
   const felt = <Felt m={m} c={c} w={w} set={set} settle={settle} locked={locked} compact={compact} reduce={reduce} dragging={dragging} setDragging={setDragging} touched={touched} dock={dock} />;

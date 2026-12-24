@@ -235,7 +235,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onCha
     haptic([14, 40, 24]);
     if (reduced) {
       setStage(4);
-      setTimeout(() => onComplete?.(final.current), 700);
+      setTimeout(() => onComplete?.(final.current), 260);
       return;
     }
     setStage(1);
@@ -250,7 +250,7 @@ export default function TextInputSurface({ pack, mode = 'lab', onComplete, onCha
     setStage(4);
     sfx.lights();
     haptic(10);
-    setTimeout(() => onComplete?.(final.current), 500);
+    setTimeout(() => onComplete?.(final.current), 200);
   }, [onComplete]);
 
   /* ── derived view state ──────────────────────────────────────────── */

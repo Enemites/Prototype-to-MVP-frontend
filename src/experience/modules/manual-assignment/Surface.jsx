@@ -378,7 +378,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
       action_data: actionData(m, pieces, counts, true),
       captured_at: new Date().toISOString(),
     };
-    setTimeout(() => onComplete?.(out), reduce ? 300 : 900);
+    setTimeout(() => onComplete?.(out), 260);
   };
 
   /* ── render ───────────────────────────────────────────────────── */

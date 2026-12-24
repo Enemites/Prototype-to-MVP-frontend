@@ -319,7 +319,7 @@ export default function SwipeSurface({ pack, mode = 'lab', onComplete, onReplay,
   };
   useEffect(() => {
     if (dock || !ready || queue.length) return undefined;
-    const t = setTimeout(() => send.current(), 1900);
+    const t = setTimeout(() => send.current(), 850);
     return () => clearTimeout(t);
   }, [dock, ready, queue.length]);
 

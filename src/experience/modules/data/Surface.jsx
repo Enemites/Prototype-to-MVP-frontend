@@ -48,7 +48,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
     setOpen(q.look ?? null);
     document.getElementById(`data-${q.look}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     (id === q.answer ? sfx.good : sfx.tick)?.();
-    setTimeout(() => done(id), 900);
+    setTimeout(() => done(id), 420);
   };
   const done = (id = said) => {
     if (sent.current) return;

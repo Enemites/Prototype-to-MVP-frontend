@@ -14,7 +14,7 @@ const FIRST = 'runway';
 /**
  * Home is the first decision itself. Nothing is described that can be done:
  * choose, guess the price, see the consequence. The run is saved, so carrying
- * on in the realm starts at decision two.
+ * on in the realm starts right after it.
  */
 export default function Home() {
   const navigate = useNavigate();
@@ -30,7 +30,7 @@ export default function Home() {
           <p className="xs-lead">Kamu pegang satu peran, memutuskan, lalu menebak apa yang akan memburuk. Tebakan yang meleset menunjukkan bagian yang belum kamu lihat.</p>
           {left && (
             <Link to={`/realms?play=${left.s.id}`} className="xp-btn xp-btn-solid mt-5" style={{ minHeight: 52, fontSize: 16 }}>
-              Lanjutkan {left.s.title}, keputusan ke-{left.run.step}
+              Lanjutkan {left.s.title}, {left.s.beats[left.run.beatId].clock.replace(/^[A-Z]/, (c) => c.toLowerCase())}
             </Link>
           )}
           {!left && played && (
@@ -79,7 +79,6 @@ function FirstDecision({ s, onMore }) {
   if (phase === 'outcome')
     return (
       <div ref={table} className="xs-table">
-        <VitalsStrip vitals={world.vitals} showDelta explain />
         <Outcome outcome={world.outcome} world={world} onContinue={onMore} />
       </div>
     );
@@ -90,7 +89,7 @@ function FirstDecision({ s, onMore }) {
           {s.roleLine} {beat.clock.replace(' ', '\u00a0')}.
         </p>
       </header>
-      <VitalsStrip vitals={world.vitals} promise={promise} explain />
+      <VitalsStrip vitals={world.vitals} promise={promise} threads={world.threads} explain />
       {/* on this page the situation and the choice share one view */}
       <Dock
         modules={screen.modules}

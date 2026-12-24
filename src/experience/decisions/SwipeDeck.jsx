@@ -68,14 +68,14 @@ export function SwipeDeck({ module, onChange, onPreview }) {
       {p.prompt && <p className="xp-kicker mb-2">{p.prompt}</p>}
       <ul className="xp-queue">
         {items.map((it, i) => (
-          <Row key={it.id} item={it} index={i} actions={actions} value={picked[it.id]} auto={slotsGone && !picked[it.id] ? p.fallback : null} blocked={slotsGone && slots.action} refuse={full?.id === it.id ? full.at : 0} why={full?.id === it.id ? `${slots.full}. Lepas satu dulu.` : null} onDecide={(a) => decide(it, a)} />
+          <Row key={it.id} item={it} index={i} actions={actions} slot={slots?.action} value={picked[it.id]} auto={slotsGone && !picked[it.id] ? p.fallback : null} blocked={slotsGone && slots.action} refuse={full?.id === it.id ? full.at : 0} why={full?.id === it.id ? `${slots.full}. Lepas satu dulu.` : null} onDecide={(a) => decide(it, a)} />
         ))}
       </ul>
     </div>
   );
 }
 
-function Row({ item, index, actions, value, auto, blocked, refuse, why, onDecide }) {
+function Row({ item, index, actions, slot, value, auto, blocked, refuse, why, onDecide }) {
   const x = useMotionValue(0);
   const shake = useAnimationControls();
   const reduce = useReducedMotion();
@@ -86,6 +86,7 @@ function Row({ item, index, actions, value, auto, blocked, refuse, why, onDecide
   const bg = useTransform(x, [-140, 0, 140], ['rgba(255,194,75,0.24)', 'rgba(0,0,0,0)', 'rgba(98,255,182,0.2)']);
   const now = actions.find((a) => a.id === value);
   const face = lean ?? now;
+  const main = actions.find((a) => a.id === slot) ?? right ?? actions[0];
   const act = (a) => {
     if (!onDecide(a) && !reduce) shake.start({ x: [0, -7, 6, -3, 0], transition: { duration: 0.3 } });
   };
@@ -121,7 +122,8 @@ function Row({ item, index, actions, value, auto, blocked, refuse, why, onDecide
           if (far && a && a.id !== value) act(a);
         }}
       >
-        <div className="xp-queue-text">
+        {/* the card itself means the main answer: the scarce one, or "yes" */}
+        <div className="xp-queue-text" onClick={() => !drag.current && act(main)}>
           <span className="xp-queue-face" aria-hidden>
             <Figure who={{ id: item.id, name: item.label, role: item.meta }} mood={face ? (FACE[face.tone] ?? 0.1) : -0.2} size={44} round />
           </span>

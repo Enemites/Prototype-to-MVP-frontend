@@ -174,7 +174,6 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
     setLocked(true);
     setHover(null);
     setTimeout(() => sfx.stamp?.(), 160);
-    setTimeout(() => sfx.lights?.(), 420);
     haptic([14, 50, 24]);
     setSay(`Konfigurasi dikunci: ${ev.on.length} batasan aktif, ${ev.lit.length} opsi tetap layak.${ev.conflicts.length ? ` ${ev.conflicts.length} konflik dicatat.` : ''}`);
     const out = {
@@ -183,7 +182,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
       action_data: actionData(m, ev, flips),
       captured_at: new Date().toISOString(),
     };
-    setTimeout(() => onComplete?.(out), reduce ? 300 : 1400);
+    setTimeout(() => onComplete?.(out), 260);
   };
 
   /* ── pieces ───────────────────────────────────────────────────── */

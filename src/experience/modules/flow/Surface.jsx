@@ -22,6 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Play, RotateCcw, Undo2, Hand, Scissors, MousePointerClick, Cable, Lock } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
+import { Tally } from '../kit/Tally';
 import { sfx, haptic } from '../../sound';
 import { voice } from '../../voice/engine';
 import * as E from './engine';
@@ -31,7 +32,7 @@ import { Station, Link, QueuePile, C, FOOT } from './Stations';
 import { Lamps, Tray, Inspector, Ways } from './Panels';
 import './flow.css';
 
-const STEP = 0.46; // seconds per layer when the flow front runs
+const STEP = 0.3; // seconds per layer when the flow front runs
 const SNAP = 74; // wire snapping radius (svg units)
 
 /* ── layout tween: stations glide to their new place after each edit ──── */
@@ -205,7 +206,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
         setSel({ kind: 'node', id });
         svgRef.current?.querySelector(`[data-node="${id}"]`)?.scrollIntoView({ block: orient === 'v' ? 'center' : 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
       },
-      reduce ? 0 : 900
+      reduce ? 0 : ver ? 760 : 200
     );
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -279,6 +280,23 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
     setArmed(null);
     return true;
   };
+  // what a fix changed is shown on the board itself: new pipes draw in light, places that came alive flash
+  const [fresh, setFresh] = useState(null);
+  const fix = (f) => {
+    const b = E.analyze(f.g);
+    const was = new Set(g.edges.map((e) => `${e.from}>${e.to}`));
+    setFresh({
+      k: Date.now(),
+      edges: new Set(f.g.edges.filter((e) => !was.has(`${e.from}>${e.to}`)).map((e) => e.id)),
+      nodes: new Set(f.g.nodes.filter((n) => (n.type === 'output' ? (b.st[n.id]?.got ?? 0) > (a.st[n.id]?.got ?? 0) + 0.05 : (b.st[n.id]?.thru ?? 0) > (a.st[n.id]?.thru ?? 0) + 0.05)).map((n) => n.id)),
+    });
+    apply({ g: f.g, op: f.op });
+  };
+  useEffect(() => {
+    if (!fresh) return undefined;
+    const t = setTimeout(() => setFresh(null), 1500);
+    return () => clearTimeout(t);
+  }, [fresh]);
   const undo = () => {
     if (!hist.past.length) return;
     sfx.whoosh();
@@ -304,6 +322,13 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
     setArmed(null);
     setRun({ phase: 'running', ver, t: 0 });
   };
+  // the workshop is already at work when you walk in: the jam is the first thing you see
+  useEffect(() => {
+    if (dock) return undefined;
+    const t = setTimeout(() => setRun((r) => (r.phase === 'idle' ? { phase: 'running', ver, t: 0 } : r)), reduce ? 0 : 420);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const nameOf = (id) => g.nodes.find((n) => n.id === id)?.label ?? id;
 
   /* ── operations (shared by gestures, taps and keys) ──────────────── */
@@ -706,9 +731,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
     if (!ran || done) return;
     const out = outputOf(g, false);
     setDone(true);
-    sfx.commit();
-    haptic([12, 40, 24]);
-    setTimeout(() => onComplete?.(out), reduce ? 150 : 700);
+    setTimeout(() => onComplete?.(out), 260);
   }, [ran, done, outputOf, g, onComplete, reduce]);
 
   /* ── derived view state ──────────────────────────────────────────── */
@@ -817,6 +840,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
                   reduced={reduce}
                   label={label}
                 />
+                {fresh?.edges.has(e.id) && <path key={fresh.k} d={r.d} className="flow-fresh" pathLength={1} pointerEvents="none" />}
                 {e.locked && editing && (
                   <g transform={`translate(${mid.x} ${mid.y})`} pointerEvents="none">
                     <circle r={7} fill="#26221e" stroke="rgba(237,232,221,0.3)" />
@@ -899,6 +923,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
                   aria-label={`${n.label}, ${m.typeLabel(n.type)}${n.locked ? ', dikunci' : ''}${pw ? `. ${a.issues[n.id].map((x) => E.issueText(m, g, n, a, x)).join(' ')}` : ''}`}
                   style={{ touchAction: 'none' }}
                 >
+                  {fresh?.nodes.has(n.id) && <ellipse key={fresh.k} cy={FOOT[3] - 14} rx={62} ry={30} className="flow-alive" pointerEvents="none" />}
                   <rect x={FOOT[0] - 10} y={FOOT[1] - 10} width={FOOT[2] - FOOT[0] + 20} height={FOOT[3] - FOOT[1] + 46} fill="transparent" />
                   <Station
                     n={n}
@@ -1084,12 +1109,7 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
           {ran ? (
             <>
               <div className="flow-now">
-                <p data-pass={ev.pass || undefined} role="status">
-                  <b>
-                    {E.fmt(served(g, a))} dari {E.fmt(a.totals.need || a.totals.supply)}
-                  </b>{' '}
-                  sampai{ev.pass ? `. ${m.messages.pass}` : ''}
-                </p>
+                <Tally value={served(g, a)} total={a.totals.need || a.totals.supply} unit="sampai" />
                 {!own && log.length > 0 && (
                   <button type="button" className="flow-icon-btn" onClick={undo} aria-label="Urungkan">
                     <Undo2 className="h-4 w-4" />
@@ -1101,11 +1121,13 @@ export default function FlowSurface({ pack, mode = 'lab', onComplete, onChange, 
                   </button>
                 )}
               </div>
-              {own ? toolRow : <Ways m={m} g={g} a={a} id={ev.pass && !fixes.length ? null : selNode} fixes={fixes} onFix={(f) => apply({ g: f.g, op: f.op })} />}
-              <CommitBar ready={!done} label={log.length ? 'Pakai alur ini' : 'Pakai apa adanya'} onCommit={commit} />
+              {own ? toolRow : <div className="flow-room"><Ways m={m} g={g} a={a} id={ev.pass && !fixes.length ? null : selNode} fixes={fixes} onFix={(f) => fix(f)} /></div>}
+              <CommitBar ready={!done} quiet={!ev.pass && (fixes.length > 0 || !!fresh)} label={log.length ? 'Pakai alur ini' : 'Pakai apa adanya'} onCommit={commit} />
             </>
           ) : (
-            runRow
+            <div className="flow-now flow-first">
+              <Tally value={0} total={a.totals.need || a.totals.supply} unit="sampai" quiet />
+            </div>
           )}
         </div>
       }

@@ -69,11 +69,11 @@ export function ModuleStage({ title, prompt, meta, aside, children, footer, wide
   );
 }
 
-/** One commit gesture for the whole module: hold to decide. */
-export function CommitBar({ ready, hint, label = 'Putuskan', onCommit, note, global = true }) {
+/** One commit gesture for the whole module. `quiet` while something on the board is worth more than stopping. */
+export function CommitBar({ ready, hint, label = 'Putuskan', onCommit, note, global = true, quiet }) {
   return (
     <div className="mx-auto w-full max-w-[560px] flex flex-col items-center gap-1.5">
-      <HoldToCommit ready={ready} hint={hint} label={label} onCommit={onCommit} global={global} />
+      <HoldToCommit ready={ready} hint={hint} label={label} onCommit={onCommit} global={global} quiet={quiet} />
       {note && (
         <span className="text-[13px]" style={{ color: 'var(--xp-caution)' }}>
           {note}

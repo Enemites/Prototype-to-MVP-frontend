@@ -434,7 +434,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
   // the last lock is the answer: let each lane show how it landed, then send it
   useEffect(() => {
     if (!summary) return undefined;
-    const id = setTimeout(() => api.current.commit(), reduce ? 500 : 1100);
+    const id = setTimeout(() => api.current.commit(), 520);
     return () => clearTimeout(id);
   }, [summary, reduce]);
 

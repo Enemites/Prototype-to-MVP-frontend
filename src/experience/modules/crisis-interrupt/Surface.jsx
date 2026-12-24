@@ -138,7 +138,7 @@ export default function CrisisInterruptSurface({ pack, mode = 'lab', vitals: vit
         action_data: actionData(m, chosen, { elapsed: el, timedOut, changes: ch, considered: cons }),
         captured_at: new Date().toISOString(),
       };
-      setTimeout(() => done.current?.(out), reduce ? 300 : lab ? 1300 : 1800);
+      setTimeout(() => done.current?.(out), reduce ? 300 : lab ? 420 : 1200);
     },
     [m, opt, reduce, talk, lab],
   );

@@ -50,7 +50,7 @@ export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
                 <b>{s.title}.</b> {s.tagline}
               </p>
               <p className="xs-realm-meta">
-                Peranmu: {s.role} · {s.level} · {s.minutes} menit
+                Peranmu: {s.role} · {s.level}
               </p>
               {done && (
                 <p className="xs-realm-done">
@@ -62,7 +62,7 @@ export function Lobby({ onPlay, onGenerate, canGenerate, generating, error }) {
                 {run ? (
                   <>
                     <button type="button" className="xp-btn xp-btn-solid" onClick={() => play(s.id)}>
-                      Lanjutkan keputusan ke-{run.step} <ArrowRight className="h-4 w-4" />
+                      Lanjutkan dari {s.beats[run.beatId].clock.replace(/^Pukul/, 'pukul').replace(/, rapat.*| sampai .*/, '')} <ArrowRight className="h-4 w-4" />
                     </button>
                     <button type="button" className="xp-btn xp-btn-ghost" onClick={() => play(s.id, true)}>
                       <RotateCcw className="h-4 w-4" /> Dari awal

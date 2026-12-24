@@ -10,7 +10,7 @@ export default {
   kicker: 'IGD RS Harapan · malam Minggu',
   title: 'Di mana pasien menumpuk malam ini?',
   prompt:
-    'AI mengusulkan alur ini untuk 30 pasien per jam. Jalankan, lihat di mana macetnya, lalu perbaiki.',
+    'AI mengusulkan alur ini untuk 30 pasien per jam, dan sudah ada yang menumpuk.',
   parameters: {
     mode: 'output',
     editable: true,

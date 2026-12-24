@@ -92,7 +92,7 @@ export default function PromptSuggestionSurface({ pack, mode = 'lab', onComplete
   };
   const arrived = useCallback(() => {
     sfx.lights();
-    setTimeout(() => onComplete?.(out(true)), reduced ? 300 : 500);
+    setTimeout(() => onComplete?.(out(true)), 260);
   }, [onComplete, out, reduced]);
 
   const note = (

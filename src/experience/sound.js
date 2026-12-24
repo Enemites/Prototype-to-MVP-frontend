@@ -133,6 +133,17 @@ export const sfx = {
     tone({ freq: 98, to: 60, dur: 0.22, gain: 0.12 });
     [1, 1.25, 1.5, 2].forEach((k, i) => tone({ freq: base * k, dur: 0.26, gain: 0.03, delay: 0.03 + i * 0.055, type: 'triangle' }));
   },
+  /** A meter goes your way: a bright knock, one step higher each time. */
+  gain: (i = 0) => {
+    const f = 523 * 2 ** ([0, 4, 7, 12][Math.min(3, i)] / 12);
+    tone({ freq: f, dur: 0.16, gain: 0.04, type: 'triangle' });
+    tone({ freq: f * 2, dur: 0.12, gain: 0.014, delay: 0.02 });
+  },
+  /** …and against you: a dull knock; the heaviest one shakes the table. */
+  loss: (heavy = false) => {
+    tone({ freq: heavy ? 120 : 175, to: heavy ? 46 : 110, dur: heavy ? 0.34 : 0.18, gain: heavy ? 0.16 : 0.07 });
+    noise({ dur: heavy ? 0.12 : 0.05, gain: heavy ? 0.07 : 0.035, filter: heavy ? 420 : 800 });
+  },
   power: () => tone({ freq: 90, to: 330, dur: 0.9, gain: 0.05, type: 'sawtooth' }),
   alarm: () => {
     tone({ freq: 880, dur: 0.08, gain: 0.025, type: 'square' });

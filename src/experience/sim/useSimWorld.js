@@ -14,7 +14,7 @@ import { scenarioById } from './scenarios';
 import * as sim from './engine';
 import { clearRun, prefs, recordDone, saveRun } from './store';
 
-const COMMIT_MS = 240;
+const COMMIT_MS = 40; // the button already gave the blow its weight
 
 export function useSimWorld(scenarioId, { from = null } = {}) {
   const scenario = scenarioById(scenarioId);
@@ -129,7 +129,6 @@ export function useSimWorld(scenarioId, { from = null } = {}) {
     [scenario, run.vitals, goals, history, stamp]
   );
   const pressure = computePressure(vitals, null);
-  const total = useMemo(() => longest(scenario), [scenario]);
   const step = phase === 'outcome' || phase === 'ended' ? run.log.length : run.step;
 
   return {
@@ -137,7 +136,6 @@ export function useSimWorld(scenarioId, { from = null } = {}) {
     scenario: { ...scenario, beats: undefined },
     phase,
     step,
-    steps: Math.max(total, step),
     first: run.log.length === 0,
     clock: beat.clock,
     beat: { id: beatId, ...beat, decision: undefined, live: !!beat.live, kind: beat.decision.kind },
@@ -158,21 +156,4 @@ export function useSimWorld(scenarioId, { from = null } = {}) {
     timer: beat.timer ? { on: !noTimer, seconds: module ? sim.secondsFor(beat, module) : 0, fallback: beat.decision.fallbackLabel } : null,
     actions,
   };
-}
-
-/** Decisions on the longest way through a realm (for "2 dari 6"). */
-function longest(scenario) {
-  const seen = {};
-  const walk = (id) => {
-    if (!id) return 0;
-    if (seen[id] != null) return seen[id];
-    seen[id] = 0;
-    const d = scenario.beats[id].decision;
-    const outs = d.neighbours ? [{ output: null }, ...d.neighbours(null)] : [{ output: null }];
-    const w = sim.worldOf(scenario, sim.start(scenario));
-    let n = 0;
-    if (d.kind !== 'reckon') for (const o of outs) n = Math.max(n, walk(d.resolve(o.output, w).next));
-    return (seen[id] = 1 + n);
-  };
-  return walk(scenario.start);
 }

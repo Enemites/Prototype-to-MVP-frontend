@@ -9,6 +9,7 @@ import { StageFooter } from '../experience/modules/kit/Frame';
 import { afterOf, foundIn, remember } from '../experience/modules/kit/after';
 import { voice } from '../experience/voice/engine';
 import { sfx } from '../experience/sound';
+import { Person } from '../experience/people/Person';
 import { SoundMenu } from '../experience/SoundMenu';
 import { Sheet } from '../experience/stage/Overlays';
 import '../experience/xp.css';
@@ -29,6 +30,15 @@ const ICON = {
   'constraint-switchboard': ToggleRight, 'manual-assignment': UserPlus, 'auto-assignment': Cpu, 'text-input': PenLine, flow: Workflow, 'consequence-domino': ListChecks, 'pulse-lock': Timer,
   'bot-council': MessagesSquare, data: BarChart3, implication: Eye, 'fast-implication': Newspaper, 'prompt-suggestion': Lightbulb, 'crisis-interrupt': Siren, 'alternate-timeline': GitBranch, 'mission-board': Flag,
 };
+
+// who shows what your decision felt like
+const WITNESS = [
+  { id: 'sari', name: 'Bu Sari', role: 'Manajer' },
+  { id: 'raka', name: 'Raka', role: 'Engineer' },
+  { id: 'hendra', name: 'Pak Hendra', role: 'Direktur' },
+  { id: 'dewi', name: 'Dewi', role: 'Staf' },
+];
+const MOOD = { good: 0.9, mixed: -0.1, bad: -0.8 };
 
 /** Where a visit starts: the first module this browser has not finished yet. */
 const firstNew = () => LAB_PATH.find((m) => !m.packs.some((p) => foundIn(p.id).length)) ?? LAB_PATH[0];
@@ -70,8 +80,9 @@ export default function Lab() {
     if (!e) return;
     const { list, fresh } = remember(pack.id, e.id);
     setEnding({ ...e, found: list, fresh });
-    if (e.tone === 'good') sfx.up?.();
-    else if (e.tone === 'bad') sfx.down?.();
+    if (e.tone === 'good') sfx.take(Math.min(4, list.length - 1));
+    else if (e.tone === 'bad') sfx.loss(true);
+    else (sfx.gain(0), setTimeout(() => sfx.loss(), 170));
   };
   const groups = Object.keys(KIND_LABEL).map((k) => [k, LAB_PATH.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
   // another module, pack or run (replay) is another scene: the old one's lines
@@ -135,7 +146,13 @@ export default function Lab() {
         </main>
         {/* finished: the module keeps the screen, what followed rises under it */}
         {result && (
-          <section className="xs-lab-done" data-tone={ending?.tone} data-testid="lab-done" aria-live="polite">
+          <section key={scene} className="xs-lab-done" data-tone={ending?.tone} data-testid="lab-done" aria-live="polite">
+            {ending && (
+              // the verdict on a face, read long before the sentence is
+              <span className="xs-lab-face" aria-hidden>
+                <Person who={WITNESS[mod.id.length % WITNESS.length]} mood={MOOD[ending.tone] ?? 0} react={ending.tone === 'bad' ? 'shake' : 'nod'} size={72} round />
+              </span>
+            )}
             {ending ? (
               <div className="xs-lab-after">
                 <p className="xs-lab-say">{ending.say}</p>

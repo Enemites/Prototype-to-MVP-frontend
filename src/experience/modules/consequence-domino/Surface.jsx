@@ -76,10 +76,10 @@ export default function ConsequenceDominoSurface({ pack, mode = 'lab', onComplet
       sfx.stamp?.();
       talk.say([[m.impact?.title, { by: 'narrator', pri: 1, delay: 200 }]], { next: true });
     }, reduce ? 0 : 620);
-    const c = setTimeout(() => track.current?.querySelector('[data-now]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 2150);
+    const c = setTimeout(() => track.current?.querySelector('[data-now]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 1500);
     const b = setTimeout(
       () => onComplete?.({ module_type: 'consequence_domino', feature_type: 'experimental_candidate', action_data: actionData(m, chain, misses), captured_at: new Date().toISOString() }),
-      reduce ? 300 : 1700
+      reduce ? 300 : 1050
     );
     return () => (clearTimeout(a), clearTimeout(b), clearTimeout(c));
     // eslint-disable-next-line react-hooks/exhaustive-deps

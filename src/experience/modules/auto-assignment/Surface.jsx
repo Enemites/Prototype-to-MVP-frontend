@@ -77,7 +77,7 @@ export default function AutoAssignmentSurface({ pack, mode = 'lab', onComplete, 
       if (next.length < asks.length) return;
       if (mode === 'dock') return;
       ended.current = true;
-      setTimeout(() => onComplete?.(out(next)), reduce ? 300 : 1000);
+      setTimeout(() => onComplete?.(out(next)), reduce ? 200 : 480);
     },
     [ask, answers, actor, held, m, loadOf, item, asks.length, mode, out, onComplete, reduce]
   );

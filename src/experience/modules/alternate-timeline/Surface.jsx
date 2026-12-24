@@ -248,7 +248,7 @@ export default function AlternateTimelineSurface({ pack, onComplete, onChange })
     sfx.stamp();
     haptic([14, 50, 24]);
     const out = output(nextId);
-    setTimeout(() => onComplete?.(out), reduce ? 200 : 500);
+    setTimeout(() => onComplete?.(out), 260);
   };
 
   /* ── render ───────────────────────────────────────────────────── */

@@ -259,13 +259,13 @@ export default function VotingSurface({ pack, onComplete }) {
       action_data: actionData(m, actual, final, !challenged, challenged),
       captured_at: new Date().toISOString(),
     };
-    setTimeout(() => onComplete?.(out), reduce ? 200 : 700);
+    setTimeout(() => onComplete?.(out), 200);
   };
 
   // nothing to contest: the result stands on its own, then what came of it
   useEffect(() => {
     if (phase !== 'result' || m.challenge) return undefined;
-    const t = setTimeout(() => finish(false), 1100);
+    const t = setTimeout(() => finish(false), 420);
     return () => clearTimeout(t);
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 

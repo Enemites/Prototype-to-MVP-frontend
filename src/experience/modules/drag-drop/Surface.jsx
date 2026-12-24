@@ -546,7 +546,7 @@ export default function DragDropSurface({ pack, mode = 'lab', onComplete, onChan
     haptic([12, 40, 24]);
     const out = output(boardRef.current, true);
     setSay('Penempatan dikunci');
-    setTimeout(() => onComplete?.(out), reduce ? 150 : 700);
+    setTimeout(() => onComplete?.(out), 260);
   }, [ready, output, onComplete, reduce]);
 
   /* ── render ──────────────────────────────────────────────────────── */

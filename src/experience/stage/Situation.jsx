@@ -31,21 +31,6 @@ function useScene(world) {
   );
 }
 
-/** Problems that keep costing, in one line. */
-function Still({ world }) {
-  const list = world.threads.filter((t) => t.status !== 'resolved' && t.drain);
-  if (!list.length) return null;
-  return (
-    <ul className="xp-still" aria-label="Masalah yang masih berjalan">
-      {list.map((t) => (
-        <li key={t.id}>
-          {t.title}: <b>{costText(t, world.vitals).replace(' tiap keputusan', '')}</b>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /**
  * The place and the people, one sentence that is the news, one that says what
  * makes it hard, and the question: all of it above the choices, on one page.
@@ -68,7 +53,6 @@ export function Lead({ world, active }) {
           {first && <b>{scenario.roleLine} </b>}
           {beat.story}
         </p>
-        <Still world={world} />
       </div>
       <div className="xp-lead-ask">
         <h2>{screen.title}</h2>
@@ -112,7 +96,6 @@ export function Situation({ world, onBegin }) {
               {first && <b>{scenario.roleLine} </b>}
               {beat.story}
             </p>
-            <Still world={world} />
           </div>
         </div>
       </div>
