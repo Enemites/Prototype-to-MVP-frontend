@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, useIsPresent } from 'framer-motion';
 import { ArrowRight, Check, X } from 'lucide-react';
-import { formatDelta, formatValue, deltaTone, toneColor } from '../model';
 import { useReadAloud } from '../voice/useVoice';
 import { Person as Figure } from '../people/Person';
 import { reactionScene } from '../people/cast';
@@ -10,33 +9,8 @@ import { Hits } from './Hits';
 import { SceneCard } from './SceneCard';
 import { costText } from './Situation';
 
-const WORD = { good: 'membaik', bad: 'memburuk', neutral: 'tetap' };
 /** labels and roles only: sentences may open with a name */
 const low = (s) => (/^.[A-Z]/.test(s) ? s : s.replace(/^./, (c) => c.toLowerCase()));
-
-/** One changed vital: how much, which way, and the strongest reason. The rest is behind the vital itself. */
-export function Change({ v, delta, rows = [], big, children }) {
-  const tone = deltaTone(v, delta);
-  const main = rows[0];
-  return (
-    <div className={`xp-change${big ? ' xp-change-big' : ''}`} data-tone={tone}>
-      <p className="xp-change-top">
-        <b>{v.label}</b>
-        <span className="xp-change-n" style={{ color: toneColor[tone] }}>
-          <span aria-hidden>{delta > 0 ? '▲' : '▼'}</span> {formatDelta(v, delta)}
-          {v.unit === '%' ? '' : ` ${v.unit}`} {(big || v.invert) && <em>{WORD[tone]}</em>}
-        </span>
-        {big && (
-          <span className="xp-change-to">
-            {formatValue(v, v.value - delta)} → {formatValue(v)}
-          </span>
-        )}
-      </p>
-      {children}
-      {main && <p className="xp-change-why">{main.why}.</p>}
-    </div>
-  );
-}
 
 /** How many guesses in a row were right, this one included. */
 const streakOf = (log = []) => {

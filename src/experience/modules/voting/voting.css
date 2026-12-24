@@ -208,3 +208,5 @@
 .vot-seat[data-on='true'] .vot-medal { transform: scale(1.18); }
 .vot-medal { transition: transform 0.16s cubic-bezier(0.2, 1.4, 0.4, 1); }
 .vot-quote > div { padding: 6px 8px; border-radius: 14px; background: rgba(40, 32, 26, 0.88); }
+.vot-room[data-ask] .vot-box { animation: vot-ask 0.7s cubic-bezier(0.3, 0.1, 0.3, 1); }
+@keyframes vot-ask { 0%, 100% { transform: none; } 30% { transform: translateY(-9px) scale(1.12); } 60% { transform: translateY(0) scale(0.98); } }

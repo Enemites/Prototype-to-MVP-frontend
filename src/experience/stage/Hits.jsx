@@ -20,7 +20,7 @@ const unitOf = (v) => (v.unit === 'idx' ? '' : v.unit ?? '');
  * that meter's reason instead.
  *   items: [{ v, delta, why }]  (v.value is the value after)
  */
-export function Hits({ items, price = null, guess = null, streak = 0 }) {
+export function Hits({ items, price = null, guess = null, streak = 0, after = FIRST }) {
   const reduce = useReducedMotion();
   const order = useMemo(() => {
     const rank = (x) => (x.v.id === price ? 2 : deltaTone(x.v, x.delta) === 'good' ? 0 : 1);
@@ -43,10 +43,10 @@ export function Hits({ items, price = null, guess = null, streak = 0 }) {
         haptic(last ? [18, 30, 18] : 10);
         setN(n + 1);
       },
-      n ? GAP : FIRST
+      n ? GAP : after
     );
     return () => clearTimeout(t);
-  }, [n, order, items, price, guess, streak]);
+  }, [n, order, items, price, guess, streak, after]);
   const landed = (id) => !order.includes(id) || order.indexOf(id) < n;
   const all = n >= order.length;
   const said = items.find((x) => x.v.id === open);
@@ -77,7 +77,7 @@ export function Hits({ items, price = null, guess = null, streak = 0 }) {
       <p className="xp-hits-why" data-on={all || undefined} aria-live="polite">
         {said && (
           <>
-            <b>{said.v.label}.</b> {said.why ? `${said.why}.` : 'Tidak berubah.'}
+            <b>{said.v.label}.</b> {said.why ? `${said.why.replace(/\.$/, '')}.` : 'Tidak berubah.'}
           </>
         )}
       </p>

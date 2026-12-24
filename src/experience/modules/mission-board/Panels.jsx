@@ -121,7 +121,7 @@ export function TurnTrack({ pack, s, ghost, ghostAction, onUndo, committed }) {
             <div className="h-[9px] w-[9px] rounded-full border" style={{ background: b <= s.beat ? '#ede8dd' : '#0d0d0c', borderColor: 'var(--xp-line-3)' }} />
           </div>
         ))}
-        <span className="absolute top-[52px] -translate-x-1/2 text-[12px]" style={{ left: col(0), color: 'var(--xp-ink-4)' }}>
+        <span className="absolute top-[52px] left-0 text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
           sekarang
         </span>
         <span className="absolute top-[52px] right-0 text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
@@ -201,7 +201,7 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
     );
   return (
     <div>
-      <div className="xp-kicker mb-2">Seret ke papan</div>
+      <div className="text-[14px] font-semibold mb-2">{armed ? 'Sekarang ketuk yang menyala di papan' : 'Ketuk satu, lalu ketuk sasarannya'}</div>
       <div className="flex items-stretch gap-2 overflow-x-auto xp-noscroll pb-1 -mb-1 pt-1">
         {tokens.map((t) => {
           const n = s.tokens[t.id] ?? 0;
@@ -222,7 +222,7 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
               className="xp-paper relative text-left pl-2 pr-3 py-1.5 flex items-center gap-2 touch-none shrink-0 disabled:opacity-50"
               style={{ cursor: disabled ? 'default' : 'grab', outline: isArmed ? '2px solid #f0c35a' : 'none', outlineOffset: 2 }}
               aria-pressed={isArmed}
-              aria-label={`${t.label}, ${n} tersisa. ${disabled ? 'Tidak bisa dipakai sekarang' : 'Seret ke papan, atau tekan Enter lalu pilih sasaran'}`}
+              aria-label={`${t.label}, ${n} tersisa. ${disabled ? 'Tidak bisa dipakai sekarang' : 'Ketuk lalu pilih sasaran di papan, atau seret ke sana'}`}
             >
               <span className="relative z-[1] grid place-items-center h-9 w-9 rounded-full shrink-0" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)', boxShadow: 'inset 0 0 0 2px rgba(236,230,216,0.25), inset 0 0 0 4px var(--xp-paper-ink)' }}>
                 <I className="h-4 w-4" />
@@ -232,7 +232,7 @@ export function Tray({ pack, s, armed, onDown, onKey }) {
                   {t.label} <span className="xp-mono text-[12px] font-medium" style={{ color: 'var(--xp-paper-ink-3)' }}>×{n}</span>
                 </span>
                 <span className="block xp-mono text-[12px] whitespace-nowrap" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                  {n <= 0 ? 'habis' : targets === 0 ? 'tak ada sasaran' : isArmed ? 'pilih sasaran yang menyala' : `${targets} sasaran · ${t.hint ?? 'seret'}`}
+                  {n <= 0 ? 'habis' : targets === 0 ? 'tak ada sasaran' : `${targets} sasaran${t.hint && t.hint !== 'seret' ? ` · ${t.hint}` : ''}`}
                 </span>
               </span>
             </motion.button>

@@ -109,7 +109,7 @@ export default function Lab() {
   }, [mod.id, pack.id]);
 
   return (
-    <div className="xp-root" style={{ height: '100dvh', overflow: 'hidden' }}>
+    <div className="xp-root" style={{ height: '100dvh', overflow: 'clip' }}>
       <div className="mod-root h-full flex flex-col">
         <header className="xs-lab">
           <Link to="/realms" className="xp-btn xp-btn-ghost xp-icon-btn" aria-label="Kembali ke realms">

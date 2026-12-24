@@ -359,7 +359,14 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
       if (!d.moved) {
         setArmedTok((cur) => (cur === t.id ? null : t.id));
         setGhostId(null);
-        sfx.tick();
+        sfx.lift();
+        // in hand means looking for a place: clear the view and bring the board to it
+        if (!wide) {
+          setSel(null);
+          const sc = e.target.closest('.xp-scroll');
+          const at = sc?.querySelector('.mb-table')?.getBoundingClientRect();
+          if (at) sc.scrollBy({ top: at.top - sc.getBoundingClientRect().top - 84, behavior: reduce ? 'auto' : 'smooth' });
+        }
         setSay(`${t.label} di tangan. Pilih sasaran yang menyala.`);
         return;
       }

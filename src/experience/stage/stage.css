@@ -223,16 +223,6 @@ button.xp-vital:hover { background: rgba(237, 232, 221, 0.05); }
 /* akibat */
 .xp-headline-s { font-size: clamp(22px, 5.8vw, 28px); }
 .xp-out { display: grid; gap: 16px; }
-.xp-change-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 14px; }
-.xp-change-top b { font-weight: 700; }
-.xp-change-n { font: 600 14px var(--xp-mono); letter-spacing: -0.02em; }
-.xp-change-n em { font: 500 13px var(--xp-sans); letter-spacing: 0; }
-.xp-change-why { font-size: 14px; line-height: 1.42; color: var(--xp-ink-2); }
-.xp-change-big { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--xp-line-2); background: var(--xp-bg-3); }
-.xp-change-big .xp-change-top { font-size: 17px; }
-.xp-change-big .xp-change-n { font-size: 17px; }
-.xp-change-big .xp-change-why { color: var(--xp-ink); font-size: 15px; margin-top: 4px; }
-.xp-change-to { font: 500 13px var(--xp-mono); color: var(--xp-ink-2); margin-left: auto; }
 .xp-checks { margin-top: 14px; display: grid; gap: 10px; }
 .xp-checks li { display: flex; gap: 10px; font-size: 15px; line-height: 1.4; }
 .xp-checks li > span { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--xp-caution); color: var(--xp-bg); }
@@ -247,6 +237,8 @@ button.xp-vital:hover { background: rgba(237, 232, 221, 0.05); }
 /* the meters take the hits */
 .xp-hits { margin-top: 20px; }
 .xp-hits-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 8px; }
+.xp-hits[data-n='3'] .xp-hits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.xp-hits[data-n='3'] .xp-hit:first-child .xp-hit-tag { right: auto; left: 0; }
 .xp-hit { position: relative; display: grid; gap: 4px; align-content: start; min-width: 0; padding: 10px 12px 10px; border-radius: 14px; background: var(--xp-bg-3); box-shadow: inset 0 0 0 1px var(--xp-line-2); text-align: left; color: inherit; }
 .xp-hit::before { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
 .xp-hit[data-tone='good']::before { background: var(--xp-stable); }

@@ -16,6 +16,8 @@ sources:
 
 # Papan Teater — desain platform untuk Spatial Interaction
 
+> **Desember 2026:** interaksi dan petanya sudah dirancang ulang. Sekarang pemain mengetuk bidak lalu mengetuk tempatnya, tanpa lensa, tanpa panel, dan tanpa menyeret rute. Bagian di bawah tentang antarmuka adalah catatan desain lama. Mesin aturannya (`engine.js`) masih sama.
+
 > Satu papan operasi untuk strategi regional, perang, kompetisi pasar, pembukaan cabang, akuisisi, perang drone, logistik, dan respons krisis. Kontennya berganti, cara memainkannya tetap.
 
 ## 1. Kritik yang dijawab

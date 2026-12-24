@@ -63,6 +63,7 @@ export default function VotingSurface({ pack, onComplete }) {
   const [look, setLook] = useState(() => (m.actors.find((a) => Object.keys(a.sway).length) ?? m.actors.find((a) => a.args.length || a.stance) ?? m.actors[0])?.id ?? null);
   const [phase, setPhase] = useState('ballot');
   const [revealed, setRevealed] = useState(0);
+  const [ask, setAsk] = useState(false);
   const [flash, setFlash] = useState({});
   const [hot, setHot] = useState(null);
   const [drag, setDrag] = useState(null);
@@ -294,7 +295,7 @@ export default function VotingSurface({ pack, onComplete }) {
   const flyTo = flyB?.picks[0] ? g.urns[opt(flyB.picks[0]).index] : null;
 
   const stage = (
-    <div className={`vot-room pt-4 ${shake ? 'vot-shake' : ''}`}>
+    <div className={`vot-room pt-4 ${shake ? 'vot-shake' : ''}`} data-ask={ask || undefined}>
       {(!pack?.prompt || (m.quorum.need > 0 && !ghost.quorum_met)) && (
         <p className="vot-stage text-center text-[13px] px-3 pt-3 sm:pt-4" style={{ color: '#e6c690' }}>
           {!pack?.prompt && RULE_LABEL[m.ballot]}
@@ -437,7 +438,10 @@ export default function VotingSurface({ pack, onComplete }) {
             onPointerDown={(e) => onDown(e, t.as)}
             onClick={() => {
               if (m.ballot === 'veto') setActive(t.as);
-              sfx.tick();
+              // a token in the hand asks where it goes: the boxes answer
+              sfx.lift();
+              setAsk(true);
+              setTimeout(() => setAsk(false), 700);
             }}
             animate={{ y: t.spent ? 4 : 0 }}
             whileTap={{ scale: 0.92 }}

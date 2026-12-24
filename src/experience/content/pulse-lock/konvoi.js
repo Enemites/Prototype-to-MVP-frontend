@@ -68,7 +68,7 @@ export default {
 
   couplings: [{ when: 'gudang', lane: 'konvoi', tempo: 1.2, note: 'Gudang terbuka → konvoi didorong berangkat: denyutnya lebih cepat.' }],
   conflicts: [
-    { lanes: ['heli', 'konvoi'], gap_beats: 1.5, penalty: 30, note: 'Satu pemandu radio untuk heli dan konvoi. Beri jeda minimal 1,5 ketukan.' },
+    { lanes: ['heli', 'konvoi'], gap_beats: 1.5, penalty: 30, note: 'Satu pemandu radio untuk heli dan konvoi. Beri jeda sebentar di antaranya.' },
   ],
   thresholds: { clean: 80 },
 

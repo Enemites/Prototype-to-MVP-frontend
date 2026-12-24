@@ -18,9 +18,20 @@ sources:
 
 Folder ini mendokumentasikan **semua modul interaksi Function Flow di Confluence** (21 modul ditambah dua modul live). Setiap modul dipisah antara desain platform dan konten, dan masing-masing bisa dicoba di Lab (`/lab`).
 
+## Aturan yang berlaku di semua modul (Desember 2026)
+
+Bila dokumen per modul berbeda dengan daftar ini, daftar ini yang benar.
+
+- **Sekali ketuk memutuskan.** Tidak ada lagi menahan tombol, dan hasilnya tampil dalam seperempat detik.
+- **Tiap ketukan dijawab di benda yang diketuk**: benda itu bergerak, angkanya melompat, dan bunyinya naik atau turun sesuai arah.
+- **Satu hal dibaca dalam satu waktu.** Alasan muncul setelah akibatnya terlihat, dan satu alasan saja. Sisanya didapat dengan mengetuk bendanya.
+- **Imbalan tidak menunggu akhir.** Realm asli tidak diketahui kapan selesai, jadi tidak ada hitungan babak dan tidak ada nilai yang baru keluar di ujung.
+- **Mengetuk benda selalu memajukan pekerjaan.** Contoh: mengetuk orang di Bagi tugas langsung mengangkat tugas yang bermasalah.
+- **Peta wilayah (Spatial)**: ketuk bidak, lalu ketuk tempatnya. Kodenya di `src/experience/modules/spatial/Board.jsx` dan `moves.js`.
+
 | Modul (Confluence) | Status | Jenis | Nama desain | Dokumen |
 | --- | --- | --- | --- | --- |
-| Spatial Interaction | eksperimental | live | **Papan Teater** | [SPATIAL_INTERACTION.md](./SPATIAL_INTERACTION.md) |
+| Spatial Interaction | eksperimental | live | **Peta wilayah** | [SPATIAL_INTERACTION.md](./SPATIAL_INTERACTION.md) |
 | Technical Pipe Operation | eksperimental | live | **Pabrik Hidup** | [TECHNICAL_PIPE_OPERATION.md](./TECHNICAL_PIPE_OPERATION.md) |
 | Selection | defined | input | **Meja Kartu** | [SELECTION.md](./SELECTION.md) |
 | Voting | defined | input | **Ruang Sidang** | [VOTING.md](./VOTING.md) |
@@ -46,7 +57,7 @@ Folder ini mendokumentasikan **semua modul interaksi Function Flow di Confluence
 
 "Adaptor" berarti komponen arena yang sudah ada dibungkus agar menerima skema Confluence dan menghasilkan keluaran Confluence. Komponennya tidak dibangun ulang.
 
-Semua modul memakai register visual yang sama dengan Pabrik Hidup: meja gelap hangat, kartu krem, judul serif, angka mono, benda bergambar yang hidup, satu gestur komit (tahan), dan pratinjau akibat sebelum komit.
+Semua modul memakai register visual yang sama dengan Pabrik Hidup: meja gelap hangat, kartu krem, judul serif, angka mono, benda bergambar yang hidup, satu gestur komit (sekali ketuk), dan pratinjau akibat sebelum komit.
 
 ## 1. Prinsip utama: tiga lapisan yang tidak boleh tercampur
 

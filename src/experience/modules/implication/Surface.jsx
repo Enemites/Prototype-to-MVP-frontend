@@ -5,7 +5,7 @@
 import { useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { Change } from '../../stage/Outcome';
+import { Hits } from '../../stage/Hits';
 import { sfx } from '../../sound';
 import { useVoiceChain } from '../../stage/Narrative';
 import { ModuleStage } from '../kit/Frame';
@@ -32,7 +32,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
   };
   const show = (i) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.12 * i, duration: 0.28 } });
   const body = (
-    <div className="grid gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid gap-x-12 gap-y-1 lg:gap-y-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <div>
         {pack.source_action?.label && (
           <p className="text-[15px]" style={{ color: 'var(--xp-ink-2)' }}>
@@ -42,25 +42,22 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
         <h1 className="xp-serif text-[27px] sm:text-[34px] leading-[1.14] mt-2">{pack.headline}</h1>
         {!pack.replies && <p className="text-[16px] leading-[1.5] mt-3 max-w-[560px]" style={{ color: 'var(--xp-ink-2)' }}>{pack.why}</p>}
         {chain.length > 0 && (
-          <ol className="mt-5" aria-label="Urutan kejadian">
+          <ol className="mt-3 sm:mt-5" aria-label="Urutan kejadian">
             {chain.map((c, i) => (
               <motion.li key={c} {...show(i + 1)} className="grid grid-cols-[28px_1fr] text-[16px]">
                 <span className="relative grid justify-items-center" aria-hidden>
                   <span className="mt-[7px] h-[9px] w-[9px] rounded-full" style={{ background: i === chain.length - 1 ? 'var(--xp-signal)' : 'var(--xp-ink)' }} />
                   {i < chain.length - 1 && <span className="absolute top-[18px] bottom-[-6px] w-px" style={{ background: 'var(--xp-line-3)' }} />}
                 </span>
-                <span className="pb-2.5">{c}</span>
+                <span className="pb-1.5 sm:pb-2.5">{c}</span>
               </motion.li>
             ))}
           </ol>
         )}
       </div>
       <div className="grid gap-3 content-start">
-        {sorted.map((v, i) => (
-          <motion.div key={v.id} {...show(i + 2)}>
-            <Change v={v} delta={v.delta} rows={v.why && (i === 0 || !pack.replies) ? [{ delta: v.delta, why: v.why }] : []} big={i === 0} />
-          </motion.div>
-        ))}
+        {/* the same meters, hit the same way, as after a decision in a realm */}
+        <Hits items={sorted.map((v) => ({ v, delta: v.delta, why: v.why }))} price={sorted.length > 1 ? sorted[0]?.id : null} after={chain.length * 120 + 420} />
         {!pack.replies && pack.reversibility && (
           <p className="mt-4 text-[15px] font-semibold" style={{ color: pack.reversibility === 'irreversible' ? 'var(--xp-signal)' : 'var(--xp-ink-2)' }}>
             {BACK[pack.reversibility]}
