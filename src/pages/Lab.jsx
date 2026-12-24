@@ -4,7 +4,7 @@ import {
   ArrowLeft, ArrowLeftRight, ArrowRight, BarChart3, Bot, ChevronDown, Coins, Cpu, Droplets, ExternalLink, Eye, Flag, GitBranch, Info, Layers,
   Lightbulb, ListChecks, Map as MapIcon, MessagesSquare, Newspaper, PenLine, RotateCcw, Siren, SlidersHorizontal, Timer, ToggleRight, UserPlus, Users, Vote, Workflow,
 } from 'lucide-react';
-import { LAB_PATH, moduleById, taskOf, KIND_LABEL } from '../experience/modules/registry';
+import { LAB_PATH, moduleById, KIND_LABEL } from '../experience/modules/registry';
 import { StageFooter } from '../experience/modules/kit/Frame';
 import { afterOf, foundIn, remember } from '../experience/modules/kit/after';
 import { voice } from '../experience/voice/engine';
@@ -117,7 +117,7 @@ export default function Lab() {
           </Link>
           <button type="button" className="xs-lab-pick" onClick={() => setGallery(true)} aria-haspopup="dialog" data-testid="module-picker" data-voice-slot>
             <span>
-              <b>{taskOf(mod)}</b> <ChevronDown className="h-4 w-4" aria-hidden />
+              <b>{mod.label}</b> <ChevronDown className="h-4 w-4" aria-hidden />
             </span>
           </button>
           <div ref={packRailRef} className="xs-lab-packs xp-noscroll" role="radiogroup" aria-label="Contoh isi">
@@ -176,7 +176,7 @@ export default function Lab() {
                 <RotateCcw className="h-4 w-4" /> {ending && !pack.quiz && ending.found.length < ending.total ? 'Coba cara lain' : 'Ulangi'}
               </button>
               <button type="button" className="xp-btn xp-btn-solid" onClick={() => go(next.id)}>
-                {taskOf(next)} <ArrowRight className="h-4 w-4" />
+                {next.label} <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </section>
@@ -203,7 +203,7 @@ export default function Lab() {
                 >
                   <Icon className="h-5 w-5" aria-hidden />
                   <span>
-                    <b>{taskOf(m)}</b>
+                    <b>{m.label}</b>
                     <small>{m.summary}</small>
                     <Progress packs={m.packs} />
                   </span>
@@ -215,7 +215,7 @@ export default function Lab() {
         ))}
       </Sheet>
 
-      <Sheet open={drawer} onClose={() => setDrawer(false)} title={taskOf(mod)} wide>
+      <Sheet open={drawer} onClose={() => setDrawer(false)} title={mod.label} wide>
         <p className="xs-lab-p">{mod.summary}</p>
         <h3 className="xs-lab-h">Untuk yang membangun modul ini</h3>
         {mod.confluence?.url && (

@@ -6,7 +6,7 @@ export default {
   module: 'pipe',
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
-  title: 'Pabrik Hidup',
+  title: 'Technical Pipe Operation',
   brief:
     'Contoh tanpa konten. Aliran bergerak dari kiri ke kanan. Tiap tujuan meminta kecepatan dan kemurnian tertentu, dan permintaannya berubah.',
   seed: 5,

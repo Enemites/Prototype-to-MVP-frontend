@@ -77,5 +77,5 @@ Grid Senja memakai frekuensi nominal 50 Hz dan batas darurat 49,5 Hz
 - **Mode server hanya diuji dengan server tiruan.** Login, profil, dan peringkat dengan data nyata belum diuji.
 - **Suara Indonesia belum dinilai telinga manusia.** Hasilnya baru dicek lewat transkripsi balik (`VOICE.md`).
 - **Paket teknis di Lab** (chip, skor kredit, integrasi) masih memakai istilah bidangnya.
-- **Teks kecil di papan bergambar.** Di ponsel, sebagian label pada Jaga aliran, Susun alur kerja, dan Saran saat ragu
+- **Teks kecil di papan bergambar.** Di ponsel, sebagian label pada Technical Pipe Operation, Flow, dan Prompt Suggestion Popup
   masih 8–11 px karena ikut mengecil bersama gambarnya.

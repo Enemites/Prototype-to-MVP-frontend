@@ -4,7 +4,7 @@
 // describes itself in a manifest.js:
 //   { id, order, kind: 'live' | 'input' | 'output' | 'overlay',
 //     status: 'defined' | 'experimental', types: [Confluence module_type…],
-//     label (Confluence name), name (design name), summary,
+//     label (Confluence name, the only name shown on screen), name (design name, for docs), summary,
 //     confluence: { title, url }, doc, platform: [..], content: [..],
 //     packs: [content packs — pure data], load: () => import(component),
 //     dock?: true  // the component can also sit in the arena's decision dock }
@@ -29,34 +29,6 @@ export const KIND_LABEL = {
   output: 'Membaca akibat',
   overlay: 'Kejadian di tengah jalan',
 };
-
-/** What a person does in each module, in their words. One name per module on screen; `label` stays the spec name. */
-const TASK = {
-  spatial: 'Berebut wilayah',
-  pipe: 'Jaga aliran',
-  selection: 'Pilih langkah',
-  swipe: 'Sortir satu per satu',
-  'drag-drop': 'Tempatkan orang',
-  'adjustable-bar': 'Bagi anggaran',
-  voting: 'Ambil suara',
-  'stake-wager': 'Ukur keyakinan',
-  'constraint-switchboard': 'Atur batasan',
-  'manual-assignment': 'Bagi tugas',
-  'auto-assignment': 'Periksa pembagian mesin',
-  'text-input': 'Tulis jawaban',
-  flow: 'Susun alur kerja',
-  'consequence-domino': 'Rangkai akibat',
-  'pulse-lock': 'Pilih waktu bertindak',
-  'bot-council': 'Timbang nasihat',
-  data: 'Baca data',
-  implication: 'Lihat akibat',
-  'fast-implication': 'Kabar singkat',
-  'prompt-suggestion': 'Saran saat ragu',
-  'crisis-interrupt': 'Tangani krisis',
-  'alternate-timeline': 'Bandingkan dua jalan',
-  'mission-board': 'Pimpin operasi',
-};
-export const taskOf = (m) => TASK[m.id] ?? m.label;
 
 /**
  * The order the Lab offers modules in: ten-second ones first, and never two
