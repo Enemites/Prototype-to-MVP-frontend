@@ -7,7 +7,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Meja Taruhan',
-  prompt: 'Semua nama adalah placeholder. Keputusan sudah di meja. Dorong tumpukan chip sejauh keyakinanmu. Garis impas menunjukkan kapan taruhan merugi menurut perkiraanmu sendiri.',
+  prompt: 'Keputusannya sudah di meja. Naikkan taruhan sejauh kamu yakin.',
 
   // Parameters
   timing: 'after', // before | after the decision

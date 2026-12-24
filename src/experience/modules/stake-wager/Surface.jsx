@@ -229,7 +229,7 @@ export default function StakeSurface({ pack, mode = 'lab', onComplete, onReplay,
   ) : (
     <CommitBar
       ready={ready}
-      hint={!touched ? 'Geser penanda ke tingkat keyakinanmu' : 'Pilih bukti yang kamu andalkan'}
+      hint={!touched ? 'Ketuk seberapa yakin kamu' : 'Pilih bukti yang kamu andalkan'}
       label={touched ? `Aku ${w.confidence}% yakin` : 'Pasang'}
       onCommit={commit}
       note={null}

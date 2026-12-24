@@ -351,3 +351,8 @@
   .sw-cell-right .sw-floater { left: auto; align-items: flex-end; }
   .sw-cell-left .sw-floater { right: auto; align-items: flex-start; }
 }
+
+/* what the last card did, readable over whatever is under it */
+.sw-floater > * { padding: 3px 8px; border-radius: 99px; background: rgba(13, 13, 12, 0.92); }
+.sw-floater { font-family: var(--xp-sans); font-size: 14px; gap: 3px; text-shadow: none; }
+.sw-cell:has(.sw-floater) { z-index: 30; }

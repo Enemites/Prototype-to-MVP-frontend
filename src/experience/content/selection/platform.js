@@ -7,7 +7,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Meja Kartu',
-  prompt: 'Semua nama adalah placeholder. Angkat satu kartu ke meja. Papan akibat menunjukkan apa yang akan bergeser sebelum kamu memutuskan.',
+  prompt: 'Ketuk satu kartu untuk melihat akibatnya.',
 
   // Parameters
   selection_mode: 'single',

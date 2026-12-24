@@ -6,7 +6,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Keadaan sebelum memutuskan',
-  context: 'Semua nama adalah placeholder. Setiap data point adalah instrumen di meja: satu angka besar atau satu seri, label keadaan, sumber, dan kesegaran.',
+  context: 'Ketuk satu data untuk melihat catatannya.',
   display_mode: 'custom',
   visibility_rule: 'all',
   data_points: [

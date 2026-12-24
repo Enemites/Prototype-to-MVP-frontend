@@ -49,3 +49,35 @@ export function Tally({ value, total, unit = '', quiet = false }) {
     </div>
   );
 }
+
+/** The difference, thrown beside any number that just moved. `up`: more is better. */
+export function Throw({ value, unit = '', up = true, sound = false }) {
+  const last = useRef(value);
+  const streak = useRef(0);
+  const [jump, setJump] = useState(null);
+  useEffect(() => {
+    const d = (value ?? 0) - (last.current ?? 0);
+    const had = last.current != null;
+    last.current = value;
+    if (!had || value == null || Math.abs(d) < 0.05) return undefined;
+    const good = d > 0 === up;
+    if (sound) {
+      if (good) sfx.gain(streak.current++);
+      else {
+        streak.current = 0;
+        sfx.loss();
+      }
+    }
+    setJump({ d, good, k: Date.now() });
+    const t = setTimeout(() => setJump(null), 1500);
+    return () => clearTimeout(t);
+  }, [value, up, sound]);
+  if (!jump) return null;
+  return (
+    <em key={jump.k} className="mk-throw" data-bad={!jump.good || undefined} aria-hidden>
+      {jump.d > 0 ? '+' : '−'}
+      {fmt(Math.abs(jump.d))}
+      {unit}
+    </em>
+  );
+}

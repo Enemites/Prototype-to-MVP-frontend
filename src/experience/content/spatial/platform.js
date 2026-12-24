@@ -20,7 +20,7 @@ export default {
   title: 'Papan Teater',
   mission: 'Kuasai papan sampai langkah 120.',
   brief:
-    'Semua nama di sini adalah placeholder. Yang kamu lihat hanyalah tata bahasa interaksinya: wilayah sebagai papan skor, jalan sebagai jalur gerak, lensa sebagai filter relasi, dan seret-lepas sebagai perintah.',
+    'Ketuk satu bidak, lalu ketuk tempatnya.',
   seed: 41,
   world: {
     width: 1600,

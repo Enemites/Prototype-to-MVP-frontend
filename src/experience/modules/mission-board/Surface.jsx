@@ -531,7 +531,7 @@ export default function MissionBoardSurface({ pack: raw, mode = 'lab', onComplet
         {board}
         {wide && <div className="min-w-0">{side}</div>}
       </div>
-      <div className={`mt-4 grid gap-4 sm:gap-10 items-start ${wide ? 'grid-cols-[auto_minmax(0,1fr)]' : ''}`} style={{ opacity: planning ? 1 : 0.55, pointerEvents: planning ? 'auto' : 'none', transition: 'opacity 0.4s' }}>
+      <div className={`mt-4 grid gap-4 sm:gap-10 items-start ${wide ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]'}`} style={{ opacity: planning ? 1 : 0.55, pointerEvents: planning ? 'auto' : 'none', transition: 'opacity 0.4s' }}>
         {s.moves.length < s.maxMoves && <Tray pack={pack} s={s} armed={armedTok} onDown={onTokenDown} onKey={onTokenKey} />}
         <div className="min-w-0">
           <TurnTrack pack={pack} s={view} ghost={ghost} ghostAction={ghostAct} onUndo={undo} committed={!planning} />

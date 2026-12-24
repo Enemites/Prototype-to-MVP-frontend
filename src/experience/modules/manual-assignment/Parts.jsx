@@ -3,6 +3,7 @@
 // the platform owns the paper, the medallion shapes (person / bot / unit), the
 // tube, the lamps and every colour.
 
+import { Throw } from '../kit/Tally';
 import { motion } from 'framer-motion';
 import { ArrowLeftRight, Lock, AlertTriangle } from 'lucide-react';
 import { glyph } from '../kit/glyphs';
@@ -133,6 +134,7 @@ export function Hud({ m, d, pv, compact }) {
           <span className="xp-mono text-[22px] leading-none" style={{ color: f == null ? 'var(--xp-ink-3)' : f >= 0.9 ? 'var(--xp-stable)' : f >= 0.75 ? 'var(--xp-caution)' : 'var(--xp-signal)' }}>
             {f == null ? '—' : `${Math.round(f * 100)}%`}
           </span>
+          <Throw value={f == null ? null : Math.round(f * 100)} unit="%" sound />
           {showPf && (
             <span className="xp-mono text-[13px]" style={{ color: 'var(--xp-info)' }}>
               → {Math.round(pf * 100)}%

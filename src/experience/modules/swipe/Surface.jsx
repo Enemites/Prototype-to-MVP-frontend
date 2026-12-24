@@ -552,6 +552,12 @@ function TopCard({ item, position, lean, full, onLean, onRelease, enter, reduce,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const nudge = () => {
+    if (dragging.current || reduce) return;
+    sfx.lift();
+    animate(x, [0, -46, 46, 0], { duration: 0.62, ease: 'easeInOut', onUpdate: (v) => onLean({ x: v * 1.4, y: 0 }), onComplete: () => onLean({ x: 0, y: 0 }) });
+  };
+
   const back = () => {
     const sp = { type: 'spring', stiffness: 520, damping: 30 };
     animate(x, 0, sp);
@@ -579,8 +585,9 @@ function TopCard({ item, position, lean, full, onLean, onRelease, enter, reduce,
           sfx.lift();
         }}
         onDrag={(e, info) => onLean(info.offset)}
+        onTap={nudge}
         onDragEnd={(e, info) => {
-          dragging.current = false;
+          setTimeout(() => (dragging.current = false), 0);
           const ok = onRelease(info.offset, info.velocity, { x: x.get(), y: y.get(), rot: rotate.get() });
           if (!ok) back();
         }}

@@ -9,7 +9,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Ruang Sidang',
-  prompt: 'Semua nama adalah placeholder. Baca sikap tiap kursi, jatuhkan tokenmu ke satu kotak, lalu buka kotak suara. Yang diucapkan belum tentu yang dipilih.',
+  prompt: 'Setiap orang punya pilihan. Suaramu bisa mengubahnya.',
 
   // Parameters
   ballot_type: 'weighted', // single | ranked | weighted | veto | approval

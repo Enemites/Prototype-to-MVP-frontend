@@ -9,7 +9,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Dewan penasihat',
   title: 'Empat suara, satu keputusan.',
-  prompt: 'Para penasihat tidak sepakat. Dengarkan argumennya, timbang klaim mereka, lalu putuskan siapa yang kamu ikuti, atau tolak semuanya.',
+  prompt: 'Mereka tidak sepakat. Siapa yang kamu ikuti?',
   parameters: {
     show_confidence: true,
     show_track_record: true,

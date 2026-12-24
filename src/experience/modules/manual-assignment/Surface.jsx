@@ -58,6 +58,11 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
   live.current = { pieces, held, landed };
 
   const d = useMemo(() => derive(m, pieces), [m, pieces]);
+  useEffect(() => {
+    if (!story) return undefined;
+    const t = setTimeout(() => setStory(null), 3200);
+    return () => clearTimeout(t);
+  }, [story]);
   const pieceOf = useCallback((pid) => live.current.pieces.find((x) => x.pid === pid), []);
   const activePid = drag?.pid ?? held;
   // phones: with a task in hand the board folds to one row per person, so every
@@ -198,9 +203,13 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
       doMove(h, { type: 'actor', id: aid });
       return;
     }
-    const a = m.actor[aid];
-    const s = d.stats[aid];
-    setStory({ text: `${a.name}: ${fmt(s.load)}/${fmt(a.capacity)} ${m.unit}${a.skills.length ? ` · bisa ${a.skills.join(', ')}` : ''}${a.note ? ` · ${a.note}` : ''}${s.violations[0] ? ` · ⚠ ${s.violations[0].reason}` : ''}`, tone: s.status === 'over' || s.hard ? 'bad' : s.soft ? 'warn' : 'info' });
+    // nothing in hand: touching someone takes the task that is the problem there,
+    // or their heaviest one, so a touch always moves the work along
+    const mine = live.current.pieces.filter((x) => x.at === aid && !m.locked.has(x.aid));
+    const bad = (d.stats[aid].violations ?? []).flatMap((v) => v.assignable_ids);
+    const pick = mine.find((x) => bad.includes(x.aid)) ?? [...mine].sort((x, y) => y.load - x.load)[0];
+    if (pick) lift(pick.pid);
+    else reject(aid, live.current.pieces.some((x) => x.at === aid) ? 'tugasnya sudah dikunci' : `${m.actor[aid].name} belum memegang apa pun`);
   };
 
   const onPoolTap = (e) => {
@@ -478,8 +487,10 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
   );
 
   // the commit bar says what is missing; this line only answers what was just done
+  // what a move did is seen on the board; only a refusal needs its reason read
+  const refused = story?.text.startsWith('Tidak bisa');
   const ticker = story && (
-    <div className="ma-ticker" data-tone={story.tone ?? 'info'} aria-live="polite">
+    <div className={refused ? 'ma-ticker' : 'sr-only'} data-tone={story.tone ?? 'info'} aria-live="polite">
       {story.text}
     </div>
   );
@@ -505,7 +516,7 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
     );
   }
 
-  const hint = d.hard.length ? d.hard[0].reason : m.requireAll && d.pool.length ? `Bagi ${d.pool.length} tugas lagi` : !m.allowOverload && d.over.length ? `Kurangi beban ${d.over.map((id) => m.actor[id].name).join(', ')}` : 'Bagi minimal satu tugas';
+  const hint = d.hard.length ? 'Pindahkan yang bertanda oranye' : m.requireAll && d.pool.length ? `Bagi ${d.pool.length} tugas lagi` : !m.allowOverload && d.over.length ? `Kurangi beban ${d.over.map((id) => m.actor[id].name).join(', ')}` : 'Bagi minimal satu tugas';
   const softN = d.violations.length - d.hard.length;
   const note = d.ready && (d.over.length || softN) ? [d.over.length ? `${d.over.length} kelebihan beban` : null, softN ? `${softN} risiko` : null].filter(Boolean).join(' · ') + '. Tetap bisa dikunci' : null;
   const commitBar = landed ? (
@@ -521,19 +532,22 @@ export default function ManualAssignmentSurface({ pack, mode = 'lab', onComplete
       wide
       footer={
         compact ? (
-          <div className="grid gap-2.5">
+          <div className="relative grid gap-2.5 grid-cols-[minmax(0,1fr)]">
+            {!landed && ticker}
             {!landed && rack}
             {commitBar}
           </div>
         ) : (
-          commitBar
+          <div className="relative">
+            {!landed && ticker}
+            {commitBar}
+          </div>
         )
       }
     >
       <div className={`ma-felt ${compact ? 'p-3' : 'p-5 sm:p-6'}`}>
         <div className="grid gap-3">
           <Hud m={m} d={d} pv={pv} compact={compact} />
-          {ticker}
           {board}
           {!compact && rack}
         </div>

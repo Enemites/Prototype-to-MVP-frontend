@@ -9,7 +9,7 @@ export default {
   module_type: 'visual_mission_board',
   kicker: 'Desain interaksi murni',
   title: 'Meja Misi',
-  prompt: 'Baca papan, sentuh satu benda, lalu jawab yang diminta. Tiap langkah memajukan waktu satu ketukan. Sinyal yang menunggu akan mendarat.',
+  prompt: 'Kamu sempat beberapa langkah sebelum waktunya habis.',
   parameters: {
     max_moves: 2,
     min_moves: 1,

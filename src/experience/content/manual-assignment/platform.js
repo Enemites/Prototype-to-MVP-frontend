@@ -7,7 +7,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Papan Regu',
-  prompt: 'Semua nama adalah placeholder. Aktor A memikul terlalu banyak. Angkat tugas, taruh pada aktor lain, tukar, atau bagi dua. Tabung beban dan keadilan bereaksi sebelum kamu mengunci.',
+  prompt: 'Aktor A memikul terlalu banyak. Pindahkan sebagian tugasnya.',
 
   // Parameters
   unit: 'unit',

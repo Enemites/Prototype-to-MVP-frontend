@@ -8,7 +8,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Papan Gelar',
-  prompt: 'Angkat pion, bawa ke petak. Lampu petak memberi tahu cocok atau tidak. Neraca menunjukkan akibatnya sebelum kamu melepas.',
+  prompt: 'Ketuk petak yang cocok untuk tiap pion.',
 
   // ── Parameters ───────────────────────────────────────────────────────
   parameters: { snap_rule: 'slot' }, // 'slot' = must sit in a socket · 'free' = anywhere inside the target

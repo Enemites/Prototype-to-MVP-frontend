@@ -310,3 +310,6 @@
 }
 
 @media (max-width: 640px) { .dd-bonus { display: inline-flex; } .dd-bonus svg { flex: none; } }
+
+/* what the last piece did, readable over whatever is under it */
+.dd-pad .wm-rise { font-family: var(--xp-sans); font-size: 14px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(13, 13, 12, 0.92); white-space: nowrap; }
