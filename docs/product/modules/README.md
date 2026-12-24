@@ -22,11 +22,12 @@ Folder ini mendokumentasikan **semua modul interaksi Function Flow di Confluence
 
 Bila dokumen per modul berbeda dengan daftar ini, daftar ini yang benar.
 
+- **Nama di layar = nama di Confluence.** Lab menampilkan `label` dari manifest (Selection, Technical Pipe Operation, Spatial Interaction, dan seterusnya). Nama desain hanya dipakai di dokumen.
 - **Sekali ketuk memutuskan.** Tidak ada lagi menahan tombol, dan hasilnya tampil dalam seperempat detik.
 - **Tiap ketukan dijawab di benda yang diketuk**: benda itu bergerak, angkanya melompat, dan bunyinya naik atau turun sesuai arah.
 - **Satu hal dibaca dalam satu waktu.** Alasan muncul setelah akibatnya terlihat, dan satu alasan saja. Sisanya didapat dengan mengetuk bendanya.
 - **Imbalan tidak menunggu akhir.** Realm asli tidak diketahui kapan selesai, jadi tidak ada hitungan babak dan tidak ada nilai yang baru keluar di ujung.
-- **Mengetuk benda selalu memajukan pekerjaan.** Contoh: mengetuk orang di Bagi tugas langsung mengangkat tugas yang bermasalah.
+- **Mengetuk benda selalu memajukan pekerjaan.** Contoh: mengetuk orang di Manual Assignment langsung mengangkat tugas yang bermasalah.
 - **Peta wilayah (Spatial)**: tarik tim ke tempat, atau ketuk tempatnya. Petanya diorama 3D (three.js). Kodenya di `src/experience/modules/spatial/`: `Board.jsx`, `Overlay.jsx`, `moves.js`, dan `world/`.
 
 | Modul (Confluence) | Status | Jenis | Nama desain | Dokumen |
