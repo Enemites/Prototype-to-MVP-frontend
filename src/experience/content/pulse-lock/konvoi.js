@@ -8,7 +8,7 @@ export default {
   kicker: 'Logistik · tanggap darurat banjir',
   title: 'Kapan tiap kelompok berangkat?',
   prompt:
-    'Majukan waktu, lalu lepas tiap kelompok saat titiknya di daerah hijau. Beri jeda antara helikopter dan konvoi: pemandu radionya hanya satu.',
+    'Lepas tiap kelompok saat titiknya masuk daerah hijau.',
 
   tempo_bpm: 60,
   mission_beats: 16,

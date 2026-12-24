@@ -8,7 +8,7 @@ export default {
   label: 'Logistik bantuan',
   kicker: 'Posko banjir · 36 jam sebelum air naik lagi',
   title: 'Batasan mana yang kamu pegang untuk konvoi air?',
-  prompt: 'Enam truk, satu jembatan retak, BBM menipis. Tiap batasan membuka sebagian rute dan menutup yang lain.',
+  prompt: 'Enam truk, satu jembatan retak, dan BBM menipis.',
 
   // Parameters
   conflict_policy: 'record',

@@ -555,3 +555,11 @@
 .bc-under[data-lead] .bc-one { grid-row: span 2; }
 .bc-under:not([data-lead]) .bc-map { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 28px; }
 .bc-root[data-narrow] .bc-combine { display: none; }
+
+.bc-track { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 13px; line-height: 1; color: var(--xp-paper-ink-2); }
+.bc-track i { width: 9px; height: 9px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px rgba(26, 25, 21, 0.32); }
+.bc-track i[data-right] { background: #6b665b; box-shadow: none; }
+.bc-track[data-tone='good'] i[data-right] { background: #0a8a55; }
+.bc-track[data-tone='bad'] i[data-right] { background: #c2410c; }
+.bc-track i:last-of-type { margin-right: 3px; }
+.bc-behind small { font-size: 13px; color: var(--xp-paper-ink-2); }

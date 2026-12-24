@@ -560,3 +560,9 @@
 
 .plk-under { grid-template-columns: auto minmax(0, 1fr) auto; }
 .plk-under > span:not(.plk-under-mid) { overflow: visible; }
+
+/* now is the moment: the whole pad says so, not a small lamp */
+.plk-pad[data-state='live'][data-in='true']:not([data-conflict='true']) { background: linear-gradient(180deg, #a5ffd3, #5df2ab); }
+.plk-track[data-locked='true'][data-q='perfect']::after, .plk-track[data-locked='true'][data-q='clean']::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--xp-stable); animation: mk-flash 0.8s ease-out both; }
+.plk-track[data-locked='true'][data-q='miss']::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--xp-signal); animation: mk-flash 0.8s ease-out both; }
+.plk-stepbar { user-select: none; -webkit-user-select: none; touch-action: none; }

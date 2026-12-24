@@ -6,7 +6,7 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
-import { sfx } from '../../sound';
+import { sfx, haptic } from '../../sound';
 import { Readout } from '../../stage/Readout';
 import { ModuleStage } from '../kit/Frame';
 import './data.css';
@@ -47,7 +47,8 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
     setSaid(id);
     setOpen(q.look ?? null);
     document.getElementById(`data-${q.look}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    (id === q.answer ? sfx.good : sfx.tick)?.();
+    id === q.answer ? sfx.take(3) : sfx.loss();
+    haptic(id === q.answer ? [10, 24, 14] : 12);
     setTimeout(() => done(id), 420);
   };
   const done = (id = said) => {
@@ -75,6 +76,7 @@ export default function Surface({ pack, mode = 'lab', onComplete }) {
             transition={{ delay: i * 0.12 }}
             onClick={() => {
               touched.current = true;
+              sfx.lift();
               setOpen(open === d.id ? null : d.id);
             }}
             aria-expanded={open === d.id}

@@ -8,7 +8,7 @@ export default {
   kicker: 'Desain interaksi murni',
   title: 'Konsol Denyut',
   prompt:
-    'Semua nama adalah placeholder. Tiap lajur berdenyut dengan tempo sendiri. Kunci denyut saat ia berada di jendela terang. Tombol 1–3, atau tekan pad di bawah. Jendela misi baru berjalan setelah kunci pertama.',
+    'Kunci saat titiknya masuk daerah hijau.',
 
   // Parameters
   tempo_bpm: 60, // 1 ketukan = 1 detik pada mode Normal

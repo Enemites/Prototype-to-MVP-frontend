@@ -91,6 +91,12 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
       setHover(null);
       setFlips((f) => f + 1);
       setLast({ id, on: next, n: Date.now() });
+      // the sound says which way the goals went before the eye gets there
+      const push = Object.entries(m.effects[id] ?? {}).reduce((t, [k, d]) => {
+        const v = m.metrics.find((x) => x.id === k);
+        return t + (v && targetOf(m, v) && d ? (isGood(v, next ? d : -d) ? 1 : -1) * Math.abs(d) : 0);
+      }, 0);
+      if (push) setTimeout(() => (push > 0 ? sfx.gain(nextOn.length) : sfx.loss()), 90);
       if (next) {
         sfx.lift();
         haptic(10);
@@ -290,7 +296,7 @@ export default function SwitchboardSurface({ pack, mode = 'lab', onComplete, onR
       {compact ? (
         <div className="grid gap-3 grid-cols-[minmax(0,1fr)]">
           <div className="sticky top-0 z-20 -mx-4 px-4 py-2.5 cs-sticky">
-            <Goals m={m} ev={ev} />
+            <Goals m={m} ev={ev} last={last} />
           </div>
           <SwitchRows m={m} ev={ev} on={on} last={last} shake={shake} locked={locked} reduce={reduce} onFlip={flip} />
           {board}
@@ -324,7 +330,8 @@ const targetOf = (m, v) => m.objective?.targets.find((t) => t.metric === v.id) ?
 const needText = (v, t) => (t.min != null ? `butuh ${fmt(v, t.min)}` : `paling banyak ${fmt(v, t.max)}`);
 
 /** Phones: the goals as bars with their mark, everything else as one quiet line. */
-function Goals({ m, ev }) {
+function Goals({ m, ev, last }) {
+  const moved = (v) => (last && !last.rejected ? (m.effects[last.id]?.[v.id] ?? 0) * (last.on ? 1 : -1) : 0);
   const goals = m.metrics.filter((v) => targetOf(m, v));
   const rest = m.metrics.filter((v) => !targetOf(m, v));
   return (
@@ -341,6 +348,11 @@ function Goals({ m, ev }) {
                 <motion.b key={val} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="text-[20px] leading-none origin-left" style={{ color: met ? 'var(--xp-stable)' : 'var(--xp-ink)' }}>
                   {fmt(v, val)}
                 </motion.b>
+                {moved(v) !== 0 && (
+                  <em key={last.n} className="cs-throw" style={{ color: isGood(v, moved(v)) ? 'var(--xp-stable)' : 'var(--xp-signal)' }} aria-hidden>
+                    {fmtDelta(v, moved(v))}
+                  </em>
+                )}
                 <span className="text-[13px] whitespace-nowrap" style={{ color: met ? 'var(--xp-stable)' : 'var(--xp-ink-2)' }}>
                   {met ? '✓ cukup' : goals.length > 2 ? `${t.min != null ? 'min' : 'maks'} ${fmt(v, t.min ?? t.max)}` : needText(v, t)}
                 </span>
@@ -377,7 +389,8 @@ function SwitchRows({ m, ev, on, last, shake, locked, reduce, onFlip }) {
       {rows.map((c) => {
         const isOn = on.includes(c.id);
         const k = clash(c.id);
-        const fx = Object.entries(m.effects[c.id] ?? {}).map(([id, d]) => [m.metrics.find((v) => v.id === id), d]).filter(([v, d]) => v && d);
+        const locked_ = c.fixed && !isOn;
+        const fx = locked_ ? [] : Object.entries(m.effects[c.id] ?? {}).map(([id, d]) => [m.metrics.find((v) => v.id === id), d]).filter(([v, d]) => v && d && (isOn || targetOf(m, v)));
         const just = last?.id === c.id;
         return (
           <div key={c.id} className={`cs-row ${shake === c.id ? 'cs-shake' : ''}`} data-on={isOn || undefined} data-fixed={c.fixed || undefined} data-conflict={k ? 'true' : undefined} data-testid={`breaker-${c.id}`}>

@@ -93,3 +93,7 @@
   .xs-coach button { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0 28px; align-self: center; }
 }
 @media (prefers-reduced-motion: reduce) { .pl-orders, .xs-coach { animation: none; } }
+
+/* nothing below the plant means anything until it runs */
+.pl-below { transition: opacity 0.35s, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.pl-below[data-idle] { opacity: 0; transform: translateY(18px); visibility: hidden; }

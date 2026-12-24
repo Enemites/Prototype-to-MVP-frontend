@@ -1291,7 +1291,7 @@ export function Plant({ pack, mode = 'lab', onComplete, onFeed, onExperience, on
         </div>
 
         {/* ── tools + horizon ── */}
-        <div className={`flex-none grid grid-cols-1 gap-x-4 gap-y-2 items-end pb-6 ${wide ? '' : 'md:grid-cols-[auto_minmax(0,1fr)]'}`}>
+        <div className={`pl-below flex-none grid grid-cols-1 gap-x-4 gap-y-2 items-end pb-6 ${wide ? '' : 'md:grid-cols-[auto_minmax(0,1fr)]'}`} data-idle={(!rt.started && mode !== 'arena') || undefined}>
           {!wide && <div className="min-w-0 max-w-full md:max-w-[52vw]">{toolbox}</div>}
           <div className="h-[78px] min-w-0">
             <Horizon t={s.t} duration={s.duration} past={s.hist.map((h) => ({ t: h.t, a: h.need, b: h.have }))} future={future} ghost={ghostSeries} ticks={ticks} marks={marks} legend={{ a: 'butuh', b: 'sampai' }} status={status} statusTone={fg ? 'bad' : 'good'} ghostStatus={ghostStatus} />

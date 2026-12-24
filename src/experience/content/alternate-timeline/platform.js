@@ -7,7 +7,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Dua Dunia',
-  prompt: 'Semua nama adalah placeholder. Keputusan sudah diambil. Ketuk satu jalan yang tak diambil untuk memindah wesel, geser waktu, dan lihat di mana dua dunia berpisah.',
+  prompt: 'Keputusannya sudah diambil. Ketuk jalan lain untuk melihat bedanya.',
 
   // Parameters
   reveal_mode: 'replay', // 'replay' = setelah komit (bawaan) · 'forecast' = ramalan sebelum memutuskan

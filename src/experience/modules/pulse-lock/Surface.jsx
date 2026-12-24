@@ -15,7 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { AlertTriangle, ChevronsRight, Link2, Lock } from 'lucide-react';
+import { AlertTriangle, ChevronsRight, Lock } from 'lucide-react';
 import { ModuleStage } from '../kit/Frame';
 import { glyph } from '../kit/glyphs';
 import { sfx, haptic } from '../../sound';
@@ -96,7 +96,6 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
   const fuseRef = useRef(null);
   const fuseNumRef = useRef(null);
   const lampRef = useRef(null);
-  const stepTimer = useRef(null);
   const frame = useRef(0);
   const told = useRef(0); // id of the verdict line this run asked for (0: none)
 
@@ -340,6 +339,40 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
     );
   };
 
+  // Time runs while held; a short tap lets it run on until something new is
+  // worth catching, so every touch ends with a light going green.
+  const run = useRef({ held: false, glide: false, since: 0, was: [], left: 0 });
+  const inReach = () => {
+    const s = sim.current;
+    return m.lanes.map((_, i) => !s.lanes[i].locked && judgeLane(m, s, i, 'step').d <= 0.62);
+  };
+  const press = () => {
+    if (sim.current.done || landedRef.current) return;
+    Object.assign(run.current, { held: true, glide: false, since: performance.now(), was: inReach() });
+    sfx.lift();
+  };
+  const release = () => {
+    const r = run.current;
+    if (!r.held) return;
+    r.held = false;
+    if (performance.now() - r.since < 260) Object.assign(r, { glide: true, left: 6 });
+  };
+  const flow = (s, dt) => {
+    const r = run.current;
+    if (!r.held && !r.glide) return;
+    const db = Math.min(0.05, dt * m.bps * 1.7);
+    advance(s, db);
+    r.left -= db;
+    const now = inReach();
+    const hit = now.findIndex((x, i) => x && !r.was[i]);
+    r.was = now;
+    if (hit >= 0) {
+      sfx.gain(hit + 1);
+      haptic(12);
+    }
+    if (r.glide && (hit >= 0 || r.left <= 0)) r.glide = false;
+  };
+
   const stepOnce = () => {
     const s = sim.current;
     if (assistRef.current !== 'step' || s.done || landedRef.current) return;
@@ -380,7 +413,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
 
   // the rAF loop and the keyboard read the latest closures through this ref
   const api = useRef({});
-  api.current = { advance, paint, expire, lockLanes, lockAll, stepOnce, commit, bpsNow };
+  api.current = { advance, flow, press, release, paint, expire, lockLanes, lockAll, stepOnce, commit, bpsNow };
 
   const firstPack = useRef(true);
   useEffect(() => {
@@ -400,7 +433,7 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
       const dt = Math.min(0.05, Math.max(0, (now - s.last) / 1000));
       s.last = now;
       const A = api.current;
-      if (!s.done && !landedRef.current && assistRef.current !== 'step') A.advance(s, dt * A.bpsNow());
+      if (!s.done && !landedRef.current) assistRef.current === 'step' ? A.flow(s, dt) : A.advance(s, dt * A.bpsNow());
       A.paint(s);
       if (s.t0 != null && !s.done && s.t - s.t0 >= m.missionBeats) A.expire();
       raf = requestAnimationFrame(loop);
@@ -429,7 +462,6 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
     return () => window.removeEventListener('keydown', key);
   }, [m]);
 
-  useEffect(() => () => clearInterval(stepTimer.current), []);
 
   // the last lock is the answer: let each lane show how it landed, then send it
   useEffect(() => {
@@ -483,19 +515,8 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
       </div>
 
       {/* rules from content, visible before they bite */}
-      {(m.couplings.length > 0 || m.conflicts.length > 0) && (
+      {m.conflicts.length > 0 && (
         <div className="mt-3 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-2 px-1">
-          {m.couplings.map((c, k) => {
-            const from = m.lanes[laneIndex(c.when)];
-            const to = m.lanes[laneIndex(c.lane)];
-            const on = !!fx[c.lane] && fx[c.lane].from === from.label;
-            return (
-              <div key={`c${k}`} className="plk-rule" data-kind="couple" data-on={on ? 'true' : 'false'} title={c.note}>
-                <Link2 className="h-3.5 w-3.5 flex-none mt-[1px]" aria-hidden />
-                <div className="min-w-0 text-[13px] leading-snug">{c.note ?? `${from.label} memengaruhi ${to.label.toLowerCase()}`}</div>
-              </div>
-            );
-          })}
           {m.conflicts.map((c, k) => {
             const [a, b] = c.lanes.map((id) => m.lanes[laneIndex(id)]);
             const hit = Object.values(results).some((r) => r.conflict === a.id || r.conflict === b.id);
@@ -529,17 +550,15 @@ export default function PulseLockSurface({ pack, onComplete, onReplay, onChange 
           data-testid="pulse-step"
           onPointerDown={(e) => {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
-            api.current.stepOnce();
-            clearInterval(stepTimer.current);
-            stepTimer.current = setInterval(() => api.current.stepOnce(), 45);
+            api.current.press();
           }}
-          onPointerUp={() => clearInterval(stepTimer.current)}
-          onPointerLeave={() => clearInterval(stepTimer.current)}
-          onPointerCancel={() => clearInterval(stepTimer.current)}
-          onClick={(e) => e.detail === 0 && api.current.stepOnce()}
-          aria-label="Majukan waktu satu langkah. Tahan untuk terus maju, atau tekan panah kanan."
+          onPointerUp={() => api.current.release()}
+          onPointerLeave={() => api.current.release()}
+          onPointerCancel={() => api.current.release()}
+          onClick={(e) => e.detail === 0 && (api.current.press(), api.current.release())}
+          aria-label="Majukan waktu sampai ada yang masuk daerah hijau. Tahan untuk terus maju, atau tekan panah kanan sedikit demi sedikit."
         >
-          <ChevronsRight className="h-5 w-5" aria-hidden /> Tahan untuk memajukan waktu
+          <ChevronsRight className="h-5 w-5" aria-hidden /> Majukan waktu
         </button>
       )}
       <div className="grid gap-1.5 sm:gap-3" style={{ gridTemplateColumns: `repeat(${m.lanes.length}, minmax(0,1fr))${m.lockAll ? ' minmax(0,1.25fr)' : ''}` }}>

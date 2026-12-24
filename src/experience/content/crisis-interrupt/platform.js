@@ -7,7 +7,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Sirene',
-  prompt: 'Semua nama adalah placeholder. Misi sedang berjalan, lalu sesuatu berubah. Pilih satu respons sebelum waktunya habis; realm di atas menunjukkan apa yang akan bergeser.',
+  prompt: 'Rencana sedang berjalan, lalu sesuatu berubah. Pilih satu tindakan sebelum waktunya habis.',
 
   // Parameters
   urgency: {

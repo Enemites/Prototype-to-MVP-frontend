@@ -7,7 +7,7 @@ export default {
   label: 'Rilis produk',
   kicker: 'Tim produk · 12 hari kerja sebelum demo investor',
   title: 'Batasan mana yang kamu pasang untuk rilis v2?',
-  prompt: 'Demo investor hari Jumat. Capai kualitas 60 dan kecepatan 55. Tiap batasan membuka sebagian rencana dan menutup yang lain.',
+  prompt: 'Demo investor hari Jumat, dan dua angka ini belum cukup.',
 
   // Parameters
   conflict_policy: 'block',

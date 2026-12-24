@@ -202,3 +202,9 @@
   .vot-urn, .vot-seat { transition: none !important; }
   .vot-voice { transition: none; transform: none !important; opacity: 0.8 !important; }
 }
+
+.vot-beams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.vot-seat[data-on='true'] { z-index: 3; }
+.vot-seat[data-on='true'] .vot-medal { transform: scale(1.18); }
+.vot-medal { transition: transform 0.16s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.vot-quote > div { padding: 6px 8px; border-radius: 14px; background: rgba(40, 32, 26, 0.88); }

@@ -8,7 +8,7 @@ export default {
   label: 'Platform (tanpa konten)',
   kicker: 'Desain interaksi murni',
   title: 'Panel Sekring',
-  prompt: 'Semua nama adalah placeholder. Balik sakelar batasan. Meteran, lampu opsi, dan konflik berubah seketika. Kunci konfigurasi saat kamu siap.',
+  prompt: 'Nyalakan batasan sampai kedua sasaran tercapai.',
 
   // Parameters
   conflict_policy: 'block', // 'block': a declared conflict trips the panel · 'record': commit allowed, conflict recorded

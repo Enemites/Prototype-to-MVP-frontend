@@ -391,3 +391,6 @@
 .cs-row[data-on] .cs-row-sw { background: #2c9e6a; }
 .cs-row-lock { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--xp-ink-3); }
 .cs-row-say { padding: 0 14px 11px; font-size: 14px; line-height: 1.42; color: var(--xp-ink-2); display: grid; gap: 3px; }
+
+.cs-throw { font-style: normal; font-size: 18px; font-weight: 700; line-height: 1; animation: mk-throw 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; pointer-events: none; }
+.cs-throw + span { margin-left: auto; }

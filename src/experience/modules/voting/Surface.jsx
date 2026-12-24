@@ -20,7 +20,7 @@ import { Flag, Check } from 'lucide-react';
 import { ModuleStage, CommitBar } from '../kit/Frame';
 import { sfx, haptic } from '../../sound';
 import { normalize, allBallots, decide, poolOf, actionData, userReady, RULE_LABEL, TIE_LABEL, fmtN } from './model';
-import { geometry, Room, Seat, Urn, colorOf } from './Chamber';
+import { geometry, Room, Seat, Urn, colorOf, Beams } from './Chamber';
 import './voting.css';
 import { voice } from '../../voice/engine';
 import { whoKey } from '../../voice/cast';
@@ -141,7 +141,7 @@ export default function VotingSurface({ pack, onComplete }) {
         });
         const names = Object.keys(moved);
         if (names.length) {
-          setTimeout(() => sfx.tick(), 160);
+          names.forEach((_, k) => setTimeout(() => sfx.gain(k + 1), 160 + k * 110));
           setFlash(moved);
           setTimeout(() => setFlash({}), 1600);
           const a = m.actors.find((x) => x.id === names[0]);
@@ -303,6 +303,16 @@ export default function VotingSurface({ pack, onComplete }) {
       )}
       <div className="vot-stage relative mx-auto" style={{ height: g.H, maxWidth: 1000 }}>
         <Room g={g} />
+        {phase === 'ballot' && (
+          <Beams
+            reduce={reduce}
+            list={m.actors.flatMap((x, i) => {
+              const o = seatOpt(x, i).o;
+              const swung = !!flash[x.id];
+              return o && (swung || look === x.id) ? [{ key: `${x.id}-${o.id}`, from: g.seats[i], to: g.urns[o.index], color: colorOf(o), strong: swung }] : [];
+            })}
+          />
+        )}
         {lookA && phase !== 'result' && phase !== 'done' && (
           <div className="vot-quote" style={{ top: compact ? 98 : 146 }} aria-live="polite" data-testid="stance">
             <motion.div key={lookA.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.16 }}>
@@ -329,7 +339,7 @@ export default function VotingSurface({ pack, onComplete }) {
               compact={compact}
               onPick={() => {
                 setLook(a.id);
-                sfx.tick();
+                sfx.lift();
                 listen(a);
               }}
             />

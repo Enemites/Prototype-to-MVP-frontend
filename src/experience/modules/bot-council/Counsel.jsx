@@ -26,9 +26,20 @@ export function Pushes({ model, claims }) {
   );
 }
 
-function trust(model, a, conf) {
+/** How often this one was right before: seen, not read. */
+function Track({ model, a }) {
   const t = a.track;
-  return [model.params.show_confidence && `${Math.round(conf * 100)}% yakin`, model.params.show_track_record && t && `${t.right} dari ${t.total} sarannya tepat`].filter(Boolean).join(', ');
+  if (!model.params.show_track_record || !t?.total) return null;
+  const n = Math.min(10, t.total);
+  const right = Math.round((t.right / t.total) * n);
+  return (
+    <span className="bc-track" role="img" aria-label={`${t.right} dari ${t.total} sarannya tepat`} data-tone={right / n >= 0.7 ? 'good' : right / n < 0.5 ? 'bad' : undefined}>
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} data-right={i < right || undefined} />
+      ))}
+      tepat
+    </span>
+  );
 }
 
 /** Everything behind one piece of advice: why, on what evidence, one question back, one way to combine. */
@@ -38,6 +49,7 @@ export function Behind({ model, st, a, done, onChallenge, onCombine }) {
   return (
     <div className="bc-behind">
       {a.argument && <p>{a.argument}</p>}
+      {model.params.show_confidence && <small>{Math.round((st.conf[a.id] ?? a.confidence) * 100)}% yakin</small>}
       <ul>
         {a.evidence.map((e) => (
           <li key={e.id} data-kind={e.kind}>
@@ -84,7 +96,6 @@ export function Counsel({ model, st, done, onSelect, onChallenge, onCombine, chi
       {model.advisors.map((a) => {
         const on = st.followed.includes(a.id);
         const open = st.selected === a.id;
-        const conf = st.conf[a.id] ?? a.confidence;
         return (
           <li key={a.id} data-on={on || undefined}>
             <button type="button" className="bc-say" aria-pressed={on} disabled={done} data-testid={`advisor-${a.id}`} onClick={() => onSelect(a.id)}>
@@ -95,7 +106,7 @@ export function Counsel({ model, st, done, onSelect, onChallenge, onCombine, chi
                 </small>
                 <b>{a.stance}</b>
                 <Pushes model={model} claims={a.claims} />
-                <small>{trust(model, a, conf)}</small>
+                <Track model={model} a={a} />
               </span>
               <span className="bc-tick" aria-hidden>
                 {on && '✓'}
@@ -118,7 +129,6 @@ export function Counsel({ model, st, done, onSelect, onChallenge, onCombine, chi
 
 /** Desktop: the one you follow, in full, under the desks. */
 export function Followed({ model, st, a, done, onChallenge, onCombine }) {
-  const conf = st.conf[a.id] ?? a.confidence;
   return (
     <motion.article key={a.id} className="bc-list bc-one" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
       <div data-on>
@@ -126,9 +136,10 @@ export function Followed({ model, st, a, done, onChallenge, onCombine }) {
           <Portrait a={a} size={42} />
           <span className="min-w-0 flex-1">
             <small>
-              {a.name}, {a.role}. {trust(model, a, conf)}
+              {a.name}, {a.role}
             </small>
             <b>{a.action || a.stance}</b>
+            <Track model={model} a={a} />
           </span>
         </div>
         <Behind model={model} st={st} a={a} done={done} onChallenge={onChallenge} onCombine={onCombine} />

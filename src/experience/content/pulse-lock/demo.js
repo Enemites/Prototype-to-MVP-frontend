@@ -8,7 +8,7 @@ export default {
   kicker: 'Startup · H-1 demo day',
   title: 'Kapan kamu mengunci fitur, jadwal, dan skrip demo?',
   prompt:
-    'Demo investor besok pukul 10. Majukan waktu, lalu kunci tiap hal saat titiknya di daerah hijau. Yang kamu kunci lebih dulu mengubah yang lain.',
+    'Demo investor besok pukul 10. Kunci saat titiknya masuk daerah hijau.',
 
   tempo_bpm: 60,
   mission_beats: 14,

@@ -67,6 +67,29 @@ function SeatVoice({ a }) {
   return m >= 0 ? <span className="vot-voice" data-m={m} aria-hidden /> : null;
 }
 
+/** Who points where: the one being read, and anyone your vote just moved. */
+export function Beams({ list, reduce }) {
+  return (
+    <svg className="vot-beams" aria-hidden>
+      {list.map((b) => (
+        <motion.line
+          key={b.key}
+          x1={`${b.from.x}%`}
+          y1={b.from.y}
+          x2={`${b.to.x}%`}
+          y2={b.to.y}
+          stroke={b.color}
+          strokeWidth={b.strong ? 6 : 4}
+          strokeLinecap="round"
+          initial={reduce ? false : { pathLength: 0, opacity: 0.2 }}
+          animate={{ pathLength: 1, opacity: b.strong ? 0.95 : 0.6 }}
+          transition={{ duration: 0.28, ease: 'easeOut' }}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /** One council seat. */
 export function Seat({ a, pos, opt, certainty, phase, badge, badgeTone, on, compact, onPick, voted }) {
   const size = compact ? 40 : 54;
