@@ -1,0 +1,121 @@
+/* PLATFORM · Consequence Domino — Rantai Domino.
+   A warm wooden table under one lamp (Pabrik Hidup register): cream bone
+   dominoes with a 3/4 edge, a lacquered first domino, brass pins on the joints.
+   Reality is always steel-blue; verdicts glow green / amber / orange. */
+
+.cd-table {
+  position: relative;
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 50% at 30% 0%, rgba(255, 214, 140, 0.14), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #3a3029 0%, #2c2622 52%, #1c1815 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 10px #231b16,
+    inset 0 0 0 11px rgba(237, 232, 221, 0.07),
+    inset 0 22px 70px rgba(0, 0, 0, 0.5),
+    0 30px 70px -24px rgba(0, 0, 0, 0.85);
+  isolation: isolate;
+}
+.cd-table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: repeating-linear-gradient(92deg, rgba(255, 230, 190, 0.08) 0 2px, transparent 2px 9px), repeating-linear-gradient(88deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 23px);
+  z-index: 0;
+}
+.cd-table > * { position: relative; z-index: 1; }
+
+/* a bone domino: cream face, darker 3/4 edge */
+.cd-tile {
+  position: relative;
+  border-radius: 12px;
+  color: var(--xp-paper-ink);
+  background: linear-gradient(180deg, #f3eee2 0%, #e6dfcd 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(26, 25, 21, 0.12),
+    inset 0 -3px 0 rgba(26, 25, 21, 0.08),
+    4px 4px 0 -1px #b3a78e,
+    5px 6px 0 -1px rgba(0, 0, 0, 0.3),
+    0 14px 22px -10px rgba(0, 0, 0, 0.75);
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.cd-pips {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, var(--pip, 7px));
+  grid-template-rows: repeat(3, var(--pip, 7px));
+  gap: calc(var(--pip, 7px) * 0.55);
+}
+.cd-pip { border-radius: 50%; }
+.cd-pip[data-on='true'] { background: var(--xp-paper-ink); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5); }
+
+/* the first domino: lacquered, it is the decision itself */
+.cd-source {
+  position: relative;
+  border-radius: 12px;
+  color: var(--xp-ink);
+  background: linear-gradient(180deg, #2f2722 0%, #1b1714 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 91, 31, 0.45),
+    inset 0 3px 0 rgba(255, 91, 31, 0.75),
+    4px 4px 0 -1px #120f0d,
+    0 16px 26px -10px rgba(0, 0, 0, 0.85),
+    0 0 34px rgba(255, 91, 31, 0.12);
+}
+.cd-source .cd-pip[data-on='true'] { background: var(--xp-signal); box-shadow: 0 0 6px rgba(255, 91, 31, 0.8); }
+
+/* ── the chain ───────────────────────────────────────────────────── */
+.cd-table { padding: 14px; --fall: 0deg; }
+.cd-track { display: flex; flex-direction: column; gap: 7px; }
+.cd-tile, .cd-source { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 9px 14px; }
+.cd-text { font-size: 15.5px; line-height: 1.2; font-weight: 650; }
+.cd-why { margin: 7px 4px 3px; font-size: 13.5px; line-height: 1.35; color: var(--xp-ink-2); }
+.cd-slot { display: grid; place-items: center; min-height: 34px; border-radius: 12px; border: 1.5px dashed rgba(237, 232, 221, 0.16); background: rgba(0, 0, 0, 0.16); font-size: 13px; color: var(--xp-ink-4); }
+.cd-slot[data-next] { border-color: rgba(237, 232, 221, 0.5); font-family: var(--xp-serif); font-size: 20px; color: var(--xp-ink); }
+
+/* where the chain lands */
+.cd-plate { display: grid; gap: 9px; align-content: start; padding: 13px 15px; border-radius: 14px; color: var(--xp-paper-ink); background: linear-gradient(180deg, #f3eee2, #e2dbca); box-shadow: 0 0 0 2px #f6d48a, 0 18px 36px -14px rgba(0, 0, 0, 0.85), 0 0 40px rgba(255, 214, 140, 0.2); }
+.cd-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cd-chips > span { padding: 2px 8px; border-radius: 7px; font-size: 13px; background: rgba(26, 25, 21, 0.07); }
+.cd-chips > [data-tone='good'] { background: rgba(20, 120, 80, 0.14); color: #0f5d3c; }
+.cd-chips > [data-tone='bad'] { background: rgba(194, 58, 12, 0.13); color: #97300b; }
+
+/* ── what falls next ─────────────────────────────────────────────── */
+.cd-ask { max-width: 960px; margin: 0 auto; }
+.cd-ask h2 { font-size: 16px; font-weight: 700; margin-bottom: 9px; }
+.cd-ask > div { display: grid; gap: 8px; }
+.cd-ask button { min-height: 52px; padding: 9px 15px; border-radius: 13px; text-align: left; background: linear-gradient(180deg, #f3eee2, #e6dfcd); color: var(--xp-paper-ink); box-shadow: 3px 3px 0 -1px #b3a78e; transition: transform 0.12s; }
+.cd-ask button:not(:disabled):hover { transform: translateY(-2px); }
+.cd-ask button:not(:disabled):active { transform: scale(0.985); }
+.cd-ask b { display: block; font-size: 15.5px; line-height: 1.25; font-weight: 650; }
+.cd-ask small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--xp-ink-2); }
+.cd-ask [data-no] { background: rgba(255, 91, 31, 0.1); color: var(--xp-ink-2); box-shadow: inset 0 0 0 1px rgba(255, 91, 31, 0.4); }
+
+.cd-shake { animation: cd-shake 0.42s ease-in-out; }
+@keyframes cd-shake { 0%, 100% { translate: 0; } 20% { translate: -6px; } 40% { translate: 5px; } 60% { translate: -3px; } 80% { translate: 2px; } }
+
+/* room for dominoes that stand, and lean on the next one when they fall */
+@media (min-width: 900px) {
+  .cd-table { --fall: 11deg; padding: 30px 28px 24px; }
+  .cd-track { display: grid; align-items: start; gap: 26px; grid-template-columns: repeat(calc(var(--n) + 1), minmax(0, 1fr)) minmax(0, 1.35fr); }
+  .cd-tile, .cd-source { flex-direction: column; align-items: flex-start; height: 158px; padding: 15px 14px 16px; transform-origin: 100% 100%; --pip: 8px; }
+  .cd-tile .cd-pips, .cd-source .cd-pips { align-self: center; }
+  .cd-why { margin-top: 16px; font-size: 14px; }
+  .cd-slot { height: 158px; }
+  .cd-slot[data-next] { font-size: 34px; }
+  .cd-plate { min-height: 158px; }
+  .cd-ask > div { grid-template-columns: repeat(var(--c), minmax(0, 1fr)); gap: 12px; }
+  .cd-ask button { min-height: 62px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-shake { animation: none !important; }
+  .cd-table { --fall: 0deg; }
+}

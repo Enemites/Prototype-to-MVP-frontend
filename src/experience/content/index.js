@@ -2,19 +2,12 @@
 // the world model and arrives inside the module payload; these files only
 // exist so the platform can be seen with something on it.
 
-import spatialPlatform from './spatial/platform';
-import spatialKirimin from './spatial/kirimin';
-import spatialDrone from './spatial/drone';
-import pipePlatform from './pipe/platform';
-import pipeGrid from './pipe/grid';
-import pipeCredit from './pipe/credit';
+// Packs are listed by each module's manifest (see modules/registry.js).
+import { MODULES, ALL_PACKS } from '../modules/registry';
 
-export const PACKS = {
-  spatial: [spatialPlatform, spatialKirimin, spatialDrone],
-  pipe: [pipePlatform, pipeGrid, pipeCredit],
-};
+export const PACKS = Object.fromEntries(MODULES.map((m) => [m.id, m.packs]));
 
-const ALL = Object.fromEntries([...PACKS.spatial, ...PACKS.pipe].map((p) => [p.id, p]));
+const ALL = Object.fromEntries(ALL_PACKS.map((p) => [p.id, p]));
 
 /**
  * Resolve a module payload to a content pack:

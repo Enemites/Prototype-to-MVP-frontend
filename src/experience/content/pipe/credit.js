@@ -5,14 +5,13 @@
 export default {
   id: 'pipe-credit',
   module: 'pipe',
-  label: 'Contoh · Pipeline data skor kredit',
+  label: 'Pipeline data skor kredit',
   kicker: 'Data engineering & fintech',
   title: 'Skor Kredit: kampanye 11.11',
-  brief:
-    'Hari kampanye belanja. Aplikasi pinjaman harus menyetujui dalam hitungan detik, tapi regulator sedang mengaudit akurasi skor. Data mentahmu kotor. Seimbangkan kecepatan persetujuan dengan akurasi laporan — keduanya diawasi.',
+  brief: 'Hari kampanye belanja. Pinjaman harus disetujui dalam hitungan detik, padahal datanya kotor.',
   seed: 31,
   motif: 'circuit',
-  mission: 'Setujui cepat tanpa mengorbankan akurasi sampai 19.00.',
+  mission: 'Setujui pinjaman cepat dan tepat sampai 19.00.',
   zones: { source: 'Sumber data', middle: ['Penampungan', 'Pembersihan', 'Model'], sink: 'Pengguna skor' },
   verdicts: { good: 'Kampanye lancar, audit lolos.', mixed: 'Kampanye lewat, dengan antrean.', bad: 'SLA runtuh di tengah kampanye.' },
   clock: { format: 'time', start: 540, per: 5 },
@@ -64,7 +63,7 @@ export default {
       kind: 'crisis',
       kicker: 'Serangan',
       title: 'Bot membanjiri aplikasi pinjaman.',
-      body: 'Ribuan pengajuan palsu masuk lewat aplikasi. Data mentah makin kotor — model bisa menyetujui penipu.',
+      body: 'Ribuan pengajuan palsu masuk lewat aplikasi. Data mentah makin kotor. Model bisa menyetujui penipu.',
       focus: 'clean',
       effects: [{ kind: 'purity', node: 'app', value: 0.38 }],
       options: [
@@ -90,7 +89,7 @@ export default {
           id: 'lewati',
           kicker: 'Pintas',
           label: 'Lewati pembersihan',
-          description: 'Separuh data langsung ke model. Cepat — dan berisiko di mata regulator.',
+          description: 'Separuh data langsung ke model. Cepat, dan berisiko di mata regulator.',
           hint: 'SLA naik sekarang, akurasi laporan regulator bisa jatuh.',
           actions: [{ type: 'bend', from: 'lake', to: 'clean', share: 0.5 }],
           after: 'Separuh data kini melewati pembersihan.',
@@ -104,5 +103,11 @@ export default {
     { id: 'o1', kind: 'service', value: 0.78, label: 'SLA ≥ 78%' },
     { id: 'o2', kind: 'vital', label: 'Laporan regulator tak pernah kosong' },
     { id: 'o3', kind: 'budget', value: 0, label: 'Anggaran tidak minus' },
+  ],
+  after: [
+    { id: 'audit', if: { 'summary.vitalStarved': true }, tone: 'bad', say: 'Regulator menerima laporan kosong dan meminta penjelasan besok pagi.', why: 'Laporan regulator pernah tidak mendapat data sama sekali.' },
+    { id: 'lancar', if: { 'summary.serviceAvg': { min: 0.83 } }, tone: 'good', say: 'Pinjaman disetujui dalam dua detik, dan auditnya lolos.', why: 'Data dibersihkan sebelum masuk ke model skor.' },
+    { id: 'antre', if: { 'summary.serviceAvg': { min: 0.77 } }, tone: 'mixed', say: 'Kampanye lewat. Sebagian pemohon menunggu sampai menutup aplikasinya.', why: 'Data kotor memperlambat model di jam ramai.' },
+    { id: 'runtuh', tone: 'bad', say: 'Pukul 16.00 aplikasi pinjaman berhenti menjawab.', why: 'Permintaan naik jauh di atas yang bisa diproses.' },
   ],
 };

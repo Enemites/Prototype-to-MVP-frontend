@@ -4,7 +4,7 @@
 
 const OPS = {
   buka: { label: 'Buka cabang', icon: 'store', kind: 'capture', targets: ['free_site'], duration: 6, cost: 60, default: true, done: '{unit} membuka cabang di {site}.' },
-  akuisisi: { label: 'Akuisisi', icon: 'briefcase', kind: 'partner', targets: ['npc_site'], duration: 7, cost: 110, chance: 0.7, default: true, done: '{site} diakuisisi — jaringannya kini milikmu.', fail: '{site} menolak tawaran akuisisi.' },
+  akuisisi: { label: 'Akuisisi', icon: 'briefcase', kind: 'partner', targets: ['npc_site'], duration: 7, cost: 110, chance: 0.7, default: true, done: '{site} diakuisisi. Jaringannya kini milikmu.', fail: '{site} menolak tawaran akuisisi.' },
   promo: { label: 'Perang harga', icon: 'megaphone', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 7, cost: 35, power: 9, default: true },
   kontrak: { label: 'Kunci kontrak', icon: 'filecheck', kind: 'defend', targets: ['own_site'], duration: 9, cost: 20, power: 4, done: 'Kontrak di {site} terkunci.' },
   riset: { label: 'Riset pasar', icon: 'scan', kind: 'scout', targets: ['own_site', 'free_site', 'npc_site'], duration: 4, cost: 10 },
@@ -15,12 +15,12 @@ const OPS = {
 export default {
   id: 'spatial-kirimin',
   module: 'spatial',
-  label: 'Contoh · Perang wilayah pasar',
+  label: 'Perang wilayah pasar',
   kicker: 'Ekspansi cabang & pasar regional',
-  title: 'Perang Wilayah: Kirimin × Gudangku',
-  mission: 'Pertahankan pangsa pasar sampai Hari 90.',
+  title: 'Kirimin lawan Gudangku',
+  mission: 'Pertahankan pangsa pasar sampai Hari 30.',
   brief:
-    'Gudangku baru mengumpulkan dana tiga kali lipat dan masuk dari timur. Kamu punya 90 hari untuk mempertahankan pangsa pasar: buka cabang, akuisisi jaringan lokal, kunci kontrak, dan pilih di mana perang harga layak dibayar.',
+    'Gudangku punya dana tiga kali lipat dan masuk dari timur. Kamu punya 30 hari: buka cabang, beli jaringan lokal, kunci kontrak, dan pilih kota mana yang layak diperangi harganya.',
   seed: 23,
   // a place described in strokes — the platform draws the land from this
   world: {
@@ -36,13 +36,13 @@ export default {
     ridges: [{ name: 'Punggung Raya', path: [[120, 340], [420, 260], [760, 210], [1100, 170]], w: 60, h: 0.5 }],
     rivers: [
       { name: 'Kali Raya', path: [[560, 40], [600, 250], [700, 420], [800, 600], [860, 770], [900, 1000]], width: 1.2 },
-      { name: 'Kali Timur', path: [[1330, 340], [1190, 480], [1010, 600], [862, 760]], width: 0.8 },
+      { name: 'Kali Timur', path: [[1330, 330], [1200, 410], [1040, 430], [900, 550], [835, 700]], width: 0.8 },
     ],
     lakes: [{ name: 'Waduk Sangga', at: [470, 300], r: 50 }],
     forests: [{ at: [250, 250], r: 170 }, { at: [1330, 310], r: 150 }],
   },
   light: 0.06,
-  clock: { format: 'day', label: 'Hari' },
+  clock: { format: 'day', label: 'Hari', per: 1 / 3, max: 30 },
   duration: 90,
   fog: true,
   resources: { player: 380, enemy: 600 },
@@ -99,17 +99,17 @@ export default {
   ],
   ops: OPS,
   units: [
-    { id: 'eks', name: 'Tim Ekspansi', side: 'player', glyph: 'briefcase', at: 'hubraya', ops: ['buka', 'akuisisi', 'riset', 'gudang'], speed: 26, sensor: 150 },
+    { id: 'eks', name: 'Tim Ekspansi', side: 'player', glyph: 'briefcase', at: 'hubraya', ops: ['buka', 'akuisisi', 'gudang', 'kontrak'], speed: 26, sensor: 150 },
     { id: 'promo', name: 'Tim Promo', side: 'player', glyph: 'megaphone', at: 'kotaraya', ops: ['promo', 'kontrak', 'buka'], speed: 24, range: 80, sensor: 130 },
-    { id: 'kurir', name: 'Armada Kurir', side: 'player', glyph: 'truck', at: 'karang', ops: ['tagih', 'kontrak', 'riset'], speed: 30, sensor: 120 },
+    { id: 'kurir', name: 'Armada Kurir', side: 'player', glyph: 'truck', at: 'karang', ops: ['buka', 'kontrak', 'gudang'], speed: 30, sensor: 120 },
     { id: 'g1', name: 'Ekspansi Gudangku', side: 'enemy', glyph: 'briefcase', power: 0.7, at: 'hubtimur', ops: ['buka', 'akuisisi', 'promo'], behaviour: { kind: 'expand' }, speed: 24 },
     { id: 'g2', name: 'Promo Gudangku', side: 'enemy', glyph: 'megaphone', power: 0.7, at: 'kotatimur', ops: ['promo'], behaviour: { kind: 'raid' }, speed: 20, range: 80 },
     { id: 'n1', name: 'Truk distributor', side: 'npc', glyph: 'truck', at: 'koperasi', ops: [], behaviour: { kind: 'trade', sites: ['koperasi', 'muara', 'simpang', 'karang'] }, speed: 18 },
     { id: 'n2', name: 'Truk pasar', side: 'npc', glyph: 'truck', at: 'desabukit', ops: [], behaviour: { kind: 'trade', sites: ['desabukit', 'kotatimur', 'simpang'] }, speed: 16 },
   ],
   pool: [
-    { id: 'eks2', name: 'Tim Ekspansi II', glyph: 'briefcase', cost: 90, ops: ['buka', 'akuisisi', 'riset'], speed: 26 },
-    { id: 'kurir2', name: 'Armada Kurir II', glyph: 'truck', cost: 60, ops: ['tagih', 'kontrak'], speed: 30 },
+    { id: 'eks2', name: 'Tim Ekspansi II', glyph: 'briefcase', cost: 90, ops: ['buka', 'akuisisi', 'promo'], speed: 26 },
+    { id: 'kurir2', name: 'Armada Kurir II', glyph: 'truck', cost: 60, ops: ['buka', 'kontrak'], speed: 30 },
   ],
   relations: [
     { type: 'alliance', a: 'pasarlama', b: 'hubtimur', label: 'Pemasok Gudangku' },
@@ -150,15 +150,16 @@ export default {
       focus: 'kotaraya',
       kicker: 'Darurat · perang harga',
       title: 'Gudangku banting harga 40% di Kota Raya.',
-      body: 'Pelanggan terbesarmu mulai pindah. Jika dibiarkan, Kota Raya lepas dalam beberapa hari — dan pasar paling bernilai di papan ikut goyah.',
+      body: 'Pelanggan terbesarmu mulai pindah. Kalau dibiarkan, Kota Raya lepas dalam beberapa hari.',
       seconds: 25,
+      unhandled: { text: 'Kota Raya turun ke 25%', effects: [{ kind: 'site', site: 'kotaraya', patch: { strength: 25 } }], after: 'Tidak ada jawaban. Pelanggan Kota Raya mulai pindah.' },
       options: [
         {
           id: 'balas',
           kicker: 'Tahan pangsa',
           label: 'Balas perang harga',
           description: 'Tim Promo mengunci kontrak di Kota Raya. Pangsa terjaga, kas terbakar.',
-          hint: '−80 jt sekarang · Gudangku tertahan ±8 hari',
+          hint: '−80 jt sekarang · Gudangku tertahan sekitar 3 hari',
           effects: [{ kind: 'resource', value: -80 }, { kind: 'site', site: 'kotaraya', patch: { strength: 100 } }, { kind: 'hold', side: 'enemy', duration: 8 }],
           actions: [{ type: 'order', unit: 'promo', steps: [{ to: 'kotaraya', op: 'kontrak', target: 'kotaraya' }] }],
           after: 'Kirimin membalas: kontrak Kota Raya dikunci.',
@@ -193,4 +194,10 @@ export default {
     { t: 62, lead: 8, kind: 'site', site: 'simpang', patch: { value: 4.5, yield: 10 }, warnText: 'Kawasan pabrik baru di Simpang Tiga mulai beroperasi minggu depan.', after: 'Simpang Tiga kini pasar terbesar di papan.', tone: 'info' },
   ],
   variants: {},
+  after: [
+    { id: 'lepas', if: { 'summary.done': { not: { has: 'o2' } } }, tone: 'bad', say: 'Kota Raya jatuh ke Gudangku. Pelanggan terbesarmu ikut pindah.', why: 'Perang harga di Kota Raya tidak kamu balas.' },
+    { id: 'besar', if: { 'summary.share': { min: 0.45 } }, tone: 'good', say: 'Hari 30: hampir separuh pasar memakai Kirimin. Gudangku mencari kota lain.', why: 'Cabangmu berdiri lebih dulu di titik yang ramai.' },
+    { id: 'unggul', if: { 'summary.lead': { min: 1 } }, tone: 'mixed', say: 'Hari 30: kamu masih yang terbesar, dan Gudangku tinggal selangkah di belakang.', why: 'Beberapa titik bebas mereka ambil lebih dulu.' },
+    { id: 'disalip', tone: 'bad', say: 'Hari 30: Gudangku yang terbesar. Investormu minta penjelasan.', why: 'Mereka membuka cabang lebih cepat daripada kamu.' },
+  ],
 };

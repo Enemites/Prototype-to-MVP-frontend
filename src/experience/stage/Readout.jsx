@@ -21,8 +21,8 @@ export function Readout({ module }) {
     >
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="xp-kicker truncate">{p.title ?? p.label ?? 'Data'}</span>
-        {p.unit && kind !== 'metric' && (
-          <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-ink-4)' }}>
+        {p.unit && !p.unit_in_rows && kind !== 'metric' && (
+          <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-ink-4)' }}>
             {p.unit}
           </span>
         )}
@@ -43,7 +43,7 @@ function MetricReadout({ p }) {
         {p.unit && <span className="text-[13px] ml-1.5" style={{ color: 'var(--xp-ink-3)' }}>{p.unit}</span>}
       </div>
       {p.delta != null && (
-        <div className="xp-mono text-[11px] mt-2" style={{ color: toneColor[p.tone] ?? 'var(--xp-ink-2)' }}>
+        <div className="xp-mono text-[12px] mt-2" style={{ color: toneColor[p.tone] ?? 'var(--xp-ink-2)' }}>
           {String(p.delta).startsWith('-') || String(p.delta).startsWith('−') ? '▼' : '▲'} {p.delta}
         </div>
       )}
@@ -105,7 +105,7 @@ function LineReadout({ rows, x, y, unit }) {
           {rows[last][x]}
         </text>
       </svg>
-      <div className="absolute top-0 right-0 xp-mono text-[11px] text-right pointer-events-none" style={{ color: 'var(--xp-ink)' }}>
+      <div className="absolute top-0 right-0 xp-mono text-[12px] text-right pointer-events-none" style={{ color: 'var(--xp-ink)' }}>
         {vals[h].toLocaleString('id-ID')} <span style={{ color: 'var(--xp-ink-3)' }}>· {rows[h][x]}</span>
       </div>
     </div>
@@ -140,7 +140,7 @@ function BarReadout({ rows, x, y, unit }) {
                 transition={{ duration: 0.7, delay: i * 0.06, ease: [0.2, 0.8, 0.2, 1] }}
               />
             </span>
-            <span className="xp-mono text-[11px] w-12 text-right" style={{ color: 'var(--xp-ink)' }}>
+            <span className="xp-mono text-[12px] w-12 text-right" style={{ color: 'var(--xp-ink)' }}>
               {v.toLocaleString('id-ID')}
               {unit === '%' ? '%' : ''}
             </span>

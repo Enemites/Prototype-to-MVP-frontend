@@ -26,14 +26,14 @@
   --xp-line-3: rgba(237, 232, 221, 0.28);
   --xp-ink: #ede8dd;
   --xp-ink-2: rgba(237, 232, 221, 0.7);
-  --xp-ink-3: rgba(237, 232, 221, 0.46);
-  --xp-ink-4: rgba(237, 232, 221, 0.26);
+  --xp-ink-3: rgba(237, 232, 221, 0.62);
+  --xp-ink-4: rgba(237, 232, 221, 0.54);
 
   --xp-paper: #ece6d8;
   --xp-paper-2: #e2dbca;
   --xp-paper-ink: #1a1915;
-  --xp-paper-ink-2: rgba(26, 25, 21, 0.68);
-  --xp-paper-ink-3: rgba(26, 25, 21, 0.45);
+  --xp-paper-ink-2: rgba(26, 25, 21, 0.76);
+  --xp-paper-ink-3: rgba(26, 25, 21, 0.66);
   --xp-paper-line: rgba(26, 25, 21, 0.14);
 
   --xp-signal: #ff5b1f;
@@ -65,6 +65,7 @@
   line-height: 1.5;
   font-variation-settings: 'wdth' 100;
   overflow: hidden;
+  overflow: clip; /* a hidden box can still be scrolled by focus or script; a clipped one cannot */
   isolation: isolate;
 }
 
@@ -122,11 +123,11 @@
   line-height: 0.86;
 }
 .xp-kicker {
-  font-family: var(--xp-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--xp-ink-3);
+  font-family: var(--xp-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--xp-ink-2);
 }
 .xp-label {
   font-family: var(--xp-sans);
@@ -202,7 +203,7 @@
 .xp-btn-ghost { border-color: transparent; color: var(--xp-ink-2); }
 .xp-btn-ghost:hover { color: var(--xp-ink); }
 .xp-icon-btn {
-  width: 36px; height: 36px; padding: 0;
+  width: 44px; height: 44px; padding: 0;
 }
 
 .xp-chip {
@@ -213,10 +214,9 @@
   padding: 0 9px;
   border-radius: 999px;
   border: 1px solid var(--xp-line-2);
-  font-family: var(--xp-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--xp-sans);
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--xp-ink-2);
   white-space: nowrap;
 }
@@ -229,7 +229,7 @@
   border-radius: 4px;
   border: 1px solid currentColor;
   font-family: var(--xp-mono);
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.55;
 }
 
@@ -279,6 +279,8 @@
 }
 
 /* ---------- Scroll ---------- */
+/* hidden labels inside a scroller must not stretch the page around it */
+:where(.xp-scroll) { position: relative; }
 .xp-scroll { scrollbar-width: thin; scrollbar-color: var(--xp-line-2) transparent; }
 .xp-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
 .xp-scroll::-webkit-scrollbar-thumb { background: var(--xp-line-2); border-radius: 3px; }
@@ -322,34 +324,8 @@
 .xp-textarea:focus-visible { outline: none; }
 .xp-textarea::placeholder { color: var(--xp-paper-ink-3); font-style: italic; }
 
-/* ---------- Layout ---------- */
-.xp-stage-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  height: 100vh;
-  height: 100dvh;
-}
-.xp-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  min-height: 0;
-  padding: 0 16px;
-}
-@media (min-width: 1100px) {
-  .xp-body {
-    grid-template-columns: 240px minmax(0, 1fr) 260px;
-    gap: 28px;
-    padding: 0 24px;
-  }
-}
-.xp-side { display: none; }
-@media (min-width: 1100px) {
-  .xp-side { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
-}
-.xp-only-narrow { display: inline-flex; }
-@media (min-width: 1100px) { .xp-only-narrow { display: none !important; } }
+/* the news above a live question */
+.xp-news { font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--xp-ink); margin: 0 0 10px; padding-left: 10px; border-left: 2px solid var(--xp-signal); max-width: 60ch; }
 
 @media (prefers-reduced-motion: reduce) {
   .xp-root *, .xp-root *::before, .xp-root *::after {
@@ -357,35 +333,4 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.12s !important;
   }
-}
-
-/* Cards in hand: carousel on touch, a fitted fan on wide screens. */
-.xp-card { width: min(78vw, 236px); }
-@media (min-width: 1024px) {
-  .xp-card { width: auto; flex: 1 1 0; min-width: 170px; max-width: 236px; }
-}
-
-/* On narrow screens the whole column scrolls; the commit stays in the thumb zone. */
-@media (max-width: 1023px) {
-  .xp-commit-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    padding-top: 18px;
-    padding-bottom: 6px;
-    background: linear-gradient(180deg, rgba(13, 13, 12, 0), rgba(13, 13, 12, 0.82) 45%);
-  }
-}
-
-/* Vital instruments scale down on phones. */
-.xp-vital-value { font-size: 22px; }
-.xp-vital-spark { display: none; }
-@media (min-width: 640px) {
-  .xp-vital-value { font-size: 26px; }
-  .xp-vital-spark { display: block; }
-}
-
-
-@media (min-width: 1100px) {
-  .xp-body-live { grid-template-columns: minmax(0, 1fr) 240px; gap: 22px; }
 }

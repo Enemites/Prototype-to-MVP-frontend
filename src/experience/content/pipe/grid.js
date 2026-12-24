@@ -5,11 +5,10 @@
 export default {
   id: 'pipe-grid',
   module: 'pipe',
-  label: 'Contoh · Jaringan listrik senja',
+  label: 'Jaringan listrik senja',
   kicker: 'Energi & infrastruktur',
   title: 'Grid Senja: tiga jam beban puncak',
-  brief:
-    'Matahari terbenam, PLTS meredup, beban rumah tangga naik. Rumah sakit dan data center bank butuh daya yang bersih dan cepat; permukiman butuh banyak. Tiga jam sampai beban turun — jangan biarkan satu pun kelaparan.',
+  brief: 'Matahari hampir terbenam, dan orang mulai menyalakan lampu. Jaga kota tetap menyala sampai pukul 21.',
   seed: 9,
   motif: 'terrain',
   mission: 'Jaga Jawa–Bali menyala sampai 21.00.',
@@ -72,7 +71,7 @@ export default {
   costs: { connect: 45, overclock: 2.5 },
   script: [
     { t: 22, lead: 10, mark: 'puncak', kind: 'need', node: 'kota', need: { rate: 28 }, text: 'Pukul 18.48 beban permukiman akan naik ke 28 MW.', after: 'Beban puncak: permukiman kini menarik 28 MW.', tone: 'bad', warn: true },
-    { t: 32, lead: 8, mark: 'senja', kind: 'rate', node: 'plts', value: 6, text: 'Matahari akan terbenam — PLTS turun drastis.', after: 'Matahari terbenam. PLTS tinggal 6 MW.', warn: true },
+    { t: 32, lead: 8, mark: 'senja', kind: 'rate', node: 'plts', value: 6, text: 'Matahari akan terbenam. PLTS turun drastis.', after: 'Matahari terbenam. PLTS tinggal 6 MW.', warn: true },
     { t: 48, kind: 'rate', node: 'plts', value: 0, after: 'PLTS padam total untuk malam ini.', tone: 'caution' },
     { t: 62, lead: 10, kind: 'need', node: 'dc', need: { speed: 1.15, purity: 0.92 }, text: 'Bank: puncak transaksi malam butuh respons lebih cepat dan daya lebih bersih.', after: 'Data center bank menaikkan standar: respons ≥ 1,15, kualitas ≥ 92%.', tone: 'caution', warn: true },
     // the world model stops the clock and asks one question
@@ -81,7 +80,7 @@ export default {
       kind: 'crisis',
       kicker: 'Darurat',
       title: 'Genset RS Harapan gagal.',
-      body: 'ICU sepenuhnya bergantung pada jaringan. Kebutuhan rumah sakit naik 125 MW — harus cepat dan tetap bersih.',
+      body: 'ICU sepenuhnya bergantung pada jaringan. Kebutuhan rumah sakit naik 125 MW. Harus cepat dan tetap bersih.',
       focus: 'rs',
       effects: [{ kind: 'need', node: 'rs', need: { rate: 11, speed: 1.05 } }],
       options: [
@@ -114,12 +113,12 @@ export default {
         },
       ],
     },
-    { t: 80, lead: 6, mark: 'badai', kind: 'outage', node: 'gi2', duration: 14, text: 'Badai mendekat dari selatan — Gardu Selatan berisiko.', after: 'Petir menyambar Gardu Selatan. Padam 14 langkah.', warn: true, critical: true, sound: 'thud' },
+    { t: 80, lead: 6, mark: 'badai', kind: 'outage', node: 'gi2', duration: 14, text: 'Badai mendekat dari selatan. Gardu Selatan berisiko.', after: 'Petir menyambar Gardu Selatan. Padam 14 langkah.', warn: true, critical: true, sound: 'thud' },
     { t: 100, mark: 'reda', kind: 'need', node: 'kota', need: { rate: 20 }, after: 'Beban permukiman mulai turun.', tone: 'good' },
   ],
   objectives: [
     { id: 'o1', kind: 'service', value: 0.8, label: 'Terlayani ≥ 80%' },
-    { id: 'o2', kind: 'vital', label: 'RS tak pernah kelaparan daya' },
+    { id: 'o2', kind: 'vital', label: 'RS selalu cukup daya' },
     { id: 'o3', kind: 'budget', value: 0, label: 'Anggaran tidak minus' },
   ],
   variants: {
@@ -127,4 +126,10 @@ export default {
     demand: { patch: { ind: { need: { rate: 9, purity: 0.7, speed: 0.9, flow: 'listrik' } } } },
     shed: { patch: { kota: { need: { rate: 14, purity: 0.62, speed: 0.8, flow: 'listrik' } } } },
   },
+  after: [
+    { id: 'rs', if: { 'summary.vitalStarved': true }, tone: 'bad', say: 'RS Harapan sempat gelap. Dua operasi dihentikan di tengah jalan.', why: 'Daya untuk rumah sakit pernah turun di bawah kebutuhannya.' },
+    { id: 'nyala', if: { 'summary.serviceAvg': { min: 0.83 } }, tone: 'good', say: 'Pukul 21.00 seluruh kota masih menyala.', why: 'Pasokan baru datang sebelum matahari benar-benar hilang.' },
+    { id: 'redup', if: { 'summary.serviceAvg': { min: 0.77 } }, tone: 'mixed', say: 'Kota bertahan. Dua kelurahan gelap selama satu jam.', why: 'Pasokan tambahan datang setelah bebannya lebih dulu naik.' },
+    { id: 'gelap', tone: 'bad', say: 'Pukul 19.30 permukiman gelap sampai larut.', why: 'Panel surya padam dan tidak ada pasokan pengganti yang cukup.' },
+  ],
 };

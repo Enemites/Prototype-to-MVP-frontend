@@ -259,8 +259,6 @@ export function buildLand(pack) {
   land.forestAt = soft(forest);
   land.fieldAt = soft(field);
   land.isWater = (x, y) => water[land.cellOf(x, y)];
-  land.contours = contourLines(land);
-  land.peaks = findPeaks(land, mountains, ridges);
   return land;
 }
 
@@ -348,33 +346,6 @@ export function chaikin(pts, closed, it = 2) {
 }
 
 export const pathOf = (pts, closed) => `${pts.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}${closed ? ' Z' : ''}`;
-
-function contourLines(land) {
-  const out = [];
-  for (let lv = 0.12, n = 0; lv < 0.98; lv += 0.07, n++) {
-    for (const l of isolines(land.h, land.gw, land.gh, lv)) {
-      if (l.pts.length < 6) continue;
-      out.push({ d: pathOf(chaikin(l.pts, l.closed, 1), l.closed), index: n % 3 === 2, level: lv });
-    }
-  }
-  return out;
-}
-
-function findPeaks(land, mountains, ridges) {
-  const out = [];
-  const seeds = [...mountains.map((m) => ({ x: m.x, y: m.y, r: (m.r ?? 200) * 0.6, name: m.name })), ...ridges.filter((r) => r.name).map((r) => ({ ...r.pts[Math.floor(r.pts.length / 2)], r: 120, name: r.name }))];
-  for (const s of seeds) {
-    let best = null;
-    for (let y = s.y - s.r; y <= s.y + s.r; y += CELL)
-      for (let x = s.x - s.r; x <= s.x + s.r; x += CELL) {
-        if (x < 0 || y < 0 || x > land.W || y > land.H) continue;
-        const v = land.heightAt(x, y);
-        if (!best || v > best.v) best = { x, y, v };
-      }
-    if (best) out.push({ ...best, name: s.name, m: Math.round(300 + best.v * 2100) });
-  }
-  return out;
-}
 
 // ── roads: A* over the terrain ────────────────────────────────────────────
 
@@ -539,7 +510,7 @@ export function buildRoads(land, sitesAt, paths) {
       const raw = cells.map((c) => ({ x: (c % land.gw) * CELL, y: Math.floor(c / land.gw) * CELL }));
       raw[0] = a;
       raw[raw.length - 1] = b;
-      pts = catmull(simplify(raw, 3.2), 4);
+      pts = catmull(simplify(raw, 15), 9);
       // bridges: the middle of every wet stretch along the road
       const g0 = withLength(pts);
       let run = null;
@@ -708,10 +679,6 @@ export function inView(vs, px, py) {
 
 // ── shared geometry helpers ───────────────────────────────────────────────
 
-export function smoothOpen(pts) {
-  return pathOf(catmull(pts, 6), false);
-}
-
 /** Point + heading at a fraction along a geometry (reverse = travelling b→a). */
 export function along(geo, frac, reverse = false) {
   const f = Math.max(0, Math.min(1, reverse ? 1 - frac : frac));
@@ -724,30 +691,4 @@ export function along(geo, frac, reverse = false) {
   const t = (target - geo.cum[i - 1]) / seg;
   const ang = Math.atan2(b.y - a.y, b.x - a.x) + (reverse ? Math.PI : 0);
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, ang };
-}
-
-/** Building footprints for a settlement, seeded so they never jump. */
-export function footprints(x, y, size, seed, kind = 'town') {
-  const rnd = mulberry(seed);
-  const out = [];
-  const R = kind === 'city' ? 34 + size * 10 : kind === 'village' ? 14 + size * 6 : 22 + size * 9;
-  const max = kind === 'city' ? 70 : kind === 'village' ? 12 : 34;
-  const grid = rnd() * Math.PI;
-  for (let n = 0; n < max * 4 && out.length < max; n++) {
-    const a = rnd() * Math.PI * 2;
-    const d = Math.sqrt(rnd()) * R;
-    // streets: snap to a rotated grid so the town reads as planned blocks
-    let bx = Math.cos(a) * d;
-    let by = Math.sin(a) * d * 0.85;
-    const u = bx * Math.cos(grid) + by * Math.sin(grid);
-    const v = -bx * Math.sin(grid) + by * Math.cos(grid);
-    if (Math.abs(u % 22) < 3.5 || Math.abs(v % 18) < 3) continue;
-    bx += x;
-    by += y;
-    const w = kind === 'city' && rnd() < 0.3 ? 9 + rnd() * 6 : 4 + rnd() * 4;
-    const hh = 3.5 + rnd() * 3.5;
-    if (out.some((q) => Math.abs(q.x - bx) < (q.w + w) / 2 + 1.2 && Math.abs(q.y - by) < (q.h + hh) / 2 + 1.2)) continue;
-    out.push({ x: bx, y: by, w, h: hh, rot: (grid * 180) / Math.PI, lit: rnd(), tall: kind === 'city' && rnd() < 0.18 });
-  }
-  return { blocks: out, r: R };
 }

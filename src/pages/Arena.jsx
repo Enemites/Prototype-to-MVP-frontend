@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams, Navigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import { modularArena, arenaError } from '../api/modularArena';
@@ -7,14 +7,14 @@ import { ArenaStage } from '../experience/ArenaStage';
 import { useSimWorld } from '../experience/sim/useSimWorld';
 import { useLiveWorld } from '../experience/live/useLiveWorld';
 import { SCENARIOS, scenarioById } from '../experience/sim/scenarios';
-import { ENDING } from '../experience/model';
+import { clearRun, doneOf, loadRun } from '../experience/sim/store';
 import { AssessmentResults } from '../arena/AssessmentResults';
 import '../experience/xp.css';
 
 /**
- * /arena               → lobby (dossiers, deal-a-situation, custom builder)
- * /arena?play=<id>     → demo simulation (no backend, no login)
- * /arena?id=<arena id> → live modular arena (backend world model)
+ * /realms               → lobby
+ * /realms?play=<id>     → demo simulation (no backend, no login)
+ * /realms?id=<arena id> → live modular arena (backend world model)
  */
 export default function Arena() {
   const [search, setSearch] = useSearchParams();
@@ -25,7 +25,7 @@ export default function Arena() {
   const authed = apiClient.auth.isAuthenticated();
 
   if (id) {
-    if (!authed) return <Navigate to={`/login?redirect=${encodeURIComponent(`/arena?id=${id}`)}`} replace />;
+    if (!authed) return <Navigate to={`/login?redirect=${encodeURIComponent(`/realms?id=${id}`)}`} replace />;
     return <LiveArena key={id} arenaId={id} onExit={() => setSearch({})} />;
   }
 
@@ -35,7 +35,7 @@ export default function Arena() {
     setBusy(true);
     setError('');
     try {
-      const result = await modularArena.generate({ ...input, environment_tag: 'casual' });
+      const result = await modularArena.generate({ ...input, environment_tag: 'focused' });
       setSearch({ id: result.arena_instance_id });
     } catch (e) {
       setError(arenaError(e));
@@ -47,25 +47,37 @@ export default function Arena() {
   return <Lobby onPlay={(sid) => setSearch({ play: sid })} onGenerate={generate} canGenerate={authed} generating={busy} error={error} />;
 }
 
+/**
+ * One realm in the demo engine. A run left half-way opens where it was; the
+ * debrief can also reopen the decision that carried the result, with
+ * everything before it unchanged.
+ */
 function SimArena({ scenarioId, onExit, onSwitch }) {
-  const [run, setRun] = useState(0);
-  return <SimRun key={run} scenarioId={scenarioId} onExit={onExit} onReplay={() => setRun((r) => r + 1)} onSwitch={onSwitch} />;
+  const scenario = scenarioById(scenarioId);
+  const [game, setGame] = useState(() => ({ n: 0, from: loadRun(scenarioId, scenario.beats) }));
+  const again = (from = null) => {
+    clearRun(scenarioId);
+    setGame((g) => ({ n: g.n + 1, from }));
+  };
+  return <SimRun key={game.n} scenarioId={scenarioId} from={game.from} onExit={onExit} onAgain={again} onSwitch={onSwitch} />;
 }
 
-function SimRun({ scenarioId, onExit, onReplay, onSwitch }) {
-  const world = useSimWorld(scenarioId);
-  useEffect(() => {
-    if (!world.ending) return;
-    try {
-      const p = JSON.parse(localStorage.getItem('xp-progress') ?? '{}');
-      p[scenarioId] = ENDING[world.ending.type]?.label ?? world.ending.type;
-      localStorage.setItem('xp-progress', JSON.stringify(p));
-    } catch {
-      /* storage unavailable */
-    }
-  }, [world.ending, scenarioId]);
-  const others = SCENARIOS.filter((s) => s.id !== scenarioId);
-  return <ArenaStage world={world} onExit={onExit} onReplay={onReplay} onNext={others.length ? () => onSwitch(others[0].id) : undefined} />;
+function SimRun({ scenarioId, from, onExit, onAgain, onSwitch }) {
+  const world = useSimWorld(scenarioId, { from });
+  const at = SCENARIOS.findIndex((s) => s.id === scenarioId);
+  // after a realm: one you have not played, else the next in line
+  const order = [...SCENARIOS.slice(at + 1), ...SCENARIOS.slice(0, at)];
+  const next = order.find((s) => !doneOf(s.id)) ?? order[0];
+  return (
+    <ArenaStage
+      world={world}
+      onExit={onExit}
+      onReplay={() => onAgain()}
+      onReplayFrom={(index) => onAgain({ ...world.log[index].before, log: world.log.slice(0, index) })}
+      onNext={next ? () => onSwitch(next.id) : undefined}
+      nextTitle={next?.title}
+    />
+  );
 }
 
 function LiveArena({ arenaId, onExit }) {
@@ -88,8 +100,8 @@ function LiveArena({ arenaId, onExit }) {
               <div className="relative h-px w-[220px] mx-auto overflow-hidden" style={{ background: 'var(--xp-line-2)' }}>
                 <span className="absolute inset-y-0 w-1/3" style={{ background: 'var(--xp-ink)', animation: 'xp-scan 1s ease-in-out infinite' }} />
               </div>
-              <p role="status" className="mt-4 xp-mono text-[11px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-ink-2)' }}>
-                Membangun dunia…
+              <p role="status" className="mt-4 text-[15px]" style={{ color: 'var(--xp-ink-2)' }}>
+                Memuat realm…
               </p>
             </>
           )}

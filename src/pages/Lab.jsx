@@ -1,204 +1,256 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Braces, X } from 'lucide-react';
-import { PACKS, packById } from '../experience/content';
+import {
+  ArrowLeft, ArrowLeftRight, ArrowRight, BarChart3, Bot, ChevronDown, Coins, Cpu, Droplets, ExternalLink, Eye, Flag, GitBranch, Info, Layers,
+  Lightbulb, ListChecks, Map as MapIcon, MessagesSquare, Newspaper, PenLine, RotateCcw, Siren, SlidersHorizontal, Timer, ToggleRight, UserPlus, Users, Vote, Workflow,
+} from 'lucide-react';
+import { LAB_PATH, moduleById, taskOf, KIND_LABEL } from '../experience/modules/registry';
+import { StageFooter } from '../experience/modules/kit/Frame';
+import { afterOf, foundIn, remember } from '../experience/modules/kit/after';
+import { voice } from '../experience/voice/engine';
+import { sfx } from '../experience/sound';
+import { Person } from '../experience/people/Person';
+import { SoundMenu } from '../experience/SoundMenu';
+import { Sheet } from '../experience/stage/Overlays';
 import '../experience/xp.css';
+import '../experience/stage/stage.css';
+import '../experience/site.css';
 import '../experience/modules/modules.css';
 
-const Theatre = lazy(() => import('../experience/modules/spatial/Theatre').then((m) => ({ default: m.Theatre })));
-const Plant = lazy(() => import('../experience/modules/pipe/Plant').then((m) => ({ default: m.Plant })));
-
-const MODULES = {
-  spatial: {
-    label: 'Spatial Interaction',
-    name: 'Papan Teater',
-    platform: [
-      'Peta game yang dilukis dari geografi abstrak: bioma, pesisir, sungai, hutan, gunung, jalan A* + jembatan',
-      'Wilayah sebagai papan heks (warna = pemegang, perebutan mewarnai heks, batas pemegang berpendar)',
-      'Bangunan 3/4 per skin, bendera pihak, papan nama + bar kekuatan; token unit; bentuk = pihak, glyph dari set resmi',
-      'Cangkang live: jam matahari, jarum tarik-tambang, misi, kartu krem, cakrawala dengan bayangan perintah, dok krisis',
-      'Lima jenis relasi + aturan tampil (lensa, pilih = relasinya saja, hover = pratinjau)',
-      'Gestur: seret unit → rute menempel jalan + ETA + ruas berbahaya → lepas → ≤4 operasi',
-      'Rencana berlapis, cadangan (deploy), doktrin KETIKA/LAKUKAN/PADA',
-      'Jam dunia, jeda aktif, asisten (melambat/menjeda), niat lawan, kabut sensor',
-      'Keluaran sesuai skema spatial_interaction (instructions, plans, deployments, models)',
-    ],
-    content: [
-      'Nama wilayah, titik, unit, pihak, dan satuan',
-      'Posisi abstrak (pusat wilayah, titik) + arketipe medan + seed',
-      'Jaringan jalur dan jenisnya (jalan, tol, laut, udara)',
-      'Daftar operasi: label, ikon, arketipe engine, biaya, durasi, peluang',
-      'Nama tiap jenis relasi + pertanyaan tiap lensa',
-      'Perilaku lawan/NPC, skrip dunia (dengan waktu peringatan), sasaran, kalimat misi',
-      'Krisis: pertanyaan + pilihan yang tersusun dari aksi modul dan efek skrip',
-    ],
-  },
-  pipe: {
-    label: 'Technical Pipe Operation',
-    name: 'Pabrik Hidup',
-    platform: [
-      'Diorama dari tata letak berlapis otomatis: halaman per kolom, jalan servis, air, siang–malam',
-      'Pustaka skin mesin & distrik (pembangkit, gardu, tangki, server, kota…); konten hanya memilih kunci skin',
-      'Distrik menyala sebanding pasokan; asap, rotor, level tangki mengikuti state; gelembung masalah',
-      'Pipa tiga lapis: selubung = kapasitas, inti = volume, partikel = kecepatan; butir kotor = kemurnian',
-      'Jendela kecepatan × kemurnian di setiap Tujuan (kotak = kebutuhan AI, titik = kenyataan)',
-      'Gestur: tarik kabel dari port, sayat untuk memutus, tahan untuk overclock, jatuhkan token ke pipa',
-      'Bypass bertingkat, katup pembagi, kalibrasi, guncangan, permintaan node (persetujuan)',
-      'Cangkang live: jam matahari, jarum keseimbangan, misi, kartu krem, cakrawala, dok krisis',
-      'Jam dunia, pengumuman perubahan kebutuhan sebelum terjadi, asisten jeda',
-      'Keluaran sesuai skema tech_pipe_operation (actions + confirmed)',
-    ],
-    content: [
-      'Nama node, jenis aliran (maks. 4) dan satuannya',
-      'Peran & asal tiap node, kapasitas, kemurnian, cadangan',
-      'Pipa awal, node yang bisa dibangun dan biayanya',
-      'Node dunia nyata yang bisa diajukan + syarat persetujuan',
-      'Skrip kebutuhan (kapan kotak bergeser, dengan waktu peringatan)',
-      'Kosakata: nama kecepatan/kemurnian/layanan dalam domain itu',
-      'Kunci skin tiap node, pemetaan jarum (mis. Hz), kalimat misi, krisis (aksi + efek)',
-    ],
-  },
+// one lazy component per module, created once
+const CACHE = new Map();
+const componentOf = (mod) => {
+  if (!CACHE.has(mod.id)) CACHE.set(mod.id, lazy(mod.load));
+  return CACHE.get(mod.id);
 };
 
+// one picture per module, so the gallery is scanned and not read
+const ICON = {
+  spatial: MapIcon, pipe: Droplets, selection: Layers, swipe: ArrowLeftRight, 'drag-drop': Users, 'adjustable-bar': SlidersHorizontal, voting: Vote, 'stake-wager': Coins,
+  'constraint-switchboard': ToggleRight, 'manual-assignment': UserPlus, 'auto-assignment': Cpu, 'text-input': PenLine, flow: Workflow, 'consequence-domino': ListChecks, 'pulse-lock': Timer,
+  'bot-council': MessagesSquare, data: BarChart3, implication: Eye, 'fast-implication': Newspaper, 'prompt-suggestion': Lightbulb, 'crisis-interrupt': Siren, 'alternate-timeline': GitBranch, 'mission-board': Flag,
+};
+
+// who shows what your decision felt like
+const WITNESS = [
+  { id: 'sari', name: 'Bu Sari', role: 'Manajer' },
+  { id: 'raka', name: 'Raka', role: 'Engineer' },
+  { id: 'hendra', name: 'Pak Hendra', role: 'Direktur' },
+  { id: 'dewi', name: 'Dewi', role: 'Staf' },
+];
+const MOOD = { good: 0.9, mixed: -0.1, bad: -0.8 };
+
+/** Where a visit starts: the first module this browser has not finished yet. */
+const firstNew = () => LAB_PATH.find((m) => !m.packs.some((p) => foundIn(p.id).length)) ?? LAB_PATH[0];
+
+/**
+ * Lab: every interaction module on its own, with several contents. The same
+ * component and gestures run on any pack; the pack is data only.
+ */
 export default function Lab() {
   const [q, setQ] = useSearchParams();
-  const m = q.get('m') === 'pipe' ? 'pipe' : 'spatial';
-  const packs = PACKS[m];
-  const pack = packById(q.get('p')) && packById(q.get('p')).module === m ? packById(q.get('p')) : packs[0];
+  const [start] = useState(firstNew);
+  const mod = moduleById(q.get('m')) ?? start;
+  // real content first; the bare placeholder pack is for whoever writes content
+  const packs = useMemo(() => [...mod.packs].sort((a, b) => a.id.endsWith('platform') - b.id.endsWith('platform')), [mod]);
+  const pack = packs.find((p) => p.id === q.get('p')) ?? packs[0];
   const [run, setRun] = useState(0);
   const [drawer, setDrawer] = useState(false);
+  const [gallery, setGallery] = useState(false);
   const [result, setResult] = useState(null);
-  const mod = MODULES[m];
+  const [ending, setEnding] = useState(null);
   const json = useMemo(() => JSON.stringify(pack, (k, v) => (k === 'variants' ? undefined : v), 2), [pack]);
-  const isPlatform = pack.id.endsWith('platform');
+  const Comp = componentOf(mod);
+  const go = (m, p) => {
+    setQ(p ? { m, p } : { m });
+    setRun((r) => r + 1);
+    setResult(null);
+    setEnding(null);
+  };
+  const next = LAB_PATH[(LAB_PATH.indexOf(mod) + 1) % LAB_PATH.length];
+  const replay = () => {
+    setRun((r) => r + 1);
+    setResult(null);
+    setEnding(null);
+  };
+  // the module is done: say what followed, and remember which ending it was
+  const finish = (output) => {
+    setResult(output);
+    const e = afterOf(pack, output);
+    if (!e) return;
+    const { list, fresh } = remember(pack.id, e.id);
+    setEnding({ ...e, found: list, fresh });
+    if (e.tone === 'good') sfx.take(Math.min(4, list.length - 1));
+    else if (e.tone === 'bad') sfx.loss(true);
+    else (sfx.gain(0), setTimeout(() => sfx.loss(), 170));
+  };
+  const groups = Object.keys(KIND_LABEL).map((k) => [k, LAB_PATH.filter((m) => m.kind === k)]).filter(([, l]) => l.length);
+  // another module, pack or run (replay) is another scene: the old one's lines
+  // stop. A layout effect, so it runs before the new scene's effects speak.
+  const scene = `${mod.id}/${pack?.id}/${run}`;
+  const lastScene = useRef(scene);
+  useLayoutEffect(() => {
+    if (lastScene.current === scene) return;
+    lastScene.current = scene;
+    voice.stop();
+  }, [scene]);
+
+  const packRailRef = useRef(null);
+  const activePackRef = useRef(null);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      const rail = packRailRef.current;
+      const btn = activePackRef.current;
+      if (!rail || !btn) return;
+      const targetLeft = btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2;
+      rail.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [mod.id, pack.id]);
 
   return (
-    <div className="xp-root" style={{ height: '100dvh', overflow: 'hidden' }}>
+    <div className="xp-root" style={{ height: '100dvh', overflow: 'clip' }}>
       <div className="mod-root h-full flex flex-col">
-        <header className="flex-none flex items-center gap-x-4 gap-y-2 px-3 sm:px-4 py-2 flex-wrap" style={{ borderBottom: '1px solid var(--th-edge-2)', background: '#080a0d' }}>
-          <Link to="/arena" className="mod-icon" aria-label="Kembali ke arena">
-            <ArrowLeft className="h-3.5 w-3.5" />
+        <header className="xs-lab">
+          <Link to="/realms" className="xp-btn xp-btn-ghost xp-icon-btn" aria-label="Kembali ke realms">
+            <ArrowLeft className="h-5 w-5" />
           </Link>
-          <div className="leading-tight">
-            <div className="mod-cap">Lab modul interaksi</div>
-            <div className="text-[13px] font-semibold">Platform dipisah dari konten</div>
-          </div>
-          <div className="flex rounded-md overflow-hidden" style={{ border: '1px solid var(--th-edge-2)' }} role="tablist" aria-label="Modul">
-            {Object.entries(MODULES).map(([k, v]) => (
-              <button
-                key={k}
-                role="tab"
-                aria-selected={m === k}
-                onClick={() => {
-                  setQ({ m: k });
-                  setRun((r) => r + 1);
-                  setResult(null);
-                }}
-                className="h-8 px-3 text-[12.5px]"
-                style={{ background: m === k ? 'var(--th-text)' : 'transparent', color: m === k ? 'var(--th-bg)' : 'var(--th-text-2)' }}
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto mod-scroll" role="radiogroup" aria-label="Paket konten">
-            <span className="mod-cap mr-1 hidden md:inline">Konten</span>
-            {packs.map((p) => (
-              <button
-                key={p.id}
-                role="radio"
-                aria-checked={p.id === pack.id}
-                aria-pressed={p.id === pack.id}
-                className="mod-chip"
-                onClick={() => {
-                  setQ({ m, p: p.id });
-                  setRun((r) => r + 1);
-                  setResult(null);
-                }}
-                style={p.id.endsWith('platform') && p.id !== pack.id ? { borderStyle: 'dashed' } : undefined}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <button className="mod-btn ml-auto" onClick={() => setDrawer(true)}>
-            <Braces className="h-3.5 w-3.5" /> Platform vs konten
+          <button type="button" className="xs-lab-pick" onClick={() => setGallery(true)} aria-haspopup="dialog" data-testid="module-picker" data-voice-slot>
+            <span>
+              <b>{taskOf(mod)}</b> <ChevronDown className="h-4 w-4" aria-hidden />
+            </span>
           </button>
-        </header>
-        {isPlatform && (
-          <div className="flex-none px-4 py-1.5 text-[12px]" style={{ background: 'rgba(104,193,238,0.08)', color: 'var(--sel)', borderBottom: '1px solid var(--th-edge)' }}>
-            Mode platform: semua nama adalah placeholder. Yang terlihat hanyalah desain interaksi {mod.name}; paket lain memakai engine dan gestur yang sama persis.
+          <div ref={packRailRef} className="xs-lab-packs xp-noscroll" role="radiogroup" aria-label="Contoh isi">
+            {packs.map((p) => {
+              const active = p.id === pack.id;
+              return (
+                <button key={p.id} ref={active ? activePackRef : null} type="button" role="radio" aria-checked={active} data-on={active || undefined} onClick={() => go(mod.id, p.id)}>
+                  {p.id.endsWith('platform') ? 'Tanpa isi' : p.label}
+                </button>
+              );
+            })}
           </div>
-        )}
+          <div className="xs-lab-act">
+            <button type="button" className="xp-btn xp-btn-ghost xp-icon-btn" onClick={() => setDrawer(true)} aria-label="Tentang modul ini" title="Tentang modul ini">
+              <Info className="h-5 w-5" />
+            </button>
+            <SoundMenu />
+          </div>
+        </header>
         <main className="flex-1 min-h-0">
-          <Suspense fallback={<div className="h-full grid place-items-center mod-cap">Memuat modul…</div>}>
-            {m === 'spatial' ? (
-              <Theatre key={`${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} onReplay={() => setRun((r) => r + 1)} />
-            ) : (
-              <Plant key={`${pack.id}-${run}`} pack={pack} mode="lab" onComplete={setResult} onReplay={() => setRun((r) => r + 1)} />
-            )}
+          <Suspense fallback={<p className="h-full grid place-items-center text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>Memuat modul…</p>}>
+            <StageFooter.Provider value={!result}>
+              <Comp key={`${mod.id}-${pack.id}-${run}`} pack={pack} mode="lab" onComplete={finish} />
+            </StageFooter.Provider>
           </Suspense>
         </main>
-      </div>
-
-      {(drawer || result) && (
-        <div className="fixed inset-0 z-50 flex justify-end" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={() => (setDrawer(false), setResult(null))}>
-          <aside className="mod-root h-full w-full max-w-[640px] overflow-y-auto mod-scroll p-5" onClick={(e) => e.stopPropagation()} style={{ borderLeft: '1px solid var(--th-edge-2)' }}>
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="mod-cap">{mod.label}</div>
-                <h2 className="text-[20px] font-semibold">{result ? 'Keluaran modul' : `${mod.name}: apa milik platform, apa milik konten`}</h2>
+        {/* finished: the module keeps the screen, what followed rises under it */}
+        {result && (
+          <section key={scene} className="xs-lab-done" data-tone={ending?.tone} data-testid="lab-done" aria-live="polite">
+            {ending && (
+              // the verdict on a face, read long before the sentence is
+              <span className="xs-lab-face" aria-hidden>
+                <Person who={WITNESS[mod.id.length % WITNESS.length]} mood={MOOD[ending.tone] ?? 0} react={ending.tone === 'bad' ? 'shake' : 'nod'} size={72} round />
+              </span>
+            )}
+            {ending ? (
+              <div className="xs-lab-after">
+                <p className="xs-lab-say">{ending.say}</p>
+                {ending.why && <p className="xs-lab-why">{ending.why}</p>}
+                {ending.total > 1 && !pack.quiz && (
+                  <p className="xs-lab-found">
+                    <span aria-hidden>
+                      {pack.after.map((e, i) => (
+                        <i key={e.id ?? i} data-on={ending.found.includes(e.id ?? `a${i + 1}`) || undefined} data-now={i === ending.index || undefined} />
+                      ))}
+                    </span>
+                    {ending.found.length < ending.total ? `${ending.found.length} dari ${ending.total} akibat ditemukan` : 'Semua akibatnya sudah kamu temukan'}
+                  </p>
+                )}
               </div>
-              <button className="mod-icon" onClick={() => (setDrawer(false), setResult(null))} aria-label="Tutup">
-                <X className="h-3.5 w-3.5" />
+            ) : (
+              <p className="xs-lab-after xs-lab-why">Sudah diputuskan.</p>
+            )}
+            <div className="xs-lab-go">
+              <button type="button" className="xp-btn" onClick={replay}>
+                <RotateCcw className="h-4 w-4" /> {ending && !pack.quiz && ending.found.length < ending.total ? 'Coba cara lain' : 'Ulangi'}
+              </button>
+              <button type="button" className="xp-btn xp-btn-solid" onClick={() => go(next.id)}>
+                {taskOf(next)} <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-            {result ? (
-              <>
-                <p className="mt-2 text-[13px]" style={{ color: 'var(--th-text-2)' }}>
-                  Inilah yang dikirim modul ke arena / world model saat operasi selesai — skema yang sama untuk semua paket konten.
-                </p>
-                <pre className="mt-3 text-[11px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
-                  {JSON.stringify(result, null, 2)}
-                </pre>
-              </>
-            ) : (
-              <>
-                <div className="mt-4 grid sm:grid-cols-2 gap-3">
-                  <section className="rounded-lg p-3" style={{ background: 'var(--th-panel)', border: '1px solid var(--sel)' }}>
-                    <h3 className="mod-cap" style={{ color: 'var(--sel)' }}>
-                      Platform (sama untuk semua konten)
-                    </h3>
-                    <ul className="mt-2 grid gap-1.5 text-[12.5px] leading-snug list-disc pl-4" style={{ color: 'var(--th-text-2)' }}>
-                      {mod.platform.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                  </section>
-                  <section className="rounded-lg p-3" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge-2)' }}>
-                    <h3 className="mod-cap">Konten (ditulis world model / AI)</h3>
-                    <ul className="mt-2 grid gap-1.5 text-[12.5px] leading-snug list-disc pl-4" style={{ color: 'var(--th-text-2)' }}>
-                      {mod.content.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                    <p className="mt-2 text-[11.5px]" style={{ color: 'var(--th-text-3)' }}>
-                      Konten tidak bisa menambah warna, bentuk bingkai, jenis relasi, atau gestur.
-                    </p>
-                  </section>
-                </div>
-                <h3 className="mod-cap mt-5">Paket konten yang sedang dimuat — {pack.label}</h3>
-                <p className="mt-1 text-[12.5px]" style={{ color: 'var(--th-text-2)' }}>
-                  Hanya data. Tidak ada gambar, warna, atau kode — semua visual di layar dihasilkan platform dari data ini.
-                </p>
-                <pre className="mt-2 text-[11px] leading-relaxed mod-mono p-3 rounded-lg overflow-x-auto max-h-[60vh]" style={{ background: 'var(--th-panel)', border: '1px solid var(--th-edge)' }}>
-                  {json}
-                </pre>
-              </>
-            )}
-          </aside>
-        </div>
-      )}
+          </section>
+        )}
+      </div>
+
+      <Sheet open={gallery} onClose={() => setGallery(false)} title="Pilih modul" wide>
+        {groups.map(([k, list]) => (
+          <section key={k} className="xs-lab-group">
+            <h3>{KIND_LABEL[k]}</h3>
+            <div>
+              {list.map((m) => {
+                const Icon = ICON[m.id] ?? Bot;
+                return (
+                <button
+                  key={m.id}
+                  type="button"
+                  data-module-id-pick={m.id}
+                  aria-current={m.id === mod.id || undefined}
+                  onClick={() => {
+                    go(m.id);
+                    setGallery(false);
+                  }}
+                >
+                  <Icon className="h-5 w-5" aria-hidden />
+                  <span>
+                    <b>{taskOf(m)}</b>
+                    <small>{m.summary}</small>
+                    <Progress packs={m.packs} />
+                  </span>
+                </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </Sheet>
+
+      <Sheet open={drawer} onClose={() => setDrawer(false)} title={taskOf(mod)} wide>
+        <p className="xs-lab-p">{mod.summary}</p>
+        <h3 className="xs-lab-h">Untuk yang membangun modul ini</h3>
+        {mod.confluence?.url && (
+          <a href={mod.confluence.url} target="_blank" rel="noreferrer" className="xs-link inline-flex items-center gap-1.5 text-[14px] mt-2">
+            Spesifikasi: {mod.confluence.title} <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        )}
+        {result && (
+          <details className="mt-2">
+            <summary className="text-[15px] font-semibold cursor-pointer min-h-[44px] flex items-center">Data yang barusan dikirim modul</summary>
+            <pre data-testid="module-output" className="xs-lab-json">
+              {JSON.stringify(result, null, 2)}
+            </pre>
+          </details>
+        )}
+        <details className="mt-2">
+          <summary className="text-[15px] font-semibold cursor-pointer min-h-[44px] flex items-center">Data contoh: {pack.label}</summary>
+          <pre className="xs-lab-json">{json}</pre>
+        </details>
+      </Sheet>
     </div>
+  );
+}
+
+/** How many of a module's endings this browser has seen. */
+function Progress({ packs }) {
+  const withEnd = packs.filter((p) => p.after?.length && !p.quiz);
+  const all = withEnd.flatMap((p) => p.after.map((e, i) => foundIn(p.id).includes(e.id ?? `a${i + 1}`)));
+  const found = all.filter(Boolean).length;
+  if (!found) return null;
+  return (
+    <em aria-label={`${found} dari ${all.length} akibat ditemukan`}>
+      {all.sort((a, b) => b - a).map((on, i) => (
+        <i key={i} data-on={on || undefined} />
+      ))}
+    </em>
   );
 }

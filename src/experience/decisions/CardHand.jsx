@@ -1,49 +1,38 @@
-import { useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 import { payloadOf } from '../model';
 import { sfx } from '../sound';
 import { Whisper } from '../stage/Narrative';
 
-const finePointer = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
+const oid = (o) => o.action_id ?? o.id;
 
 /**
- * Selection as a hand of cards.
- *   tap/1-4  → lift (preview only — the world shows its forecast)
- *   hold     → commit (via the dock)
- *   flick up → play the card directly (desktop)
- * Supports single / multi / ranked modes from the canonical payload.
+ * Selection as paper cards that all fit in view: a list on a phone, a grid on
+ * a wide screen, so choices are compared and never scrolled sideways past.
+ * A card says what it buys. What it costs is asked, not told (PriceGuess).
+ * Single / multi / ranked modes come from the canonical payload.
  */
-export function CardHand({ module, vitals = [], onChange, onPreview, onPlay, initialOutput }) {
+export function CardHand({ module, vitals = [], onChange, onPreview, initialOutput }) {
   const p = payloadOf(module);
   const options = p.options ?? [];
   const mode = p.selection_mode ?? p.variant ?? 'single';
+  const single = mode === 'single';
   const [ids, setIds] = useState(initialOutput?.selected_option_ids ?? []);
   const [changes, setChanges] = useState(0);
-  const [hover, setHover] = useState(null);
-  const canDrag = useMemo(finePointer, []);
-  const oid = (o) => o.action_id ?? o.id;
 
-  const output = (next, ch = changes) => ({
-    selected_option_ids: next,
-    selection_mode: mode,
-    changed_before_confirm: ch > 0,
-    confirmed: true,
-  });
-
-  function choose(id, { silent } = {}) {
+  function choose(id) {
     const opt = options.find((o) => oid(o) === id);
     if (!opt || opt.disabled || opt.disabled_state) return;
-    let next;
-    if (mode === 'single') next = ids[0] === id ? [] : [id];
-    else next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+    const next = single ? (ids[0] === id ? ids : [id]) : ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+    if (next === ids) return;
     const ch = ids.length ? changes + 1 : changes;
     setIds(next);
     setChanges(ch);
-    if (!silent) (next.includes(id) ? sfx.lift : sfx.drop)();
-    const out = output(next, ch);
-    onChange?.(next.length ? out : null);
-    onPreview?.(next.length ? out : null);
-    return out;
+    (next.includes(id) ? sfx.lift : sfx.drop)();
+    const out = next.length ? { selected_option_ids: next, selection_mode: mode, changed_before_confirm: ch > 0, confirmed: true } : null;
+    onChange?.(out);
+    onPreview?.(out);
   }
 
   useEffect(() => {
@@ -51,166 +40,103 @@ export function CardHand({ module, vitals = [], onChange, onPreview, onPlay, ini
       if (/^(TEXTAREA|INPUT)$/.test(e.target?.tagName)) return;
       const n = Number(e.key);
       if (n >= 1 && n <= options.length) choose(oid(options[n - 1]));
-      if (e.key === 'Escape' && ids.length) {
-        setIds([]);
-        onChange?.(null);
-        onPreview?.(null);
-      }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   });
 
-  // Hover previews the forecast too — looking is free, deciding is a hold.
-  useEffect(() => {
-    if (ids.length) return;
-    onPreview?.(hover ? output([hover]) : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hover]);
+  const move = (e, i) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const list = e.currentTarget.parentElement.querySelectorAll('[data-card]');
+    const to = (i + d + options.length) % options.length;
+    list[to]?.focus();
+    if (single) choose(oid(options[to]));
+  };
 
-  const n = options.length;
   return (
     <div className="w-full">
-      {p.prompt && (
-        <div className="flex items-center justify-center gap-3 mb-3">
-          <span className="xp-kicker">{p.prompt}</span>
-          {mode !== 'single' && <span className="xp-chip">{mode === 'ranked' ? 'urutkan' : 'boleh lebih dari satu'}</span>}
-        </div>
+      {(p.prompt || !single) && (
+        <p className="xp-kicker mb-2">
+          {p.prompt} {!single && (mode === 'ranked' ? 'Pilih sesuai urutan pentingnya.' : 'Boleh lebih dari satu.')}
+        </p>
       )}
-      <div
-        className="flex gap-3 overflow-x-auto xp-noscroll snap-x snap-mandatory px-4 pb-3 pt-8 -mt-6 lg:justify-center lg:overflow-visible lg:px-2"
-        role="listbox"
-        aria-multiselectable={mode !== 'single'}
-        aria-label={p.prompt ?? 'Pilihan'}
-      >
+      <div className="xp-cards" data-n={options.length} role={single ? 'radiogroup' : 'group'} aria-label={p.prompt ?? 'Pilihan'}>
         {options.map((o, i) => {
           const id = oid(o);
-          const lifted = ids.includes(id);
-          const dim = ids.length > 0 && !lifted;
+          const on = ids.includes(id);
           const disabled = !!(o.disabled || o.disabled_state);
-          const rot = n > 1 && canDrag ? (i - (n - 1) / 2) * 1.6 : 0;
           return (
-            <motion.div
+            <motion.button
               key={id}
-              role="option"
-              aria-selected={lifted}
+              type="button"
+              data-card={id}
+              role={single ? 'radio' : 'checkbox'}
+              aria-checked={on}
               aria-disabled={disabled}
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !lifted) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  choose(id);
-                }
-              }}
-              className="xp-paper xp-card relative shrink-0 snap-center cursor-pointer select-none outline-none"
-              style={{ zIndex: lifted ? 5 : hover === id ? 4 : 1, touchAction: canDrag ? 'none' : 'pan-x' }}
-              initial={{ opacity: 0, y: 60, rotate: rot * 3 }}
-              animate={{
-                opacity: disabled ? 0.45 : dim ? 0.55 : 1,
-                y: lifted ? -26 : hover === id ? -8 : 0,
-                rotate: lifted ? 0 : rot,
-                scale: lifted ? 1.035 : 1,
-              }}
-              transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0 }}
-              onHoverStart={() => setHover(id)}
-              onHoverEnd={() => setHover((h) => (h === id ? null : h))}
-              onTap={() => !disabled && choose(id)}
-              drag={canDrag && !disabled && mode === 'single' ? 'y' : false}
-              dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={{ top: 0.7, bottom: 0.1 }}
-              dragSnapToOrigin
-              onDragStart={() => !lifted && choose(id, { silent: true })}
-              onDragEnd={(e, info) => {
-                if (info.offset.y < -120 || info.velocity.y < -900) {
-                  const out = output([id]);
-                  onChange?.(out);
-                  onPlay?.(out);
-                }
-              }}
-              whileDrag={{ scale: 1.06, rotate: 0 }}
+              tabIndex={!single || on || (!ids.length && i === 0) ? 0 : -1}
+              onClick={() => choose(id)}
+              onKeyDown={(e) => move(e, i)}
+              className="xp-paper xp-choice"
+              data-on={on || undefined}
+              data-dim={(single && ids.length > 0 && !on) || undefined}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: disabled ? 0.55 : 1, y: 0 }}
+              transition={{ duration: 0.25, delay: i * 0.04 }}
             >
-              <div className="relative z-[1] flex h-full min-h-[208px] flex-col p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="xp-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
-                    {o.kicker ?? `Opsi ${String.fromCharCode(65 + i)}`}
+              <span className="xp-choice-top">
+                <span className="xp-choice-label">{o.label}</span>
+                <span className="xp-choice-tick" aria-hidden>
+                  {on && (mode === 'ranked' ? ids.indexOf(id) + 1 : <Check className="h-3.5 w-3.5" strokeWidth={3} />)}
+                </span>
+              </span>
+              {o.description && <span className="xp-choice-does">{o.description}</span>}
+              <span className="xp-choice-foot">
+                <Buys option={o} vitals={vitals} />
+                {o.meta && <span className="xp-choice-meta">{o.meta}</span>}
+                {o.tags?.map((t) => (
+                  <span key={t} className="xp-choice-meta">
+                    {t}
                   </span>
-                  <span className="xp-kbd hidden lg:inline-grid" style={{ color: 'var(--xp-paper-ink-2)' }}>
-                    {mode === 'ranked' && lifted ? ids.indexOf(id) + 1 : i + 1}
-                  </span>
-                </div>
-                <h3 className="mt-2.5 text-[20px] font-extrabold leading-[1.02] tracking-[-0.01em]" style={{ fontVariationSettings: "'wdth' 80" }}>
-                  {o.label}
-                </h3>
-                {o.description && (
-                  <p className="xp-serif mt-2 text-[13.5px] leading-[1.4]" style={{ color: 'var(--xp-paper-ink-2)' }}>
-                    {o.description}
-                  </p>
-                )}
-                <div className="flex-1" />
-                <Signals forecast={o.forecast} vitals={vitals} />
-                {o.tags?.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {o.tags.map((t) => (
-                      <span key={t} className="xp-mono text-[10px] rounded px-1.5 py-0.5 border" style={{ borderColor: 'var(--xp-paper-line)', color: 'var(--xp-paper-ink-2)' }}>
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {o.disabled_state && (
-                  <p className="mt-2 xp-mono text-[10.5px]" style={{ color: 'var(--xp-signal)' }}>
-                    {String(o.disabled_state.reason ?? o.disabled_state)}
-                  </p>
-                )}
-                <AnimatePresence>{lifted && o.hint && <Whisper text={o.hint} onPaper />}</AnimatePresence>
-              </div>
-              {lifted && (
-                <motion.span
-                  layoutId={`lift-${module.module_instance_id ?? module.module_id}`}
-                  className="absolute -inset-[3px] rounded-[16px] pointer-events-none"
-                  style={{ border: '2px solid var(--xp-ink)' }}
-                />
-              )}
-            </motion.div>
+                ))}
+              </span>
+              {o.disabled_state && <span className="xp-choice-meta">{String(o.disabled_state.reason ?? o.disabled_state)}</span>}
+              {on && o.hint && <Whisper text={o.hint} onPaper />}
+            </motion.button>
           );
         })}
       </div>
-      {canDrag && mode === 'single' && !ids.length && (
-        <p className="text-center xp-mono text-[10px] tracking-[0.08em] mb-1" style={{ color: 'var(--xp-ink-4)' }}>
-          arahkan untuk mengintip akibat · klik untuk mengangkat · lempar ke atas untuk memainkan
-        </p>
-      )}
     </div>
   );
 }
 
-/** Up to three arrows hinting what a card pushes — not numbers, direction. */
-function Signals({ forecast, vitals }) {
-  if (!forecast || !vitals.length) return null;
-  const items = Object.entries(forecast)
-    .map(([id, r]) => {
-      const v = vitals.find((x) => x.id === id);
-      if (!v) return null;
-      const mid = (r[0] + r[1]) / 2;
-      const weight = Math.abs(mid) / (v.max - v.min || 1);
-      const good = v.invert ? mid < 0 : mid > 0;
-      return { id, label: v.label, up: mid > 0, good, weight };
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, 3);
-  if (!items.length) return null;
-  return (
-    <ul className="mt-3 pt-2.5 border-t space-y-1" style={{ borderColor: 'var(--xp-paper-line)' }} aria-label="Arah dampak">
-      {items.map((s) => (
-        <li key={s.id} className="flex items-center justify-between xp-mono text-[10.5px]">
-          <span style={{ color: 'var(--xp-paper-ink-2)' }}>{s.label}</span>
-          <span style={{ color: s.good ? '#0a7a4b' : '#c23a0c' }} aria-label={s.up ? 'naik' : 'turun'}>
-            {(s.up ? '▲' : '▼').repeat(s.weight > 0.12 ? 2 : 1)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
+/** What the card buys: direction and strength in shape and words, colour last. */
+function Buys({ option, vitals }) {
+  const list =
+    option.buys ??
+    // a live server may send its own forecast ranges instead
+    Object.entries(option.forecast ?? {})
+      .map(([vital, r]) => {
+        const v = vitals.find((x) => x.id === vital);
+        const mid = (r[0] + r[1]) / 2;
+        return v && { vital, down: mid < 0, bad: v.invert ? mid > 0 : mid < 0, level: Math.abs(mid) / (v.max - v.min || 1) > 0.12 ? 2 : 1 };
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+  if (!option.buys && !list.length) return null;
+  if (!list.length) return <span className="xp-buy xp-buy-none">Tidak menambah apa pun sekarang</span>;
+  return list.map((b) => {
+    const v = vitals.find((x) => x.id === b.vital);
+    if (!v) return null;
+    const down = b.down ?? v.invert;
+    return (
+      <span key={b.vital} className="xp-buy" data-bad={b.bad || undefined}>
+        <span aria-hidden>{(down ? '▼' : '▲').repeat(b.level)}</span> {v.label}
+        <span className="sr-only">
+          {down ? 'turun' : 'naik'} {b.level > 1 ? 'banyak' : 'sedikit'}
+        </span>
+      </span>
+    );
+  });
 }

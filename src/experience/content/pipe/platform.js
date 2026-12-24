@@ -8,7 +8,7 @@ export default {
   kicker: 'Desain interaksi murni',
   title: 'Pabrik Hidup',
   brief:
-    'Semua nama di sini adalah placeholder. Aliran α bergerak dari kiri ke kanan; setiap Tujuan punya kotak target kecepatan × kemurnian yang digeser oleh dunia. Tugasmu: masukkan titik ke kotak, dan jaga tetap di sana.',
+    'Contoh tanpa konten. Aliran bergerak dari kiri ke kanan. Tiap tujuan meminta kecepatan dan kemurnian tertentu, dan permintaannya berubah.',
   seed: 5,
   motif: 'blueprint',
   mission: 'Masukkan setiap Tujuan ke kotaknya dan jaga di sana.',
@@ -71,7 +71,7 @@ export default {
           kicker: 'Anggaran',
           label: 'Bayar pembersihan darurat',
           description: '−90 anggaran: kemurnian Sumber B dipulihkan ke 70%.',
-          hint: 'Masalah selesai di hulu — tapi anggaran makin tipis.',
+          hint: 'Masalah selesai di hulu, tapi anggaran makin tipis.',
           effects: [
             { kind: 'budget', value: -90 },
             { kind: 'purity', node: 'sb', value: 0.7 },
@@ -84,7 +84,7 @@ export default {
   ],
   objectives: [
     { id: 'o1', kind: 'service', value: 0.8, label: 'Layanan ≥ 80%' },
-    { id: 'o2', kind: 'vital', label: 'Tujuan vital tak pernah kelaparan' },
+    { id: 'o2', kind: 'vital', label: 'Tujuan vital selalu cukup aliran' },
     { id: 'o3', kind: 'budget', value: 0, label: 'Anggaran tidak minus' },
   ],
 };

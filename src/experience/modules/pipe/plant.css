@@ -3,7 +3,97 @@
 .pl-scan { animation: pl-scan 1.6s ease-in-out infinite; }
 @keyframes pl-ripple { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
 .pl-ripple { transform-box: fill-box; transform-origin: center; animation: pl-ripple 1s ease-out forwards; }
-.mod-paused .pl-scan { animation-play-state: paused; }
+/* circuit motif: signal noise jitter, thermal glow on copper */
+@keyframes pl-jitter { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0.8px, -1px); } 50% { transform: translate(-0.6px, 0.9px); } 75% { transform: translate(0.5px, 0.6px); } }
+.pl-jitter { animation: pl-jitter 0.24s steps(1, end) infinite; }
+@keyframes pl-thermal { 0%, 100% { opacity: var(--h, 0.4); } 50% { opacity: calc(var(--h, 0.4) * 0.55); } }
+.pl-thermal { animation: pl-thermal 1.6s ease-in-out infinite; }
+/* schematic motif: output pins toggling high / low, probe waveforms scrolling */
+@keyframes pl-hi { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pl-lo { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.pl-hi { animation: pl-hi 1s linear infinite; }
+.pl-lo { opacity: 0; animation: pl-lo 1s linear infinite; }
+@keyframes pl-wave { to { transform: translateX(-16px); } }
+.pl-wave { animation: pl-wave 0.9s linear infinite; }
+.mod-paused .pl-scan, .mod-paused .pl-jitter, .mod-paused .pl-thermal, .mod-paused .pl-hi, .mod-paused .pl-lo, .mod-paused .pl-wave { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .pl-scan { animation: none !important; }
+  .pl-scan, .pl-jitter, .pl-thermal, .pl-wave, .pl-hi { animation: none !important; }
+  .pl-lo { animation: none !important; opacity: 0; }
 }
+/* revisi 6 · life layer: sky, crews, build moments, nudge */
+@keyframes pl-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+.pl-twinkle { animation: pl-twinkle 2.6s ease-in-out infinite; }
+@keyframes pl-drift { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
+.pl-drift { animation: pl-drift 60s linear infinite alternate; }
+.pl-crew { will-change: transform; }
+@keyframes pl-wrench { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-38deg); } }
+.pl-wrench { transform-box: fill-box; transform-origin: 0% 100%; animation: pl-wrench 0.7s ease-in-out infinite; }
+@keyframes pl-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.pl-hover { animation: pl-hover 1.4s ease-in-out infinite; }
+@keyframes pl-rotor { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.25); } }
+.pl-rotor { transform-box: fill-box; transform-origin: center; animation: pl-rotor 0.12s linear infinite; }
+@keyframes pl-confetti {
+  0% { transform: translate(0px, 0px) rotate(0deg); opacity: 0; }
+  6% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * 0.82), var(--dy)) rotate(calc(var(--r) * 0.6)); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--fy)) rotate(var(--r)); opacity: 0; }
+}
+.pl-confetti { transform-box: fill-box; transform-origin: center; animation: pl-confetti 1.5s cubic-bezier(.15,.8,.35,1) both; }
+@keyframes pl-burst-ring { from { transform: scale(0.35); opacity: 0.95; } to { transform: scale(2.4); opacity: 0; } }
+.pl-burst-ring { transform-box: fill-box; transform-origin: center; animation: pl-burst-ring 1.1s ease-out both; }
+@keyframes pl-flash { 0% { opacity: 0; } 12% { opacity: 0.55; } 100% { opacity: 0; } }
+.pl-flash { animation: pl-flash 1.3s ease-out both; }
+@keyframes pl-badge { 0% { transform: translateY(8px) scale(0.3); opacity: 0; } 14% { transform: translateY(0) scale(1.12); opacity: 1; } 22% { transform: translateY(0) scale(1); } 78% { transform: translateY(-6px) scale(1); opacity: 1; } 100% { transform: translateY(-18px) scale(1); opacity: 0; } }
+.pl-badge { transform-box: fill-box; transform-origin: center; animation: pl-badge 2.2s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes pl-sweep { from { stroke-dashoffset: 18; } to { stroke-dashoffset: -100; } }
+.pl-sweep { stroke-dasharray: 18 100; animation: pl-sweep 1.05s cubic-bezier(.4,0,.3,1) both; }
+@keyframes pl-ping { from { transform: scale(0.6); opacity: 0.95; } to { transform: scale(2); opacity: 0; } }
+.pl-ping { transform-box: fill-box; transform-origin: center; animation: pl-ping 1.3s ease-out infinite; }
+@keyframes pl-tap { 0%, 100% { transform: scale(1); } 40% { transform: scale(0.7); } }
+.pl-tap { transform-box: fill-box; transform-origin: center; animation: pl-tap 1.3s ease-in-out infinite; }
+@keyframes pl-hold { from { stroke-dashoffset: 63; } to { stroke-dashoffset: 0; } }
+.pl-hold { transform: rotate(-90deg); animation: pl-hold 1.6s linear infinite; }
+.pl-nudge { animation: pl-nudge-fade 0.4s ease-out both; }
+@keyframes pl-nudge-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pl-starve-dot { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.pl-starve-dot { animation: pl-starve-dot 1.2s ease-in-out infinite; }
+.mod-paused .pl-twinkle, .mod-paused .pl-drift, .mod-paused .pl-wrench, .mod-paused .pl-rotor, .mod-paused .pl-hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .pl-twinkle, .pl-drift, .pl-wrench, .pl-hover, .pl-rotor, .pl-ping, .pl-tap, .pl-hold, .pl-starve-dot { animation: none !important; }
+  .pl-confetti, .pl-burst-ring, .pl-sweep { animation: none !important; opacity: 0; }
+  .pl-badge { animation: none !important; }
+  .pl-flash { animation: none !important; opacity: 0; }
+  .pl-crew { transition: none !important; }
+}
+
+/* labels hold 12 px on screen whatever the map scale (--pl-k = screen px per map unit) */
+.pl-name { font-size: clamp(14px, calc(12.5px / var(--pl-k, 1)), 22px); }
+.pl-stat { font-size: clamp(12.5px, calc(12px / var(--pl-k, 1)), 20px); font-family: var(--xp-sans); font-variant-numeric: tabular-nums; }
+.pl-zone { font-size: clamp(12px, calc(12px / var(--pl-k, 1)), 20px); font-family: var(--xp-sans); }
+.pl-tools > div { gap: 6px; }
+.pl-tools button { width: 100%; padding-block: 4px; }
+
+/* what would help, one tap away; the opening line sits in the same place */
+.pl-orders, .xs-coach { position: absolute; z-index: 25; left: 8px; right: 8px; bottom: 8px; max-width: 640px; margin: 0 auto; padding: 12px; border-radius: 16px; background: rgba(14, 14, 13, 0.95); border: 1px solid var(--xp-line-2); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55); animation: pl-rise 0.25s ease-out; }
+@keyframes pl-rise { from { opacity: 0; transform: translateY(12px); } }
+.pl-orders p { font-size: 14.5px; line-height: 1.3; color: var(--xp-ink-2); }
+.pl-orders p b { color: var(--xp-ink); }
+.pl-orders > div { display: grid; gap: 6px; margin-top: 8px; }
+.pl-orders button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 14px; border-radius: 11px; text-align: left; background: var(--xp-paper); color: var(--xp-paper-ink); transition: transform 0.12s; }
+.pl-orders button:active { transform: scale(0.985); }
+.pl-orders button span { font-size: 14.5px; font-weight: 600; line-height: 1.2; }
+.pl-orders button i { flex: none; font-style: normal; font-size: 13px; font-weight: 700; color: #146c43; }
+.xs-coach { display: grid; gap: 4px 12px; padding: 16px; }
+.xs-coach p { font-family: var(--xp-serif); font-size: 18px; line-height: 1.35; }
+.xs-coach small { font-size: 14px; line-height: 1.4; color: var(--xp-ink-2); }
+.xs-coach button { height: 50px; margin-top: 8px; font-size: 16px; }
+@media (min-width: 640px) {
+  .pl-orders > div[data-n='2'] { grid-template-columns: 1fr 1fr; }
+  .xs-coach { grid-template-columns: 1fr auto; }
+  .xs-coach button { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0 28px; align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .pl-orders, .xs-coach { animation: none; } }
+
+/* nothing below the plant means anything until it runs */
+.pl-below { transition: opacity 0.35s, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.pl-below[data-idle] { opacity: 0; transform: translateY(18px); visibility: hidden; }

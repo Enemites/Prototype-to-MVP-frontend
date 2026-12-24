@@ -20,7 +20,7 @@ export default {
   title: 'Papan Teater',
   mission: 'Kuasai papan sampai langkah 120.',
   brief:
-    'Semua nama di sini adalah placeholder. Yang kamu lihat hanyalah tata bahasa interaksinya: wilayah sebagai papan skor, jalan sebagai jalur gerak, lensa sebagai filter relasi, dan seret-lepas sebagai perintah.',
+    'Ketuk satu bidak, lalu ketuk tempatnya.',
   seed: 41,
   world: {
     width: 1600,
@@ -92,13 +92,13 @@ export default {
   ],
   ops: OPS,
   units: [
-    { id: 'p1', name: 'P1', side: 'player', glyph: 'triangle', at: 'a1', ops: ['rebut', 'kerjasama', 'intai', 'bangun'], speed: 24, sensor: 150 },
+    { id: 'p1', name: 'P1', side: 'player', glyph: 'triangle', at: 'a1', ops: ['rebut', 'kerjasama', 'bangun', 'bertahan'], speed: 24, sensor: 150 },
     { id: 'p2', name: 'P2', side: 'player', glyph: 'diamond', at: 'c2', ops: ['serang', 'bertahan', 'rebut'], speed: 22, range: 80, sensor: 130 },
     { id: 'l1', name: 'L1', side: 'enemy', glyph: 'triangle', power: 0.7, at: 'e1', ops: ['rebut', 'serang'], behaviour: { kind: 'expand' }, speed: 20 },
     { id: 'l2', name: 'L2', side: 'enemy', glyph: 'diamond', power: 0.7, at: 'e2', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 18, range: 80 },
     { id: 'n1', name: 'N1', side: 'npc', glyph: 'square', at: 'b1', ops: [], behaviour: { kind: 'trade', sites: ['b1', 'b2', 'd1', 'a2'] }, speed: 16 },
   ],
-  pool: [{ id: 'p3', name: 'P3', glyph: 'octagon', cost: 80, ops: ['rebut', 'bertahan', 'kumpulkan'], speed: 22 }],
+  pool: [{ id: 'p3', name: 'P3', glyph: 'octagon', cost: 80, ops: ['rebut', 'bertahan', 'serang'], speed: 22 }],
   relations: [{ type: 'alliance', a: 'b1', b: 'f2', label: 'Terikat' }],
   doctrine: {
     when: [
@@ -135,6 +135,7 @@ export default {
       title: 'Lawan mengincar D1.',
       body: 'Dunia berhenti dan menanyakan satu hal. Setiap pilihan hanyalah gabungan perintah platform (actions) dan efek skrip (effects).',
       seconds: 25,
+      unhandled: { text: 'D1 melemah ke 25%', effects: [{ kind: 'site', site: 'd1', patch: { strength: 25 } }], after: 'Tidak ada jawaban. D1 melemah.' },
       options: [
         { id: 'jaga', kicker: 'Opsi A', label: 'Kirim P2 ke D1', description: 'Perintah biasa: P2 bergerak ke D1 dan merebutnya.', hint: 'actions: order P2 → D1', actions: [{ type: 'order', unit: 'p2', steps: [{ to: 'd1', op: 'rebut', target: 'd1' }] }], after: 'P2 menuju D1.' },
         { id: 'tahan', kicker: 'Opsi B', label: 'Bayar jeda', description: 'Efek skrip: sumber daya berkurang, lawan berhenti sejenak.', hint: 'effects: resource −80 · hold lawan 12', effects: [{ kind: 'resource', value: -80 }, { kind: 'hold', side: 'enemy', duration: 12 }], after: 'Lawan berhenti sejenak.', tone: 'good' },

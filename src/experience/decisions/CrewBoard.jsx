@@ -1,46 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, LayoutGroup, useAnimationControls } from 'framer-motion';
-import { payloadOf, toneColor } from '../model';
+import { payloadOf } from '../model';
 import { sfx, haptic } from '../sound';
+import { Person as Figure } from '../people/Person';
 
 /**
- * Drag and drop as a board of tokens (people, money, megawatts…).
- * Drag a token onto a zone — or tap a token, then tap a zone.
- * Output keeps the canonical {assignments:[{item_id, zone_id, quantity}]}.
+ * Drag and drop as a board of people. Every person shows what they can do
+ * for each job; every job shows what it needs and how far it is. Tap a job to
+ * send the highlighted person there (the next one steps up by itself), or
+ * drag. Output keeps the canonical {assignments:[{item_id, zone_id, quantity}]}.
  */
 export function CrewBoard({ module, onChange, onPreview }) {
   const p = payloadOf(module);
   const items = p.items ?? [];
   const zones = p.zones ?? [];
+  const jobs = zones.filter((z) => z.need);
   const [where, setWhere] = useState(() => Object.fromEntries((p.default_assignments ?? []).map((a) => [a.item_id, a.zone_id])));
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(() => items.find((i) => !(p.default_assignments ?? []).some((a) => a.item_id === i.id))?.id ?? null);
   const [hot, setHot] = useState(null);
-
-  const toOutput = (w) => ({
-    assignments: Object.entries(w)
-      .filter(([, z]) => z)
-      .map(([item_id, zone_id]) => ({ item_id, zone_id, quantity: items.find((i) => i.id === item_id)?.quantity ?? 1 })),
-  });
-
-  const count = (zoneId, w = where) => Object.values(w).filter((z) => z === zoneId).length;
+  const person = items.find((i) => i.id === picked);
+  const inZone = (z, w = where) => items.filter((i) => w[i.id] === z);
 
   function place(itemId, zoneId) {
     if (!itemId) return false;
     const zone = zones.find((z) => z.id === zoneId);
-    if (zone?.capacity && where[itemId] !== zoneId && count(zoneId) >= zone.capacity) {
+    if (zone?.capacity && where[itemId] !== zoneId && inZone(zoneId).length >= zone.capacity) {
       sfx.down();
       haptic([20, 30, 20]);
       return false;
     }
-    const next = { ...where, [itemId]: zoneId ?? undefined };
+    const next = { ...where, [itemId]: zoneId };
     if (!zoneId) delete next[itemId];
     setWhere(next);
-    setPicked(null);
+    // whoever is still waiting steps up, so placing six people takes six taps
+    const wait = items.filter((i) => !next[i.id]);
+    setPicked(zoneId ? (wait[0]?.id ?? null) : itemId);
     sfx.drop();
-    const out = toOutput(next);
-    const remaining = items.length - out.assignments.length;
-    onChange?.(out.assignments.length ? { ...out, remaining } : null);
-    onPreview?.(out.assignments.length ? out : null);
+    const list = Object.entries(next).map(([item_id, zone_id]) => ({ item_id, zone_id, quantity: items.find((i) => i.id === item_id)?.quantity ?? 1 }));
+    onChange?.(list.length ? { assignments: list, remaining: items.length - list.length } : null);
+    onPreview?.(list.length ? { assignments: list } : null);
     return true;
   }
 
@@ -54,78 +52,73 @@ export function CrewBoard({ module, onChange, onPreview }) {
     const el = document.elementsFromPoint(x, y).find((n) => n.dataset?.zone != null);
     return el ? el.dataset.zone || null : undefined;
   };
-
-  const token = (it) => (
-    <Token
-      key={it.id}
-      item={it}
-      picked={picked === it.id}
-      onPick={() => {
-        sfx.lift();
-        setPicked(picked === it.id ? null : it.id);
-      }}
-      onDragOver={(x, y) => setHot(zoneAt(x, y) ?? null)}
-      onDrop={(x, y) => {
-        setHot(null);
-        const z = zoneAt(x, y);
-        if (z === undefined) return false;
-        return place(it.id, z);
-      }}
-    />
-  );
-
+  const handlers = (it) => ({
+    picked: picked === it.id,
+    onPick: () => {
+      sfx.lift();
+      setPicked(picked === it.id ? null : it.id);
+    },
+    onDragOver: (x, y) => setHot(zoneAt(x, y) ?? null),
+    onDrop: (x, y) => {
+      setHot(null);
+      const z = zoneAt(x, y);
+      return z === undefined ? false : place(it.id, z);
+    },
+  });
   const pool = items.filter((i) => !where[i.id]);
 
   return (
     <LayoutGroup>
-      <div className="w-full max-w-[880px] mx-auto px-4">
-        {p.prompt && <p className="xp-kicker text-center mb-3">{p.prompt}</p>}
-        <div
-          data-zone=""
-          onClick={() => picked && place(picked, null)}
-          className="min-h-[64px] rounded-[12px] border border-dashed px-3 py-2.5 flex flex-wrap gap-2 items-center justify-center transition-colors"
-          style={{ borderColor: hot === null && pool.length < items.length ? 'var(--xp-line-3)' : 'var(--xp-line-2)' }}
-        >
-          {pool.length ? pool.map(token) : <span className="xp-serif italic text-[13px]" style={{ color: 'var(--xp-ink-3)' }}>Semua sudah ditempatkan.</span>}
+      <div className="w-full">
+        {p.prompt && <p className="xp-kicker mb-2">{p.prompt}</p>}
+        <div data-zone="" className="xp-pool" data-empty={!pool.length || undefined}>
+          {pool.length ? pool.map((it) => <Token key={it.id} item={it} jobs={jobs} {...handlers(it)} />) : <p className="xp-pool-note">Mau menukar? Ketuk namanya.</p>}
         </div>
-        <div className={`mt-3 grid gap-2.5 grid-cols-1 ${zones.length >= 3 ? 'sm:grid-cols-3' : zones.length === 2 ? 'sm:grid-cols-2' : ''}`}>
+        <p className="xp-pool-cue" role="status" hidden={!person && !pool.length}>
+          {person ? (
+            <>
+              Ke mana <b>{person.label}</b>?
+            </>
+          ) : (
+            'Pilih satu orang, lalu pilih tempatnya.'
+          )}
+        </p>
+        <div className="xp-zones" data-n={zones.length}>
           {zones.map((z) => {
-            const n = count(z.id);
-            const full = z.capacity && n >= z.capacity;
-            const isHot = hot === z.id || (picked && !full);
+            const here = inZone(z.id);
+            const sum = here.reduce((n, i) => n + (i.skill?.[z.id] ?? 0), 0);
+            const gain = person && where[person.id] !== z.id ? (person.skill?.[z.id] ?? 0) : null;
+            const full = z.capacity && here.length >= z.capacity;
+            const state = !z.need ? null : sum >= z.need ? 'full' : sum >= Math.ceil(z.need * 0.6) ? 'half' : 'low';
+            const say = z.need ? (state === 'full' ? 'cukup' : state === 'half' ? `kurang ${z.need - sum}, jalan separuh` : `kurang ${z.need - sum}`) : `${here.length}${z.capacity && !z.rest ? ` dari ${z.capacity}` : ''} orang`;
             return (
-              <motion.div
-                key={z.id}
-                data-zone={z.id}
-                onClick={() => picked && place(picked, z.id)}
-                className="relative rounded-[12px] border p-3 min-h-[84px] sm:min-h-[128px] flex flex-col cursor-pointer"
-                animate={{
-                  borderColor: hot === z.id ? 'var(--xp-ink)' : isHot ? 'var(--xp-line-3)' : 'var(--xp-line)',
-                  backgroundColor: hot === z.id ? 'rgba(237,232,221,0.07)' : 'rgba(20,20,19,0.6)',
-                }}
-                role="button"
-                aria-label={`${z.label}, ${n}${z.capacity ? ` dari ${z.capacity}` : ''} terisi`}
-              >
-                <div className="flex items-start justify-between gap-2 pointer-events-none">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: toneColor[z.tone] ?? 'var(--xp-ink-2)' }} />
-                      <span className="text-[13px] font-semibold truncate">{z.label}</span>
-                    </div>
-                    {z.hint && (
-                      <div className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--xp-ink-3)' }}>
-                        {z.hint}
-                      </div>
-                    )}
-                  </div>
-                  {z.capacity && (
-                    <span className="xp-mono text-[10.5px] shrink-0" style={{ color: full ? 'var(--xp-caution)' : 'var(--xp-ink-3)' }}>
-                      {n}/{z.capacity}
-                    </span>
-                  )}
+              <div key={z.id} data-zone={z.id} className="xp-zone" data-hot={hot === z.id || undefined} data-open={(person && !full) || undefined}>
+                <button type="button" className="xp-zone-hit" onClick={() => picked && place(picked, z.id)} aria-label={`${z.label}: ${say}.${person ? ` Tempatkan ${person.label} di sini` : ''}`} />
+                <div className="xp-zone-head">
+                  <span className="xp-zone-label">{z.label}</span>
+                  <span className="xp-zone-say" data-state={state}>
+                    {say}
+                  </span>
                 </div>
-                <div className="mt-2.5 flex flex-wrap gap-2">{items.filter((i) => where[i.id] === z.id).map(token)}</div>
-              </motion.div>
+                {z.hint && <p className="xp-zone-hint">{z.hint}</p>}
+                {z.need && (
+                  <div className="xp-need" role="img" aria-label={`${sum} dari ${z.need} ${z.unit}`}>
+                    {Array.from({ length: Math.max(z.need, sum) }, (_, i) => (
+                      <i key={i} data-on={i < sum || undefined} data-ghost={(gain && i >= sum && i < sum + gain) || undefined} data-over={i >= z.need || undefined} />
+                    ))}
+                    <span>
+                      butuh {z.need} {z.unit}
+                    </span>
+                  </div>
+                )}
+                {here.length > 0 && (
+                  <div className="xp-zone-people">
+                    {here.map((it) => (
+                      <Token key={it.id} item={it} small add={z.need ? (it.skill?.[z.id] ?? 0) : null} {...handlers(it)} />
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -134,10 +127,12 @@ export function CrewBoard({ module, onChange, onPreview }) {
   );
 }
 
-function Token({ item, picked, onPick, onDragOver, onDrop }) {
+function Token({ item, jobs = [], small, add, picked, onPick, onDragOver, onDrop }) {
   const controls = useAnimationControls();
   const [dragging, setDragging] = useState(false);
   const droppedAt = useRef(0);
+  const skills = jobs.filter((z) => item.skill);
+  const best = [...skills].sort((a, b) => (item.skill[b.id] ?? 0) - (item.skill[a.id] ?? 0))[0];
   return (
     <motion.button
       type="button"
@@ -156,30 +151,38 @@ function Token({ item, picked, onPick, onDragOver, onDrop }) {
       onDragEnd={(e, info) => {
         setDragging(false);
         droppedAt.current = Date.now();
-        const ok = onDrop(info.point.x - window.scrollX, info.point.y - window.scrollY);
-        if (ok === false) controls.start({ x: [0, -6, 6, 0], transition: { duration: 0.25 } });
+        if (onDrop(info.point.x - window.scrollX, info.point.y - window.scrollY) === false) controls.start({ x: [0, -6, 6, 0], transition: { duration: 0.25 } });
       }}
       onClick={(e) => {
         e.stopPropagation();
         if (!dragging && Date.now() - droppedAt.current > 200) onPick();
       }}
-      whileDrag={{ scale: 1.12, zIndex: 50, boxShadow: '0 16px 30px rgba(0,0,0,0.6)' }}
-      className="xp-paper relative flex items-center gap-2 pl-1 pr-3 h-[38px] rounded-full touch-none"
-      style={{ outline: picked ? '2px solid var(--xp-ink)' : 'none', outlineOffset: 3, zIndex: dragging ? 50 : 1 }}
+      whileDrag={{ scale: 1.06, zIndex: 50 }}
+      className={`xp-paper xp-token${small ? ' xp-token-s' : ''}`}
+      data-token={item.id}
+      data-picked={picked || undefined}
+      style={{ zIndex: dragging ? 50 : 1 }}
       aria-pressed={picked}
-      aria-label={`${item.label}, ${item.role ?? ''}`}
     >
-      <span className="relative z-[1] grid place-items-center h-[30px] w-[30px] rounded-full xp-mono text-[10.5px] font-semibold" style={{ background: 'var(--xp-paper-ink)', color: 'var(--xp-paper)' }}>
-        {item.initials ?? item.label?.slice(0, 2).toUpperCase()}
+      <span className="xp-token-who">
+        <Figure who={{ id: item.id, name: item.label, role: item.role }} mood={picked ? 0.5 : 0.15} size={small ? 24 : 30} round />
+        <span className="min-w-0">
+          <b>{item.label}</b>
+          {!small && item.role && <em>{item.role}</em>}
+        </span>
+        {small && add != null && <span className="xp-token-add">{add}</span>}
       </span>
-      <span className="relative z-[1] leading-none text-left">
-        <span className="block text-[12.5px] font-semibold">{item.label}</span>
-        {item.role && (
-          <span className="block xp-mono text-[9.5px] mt-0.5" style={{ color: 'var(--xp-paper-ink-3)' }}>
-            {item.role}
-          </span>
-        )}
-      </span>
+      {!small &&
+        skills.map((z) => {
+          const n = item.skill[z.id] ?? 0;
+          return (
+            <span key={z.id} className="xp-skill" data-best={z === best || undefined}>
+              <span>{z.unit}</span>
+              <span aria-hidden>{n ? '●'.repeat(n) : '–'}</span>
+              <span className="sr-only">{n}</span>
+            </span>
+          );
+        })}
     </motion.button>
   );
 }

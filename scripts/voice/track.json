@@ -1,0 +1,460 @@
+{
+ "about": "Voice track: what is heard, and who says it, at the moments the platform marks. `on` lists the anchor texts (the on-screen text the platform fires at that moment, see src/experience/voice/plan.js); `match` is a regex for runtime text. `say` is Indonesian, with numbers in words. A situation is said as it is written, so the ear and the eye get the same sentence; radio lines are written for the ear. The earlier English track is kept in track.en.json.",
+ "model": "supertonic-3",
+ "language": "id",
+ "voices": {
+  "narrator": {
+   "sid": 4,
+   "name": "Narator",
+   "use": "situations, endings, platform calls"
+  },
+  "crew": {
+   "sid": 8,
+   "name": "Regu lapangan",
+   "use": "radio, Grid Senja"
+  },
+  "reporter": {
+   "sid": 5,
+   "name": "Tim lapangan",
+   "use": "radio, Runway"
+  }
+ },
+ "lines": [
+  {
+   "id": "platform-10s",
+   "on": [
+    "Sepuluh detik."
+   ],
+   "say": "Sepuluh detik.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b1",
+   "on": [
+    "Uang cukup untuk tujuh bulan. Rival baru dapat dana tiga kali lipat."
+   ],
+   "say": "Uang cukup untuk tujuh bulan. Rival baru dapat dana tiga kali lipat.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b2g",
+   "on": [
+    "Tiket bantuan naik tiga kali. Empat sampai langsung ke mejamu."
+   ],
+   "say": "Tiket bantuan naik tiga kali. Empat sampai langsung ke mejamu.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b2r",
+   "on": [
+    "Gudangku memotong harga 30% dan menelepon dua klien terbesarmu."
+   ],
+   "say": "Gudangku memotong harga tiga puluh persen, dan menelepon dua klien terbesarmu.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b3",
+   "on": [
+    "Anggaran bulan depan Rp 400 jt. Bagian penjualan minta separuhnya untuk iklan."
+   ],
+   "say": "Anggaran bulan depan empat ratus juta rupiah. Bagian penjualan minta separuhnya untuk iklan.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b3s",
+   "on": [
+    "Gudangku membuka cabang dari timur. Kamu punya sebulan untuk menahannya."
+   ],
+   "say": "Gudangku membuka cabang dari timur. Kamu punya sebulan untuk menahannya.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b4",
+   "on": [
+    "Server mati di puncak pesanan. Kontrak terbesar harus dijawab Senin."
+   ],
+   "say": "Server mati di puncak pesanan. Kontrak terbesar harus dijawab Senin.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b5",
+   "on": [
+    "Dewan memegang catatan lengkap keputusanmu."
+   ],
+   "say": "Dewan sudah memegang catatan lengkap semua keputusanmu.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-e1",
+   "on": [
+    "Beban naik 9% dalam 20 menit, dan panel surya sebentar lagi berhenti."
+   ],
+   "say": "Beban naik sembilan persen dalam dua puluh menit, dan panel surya sebentar lagi berhenti.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-e2",
+   "on": [
+    "Tiga jam beban puncak. Sekarang kamu memegang jaringannya langsung."
+   ],
+   "say": "Tiga jam beban puncak. Sekarang kamu memegang jaringannya langsung.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-e3",
+   "on": [
+    "Badai memutus satu gardu. Lima tempat minta dinyalakan, cadangannya cukup untuk dua."
+   ],
+   "say": "Badai memutus satu gardu. Lima tempat minta dinyalakan, cadangannya cukup untuk dua.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-e4",
+   "on": [
+    "Gardu menyala lagi. Kementerian meminta laporan malam ini juga."
+   ],
+   "say": "Gardu menyala lagi. Kementerian meminta laporan malam ini juga.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-p1",
+   "on": [
+    "1.400 pekerja berhenti. 14 kapal menunggu di luar alur."
+   ],
+   "say": "Seribu empat ratus pekerja berhenti. Empat belas kapal menunggu di luar alur.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-p2",
+   "on": [
+    "Satu dermaga bisa jalan hari ini. Cukup untuk dua kapal."
+   ],
+   "say": "Satu dermaga bisa jalan hari ini. Cukup untuk dua kapal.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-p3",
+   "on": [
+    "Direksi memberi Rp 6 M untuk tawaran pertama. Usulan mereka: hampir semua ke upah."
+   ],
+   "say": "Direksi memberi enam miliar rupiah untuk tawaran pertama. Usulan mereka, hampir semua ke upah.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-p4",
+   "on": [
+    "Kabar bohong memancing massa ke gerbang. Di dermaga, pendingin mulai mati."
+   ],
+   "say": "Kabar bohong memancing massa ke gerbang. Di dermaga, pendingin mulai mati.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-p5",
+   "on": [
+    "Serikat, wartawan, dan kementerian duduk di ruangan yang sama."
+   ],
+   "say": "Serikat, wartawan, dan kementerian duduk di ruangan yang sama.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-c1",
+   "on": [
+    "Rp 4 M keluar lewat sebelas transfer. Semuanya disetujui dengan akses yang sah."
+   ],
+   "say": "Empat miliar rupiah keluar lewat sebelas transfer. Semuanya disetujui dengan akses yang sah.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-c2",
+   "on": [
+    "Empat transaksi terlihat aneh. Waktumu cukup untuk menelusuri dua."
+   ],
+   "say": "Empat transaksi terlihat aneh. Waktumu cukup untuk menelusuri dua.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-c3",
+   "on": [
+    "Seorang wartawan menelepon. Dia sudah tahu angkanya."
+   ],
+   "say": "Seorang wartawan menelepon. Dia sudah tahu angkanya.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-c4",
+   "on": [
+    "Auditor tiba pukul sembilan. Gaji 2.300 orang harus cair hari ini."
+   ],
+   "say": "Auditor tiba pukul sembilan. Gaji dua ribu tiga ratus orang harus cair hari ini.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-c5",
+   "on": [
+    "Tujuh komisaris memegang catatan langkahmu sejak Kamis."
+   ],
+   "say": "Tujuh komisaris memegang catatan semua langkahmu, sejak hari Kamis.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-end-met",
+   "on": [
+    "Kirimin tumbuh, dan uangnya masih cukup."
+   ],
+   "say": "Kirimin tumbuh, dan uangnya masih cukup.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-end-fail",
+   "on": [
+    "Kas habis sebelum rapat dewan."
+   ],
+   "say": "Kas habis sebelum rapat dewan.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-end-met",
+   "on": [
+    "Kota melewati malam terpanas dengan lampu menyala."
+   ],
+   "say": "Kota melewati malam terpanas dengan lampu menyala.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-end-fail",
+   "on": [
+    "Jaringan runtuh di tengah puncak."
+   ],
+   "say": "Jaringan runtuh di tengah puncak.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-end-met",
+   "on": [
+    "Kapal bergerak, dan pekerja kembali atas kemauan sendiri."
+   ],
+   "say": "Kapal bergerak, dan pekerja kembali atas kemauan sendiri.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-end-closed",
+   "on": [
+    "Alur pelayaran ditutup."
+   ],
+   "say": "Alur pelayaran ditutup.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-end-broke",
+   "on": [
+    "Kas terminal habis."
+   ],
+   "say": "Kas terminal habis.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-end-met",
+   "on": [
+    "Uangnya terlacak, dan orang masih percaya padamu."
+   ],
+   "say": "Uangnya terlacak, dan orang masih percaya padamu.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-end-case",
+   "on": [
+    "Kasusnya berpindah ke penyidik."
+   ],
+   "say": "Kasusnya berpindah ke penyidik.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-end-bank",
+   "on": [
+    "Bank menarik pinjamannya."
+   ],
+   "say": "Pihak bank menarik kembali pinjamannya.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-end-part",
+   "match": "^Kirimin bertahan\\. ",
+   "say": "Kirimin bertahan, tapi belum semua sasaran tercapai.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-end-part",
+   "match": "^Jaringan selamat\\. ",
+   "say": "Jaringan selamat, tapi belum semua sasaran tercapai.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "port-end-part",
+   "match": "^Terminal jalan lagi\\. ",
+   "say": "Terminal jalan lagi, tapi belum semua sasaran tercapai.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "cash-end-part",
+   "match": "^Kebocoran berhenti\\. ",
+   "say": "Kebocoran berhenti, tapi belum semua sasaran tercapai.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-e2-sunset",
+   "on": [
+    "Matahari akan terbenam. PLTS turun drastis."
+   ],
+   "say": "Pusat, matahari hampir terbenam. Panel surya sebentar lagi turun.",
+   "voice": "crew",
+   "by": "radio",
+   "who": "Regu lapangan"
+  },
+  {
+   "id": "grid-e2-storm",
+   "on": [
+    "Badai mendekat dari selatan. Gardu Selatan berisiko."
+   ],
+   "say": "Badai mendekat dari selatan. Gardu Selatan bisa kena.",
+   "voice": "crew",
+   "by": "radio",
+   "who": "Regu lapangan"
+  },
+  {
+   "id": "grid-e2-crisis",
+   "on": [
+    "Genset RS Harapan gagal."
+   ],
+   "say": "Pusat, darurat! Genset Rumah Sakit Harapan mati. Mereka butuh daya sekarang!",
+   "voice": "crew",
+   "by": "radio",
+   "who": "Regu lapangan",
+   "tone": "tense"
+  },
+  {
+   "id": "grid-e2-strike",
+   "on": [
+    "Petir menyambar Gardu Selatan. Padam 14 langkah."
+   ],
+   "say": "Petir menyambar Gardu Selatan! Gardunya padam.",
+   "voice": "crew",
+   "by": "radio",
+   "who": "Regu lapangan",
+   "tone": "tense"
+  },
+  {
+   "id": "grid-e2-ease",
+   "on": [
+    "Beban permukiman mulai turun."
+   ],
+   "say": "Pusat, beban permukiman mulai turun. Kita hampir lewat.",
+   "voice": "crew",
+   "by": "radio",
+   "who": "Regu lapangan"
+  },
+  {
+   "id": "grid-e2-bright",
+   "on": [
+    "Kota tetap menyala."
+   ],
+   "say": "Kota tetap menyala.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-e2-holes",
+   "on": [
+    "Kota bertahan, dengan lubang gelap."
+   ],
+   "say": "Kota bertahan, tapi sebagian sempat gelap.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "grid-e2-dark",
+   "on": [
+    "Kota menjadi gelap."
+   ],
+   "say": "Kota menjadi gelap.",
+   "voice": "narrator",
+   "by": "narrator"
+  },
+  {
+   "id": "runway-b3s-rain",
+   "on": [
+    "Hujan deras masuk dari barat: jalan melambat, pantauan pasar menyempit."
+   ],
+   "say": "Hujan deras masuk dari barat. Kurir bakal melambat.",
+   "voice": "reporter",
+   "by": "radio",
+   "who": "Tim lapangan"
+  },
+  {
+   "id": "runway-b3s-rival",
+   "on": [
+    "Bocoran: Gudangku merekrut tim ekspansi kedua."
+   ],
+   "say": "Kabar dari lapangan. Gudangku merekrut tim kedua.",
+   "voice": "reporter",
+   "by": "radio",
+   "who": "Tim lapangan"
+  },
+  {
+   "id": "runway-b3s-crisis",
+   "on": [
+    "Gudangku banting harga 40% di Kota Raya."
+   ],
+   "say": "Darurat dari Kota Raya! Gudangku banting harga empat puluh persen. Pelanggan kita mulai pindah.",
+   "voice": "reporter",
+   "by": "radio",
+   "who": "Tim lapangan",
+   "tone": "tense"
+  },
+  {
+   "id": "runway-b3s-simpang",
+   "on": [
+    "Kawasan pabrik baru di Simpang Tiga mulai beroperasi minggu depan."
+   ],
+   "say": "Pabrik baru di Simpang Tiga buka minggu depan. Pasar itu bakal jadi rebutan.",
+   "voice": "reporter",
+   "by": "radio",
+   "who": "Tim lapangan"
+  }
+ ]
+}

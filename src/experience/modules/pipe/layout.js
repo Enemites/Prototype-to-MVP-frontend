@@ -149,6 +149,146 @@ export function routePipes(s, L) {
   return out;
 }
 
+/* ── Manhattan nets (schematic motif) ─────────────────────────────────────
+   Strictly orthogonal, vertical tracks snapped to an 8-unit grid, every
+   input landing on its own pin of the symbol. Long hops and backward nets
+   run along a channel above or below the plant instead of crossing a row.
+   Corridor order keeps nets from crossing: rising nets first (lower
+   source turns later), then falling nets (higher source turns later).
+   Returns { routes, dots (branch / merge points), used (pins per node) }. */
+const GRID = 8;
+const snap = (v) => Math.round(v / GRID) * GRID;
+const OUT = NODE_R + 6;
+
+export function routeNets(s, L, pinsOf, isClock = () => false) {
+  const pipes = Object.values(s.pipes).filter((p) => L.pos[p.from] && L.pos[p.to]);
+  // 1. pins: spread each node's incoming nets over its symbol's input pins
+  const inY = {};
+  const used = {};
+  const byTo = {};
+  pipes.forEach((p) => (byTo[p.to] ??= []).push(p));
+  for (const [to, list] of Object.entries(byTo)) {
+    const spec = pinsOf(to) ?? {};
+    const pins = spec.in?.length ? spec.in : [0];
+    const B = L.pos[to];
+    list.sort((p, q) => L.pos[p.from].y - L.pos[q.from].y || L.pos[p.from].x - L.pos[q.from].x);
+    const rest = [];
+    for (const p of list) {
+      if (spec.clk != null && isClock(p)) inY[p.id] = spec.clk;
+      else rest.push(p);
+    }
+    const free = new Set(pins);
+    rest.forEach((p, i) => {
+      let pick;
+      if (rest.length === pins.length) pick = pins[i];
+      else {
+        const want = L.pos[p.from].y - B.y;
+        const pool = free.size ? [...free] : pins;
+        pick = pool.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
+      }
+      free.delete(pick);
+      inY[p.id] = pick;
+    });
+    used[to] = new Set(list.map((p) => inY[p.id]));
+  }
+  // 2. geometry: one or two vertical runs per net, each in a corridor
+  const lanes = { top: 0, bottom: 0 };
+  const plan = {};
+  const runs = {}; // corridor index → [{ id, part, a, b }]
+  const addRun = (k, id, part, a, b) => (runs[k] ??= []).push({ id, part, a, b });
+  for (const p of pipes) {
+    const A = L.pos[p.from];
+    const B = L.pos[p.to];
+    const a = { x: A.x + OUT, y: A.y };
+    const b = { x: B.x - OUT, y: B.y + (inY[p.id] ?? 0) };
+    if (B.layer === A.layer + 1) {
+      plan[p.id] = { a, b };
+      if (Math.abs(a.y - b.y) > 0.5) addRun(A.layer, p.id, 0, a.y, b.y);
+    } else {
+      // long hop / backward: down to a channel, along it, up into the target corridor
+      const low = B.layer <= A.layer || (a.y + b.y) / 2 > L.H / 2;
+      const lane = low ? L.H - 30 - 8 * lanes.bottom++ : 46 + 8 * lanes.top++;
+      plan[p.id] = { a, b, lane };
+      addRun(A.layer, p.id, 0, a.y, lane);
+      addRun(Math.max(0, B.layer - 1), p.id, 1, lane, b.y);
+    }
+  }
+  const xs = {};
+  for (const [k, list] of Object.entries(runs)) {
+    const up = list.filter((r) => r.b < r.a).sort((r, q) => r.a + r.b - (q.a + q.b));
+    const down = list.filter((r) => r.b > r.a).sort((r, q) => q.a + q.b - (r.a + r.b));
+    const order = [...up, ...down];
+    const mid = PADX + Number(k) * COL + COL / 2;
+    order.forEach((r, i) => (xs[`${r.id}:${r.part}`] = snap(mid + (i - (order.length - 1) / 2) * 16)));
+  }
+  // 3. polylines
+  const routes = {};
+  for (const p of pipes) {
+    const { a, b, lane } = plan[p.id];
+    let pts;
+    if (lane == null) {
+      const xc = xs[`${p.id}:0`];
+      pts = xc == null ? [a, b] : [a, { x: xc, y: a.y }, { x: xc, y: b.y }, b];
+    } else {
+      const x1 = xs[`${p.id}:0`];
+      const x2 = xs[`${p.id}:1`];
+      pts = [a, { x: x1, y: a.y }, { x: x1, y: lane }, { x: x2, y: lane }, { x: x2, y: b.y }, b];
+    }
+    routes[p.id] = withLength(dedupe(pts));
+  }
+  // 4. junction dots: where nets sharing a pin branch off (fan-out) or join (fan-in)
+  const dots = [];
+  const group = (key, list, pick) => {
+    if (list.length < 2) return;
+    const ends = list.map((p) => ({ p, x: pick(routes[p.id].pts) }));
+    const far = key === 'out' ? Math.max(...ends.map((e) => e.x)) : Math.min(...ends.map((e) => e.x));
+    ends.forEach((e) => {
+      if (Math.abs(e.x - far) > 1) dots.push({ x: e.x, y: key === 'out' ? routes[e.p.id].pts[0].y : routes[e.p.id].pts.at(-1).y, pid: e.p.id });
+    });
+  };
+  const byFrom = {};
+  pipes.forEach((p) => (byFrom[p.from] ??= []).push(p));
+  // fan-out: each net leaves the shared trunk at its first corner (a straight net runs the whole way)
+  Object.values(byFrom).forEach((list) => group('out', list, (pts) => (pts.length > 2 ? pts[1].x : pts.at(-1).x)));
+  // fan-in on one pin: each net joins the shared run at its last corner
+  const byPin = {};
+  pipes.forEach((p) => (byPin[`${p.to}@${inY[p.id] ?? 0}`] ??= []).push(p));
+  Object.values(byPin).forEach((list) => group('in', list, (pts) => (pts.length > 2 ? pts.at(-2).x : pts[0].x)));
+  // 5. bypass loops: square, over the skipped symbol, back onto the main net's pin
+  for (const p of pipes) {
+    if (!p.bypass || !(p.bypassShare > 0)) continue;
+    const T = L.pos[p.bypass];
+    const via = Object.values(s.pipes).filter((q) => q.from === p.bypass).sort((x, y) => y.weight - x.weight)[0];
+    const R = via && L.pos[via.to];
+    const main = routes[p.id];
+    if (!T || !R || !main) continue;
+    const yb = main.pts.at(-1).y;
+    const ye = R.y + (inY[via.id] ?? 0);
+    const top = snap(Math.min(yb, T.y, ye) - 56);
+    const xs0 = snap(T.x - OUT - 32);
+    const xe = snap(T.x + OUT + 24);
+    const r = withLength(dedupe([{ x: xs0, y: yb }, { x: xs0, y: top }, { x: xe, y: top }, { x: xe, y: ye }, { x: R.x - OUT, y: ye }]));
+    r.mid = { x: (xs0 + xe) / 2, y: top };
+    routes[`${p.id}:bypass`] = r;
+    const vr = routes[via.id];
+    dots.push({ x: xs0, y: yb, pid: p.id }, { x: vr && vr.pts.length > 2 ? Math.max(xe, vr.pts.at(-2).x) : xe, y: ye, pid: p.id });
+  }
+  return { routes, dots, used };
+}
+
+function dedupe(pts) {
+  const out = [];
+  for (const q of pts) {
+    const l = out[out.length - 1];
+    if (l && Math.abs(l.x - q.x) < 0.01 && Math.abs(l.y - q.y) < 0.01) continue;
+    // drop a middle point that lies on a straight run
+    const k = out[out.length - 2];
+    if (k && l && ((Math.abs(k.x - l.x) < 0.01 && Math.abs(l.x - q.x) < 0.01) || (Math.abs(k.y - l.y) < 0.01 && Math.abs(l.y - q.y) < 0.01))) out.pop();
+    out.push(q);
+  }
+  return out;
+}
+
 function withLength(pts) {
   const cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));

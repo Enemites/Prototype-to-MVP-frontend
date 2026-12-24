@@ -492,7 +492,7 @@ export function tickSpatial(pack, prev, opts = {}) {
   for (const e of s.script) {
     if (!e.announced && e.lead && s.t >= e.t - e.lead && s.t < e.t) {
       e.announced = true;
-      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, at: e.site, forecast: true });
+      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, at: e.site, forecast: true, voice: 'lead' });
     }
     if (!e.done && s.t >= e.t) {
       e.done = true;
@@ -501,7 +501,7 @@ export function tickSpatial(pack, prev, opts = {}) {
         continue;
       }
       runEntry(pack, s, e);
-      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, at: e.site ?? e.at, sound: e.sound });
+      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, at: e.site ?? e.at, sound: e.sound, voice: 'after' });
     }
   }
 
@@ -618,6 +618,7 @@ export function tickSpatial(pack, prev, opts = {}) {
           const was = target.owner;
           target.owner = null;
           target.strength = 20;
+          u.plan = u.plan.filter((q) => q.op !== u.task.op || q.target !== target.id); // no paying to press an empty place
           ev(T('siteDown', '{target} lepas dari {side}.', { target: target.name, side: sideName(pack, was) }), u.side === 'player' ? 'good' : 'bad', { at: target.id, sound: 'thud', burst: target.id, warn: was === 'player' });
         }
         u.task = null;
@@ -844,7 +845,7 @@ function refresh(pack, s, { quiet, cheap } = {}) {
   s.fog = pack.fog !== false;
   s.night = nightOf(pack, s.t);
   const land = geographyOf(pack).land;
-  s.views = cheap && s.views ? s.views : computeViews(pack, s);
+  s.views = !s.fog ? [] : cheap && s.views ? s.views : computeViews(pack, s);
   const vis = {};
   for (const e of Object.values(s.units)) {
     if (e.side === 'player' || e.dead) continue;
@@ -871,7 +872,7 @@ function refresh(pack, s, { quiet, cheap } = {}) {
   const lostAll = !Object.values(s.sites).some((x) => x.owner === 'player') && !Object.values(s.units).some((u) => u.side === 'player' && !u.dead);
   if (!quiet && !s.flags.critical && c.enemyShare > c.share * 1.6 && s.t > 4) {
     s.flags.critical = true;
-    say(s, `${sideName(pack, 'enemy')} menguasai papan.`, 'bad', { stamp: 'CRITICAL', warn: true });
+    say(s, `${sideName(pack, 'enemy')} menguasai wilayah.`, 'bad', { stamp: 'CRITICAL', warn: true });
   }
   if (!quiet && s.flags.critical && !s.flags.comeback && c.share > c.enemyShare * 1.2) {
     s.flags.comeback = true;
@@ -916,6 +917,8 @@ export function summarizeSpatial(pack, s) {
     lostUnits,
     objectives: (s.objectives ?? []).map((o) => ({ id: o.id, label: o.label, done: !!o.done })),
     shareStart: s.hist[0]?.share ?? s.share,
+    lead: Math.round((s.share - s.enemyShare) * 100),
+    done: (s.objectives ?? []).filter((o) => o.done).map((o) => o.id),
   };
 }
 

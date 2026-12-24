@@ -8,9 +8,11 @@ import {
   Anchor, Ship, MapPin, Flag, Target, CircleDot, Boxes, Coins, Scale, Eye, Flame, Wind, Tent, Castle, TowerControl, Megaphone,
   Package, Building, Network, Smartphone, Fuel, HeartPulse, Banknote, ScanSearch, Router, Container, Mountain, Wifi, Antenna,
   Siren, Rocket, UserCheck, FileText, BadgeCheck, Activity, Workflow, Brain, Layers, Hexagon, Diamond, Square, Circle, Triangle, Octagon,
+  Wheat, Droplet, Pill,
 } from 'lucide-react';
 
 export const GLYPHS = {
+  wheat: Wheat, droplet: Droplet, pill: Pill,
   factory: Factory, zap: Zap, sun: Sun, droplets: Droplets, waves: Waves, building2: Building2, server: Server, home: Home,
   warehouse: Warehouse, truck: Truck, store: Store, bag: ShoppingBag, plane: Plane, radar: Radar, shield: Shield, crosshair: Crosshair,
   radio: Radio, satellite: Satellite, users: Users, briefcase: Briefcase, landmark: Landmark, database: Database, filter: Filter,

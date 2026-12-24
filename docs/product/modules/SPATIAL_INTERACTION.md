@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-06
-version: 3
+last_updated: 2026-12-24
+version: 7
 sources:
   - name: "Spatial Interaction"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
@@ -15,6 +15,28 @@ sources:
 ---
 
 # Papan Teater — desain platform untuk Spatial Interaction
+
+> **Desember 2026:** interaksi dan petanya sudah dirancang ulang. Yang berlaku sekarang adalah bagian "Versi sekarang" tepat di bawah ini. Bagian 1 dan seterusnya tentang antarmuka adalah catatan desain lama. Mesin aturannya (`engine.js`) masih sama.
+
+## Versi sekarang: diorama 3D
+
+**Satu gerakan.** Tarik tim ke sebuah tempat, atau ketuk tempatnya. Tambahan pangsa tertulis di atas tiap tempat. Dunia hanya berjalan saat semua tim sibuk.
+
+**Lab dan realm memakai komponen yang sama** (`Board.jsx`). Lab memuatnya lewat registry, realm lewat `LiveModule.jsx`. Perubahan di satu berkas langsung berlaku di keduanya.
+
+| Bagian | Isi |
+| --- | --- |
+| `world/field.js` | Mengubah paket konten menjadi medan: pantai, sungai, jalan, batas wilayah, tinggi tanah, letak pohon, gunung, dan jembatan |
+| `world/ground.js` | Pulau, laut, dan warna wilayah yang menyebar saat tempat berpindah tangan |
+| `world/props.js`, `world/models.js` | Pohon, gunung, jembatan, bangunan, bidak tim |
+| `world/world.js` | Kamera, cahaya, cuaca, animasi, dan satu-satunya pintu untuk `Board.jsx` |
+| `Overlay.jsx` | Label, lencana, panah tarik, dan tangan petunjuk. Semuanya HTML/SVG biasa yang menempel di titik peta |
+| `Board.jsx` | Giliran, perintah, krisis, skor, dan bar pasukan |
+
+- Rujukan genre: Rise of Kingdoms (warna dan batas wilayah, barisan pasukan di jalan) dan Clash of Clans (miniatur bangunan, bar pasukan di bawah). Bentuk, palet, dan modelnya dibuat sendiri.
+- Paket baru tidak perlu gambar. Medan dan bangunannya dibentuk dari `terrain`, `regions`, dan `sites`.
+- Resolusi turun sendiri bila perangkat tidak sanggup menjaga kelancaran.
+- Tanpa WebGL, tempat dan tawarannya tampil sebagai daftar yang tetap bisa dimainkan.
 
 > Satu papan operasi untuk strategi regional, perang, kompetisi pasar, pembukaan cabang, akuisisi, perang drone, logistik, dan respons krisis. Kontennya berganti, cara memainkannya tetap.
 
@@ -115,6 +137,67 @@ Lukisan dibuat sekali per paket ke kanvas di belakang SVG, lalu digeser dengan t
 
 Setiap pilihan hanyalah gabungan **perintah platform** (`actions`) dan **efek skrip** (`effects`). Jadi krisis baru cukup ditulis sebagai konten, tanpa kode baru (lihat §10).
 
+## 1d. Revisi 4 — satu dunia dengan Pabrik Hidup
+
+Masukan setelah revisi 3: peta terlalu mirip Rise of Kingdoms. "Seperti RoK" maksudnya analogi *kartunisasi*, bukan meniru RoK. Warna dan desainnya justru tidak tepat. Modul pipa, sebaliknya, dinilai 100% tepat.
+
+Jawabannya adalah memakai register yang sama dengan Pabrik Hidup, sehingga kedua modul live terbaca sebagai satu dunia.
+
+| Unsur | Revisi 3 (ditinggalkan) | Revisi 4 |
+| --- | --- | --- |
+| Tanah | Bioma hijau terang | Tanah diorama gelap hangat (seperti halaman pabrik). Pita relief tipis, hutan hijau redup, air slate, salju kusam |
+| Wilayah | Papan heksagon berwarna | **Halaman** seperti zona pabrik: garis putus krem saat bebas; saat dipegang, sapuan warna tipis dan pendar lembut di dalam batas. Diperebutkan = arsir |
+| Nama wilayah | Huruf kapital tebal ala game | Mono kapital berjarak, seperti nama zona pabrik, dengan pemegang dan nilai di bawahnya |
+| Permukiman | Rumah terang beratap merah, papan nama gelap | Bangunan 3/4 dari palet pabrik, **jendela menyala sebanding kekuatan**, cincin dan panji pihak, nama krem dan baris stat mono, **gelembung masalah** yang sama dengan pabrik (direbut, terancam, lemah) |
+| Jalan | Jalan krem bergaya game | Pita aspal seperti jalan servis pabrik: garis tengah putus, lampu di jalan utama, **lalu lintas yang bergerak** |
+| Unit | Token pejal | Kendaraan: van atau truk berwarna pihak dengan lampu sorot saat malam, drone dengan rotor berputar. Lencana bentuk pihak dan glyph tetap di atasnya |
+
+**Permukaan lahan** (masukan berikutnya: lahan terasa kosong):
+- Setiap pita ketinggian kini menjadi **lempeng bertingkat**, dengan bayangan jatuh di bawah tepinya dan bibir terang di atasnya, seperti diorama berlapis.
+- Dataran dipecah menjadi **tambalan padang dan tanah kering**, ditambah butiran halus pada permukaan.
+- Tepi sungai dan danau menjadi **lahan basah** dengan alang-alang dan genangan.
+- Lereng terjal diberi **bebatuan**, lereng tengah diberi **semak**.
+- Di sekitar permukiman ada **kebun berbaris** dan petak sawah dengan ukuran bervariasi.
+
+Semua ini dihasilkan dari geografi yang sama, tanpa tambahan data konten.
+
+**Relief: lembah dan ketinggian yang terbaca** (masukan berikutnya: "permukaan" bukan awan atau tekstur, melainkan garis minimalis yang menunjukkan lembah dan ketinggian; tanpanya hutan tampak seperti ikon pohon yang ditempel):
+- **Garis kontur** di atas seluruh daratan, seperti peta survei: garis tipis tiap langkah ketinggian dan garis indeks yang lebih tebal tiap langkah kelima. Keduanya krem dengan bayangan gelap tipis, sehingga terbaca di tanah gelap. Garis ini melintas di bawah dan di antara hutan, sawah, serta permukiman, jadi semuanya duduk di lereng yang sama. Bentuknya vektor (tajam di semua zoom) dan digabung menjadi dua path supaya geser peta tetap ringan.
+- **Relief tampilan**: tinggi model ditambah gelombang lembut (punggungan kecil dan cekungan) di dataran. Gelombang ini mendatar ke arah sungai (dasar lembah) dan di pegunungan (sudah punya relief sendiri). Ini murni presentasi. Model dunia tetap memakai `land.h`, jadi gerak unit, pandangan, dan aturan tidak berubah.
+- **Hillshade kontinu** dari relief itu (cahaya dari barat laut), ditambah tint ketinggian: lembah lebih gelap, punggungan lebih terang.
+- **Pohon mengikuti lereng**: tajuk di sisi yang membelakangi cahaya ikut gelap, tajuk yang menghadap cahaya sedikit lebih terang. Sawah dibuat semi-transparan agar bayangan lereng tembus. Hutan dan sawah jadi terbaca sebagai tutupan di atas tanah, bukan stiker.
+- Lempeng bertingkat kini hanya dipakai di dataran tinggi (≥ pita bukit). Dataran rendah dibawa oleh kontur, sehingga tidak ada dua bahasa relief yang bertabrakan. Tambalan sawah dan rumput dikurangi supaya garis terbaca.
+
+Papan heksagon (`hex.js`) dihapus. Kendali wilayah tetap papan skor. Perubahannya terlihat dari pendar halaman, cincin titik, dan teks naik "Direbut!" atau "Lepas!".
+
+## 1e. Revisi 5 — Nol-Beban Kognitif & Kompatibilitas Dunia Dinamis
+
+Masukan setelah revisi 4 & pengetesan langsung: meskipun panduan kompas dan label sederhana sudah ditambahkan, antarmuka masih terasa *overwhelming* dan tidak intuitif secara mekanisme maupun visual lintas konten apa pun.
+
+Akar masalahnya bukan pada gambar peta, melainkan pada **model mental interaksi dan beban memori kerja**:
+
+1. **Inverted Agent-First RTS Micro.** Pemain dipaksa mengingat matriks kemampuan unit tersembunyi, mencari kendaraan kecil, menyeret melintasi peta, lalu membaca popup empat baris. Mengklik titik justru membuka `Inspector` baca-saja tanpa tombol aksi.
+2. **Working-Memory Overflow.** Terlalu banyak sinyal visual bersaing sekaligus: modal tutorial penuh `FieldPrimer`, kartu saran 440px menutupi peta, mobil trafik dekoratif yang menyerupai unit asli, label status dua baris di semua titik, serta header analog `Gauge` yang tebal.
+3. **Model Kredit (bukan Tunai).** Biaya belajar dibayar di depan sebelum pemain merasakan satu pun keputusan berdampak dan respons dunia.
+
+Solusi 100% milik platform (`tactics.js`, `Guide.jsx`, `Panels.jsx`, `Theatre.jsx`) agar tetap kompatibel dengan paket konten dinamis/adaptif dari world model backend:
+
+| Prinsip | Implementasi Platform | Kenapa tahan konten dinamis |
+| --- | --- | --- |
+| **Grammar 4 arketipe universal** | `archetypeOf(op.kind)` memetakan semua operasi ke 4 warna/ikon tetap: **Kuasai** (`capture`/`partner`/`build`), **Tekan** (`attack`), **Jaga** (`defend`/`repair`), **Dukung** (`collect`/`scout`). | AI boleh memberi nama operasi apa pun; warna dan intuisi tombol tetap sama. |
+| **Target-First Smart Dispatch** | Ketuk titik/lawan → sistem memilihkan unit terbaik (prioritas siaga, ETA tercepat, kekuatan tertinggi), menyalakan jalur + bayangan Cakrawala, lalu menampilkan ≤3 tombol aksi 1-ketuk (dengan opsi `ganti unit` dan `Detail & relasi ▸` terlipat). | Menurunkan usaha dari *N unit × M titik* menjadi 1 ketuk pada tujuan (*10% user, 90% sistem*). |
+| **Unit-Aiming & Deploy-Aiming (+ seret-lepas)** | Ketuk kartu unit di **Squad Dock** bawah → titik tak relevan meredup, target valid menyala dengan lencana aksi (`+16%`, `Tekan`, `Jaga`) untuk eksekusi 1-ketuk. Ketuk kartu cadangan krem → markas sendiri menyala emas. Seret-lepas tetap berfungsi penuh. | Bekerja untuk unit darat maupun udara tanpa menghafal aturan jalan atau matriks izin. |
+| **Anggaran Perhatian (≤3 suar)** | `triageHotspots` membatasi sorotan otomatis ke **≤1 ancaman** (`Diincar!`/`Kritis!`) + **≤2 peluang** diegetik langsung di atas titik. Ancaman di luar kamera muncul sebagai panah tepi layar (*tap to pan*). | Peta dengan 12 atau 40 titik tetap tenang. |
+| **Anti-kebisingan** | Mobil trafik dekoratif dihilangkan dari `Theatre` (hanya unit permainan nyata yang bergerak); label status baris ke-2 hanya muncul saat dipilih/di-hover/terancam; label kartografi dan nama wilayah diredupkan. | Sinyal = data; dekorasi tidak pernah menyamar sebagai entitas aktif. |
+| **Zero-Wall Opening & Jeda Taktis** | Modal tutorial penuh diganti pita undangan tipis `OpeningInvite` di atas peta + 1 busur panduan ke peluang terbaik. Aksi pertama langsung menyalakan waktu. Saat memilih target/membidik, `useRuntime({ hold })` menjeda waktu otomatis agar pemain tidak panik. | Rasio reward-ke-usaha langsung terbayar di detik pertama. |
+| **Micro-Reward Model Tunai** | Bilah tarik-tambang horizontal dengan kilat `+Δ%`, riak komando instan, ledakan konfeti CSS saat perebutan/pembangunan, lencana naik `DIREBUT!`, dan dengung sukses saat sasaran terpenuhi. | Setiap keputusan kecil memberi umpan balik visual dan audio langsung. |
+
+Otomasi (*Doctrine*) disederhanakan menjadi **preset 1-klik** (`doctrinePresets`) yang diturunkan secara dinamis dari `unit.ops` dan kamus `pack.doctrine`, dengan pembangun aturan `KETIKA/LAKUKAN/PADA` tersimpan di bagian terlipat `Aturan khusus ▸`.
+
+**Arah visual peta — *Obsidian-Slate Architectural Tabletop*.** Meski beban kontrol sudah turun, tekstur peta cokelat yang penuh noise (petak sawah miring, titik kebun, kerikil, gunung segitiga kartun, dan pita batas wilayah 24 px) masih membuat mata lelah. Permukaan peta (`paint.js`, `MapLayers.jsx`, `Entities.jsx`, `.th-warm`) dibangun ulang menjadi meja arsitektural matte gelap yang tenang: elevasi obsidian-slate halus tanpa grain piksel, teras dataran tinggi tipis dengan chevron puncak minimalis, hutan sebagai dua lapis poligon kanopi organik mulus, air teal gelap yang mundur, garis kontur berbisik, serta batas wilayah hairline tanpa neon tebal. Warna pihak memakai aksen semantik bersih (cobalt `#5aa8ff`, coral `#ff5e4d`, periwinkle `#b79eff`, chalk `#c6d0dc`) dan pencahayaan malam yang tetap terbaca.
+
+**Ikonografi Swiss / Kartografi khusus (`icons.jsx`) & token machined.** Seluruh ikon generik bawaan (`Sparkles`, `Coins`, `Swords`, `Settings`, `Zap`), karakter Unicode (`★`, `◆`, `●`, `○`, `▸`, `ƒ`), rumah kotak prosedural, kendaraan mainan, bendera tongkat, dan gelembung bicara kartun di dalam `src/experience/modules/spatial/` diganti satu pustaka vektor duotone 24×24 khusus: ikon aksi mengikuti `op.kind` (`Claim`, `Accord`, `Construct`, `Strike`, `SignalDisrupt`, `Fortify`, `Restore`, `Recon` optik tanpa *sparkles*, `Extract`), instrumen HUD konsisten (`ReserveIcon` lintas domain, `AutoLoopIcon`, `ReticleIcon`, `WaypointIcon`, `DeployIcon`, `SwapIcon`, `ObjectiveMark`), situs tampil sebagai medali obsidian-slate dengan emblem arsitektural dan busur kekuatan radial, serta unit menjadi *counter* taktis satu-bagian dengan glyph peran kontras tinggi.
+
 ## 2. Analisis paralel: tiga hipotesis
 
 Tiga hipotesis dinilai 1–5 terhadap kriteria produk:
@@ -174,8 +257,7 @@ Urutan lapisan peta dari bawah ke atas:
 
 1. Lukisan lahan (kanvas, diwarnai senja atau malam)
 2. Ombak dan arus sungai
-3. Grid heks dan batas wilayah
-4. Teritori: isi, pendar batas pemegang, gelombang kilat
+3. Halaman wilayah: garis putus saat bebas; saat dipegang, sapuan dan pendar batas
 5. Jalan dan jembatan
 6. Nama sungai, danau, laut, dan puncak
 7. Nama wilayah dan pemegangnya
@@ -391,12 +473,11 @@ Konten tidak pernah mengirim gambar, warna, atau kode. Krisis ditulis dengan kos
 | --- | --- |
 | `modules/kit/Shell.jsx` | Cangkang live bersama: `LiveTitle`, `SunClock`, `Gauge`, `SplitBar`, `Missions`, `Horizon`, `Toolbox`, `Crisis`, `Coach`, `Verdict`, `PausedBadge` |
 | `modules/kit/crisis.js` | `openCrisis`, `resolveCrisis`, `optionView`. Runtime menjeda saat `state.crisis` muncul (`rt.interrupt`, `rt.choose`) |
-| `modules/spatial/paint.js` | Pelukis peta game: raster bioma, garis teras, pesisir, sungai, sawah, sprite pohon, bukit, dan gunung (sekali per paket) |
-| `modules/spatial/hex.js` | Papan heks: heks per wilayah, grid, batas wilayah, pemegang per heks, jalur isi dan batas |
+| `modules/spatial/paint.js` | Pelukis peta diorama (palet tanah Pabrik Hidup): raster pita relief, garis teras, pesisir, sungai, sawah, sprite pohon, bukit, dan gunung. Dibuat sekali per paket |
 | `modules/spatial/terrain.js` | Medan lokal prosedural: heightfield, sungai, tutupan lahan, kontur (*marching squares*), jalan A\* dan jembatan, area geodesik, viewshed, jejak bangunan |
 | `modules/spatial/engine.js` | `setupSpatial`, `tickSpatial`, `applySpatial`, `findRoute`, `previewRoute`, `opsFor`, `forecastOp`, `control`, `sensors`, relasi turunan, doktrin, perilaku AI, `outputOfSpatial` |
-| `modules/spatial/MapLayers.jsx` | `LandCanvas` (lukisan di belakang SVG, digeser dengan transform CSS), ombak, grid heks, `Territory` (isi, pendar, gelombang kilat), nama wilayah, jalan dan jembatan, label medan, cuaca, kabut |
-| `modules/spatial/Entities.jsx` | Bangunan 3/4 (`Box`, skin per jenis), bendera, papan nama dengan bar kekuatan dan perebutan, token unit, kontak hilang, `Links`, `Intents`, `Plans` (garis mars), `DragPreview`, `Bursts` |
+| `modules/spatial/MapLayers.jsx` | `LandCanvas` (lukisan di belakang SVG, digeser dengan transform CSS), ombak, `Zones` (halaman wilayah), nama wilayah, jalan dengan lampu dan lalu lintas, jembatan, label medan, cuaca, kabut |
+| `modules/spatial/Entities.jsx` | Bangunan 3/4 dengan palet `pipe/Skins.palette`, jendela menyala, panji, gelembung masalah, kendaraan dan drone, kontak hilang, `Links`, `Intents`, `Plans` (garis mars), `DragPreview`, `Bursts` |
 | `modules/spatial/Panels.jsx` | Legenda, Inspektur dan Doktrin (di dalam kartu pilihan), Laporan, kartu operasi |
 | `modules/spatial/Theatre.jsx` | Komposisi cangkang, geser/zoom/cubit, seret-lepas, deploy, krisis, cakrawala (ramalan dan bayangan), bilah lensa |
 

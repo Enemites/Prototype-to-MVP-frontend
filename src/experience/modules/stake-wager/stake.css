@@ -1,0 +1,118 @@
+/* PLATFORM · Stake Wager — Meja Taruhan.
+   A bottle-green betting felt in a wooden rail under one warm lamp; bands
+   printed in gold; a stack of poker chips you push forward. Cream cards for
+   the decision and the evidence, mono numbers, steel-blue for the forecast. */
+
+.stk-felt {
+  position: relative;
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(255, 214, 140, 0.16), transparent 70%),
+    radial-gradient(110% 90% at 50% 45%, #22362b 0%, #182a20 50%, #0f1a14 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 11px #3a2a1e,
+    inset 0 0 0 12px rgba(255, 220, 170, 0.12),
+    inset 0 0 0 14px rgba(0, 0, 0, 0.45),
+    inset 0 26px 70px rgba(0, 0, 0, 0.55),
+    0 30px 70px -24px rgba(0, 0, 0, 0.85);
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.stk-felt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.25;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.8  0 0 0 0 1  0 0 0 0 0.85  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  z-index: 0;
+}
+.stk-track { position: absolute; z-index: 1; }
+.stk-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px solid rgba(217, 181, 106, 0.38);
+  border-radius: 50% 50% 0 0 / 16px 16px 0 0;
+  transition: background 0.25s;
+}
+.stk-band[data-on='true'] { background: rgba(217, 181, 106, 0.08); }
+.stk-band:first-child { border-top: none; }
+.stk-gold {
+  font-family: var(--xp-mono);
+  color: rgba(217, 181, 106, 0.6);
+}
+.stk-band[data-on='true'] .stk-gold { color: #f0cf86; }
+
+.stk-chip {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.15), 0 3px 0 rgba(0, 0, 0, 0.45), 0 6px 10px -4px rgba(0, 0, 0, 0.6);
+}
+.stk-stack { position: absolute; left: 50%; z-index: 4; cursor: grab; outline: none; touch-action: none; }
+.stk-stack:active { cursor: grabbing; }
+.stk-stack:focus-visible .stk-top { box-shadow: 0 0 0 3px var(--xp-info); }
+.stk-tab {
+  position: absolute;
+  white-space: nowrap;
+  background: var(--xp-paper);
+  color: var(--xp-paper-ink);
+  border-radius: 10px;
+  padding: 5px 10px 6px;
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+.stk-even {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed rgba(143, 179, 255, 0.8);
+  pointer-events: none;
+  z-index: 2;
+}
+.stk-card {
+  background: var(--xp-paper);
+  color: var(--xp-paper-ink);
+  border-radius: 14px;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.8);
+}
+.stk-pile { display: flex; flex-direction: column-reverse; align-items: center; }
+.stk-pile > span {
+  display: block;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.7);
+  margin-top: -9px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.stk-stamp {
+  border: 2px solid #c23a0c;
+  color: #c23a0c;
+  border-radius: 8px;
+  font-family: var(--xp-mono);
+  font-weight: 700;
+  transform: rotate(-6deg);
+  background: rgba(243, 236, 223, 0.94);
+}
+.stk-reason[data-on='true'] { background: var(--xp-paper); color: var(--xp-paper-ink); border-color: var(--xp-paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stk-band { transition: none; }
+}
+
+/* phones: what is known, one line each; the payoff rides on the felt */
+.stk-facts { display: grid; gap: 1px; border-radius: 12px; overflow: hidden; }
+.stk-facts li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 12px; background: var(--xp-paper); color: var(--xp-paper-ink); }
+.stk-facts b { display: block; font-size: 14px; font-weight: 650; line-height: 1.25; }
+.stk-facts small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--xp-paper-ink-2); }
+.stk-facts em { flex: none; font-style: normal; font-size: 12.5px; font-weight: 650; color: var(--xp-paper-ink-2); }
+.stk-facts em[data-s='strong'] { color: #0c6b43; }
+.stk-facts em[data-s='against'] { color: #b03a10; }
+.stk-pay { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; padding: 0 2px 8px; font-size: 14px; transition: opacity 0.2s; }
+.stk-pay b { font-size: 19px; font-variant-numeric: tabular-nums; }
+.stk-pay small { font-size: 13px; color: var(--xp-ink-2); }

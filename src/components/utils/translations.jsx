@@ -3,7 +3,7 @@ export const translations = {
     // Navigation
     nav: {
       home: 'Home',
-      arena: 'Arena',
+      arena: 'Realms',
       profile: 'Profile',
       leaderboard: 'Leaderboard',
       logout: 'Logout'
@@ -12,7 +12,7 @@ export const translations = {
     // Login page
     login: {
       title: 'Enter the',
-      titleHighlight: 'Arena',
+      titleHighlight: 'Realms',
       subtitle: 'Create an account or login to continue',
       nameLabel: 'Name',
       namePlaceholder: 'Your display name',
@@ -92,14 +92,14 @@ export const translations = {
         description: "Based on your answers, you've been calibrated as:",
         startingDifficulty: "Starting Difficulty",
         riskAppetite: "Risk Appetite",
-        note: "Your archetype can evolve based on your decisions in the arena.",
-        enterArena: "Enter the Arena"
+        note: "Your archetype can evolve based on your decisions in the realms.",
+        enterArena: "Enter the Realms"
       }
     },
 
     // Arena
     arena: {
-      title: 'Problem Arena',
+      title: 'Problem Realms',
       subtitle: 'Choose a problem. Face it. Level up.',
       level: 'Level',
       quickGenerate: 'Quick Generate',
@@ -114,7 +114,7 @@ export const translations = {
     // Navigation
     nav: {
       home: 'Home',
-      arena: 'Arena',
+      arena: 'Realms',
       profile: 'Profile',
       leaderboard: 'Leaderboard',
       logout: 'Keluar'
@@ -123,7 +123,7 @@ export const translations = {
     // Login page
     login: {
       title: 'Masuk ke',
-      titleHighlight: 'Arena',
+      titleHighlight: 'Realms',
       subtitle: 'Buat akun atau login untuk lanjut',
       nameLabel: 'Nama',
       namePlaceholder: 'Nama tampilan kamu',
@@ -203,14 +203,14 @@ export const translations = {
         description: "Berdasarkan jawabanmu, kamu terkalibrasi sebagai:",
         startingDifficulty: "Difficulty Awal",
         riskAppetite: "Risk Appetite",
-        note: "Arketipe kamu bisa berevolusi berdasarkan keputusan di arena.",
-        enterArena: "Masuk Arena"
+        note: "Arketipe kamu bisa berevolusi berdasarkan keputusan di realms.",
+        enterArena: "Masuk Realms"
       }
     },
 
     // Arena
     arena: {
-      title: 'Problem Arena',
+      title: 'Problem Realms',
       subtitle: 'Pilih masalah. Hadapi. Naik level.',
       level: 'Level',
       quickGenerate: 'Quick Generate',

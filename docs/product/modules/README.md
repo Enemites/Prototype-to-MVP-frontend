@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-06
-version: 2
+last_updated: 2026-11-10
+version: 3
 sources:
   - name: "Function Flow Modules"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354370/Function+Flow+Modules
@@ -16,12 +16,48 @@ sources:
 
 # Modul Interaksi Langsung — Platform dipisah dari Konten
 
-Folder ini mendokumentasikan dua modul interaksi panjang dan dinamis:
+Folder ini mendokumentasikan **semua modul interaksi Function Flow di Confluence** (21 modul ditambah dua modul live). Setiap modul dipisah antara desain platform dan konten, dan masing-masing bisa dicoba di Lab (`/lab`).
 
-| Modul (Confluence) | Nama desain | Dokumen |
-| --- | --- | --- |
-| Spatial Interaction | **Papan Teater** | [SPATIAL_INTERACTION.md](./SPATIAL_INTERACTION.md) |
-| Technical Pipe Operation | **Pabrik Hidup** (sebelumnya Pabrik Skematik) | [TECHNICAL_PIPE_OPERATION.md](./TECHNICAL_PIPE_OPERATION.md) |
+## Aturan yang berlaku di semua modul (Desember 2026)
+
+Bila dokumen per modul berbeda dengan daftar ini, daftar ini yang benar.
+
+- **Sekali ketuk memutuskan.** Tidak ada lagi menahan tombol, dan hasilnya tampil dalam seperempat detik.
+- **Tiap ketukan dijawab di benda yang diketuk**: benda itu bergerak, angkanya melompat, dan bunyinya naik atau turun sesuai arah.
+- **Satu hal dibaca dalam satu waktu.** Alasan muncul setelah akibatnya terlihat, dan satu alasan saja. Sisanya didapat dengan mengetuk bendanya.
+- **Imbalan tidak menunggu akhir.** Realm asli tidak diketahui kapan selesai, jadi tidak ada hitungan babak dan tidak ada nilai yang baru keluar di ujung.
+- **Mengetuk benda selalu memajukan pekerjaan.** Contoh: mengetuk orang di Bagi tugas langsung mengangkat tugas yang bermasalah.
+- **Peta wilayah (Spatial)**: tarik tim ke tempat, atau ketuk tempatnya. Petanya diorama 3D (three.js). Kodenya di `src/experience/modules/spatial/`: `Board.jsx`, `Overlay.jsx`, `moves.js`, dan `world/`.
+
+| Modul (Confluence) | Status | Jenis | Nama desain | Dokumen |
+| --- | --- | --- | --- | --- |
+| Spatial Interaction | eksperimental | live | **Peta wilayah** | [SPATIAL_INTERACTION.md](./SPATIAL_INTERACTION.md) |
+| Technical Pipe Operation | eksperimental | live | **Pabrik Hidup** | [TECHNICAL_PIPE_OPERATION.md](./TECHNICAL_PIPE_OPERATION.md) |
+| Selection | defined | input | **Meja Kartu** | [SELECTION.md](./SELECTION.md) |
+| Voting | defined | input | **Ruang Sidang** | [VOTING.md](./VOTING.md) |
+| Stake Wager | eksperimental | input | **Meja Taruhan** | [STAKE_WAGER.md](./STAKE_WAGER.md) |
+| Swipe | defined | input | **Meja Sortir** | [SWIPE.md](./SWIPE.md) |
+| Drag and Drop | defined | input | **Papan Gelar** | [DRAG_AND_DROP.md](./DRAG_AND_DROP.md) |
+| Adjustable Bar | defined | input | **Meja Pembagian** (adaptor) | [ADJUSTABLE_BAR.md](./ADJUSTABLE_BAR.md) |
+| Constraint Switchboard | eksperimental | input | **Panel Sekring** | [CONSTRAINT_SWITCHBOARD.md](./CONSTRAINT_SWITCHBOARD.md) |
+| Manual Assignment | defined | input | **Papan Regu** | [MANUAL_ASSIGNMENT.md](./MANUAL_ASSIGNMENT.md) |
+| Text Input | defined | input | **Kawat** | [TEXT_INPUT.md](./TEXT_INPUT.md) |
+| Flow | defined | input + output | **Bengkel Mesin** | [FLOW.md](./FLOW.md) |
+| Consequence Domino | eksperimental | input | **Rantai Domino** | [CONSEQUENCE_DOMINO.md](./CONSEQUENCE_DOMINO.md) |
+| Pulse Lock | eksperimental | input | **Konsol Denyut** | [PULSE_LOCK.md](./PULSE_LOCK.md) |
+| Bot Council | eksperimental | input | **Meja Dewan** | [BOT_COUNCIL.md](./BOT_COUNCIL.md) |
+| Data | defined | output | **Instrumen Meja** (adaptor) | [DATA.md](./DATA.md) |
+| Auto Assignment | defined | output | **Mesin Bagi** | [AUTO_ASSIGNMENT.md](./AUTO_ASSIGNMENT.md) |
+| Implication | defined | output | **Riak Akibat** (adaptor) | [IMPLICATION.md](./IMPLICATION.md) |
+| Fast Implication | defined | output | **Bisikan** (adaptor) | [FAST_IMPLICATION.md](./FAST_IMPLICATION.md) |
+| Prompt Suggestion Popup | eksperimental | overlay | **Bisikan Tepi** | [PROMPT_SUGGESTION_POPUP.md](./PROMPT_SUGGESTION_POPUP.md) |
+| Crisis Interrupt | eksperimental | overlay | **Sirene** | [CRISIS_INTERRUPT.md](./CRISIS_INTERRUPT.md) |
+| Alternate Timeline | eksperimental | overlay | **Dua Dunia** | [ALTERNATE_TIMELINE.md](./ALTERNATE_TIMELINE.md) |
+| Visual Mission Board | eksperimental | overlay | **Meja Situasi** | [VISUAL_MISSION_BOARD.md](./VISUAL_MISSION_BOARD.md) |
+
+"Adaptor" berarti komponen arena yang sudah ada dibungkus agar menerima skema Confluence dan menghasilkan keluaran Confluence. Komponennya tidak dibangun ulang.
+
+Semua modul memakai register visual yang sama dengan Pabrik Hidup: meja gelap hangat, kartu krem, judul serif, angka mono, benda bergambar yang hidup, satu gestur komit (sekali ketuk), dan pratinjau akibat sebelum komit.
 
 ## 1. Prinsip utama: tiga lapisan yang tidak boleh tercampur
 
@@ -45,7 +81,7 @@ Folder ini mendokumentasikan dua modul interaksi panjang dan dinamis:
 
 ## 2. Bukti pemisahan: Lab Modul (`/lab`)
 
-`/lab` memuat setiap modul dengan tiga paket konten:
+`/lab` membaca registri modul (`modules/registry.js`). Setiap folder modul membawa `manifest.js`: jenis, status, tautan Confluence, daftar milik platform dan milik konten, paket konten, dan komponen lazy. Lab langsung menemukannya lewat galeri modul. Setiap modul punya satu paket platform netral dan dua contoh konten dari domain berbeda. Untuk dua modul live:
 
 | Modul | Platform (tanpa konten) | Contoh 1 | Contoh 2 |
 | --- | --- | --- | --- |
@@ -127,6 +163,10 @@ Di produk live, `useRuntime` adalah sambungan tempat socket world model dipasang
 
 ```
 src/experience/modules/
+  registry.js            menemukan setiap <modul>/manifest.js (glob) → Lab, resolvePack, LiveModule
+  <modul>/manifest.js    id, jenis, status, Confluence, platform/konten, paket, load()
+  <modul>/Surface.jsx    komponen modul (mode lab | arena | dock)
+  kit/Frame.jsx          ModuleStage, CommitBar, Stat untuk modul non-live
   kit/useRuntime.js      jam dunia, jeda, asisten, project()
   kit/Hud.jsx            Clock, Notice, Briefing, EndCard, StampToast
   kit/Shell.jsx          cangkang live: SunClock, Gauge, Missions, Horizon, Toolbox, Crisis, Coach, Verdict
@@ -134,7 +174,7 @@ src/experience/modules/
   kit/glyphs.js          set glyph resmi (konten hanya memilih kunci)
   LiveModule.jsx         sambungan arena ↔ modul (payload, peta live)
   modules.css            token visual kedua modul
-  spatial/               engine.js · terrain.js · paint.js · hex.js · Theatre.jsx · MapLayers.jsx · Entities.jsx · Panels.jsx
+  spatial/               engine.js · terrain.js · moves.js · Board.jsx · Overlay.jsx · world/ (field · ground · props · models · world)
   pipe/                  engine.js · layout.js · Plant.jsx · Parts.jsx · Skins.jsx · Ground.jsx · plant.css
 src/experience/content/  paket konten mock (spatial/*, pipe/*) + resolvePack()
 src/pages/Lab.jsx        /lab

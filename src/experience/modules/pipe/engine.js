@@ -213,7 +213,7 @@ export function canBend(s, pipeId) {
   if (!p) return { ok: false };
   const t = s.nodes[p.to];
   if (!t || !['relay', 'buffer', 'transformer'].includes(t.role)) return { ok: false, why: 'Hanya pipa yang masuk ke node perantara' };
-  if (t.converts) return { ok: false, why: `${t.name} mengubah jenis aliran — tidak bisa dilewati` };
+  if (t.converts) return { ok: false, why: `${t.name} mengubah jenis aliran. Tidak bisa dilewati` };
   const down = mainDownstream(s, p.to);
   if (!down) return { ok: false, why: 'Node itu belum punya jalur keluar' };
   return { ok: true, skip: p.to, rejoin: down };
@@ -247,7 +247,9 @@ function say(s, text, tone = 'info', extra = {}) {
 }
 
 function record(s, entry) {
-  s.log.push({ ...entry, t: s.t, captured_at: new Date().toISOString() });
+  // append without mutating: clone() shares the log array, so a push here
+  // would leak projected (what-if) records into the live state's log
+  s.log = [...s.log, { ...entry, t: s.t, captured_at: new Date().toISOString() }];
 }
 
 export function applyPipe(prev, act) {
@@ -313,7 +315,7 @@ export function applyPipe(prev, act) {
       }
       p.bypass = a.share > 0 ? ok.skip : null;
       p.bypassShare = a.share;
-      say(s, a.share > 0 ? `${Math.round(a.share * 100)}% aliran melewati ${N(ok.skip)} — lebih cepat, kurang bersih.` : `Bypass ${N(ok.skip)} ditutup.`, a.share > 0 ? 'caution' : 'info', { sound: 'swipe' });
+      say(s, a.share > 0 ? `${Math.round(a.share * 100)}% aliran melewati ${N(ok.skip)}. Lebih cepat, kurang bersih.` : `Bypass ${N(ok.skip)} ditutup.`, a.share > 0 ? 'caution' : 'info', { sound: 'swipe' });
       record(s, { action_type: 'bend', pipe_id: a.pipe, bypass_node_id: ok.skip, share: a.share });
       return s;
     }
@@ -323,7 +325,7 @@ export function applyPipe(prev, act) {
       target.oc = clamp(Math.round(a.level), 0, 3);
       if (a.clean) target.heat = Math.max(0, target.heat - 20);
       const name = a.pipe ? `pipa ${N(target.from)} → ${N(target.to)}` : N(a.node);
-      say(s, target.oc ? `Overclock ${name} ×${target.oc}${a.clean ? ' — tepat di titik manis' : ''}.` : `Overclock ${name} dilepas.`, target.oc ? 'caution' : 'info', { sound: target.oc ? 'charge' : 'down' });
+      say(s, target.oc ? `Overclock ${name} ×${target.oc}${a.clean ? ', tepat di titik manis' : ''}.` : `Overclock ${name} dilepas.`, target.oc ? 'caution' : 'info', { sound: target.oc ? 'charge' : 'down' });
       record(s, { action_type: 'overclock', target_id: a.pipe ?? a.node, level: target.oc, resource_cost: { per_step: target.oc * s.costs.overclock } });
       return s;
     }
@@ -362,7 +364,7 @@ export function applyPipe(prev, act) {
         p.lag = Math.max(2, Math.round(p.lag / 2));
         // in-transit volume now arrives at the new node
       }
-      say(s, `${spec.name} dipasang${spec.calibration ? ` — kalibrasi ${spec.calibration} langkah` : ''}.`, 'good', { sound: 'drop', node: id });
+      say(s, `${spec.name} dipasang${spec.calibration ? `. Kalibrasi ${spec.calibration} langkah` : ''}.`, 'good', { sound: 'drop', node: id });
       record(s, { action_type: 'build_node', node_type: spec.role ?? spec.kind, label: spec.name, node_id: id, on_pipe: a.onPipe ?? null, resource_cost: spec.cost, calibration_delay: spec.calibration ?? 0 });
       return s;
     }
@@ -398,7 +400,7 @@ export function applyPipe(prev, act) {
         n.events = [...(st.events ?? []), ...n.events];
         return n;
       };
-      return resolveCrisis(s, a.option, keep, (st, e) => runEffect(st, e), (st, text, tone) => say(st, text, tone, { sound: 'commit' }));
+      return resolveCrisis(s, a.option, keep, (st, e) => runEffect(st, e), (st, text, tone, extra) => say(st, text, tone, { sound: 'commit', ...extra }));
     }
     default:
       return s;
@@ -472,7 +474,7 @@ export function tick(prev, opts = {}) {
     if (!e.announced && e.lead && s.t >= e.t - e.lead && s.t < e.t) {
       e.announced = true;
       if (e.need && e.node) s.future[e.node] = { ...s.nodes[e.node]?.need, ...e.need, at: e.t };
-      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, node: e.node, forecast: true });
+      ev(e.warnText ?? e.text, 'caution', { warn: !!e.warn, node: e.node, forecast: true, voice: 'lead' });
     }
     if (!e.done && s.t >= e.t) {
       e.done = true;
@@ -486,7 +488,7 @@ export function tick(prev, opts = {}) {
         continue;
       }
       runEffect(s, e);
-      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, node: e.node, sound: e.sound });
+      if (e.after) ev(e.after, e.tone ?? 'bad', { warn: e.warn, critical: e.critical, node: e.node, sound: e.sound, voice: 'after' });
     }
   }
 
@@ -496,7 +498,7 @@ export function tick(prev, opts = {}) {
       n.calib -= 1;
       if (n.calib <= 0) {
         n.state = 'active';
-        ev(`${n.name} selesai kalibrasi — aliran mulai lewat.`, 'good', { node: n.id, sound: 'up' });
+        ev(`${n.name} selesai kalibrasi. Aliran mulai lewat.`, 'good', { node: n.id, sound: 'up' });
       }
     }
     if (n.state === 'offline' && n.offlineUntil && s.t >= n.offlineUntil) {
@@ -510,7 +512,7 @@ export function tick(prev, opts = {}) {
     if (n.heat >= 100 && n.state === 'active') {
       n.state = 'overheated';
       s.metrics.overheats += 1;
-      ev(`${n.name} kepanasan — kapasitas anjlok sampai dingin.`, 'bad', { warn: true, node: n.id, sound: 'spark' });
+      ev(`${n.name} kepanasan. Kapasitas anjlok sampai dingin.`, 'bad', { warn: true, node: n.id, sound: 'spark' });
     }
     if (n.state === 'overheated' && n.heat < 35) {
       n.state = 'active';
@@ -655,9 +657,9 @@ export function tick(prev, opts = {}) {
       n.trail = [...(n.trail ?? []).slice(-11), { v: n.got.vel, p: n.got.pur }];
       n.streak = n.inBox ? (n.streak ?? 0) + 1 : 0;
       n.starve = volF < 0.35 ? (n.starve ?? 0) + 1 : 0;
-      if (!quiet && n.streak === 15) say(s, `${n.name} terkunci di target.`, 'good', { lock: n.id, node: n.id, sound: 'lights' });
+      if (!quiet && n.streak === 15) say(s, `${n.name} sekarang aman.`, 'good', { lock: n.id, node: n.id, sound: 'lights' });
       if (n.starve === 6 && n.vital && !opts.settle) s.flags.vitalStarved = true;
-      if (!quiet && n.starve === 6) say(s, `${n.name} kelaparan aliran.`, 'bad', { warn: true, critical: !!n.vital, node: n.id, sound: 'alarm' });
+      if (!quiet && n.starve === 6) say(s, `${n.name} kekurangan aliran.`, 'bad', { warn: true, critical: !!n.vital, node: n.id, sound: 'alarm' });
     }
   }
 
@@ -759,6 +761,7 @@ export function summarizePipe(s) {
     overheats: s.metrics.overheats,
     sinks: Object.fromEntries(sinks.map((n) => [n.id, { name: n.name, sat: n.sat, vital: !!n.vital, inBox: !!n.inBox }])),
     locked: sinks.filter((n) => n.inBox).length,
+    vitalStarved: !!s.flags.vitalStarved,
   };
 }
 

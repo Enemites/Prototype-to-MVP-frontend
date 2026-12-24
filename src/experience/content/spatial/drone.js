@@ -7,21 +7,21 @@ const OPS = {
   serang: { label: 'Serang presisi', icon: 'crosshair', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 5, cost: 30, power: 16, range: 110, default: true },
   jamming: { label: 'Jamming', icon: 'wifi', kind: 'attack', targets: ['enemy_site', 'enemy_unit'], duration: 8, cost: 6, power: 5, range: 150 },
   amankan: { label: 'Amankan', icon: 'flag', kind: 'capture', targets: ['free_site'], duration: 6, cost: 20, default: true, done: '{unit} mengamankan {site}.' },
-  koridor: { label: 'Buka koridor', icon: 'users', kind: 'partner', targets: ['npc_site'], duration: 6, cost: 15, chance: 0.8, default: true, done: '{site} membuka koridor aman.', fail: '{site} belum percaya — koridor ditolak.' },
+  koridor: { label: 'Buka koridor', icon: 'users', kind: 'partner', targets: ['npc_site'], duration: 6, cost: 15, chance: 0.8, default: true, done: '{site} membuka koridor aman.', fail: '{site} belum percaya. Koridor ditolak.' },
   kawal: { label: 'Kawal', icon: 'shield', kind: 'defend', targets: ['own_site'], duration: 8, cost: 8, power: 5, default: true },
   pulih: { label: 'Pulihkan', icon: 'battery', kind: 'repair', targets: ['own_site'], duration: 5, cost: 10, power: 8 },
-  relay: { label: 'Pasang relay', icon: 'antenna', kind: 'build', targets: ['slot'], duration: 7, cost: 60, default: true, becomes: { kind: 'hub', supplier: true, glyph: 'antenna', sensor: 200, value: 1.5 }, done: 'Relay aktif di {site} — jangkauan sensor melebar.' },
+  relay: { label: 'Pasang relay', icon: 'antenna', kind: 'build', targets: ['slot'], duration: 7, cost: 60, default: true, becomes: { kind: 'hub', supplier: true, glyph: 'antenna', sensor: 200, value: 1.5 }, done: 'Relay aktif di {site}. Jangkauan sensor melebar.' },
 };
 
 export default {
   id: 'spatial-drone',
   module: 'spatial',
-  label: 'Contoh · Front drone',
+  label: 'Front drone',
   kicker: 'Perang drone & kendali selat',
   title: 'Selat Kabut',
   mission: 'Kuasai lembah perbatasan sebelum matahari tinggi.',
   brief:
-    'Fajar belum naik. Kawanan drone lawan bersiap di seberang selat. Pegang Mercusuar Kabut di tengah selat, jaga pangkalan, dan buka koridor aman untuk desa — sensor adalah nyawamu, yang tak terlihat tak bisa dihadapi.',
+    'Fajar belum naik. Kawanan drone lawan bersiap di seberang selat. Pegang Menara Kabut di tengah selat, jaga pangkalan, dan buka koridor aman untuk desa. Drone yang tidak terdeteksi sensor tidak bisa dihadapi.',
   seed: 77,
   world: {
     width: 1600,
@@ -88,16 +88,16 @@ export default {
   ],
   ops: OPS,
   units: [
-    { id: 'e1', name: 'Elang-1', side: 'player', glyph: 'plane', at: 'elang', mobility: 'air', ops: ['intai', 'jamming'], speed: 26, sensor: 200, range: 120 },
-    { id: 'e2', name: 'Elang-2', side: 'player', glyph: 'crosshair', at: 'radar', mobility: 'air', ops: ['serang', 'kawal'], speed: 24, sensor: 140, range: 110 },
-    { id: 'regu', name: 'Regu Darat', side: 'player', glyph: 'users', at: 'elang', ops: ['amankan', 'koridor', 'kawal', 'pulih', 'relay'], speed: 20, sensor: 110 },
+    { id: 'e1', name: 'Elang-1', side: 'player', glyph: 'plane', at: 'elang', mobility: 'air', ops: ['amankan', 'jamming', 'kawal'], speed: 26, sensor: 200, range: 120 },
+    { id: 'e2', name: 'Elang-2', side: 'player', glyph: 'crosshair', at: 'radar', mobility: 'air', ops: ['serang', 'kawal', 'amankan'], speed: 24, sensor: 140, range: 110 },
+    { id: 'regu', name: 'Regu Darat', side: 'player', glyph: 'users', at: 'elang', ops: ['amankan', 'koridor', 'kawal', 'pulih', 'relay'], speed: 32, sensor: 110 },
     { id: 'm1', name: 'Kawanan Merah', side: 'enemy', glyph: 'plane', power: 0.6, at: 'merah', mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 22, range: 100 },
     { id: 'm2', name: 'Regu Merah', side: 'enemy', glyph: 'users', power: 0.6, at: 'sam', ops: ['amankan', 'serang'], behaviour: { kind: 'expand' }, speed: 18 },
     { id: 'n1', name: 'Kapal nelayan', side: 'npc', glyph: 'ship', at: 'nelayan', ops: [], behaviour: { kind: 'trade', sites: ['nelayan', 'mercu', 'desa'] }, speed: 14 },
   ],
   pool: [
-    { id: 'e3', name: 'Elang-3', glyph: 'plane', cost: 90, mobility: 'air', ops: ['serang', 'intai'], speed: 26, sensor: 170, range: 110 },
-    { id: 'regu2', name: 'Regu Teknik', glyph: 'battery', cost: 50, ops: ['pulih', 'kawal', 'relay'], speed: 20 },
+    { id: 'e3', name: 'Elang-3', glyph: 'plane', cost: 90, mobility: 'air', ops: ['serang', 'amankan'], speed: 26, sensor: 170, range: 110 },
+    { id: 'regu2', name: 'Regu Teknik', glyph: 'battery', cost: 50, ops: ['amankan', 'pulih', 'kawal', 'relay'], speed: 30 },
   ],
   relations: [
     { type: 'alliance', a: 'merah', b: 'sam', label: 'Satu komando' },
@@ -124,11 +124,11 @@ export default {
     ],
   },
   objectives: [
-    { id: 'o1', kind: 'hold', sites: ['mercu'], label: 'Pegang Mercusuar Kabut' },
+    { id: 'o1', kind: 'hold', sites: ['mercu'], label: 'Pegang Menara Kabut' },
     { id: 'o2', kind: 'protect', site: 'elang', label: 'Pangkalan Elang utuh' },
     { id: 'o3', kind: 'share', value: 0.4, label: 'Kendali ≥ 40%' },
   ],
-  text: { deploy: '{unit} lepas landas dari {site}.', unitDown: '{target} kehilangan daya dan keluar dari papan.', siteDown: '{target} lumpuh — {side} kehilangan kendali.' },
+  text: { deploy: '{unit} lepas landas dari {site}.', unitDown: '{target} kehilangan daya dan jatuh dari peta.', siteDown: '{target} lumpuh, {side} kehilangan kendali.' },
   script: [
     {
       t: 40,
@@ -138,6 +138,7 @@ export default {
       title: 'Radar lawan mengunci Elang-2.',
       body: 'Pertahanan Udara Merah menyalakan radar penjejak. Elang-2 punya beberapa detik sebelum rudal diluncurkan.',
       seconds: 20,
+      unhandled: { text: 'Elang-2 terkena, tersisa 30%', effects: [{ kind: 'unit', unit: 'e2', patch: { strength: 30 } }], after: 'Elang-2 terkena serpihan rudal.' },
       options: [
         {
           id: 'turun',
@@ -173,8 +174,14 @@ export default {
         },
       ],
     },
-    { t: 26, lead: 6, kind: 'weather', at: [420, 560], r: 200, v: [9, -1], duration: 34, name: 'Kabut lembah', warnText: 'Kabut pagi mulai naik dari lembah — jarak pandang akan menyempit.', after: 'Kabut menutup lembah.', tone: 'caution' },
+    { t: 26, lead: 6, kind: 'weather', at: [420, 560], r: 200, v: [9, -1], duration: 34, name: 'Kabut lembah', warnText: 'Kabut pagi mulai naik dari lembah. Jarak pandang akan menyempit.', after: 'Kabut menutup lembah.', tone: 'caution' },
     { t: 18, lead: 7, kind: 'spawn', at: 'merah', unit: { id: 'm3', name: 'Kawanan Merah II', side: 'enemy', glyph: 'plane', power: 0.6, mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 24, range: 100 }, warnText: 'Sinyal peluncuran terdeteksi di Pangkalan Merah.', after: 'Kawanan kedua mengudara.', warn: true },
-    { t: 55, lead: 8, kind: 'site', site: 'mercu', patch: { value: 4 }, warnText: 'Komando: mercusuar jadi titik kunci perundingan.', after: 'Mercusuar Kabut kini bernilai ganda.', tone: 'info' },
+    { t: 55, lead: 8, kind: 'site', site: 'mercu', patch: { value: 4 }, warnText: 'Komando: menara itu jadi titik kunci perundingan.', after: 'Menara Kabut kini bernilai ganda.', tone: 'info' },
+  ],
+  after: [
+    { id: 'jatuh', if: { 'summary.done': { not: { has: 'o2' } } }, tone: 'bad', say: 'Pangkalan Elang lumpuh. Semua drone yang tersisa mendarat darurat.', why: 'Pangkalannya dibiarkan tanpa pengawal.' },
+    { id: 'selat', if: { 'summary.done': { has: 'o1' }, 'summary.lead': { min: 1 } }, tone: 'good', say: 'Matahari naik, dan kapal desa menyeberang tanpa ditembaki.', why: 'Menaranya kamu pegang, jadi seluruh selat terlihat.' },
+    { id: 'seimbang', if: { 'summary.lead': { min: 1 } }, tone: 'mixed', say: 'Lembah tetap milikmu, tapi Menara Kabut mereka yang pegang.', why: 'Setiap kapal yang lewat kini terlihat oleh lawan.' },
+    { id: 'mundur', tone: 'bad', say: 'Lawan menguasai lembah sebelum matahari tinggi. Desa di seberang mengungsi.', why: 'Terlalu banyak titik yang dibiarkan kosong.' },
   ],
 };

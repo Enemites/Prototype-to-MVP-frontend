@@ -1,7 +1,7 @@
 export function createPageUrl(pageName) {
   const routes = {
     Home: '/',
-    Arena: '/arena',
+    Arena: '/realms',
     Profile: '/profile',
     Leaderboard: '/leaderboard',
     Calibration: '/calibration'

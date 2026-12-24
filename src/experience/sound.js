@@ -3,6 +3,7 @@
 // ripple = consequence, stamp = event. Quiet by default.
 
 let ctx = null;
+let sfxOut = null;
 let enabled = (() => {
   try {
     return localStorage.getItem('xp-sound') !== 'off';
@@ -11,15 +12,36 @@ let enabled = (() => {
   }
 })();
 
-function audio() {
-  if (!enabled) return null;
+/**
+ * The one AudioContext of the app (SFX and voice share it). Created lazily;
+ * browsers keep it suspended until a user gesture resumes it.
+ */
+export function audioContext() {
   if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
+    const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
     if (!AC) return null;
     ctx = new AC();
   }
-  if (ctx.state === 'suspended') ctx.resume();
   return ctx;
+}
+
+/** The SFX bus: every effect goes through it, so the voice layer can duck it. */
+export function sfxBus() {
+  const a = audioContext();
+  if (!a) return null;
+  if (!sfxOut) {
+    sfxOut = a.createGain();
+    sfxOut.connect(a.destination);
+  }
+  return sfxOut;
+}
+
+function audio() {
+  if (!enabled) return null;
+  const a = audioContext();
+  if (!a) return null;
+  if (a.state === 'suspended') a.resume();
+  return a;
 }
 
 function tone({ freq = 440, to, type = 'sine', dur = 0.12, gain = 0.05, delay = 0 }) {
@@ -34,7 +56,7 @@ function tone({ freq = 440, to, type = 'sine', dur = 0.12, gain = 0.05, delay = 
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination);
+  o.connect(g).connect(sfxBus());
   o.start(t);
   o.stop(t + dur + 0.02);
 }
@@ -53,7 +75,7 @@ function noise({ dur = 0.08, gain = 0.04, delay = 0, filter = 2000 }) {
   f.frequency.value = filter;
   const g = a.createGain();
   g.gain.value = gain;
-  src.connect(f).connect(g).connect(a.destination);
+  src.connect(f).connect(g).connect(sfxBus());
   src.start(t);
 }
 
@@ -104,6 +126,23 @@ export const sfx = {
   },
   lights: () => {
     [523, 659, 784, 1046].forEach((f, i) => tone({ freq: f, dur: 0.22, gain: 0.018, delay: i * 0.06, type: 'triangle' }));
+  },
+  /** Something became yours. Each one in a row starts a step higher. */
+  take: (streak = 0) => {
+    const base = 392 * 2 ** ([0, 2, 4, 7, 9, 12][Math.min(5, Math.max(0, streak))] / 12);
+    tone({ freq: 98, to: 60, dur: 0.22, gain: 0.12 });
+    [1, 1.25, 1.5, 2].forEach((k, i) => tone({ freq: base * k, dur: 0.26, gain: 0.03, delay: 0.03 + i * 0.055, type: 'triangle' }));
+  },
+  /** A meter goes your way: a bright knock, one step higher each time. */
+  gain: (i = 0) => {
+    const f = 523 * 2 ** ([0, 4, 7, 12][Math.min(3, i)] / 12);
+    tone({ freq: f, dur: 0.16, gain: 0.04, type: 'triangle' });
+    tone({ freq: f * 2, dur: 0.12, gain: 0.014, delay: 0.02 });
+  },
+  /** …and against you: a dull knock; the heaviest one shakes the table. */
+  loss: (heavy = false) => {
+    tone({ freq: heavy ? 120 : 175, to: heavy ? 46 : 110, dur: heavy ? 0.34 : 0.18, gain: heavy ? 0.16 : 0.07 });
+    noise({ dur: heavy ? 0.12 : 0.05, gain: heavy ? 0.07 : 0.035, filter: heavy ? 420 : 800 });
   },
   power: () => tone({ freq: 90, to: 330, dur: 0.9, gain: 0.05, type: 'sawtooth' }),
   alarm: () => {

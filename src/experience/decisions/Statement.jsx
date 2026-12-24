@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { payloadOf } from '../model';
 import { sfx } from '../sound';
+import { Person as Figure } from '../people/Person';
 
 const DEFAULT_CHIPS = ['Karena ', 'Risiko terbesar: ', 'Yang saya korbankan: ', 'Dalam 30 hari '];
 
@@ -10,7 +11,7 @@ const DEFAULT_CHIPS = ['Karena ', 'Risiko terbesar: ', 'Yang saya korbankan: ', 
  * low cognitive cost, so stance chips seed the first words. Guidance shows
  * what strong answers contain — without pretending to grade on the client.
  */
-export function Statement({ module, onChange, onPreview }) {
+export function Statement({ module, onChange, onPreview, people = [] }) {
   const p = payloadOf(module);
   const [value, setValue] = useState('');
   const [edits, setEdits] = useState(0);
@@ -47,15 +48,29 @@ export function Statement({ module, onChange, onPreview }) {
     });
   }
 
+  const listeners = people.slice(0, 4);
   return (
     <div className="w-full max-w-[760px] mx-auto px-4">
+      {/* the people who will read it. Their faces stay still while you write: nothing here can judge an answer, so nothing pretends to */}
+      {listeners.length > 0 && (
+        <div className="mb-2 flex items-end justify-center gap-3" aria-label="Yang mendengarkan">
+          {listeners.map((p) => (
+            <div key={p.id} className="flex flex-col items-center w-[64px]">
+              <Figure who={p} mood={0} size={54} />
+              <span className="xp-mono text-[12px] text-center leading-tight mt-0.5 line-clamp-1" style={{ color: 'var(--xp-ink-3)' }}>
+                {p.name}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
       <motion.div initial={{ opacity: 0, y: 16, rotate: -0.6 }} animate={{ opacity: 1, y: 0, rotate: -0.3 }} className="xp-paper relative">
         <div className="relative z-[1] px-5 pt-4 pb-3">
           <div className="flex items-center justify-between">
-            <span className="xp-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {p.prompt ?? 'Pernyataanmu'}
             </span>
-            <span className="xp-mono text-[10px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+            <span className="xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
               {words} kata
             </span>
           </div>
@@ -73,22 +88,22 @@ export function Statement({ module, onChange, onPreview }) {
             <motion.div className="h-full" style={{ background: ready ? '#0a7a4b' : 'var(--xp-paper-ink)' }} animate={{ width: `${progress * 100}%` }} />
           </div>
           {min > 0 && (
-            <div className="mt-1.5 xp-mono text-[10px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
-              {ready ? 'Cukup untuk diputuskan. Lebih tajam lebih baik.' : `${Math.max(0, min - value.trim().length)} karakter lagi`}
+            <div className="mt-1.5 xp-mono text-[12px]" style={{ color: 'var(--xp-paper-ink-3)' }}>
+              {ready ? 'Sudah bisa diputuskan' : `${Math.max(0, min - value.trim().length)} huruf lagi`}
             </div>
           )}
         </div>
       </motion.div>
       <div className="mt-3 flex flex-wrap gap-1.5 justify-center" aria-label="Pembuka kalimat">
         {chips.map((c) => (
-          <button key={c} type="button" className="xp-btn h-8 px-3 text-[12px] font-medium" onClick={() => insert(c)}>
+          <button key={c} type="button" className="xp-btn min-h-[40px] px-3 text-[13px] font-medium" onClick={() => insert(c)}>
             <span className="xp-serif italic">{c.trim().replace(/:$/, '')}…</span>
           </button>
         ))}
       </div>
       {p.signals?.length > 0 && (
-        <p className="mt-3 text-center xp-mono text-[10.5px]" style={{ color: 'var(--xp-ink-3)' }}>
-          Jawaban kuat biasanya punya: {p.signals.join(' · ')}
+        <p className="mt-3 text-center xp-mono text-[12px]" style={{ color: 'var(--xp-ink-3)' }}>
+          Yang biasanya membuat jawaban meyakinkan: {p.signals.join(', ')}
         </p>
       )}
     </div>

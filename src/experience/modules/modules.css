@@ -1,13 +1,13 @@
 /* =====================================================================
    PLATFORM · instruments for live interaction modules
-   Two surfaces, one family:
-     .th-*  Theatre (spatial) — a quiet dark operating picture.
-            Colour belongs to the data: sides, relations, change.
+     .th-*  shared tones and flow animations of the live modules
      .pl-*  Plant (pipe) — a schematic that is grey when healthy;
             colour appears only for flow types and for trouble.
    Fonts come from the experience system (Archivo / IBM Plex Mono).
    ===================================================================== */
 
+/* one voice for words and numbers; digits keep their columns */
+.mod-root { --xp-mono: var(--xp-sans); font-variant-numeric: tabular-nums; }
 .mod-root {
   --th-bg: #0b0e12;
   --th-panel: #111418;
@@ -56,15 +56,13 @@
 }
 
 .mod-mono {
-  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-family: var(--xp-sans);
   font-variant-numeric: tabular-nums;
 }
 
 .mod-cap {
-  font-family: var(--xp-mono, 'IBM Plex Mono', ui-monospace, monospace);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--xp-sans);
+  font-size: 12px;
   color: var(--th-text-3);
 }
 
@@ -113,7 +111,7 @@
   border-radius: 999px;
   border: 1px solid var(--th-edge-2);
   color: var(--th-text-2);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
   background: transparent;
 }
@@ -122,78 +120,46 @@
 .mod-scroll { scrollbar-width: thin; scrollbar-color: var(--th-edge-2) transparent; }
 
 /* ── Theatre map ─────────────────────────────────────────────────────── */
-.th-map { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
-.th-map.is-panning { cursor: grabbing; }
-.th-map .th-hit { cursor: pointer; }
-.th-map .th-drag { cursor: grab; }
 
 @keyframes th-dash { to { stroke-dashoffset: -24; } }
 @keyframes th-dash-slow { to { stroke-dashoffset: -40; } }
 @keyframes th-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes th-ping { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
-@keyframes th-spin { to { transform: rotate(360deg); } }
-@keyframes th-sweep { to { transform: rotate(360deg); } }
 @keyframes th-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
 .th-flow { animation: th-dash 1.1s linear infinite; }
 .th-flow-slow { animation: th-dash-slow 2.4s linear infinite; }
 .th-pulse { animation: th-pulse 1.4s ease-in-out infinite; }
+/* the compass arrow flows toward its target */
 .th-ping { animation: th-ping 1.2s ease-out forwards; transform-box: fill-box; transform-origin: center; }
-.th-spin { animation: th-spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
-.th-sweep { animation: th-sweep 4s linear infinite; transform-box: view-box; }
 
-@keyframes th-rain { from { transform: translate(2px, -10px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-4px, 12px); opacity: 0; } }
-.th-rain { animation: th-rain 0.7s linear infinite; }
 
 /* Theatre in the warm "situation table" register: graphite panels, bone ink,
    an illustrated sheet. Side and relation colours are re-tuned for a warm
    map so they never sink into the terrain. */
 .th-warm {
-  --th-bg: #0d0d0c;
-  --th-panel: #141413;
-  --th-panel-2: #1b1a18;
-  --th-panel-3: #24221f;
-  --th-edge: #2a2824;
-  --th-edge-2: #3b3833;
-  --th-text: #ede8dd;
-  --th-text-2: rgba(237, 232, 221, 0.74);
-  --th-text-3: rgba(237, 232, 221, 0.5);
-  --th-text-4: rgba(237, 232, 221, 0.3);
-  --side-player: #8fb3ff;
-  --side-enemy: #ff6a3d;
-  --side-npc: #c5b3ff;
-  --side-free: #d8c9a9;
-  --ln-supply: #f4ecd8;
-  --ln-influence: #f29ad8;
+  --th-bg: #0c1016;
+  --th-panel: #11161e;
+  --th-panel-2: #171d27;
+  --th-panel-3: #1f2734;
+  --th-edge: #26303f;
+  --th-edge-2: #364357;
+  --th-text: #eef2f7;
+  --th-text-2: rgba(238, 242, 247, 0.76);
+  --th-text-3: rgba(238, 242, 247, 0.52);
+  --th-text-4: rgba(238, 242, 247, 0.3);
+  --side-player: #5aa8ff;
+  --side-enemy: #ff5e4d;
+  --side-npc: #b79eff;
+  --side-free: #c6d0dc;
+  --ln-supply: #e8eef6;
+  --ln-influence: #f08ad4;
   --ln-threat: #ffc24b;
-  --ln-alliance: #62ffb6;
-  --ln-intel: #8de0ff;
+  --ln-alliance: #56f0b0;
+  --ln-intel: #7fdcff;
   --sel: #ffffff;
   --target: #ffe08a;
 }
-
-/* Theatre on the painted game map: saturated holders and relations that
-   stay legible over grass, forest and water. */
-.th-game {
-  --side-player: #3d8bff;
-  --side-enemy: #ff4a3d;
-  --side-npc: #a066ff;
-  --side-free: #f4e9cf;
-  --side-unknown: #ffc24b;
-  --ln-supply: #fff4d6;
-  --ln-influence: #ff6ad5;
-  --ln-threat: #ffb020;
-  --ln-alliance: #1fe0a6;
-  --ln-intel: #39d0ff;
-  --sel: #ffffff;
-  --target: #ffe08a;
-}
-@keyframes th-flip {
-  0% { opacity: 0; transform: scale(0.3); }
-  35% { opacity: 0.85; transform: scale(1.12); }
-  100% { opacity: 0; transform: scale(1); }
-}
-.th-flip { transform-box: fill-box; transform-origin: center; opacity: 0; animation: th-flip 0.9s ease-out both; }
 
 /* ── Plant ───────────────────────────────────────────────────────────── */
 .pl-map { touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -250,5 +216,28 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wm-smoke, .wm-spin, .wm-blink, .wm-glint, .wm-bolt, .wm-wave, .wm-heat, .wm-sparkle, .wm-flicker, .wm-river, .wm-bob, .wm-flag, .wm-march { animation: none !important; }
-  .th-flow, .th-flow-slow, .th-pulse, .th-spin, .th-sweep, .th-rain, .th-flip, .pl-shimmer, .pl-starve { animation: none !important; }
+  .th-flow, .th-flow-slow, .th-pulse, .pl-shimmer, .pl-starve { animation: none !important; }
 }
+
+/* fit-to-screen (kit/fit.js): drag ghosts are position:fixed at screen
+   coordinates; inside a zoomed stage they undo the zoom so they stay under the finger */
+.sel-float, .ma-float, .mb-float, .cd-float, .vot-float { zoom: calc(1 / var(--fit, 1)); }
+/* …and their contents take the stage's zoom again, so the lifted card looks like the one on the table */
+.sel-float > *, .ma-float > *, .mb-float > *, .cd-float > * { zoom: var(--fit, 1); }
+
+/* kit/Tally: the one number a surface is about */
+.mk-tally { flex: 1; min-width: 0; }
+.mk-tally p { position: relative; display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 1; color: var(--xp-ink-2); white-space: nowrap; }
+.mk-tally p b { font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--xp-caution); font-variant-numeric: tabular-nums; transition: color 0.3s; }
+.mk-tally[data-full] p b { color: var(--xp-stable); }
+.mk-tally em { margin-left: 4px; font-style: normal; font-size: 22px; font-weight: 700; color: var(--xp-stable); animation: mk-throw 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.mk-tally em[data-bad] { color: var(--xp-signal); }
+.mk-throw { font-style: normal; font-size: 19px; font-weight: 700; line-height: 1; color: var(--xp-stable); animation: mk-throw 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; pointer-events: none; }
+.mk-throw[data-bad] { color: var(--xp-signal); }
+@keyframes mk-throw { 0% { opacity: 0; transform: translateY(16px) scale(0.6); } 14% { opacity: 1; transform: translateY(-3px) scale(1.18); } 26%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.mk-tally > span { position: relative; display: block; height: 10px; margin-top: 8px; border-radius: 6px; background: var(--xp-line-2); overflow: hidden; }
+.mk-tally > span i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--xp-caution); transition: width 0.55s cubic-bezier(0.2, 0.9, 0.3, 1), background 0.3s; }
+.mk-tally[data-full] > span i { background: var(--xp-stable); }
+.mk-tally > span u { position: absolute; top: 0; bottom: 0; background: #fff; animation: mk-flash 0.9s ease-out both; }
+@keyframes mk-flash { from { opacity: 0.95; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mk-tally em, .mk-tally > span u, .mk-throw { animation: none; } .mk-tally > span i { transition: none; } }
