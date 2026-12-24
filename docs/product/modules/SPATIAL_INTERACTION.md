@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-12-22
-version: 6
+last_updated: 2026-12-24
+version: 7
 sources:
   - name: "Spatial Interaction"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354453/Spatial+Interaction
@@ -16,7 +16,27 @@ sources:
 
 # Papan Teater — desain platform untuk Spatial Interaction
 
-> **Desember 2026:** interaksi dan petanya sudah dirancang ulang. Sekarang pemain mengetuk bidak lalu mengetuk tempatnya, tanpa lensa, tanpa panel, dan tanpa menyeret rute. Bagian di bawah tentang antarmuka adalah catatan desain lama. Mesin aturannya (`engine.js`) masih sama.
+> **Desember 2026:** interaksi dan petanya sudah dirancang ulang. Yang berlaku sekarang adalah bagian "Versi sekarang" tepat di bawah ini. Bagian 1 dan seterusnya tentang antarmuka adalah catatan desain lama. Mesin aturannya (`engine.js`) masih sama.
+
+## Versi sekarang: diorama 3D
+
+**Satu gerakan.** Tarik tim ke sebuah tempat, atau ketuk tempatnya. Tambahan pangsa tertulis di atas tiap tempat. Dunia hanya berjalan saat semua tim sibuk.
+
+**Lab dan realm memakai komponen yang sama** (`Board.jsx`). Lab memuatnya lewat registry, realm lewat `LiveModule.jsx`. Perubahan di satu berkas langsung berlaku di keduanya.
+
+| Bagian | Isi |
+| --- | --- |
+| `world/field.js` | Mengubah paket konten menjadi medan: pantai, sungai, jalan, batas wilayah, tinggi tanah, letak pohon, gunung, dan jembatan |
+| `world/ground.js` | Pulau, laut, dan warna wilayah yang menyebar saat tempat berpindah tangan |
+| `world/props.js`, `world/models.js` | Pohon, gunung, jembatan, bangunan, bidak tim |
+| `world/world.js` | Kamera, cahaya, cuaca, animasi, dan satu-satunya pintu untuk `Board.jsx` |
+| `Overlay.jsx` | Label, lencana, panah tarik, dan tangan petunjuk. Semuanya HTML/SVG biasa yang menempel di titik peta |
+| `Board.jsx` | Giliran, perintah, krisis, skor, dan bar pasukan |
+
+- Rujukan genre: Rise of Kingdoms (warna dan batas wilayah, barisan pasukan di jalan) dan Clash of Clans (miniatur bangunan, bar pasukan di bawah). Bentuk, palet, dan modelnya dibuat sendiri.
+- Paket baru tidak perlu gambar. Medan dan bangunannya dibentuk dari `terrain`, `regions`, dan `sites`.
+- Resolusi turun sendiri bila perangkat tidak sanggup menjaga kelancaran.
+- Tanpa WebGL, tempat dan tawarannya tampil sebagai daftar yang tetap bisa dimainkan.
 
 > Satu papan operasi untuk strategi regional, perang, kompetisi pasar, pembukaan cabang, akuisisi, perang drone, logistik, dan respons krisis. Kontennya berganti, cara memainkannya tetap.
 

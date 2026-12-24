@@ -16,9 +16,10 @@ export default {
   doc: 'docs/product/modules/SPATIAL_INTERACTION.md',
   platform: [
       'Satu aturan: kirim tim ke sebuah tempat, tempat itu jadi milikmu. Jenis tugasnya mengikuti tempatnya',
-      'Satu gerakan: tarik bidak ke tempat, atau ketuk tempatnya',
+      'Satu gerakan: tarik tim ke tempat, atau ketuk tempatnya. Cubit atau gulir untuk mendekat',
       'Hasil tiap pilihan tertulis di tempatnya sendiri, jadi mata tidak bolak-balik',
-      'Peta adalah papan skor: warna pemilik menyebar saat sebuah tempat berpindah tangan',
+      'Peta diorama 3D yang dibangun dari paket konten: gunung jadi dinding, sungai dan jalan jadi jalur, warna pemilik menyebar saat sebuah tempat berpindah tangan',
+      'Lab dan realm memakai komponen yang sama persis',
       'Dunia hanya berjalan saat semua tim bekerja, dan berhenti saat ada yang perlu diputuskan',
       'Di layar tegak, dunia yang sama diputar supaya seluruh papan terlihat',
       'Keluaran sesuai skema spatial_interaction (instructions, plans, deployments, models)',

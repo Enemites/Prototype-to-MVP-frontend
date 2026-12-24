@@ -27,7 +27,7 @@ Bila dokumen per modul berbeda dengan daftar ini, daftar ini yang benar.
 - **Satu hal dibaca dalam satu waktu.** Alasan muncul setelah akibatnya terlihat, dan satu alasan saja. Sisanya didapat dengan mengetuk bendanya.
 - **Imbalan tidak menunggu akhir.** Realm asli tidak diketahui kapan selesai, jadi tidak ada hitungan babak dan tidak ada nilai yang baru keluar di ujung.
 - **Mengetuk benda selalu memajukan pekerjaan.** Contoh: mengetuk orang di Bagi tugas langsung mengangkat tugas yang bermasalah.
-- **Peta wilayah (Spatial)**: ketuk bidak, lalu ketuk tempatnya. Kodenya di `src/experience/modules/spatial/Board.jsx` dan `moves.js`.
+- **Peta wilayah (Spatial)**: tarik tim ke tempat, atau ketuk tempatnya. Petanya diorama 3D (three.js). Kodenya di `src/experience/modules/spatial/`: `Board.jsx`, `Overlay.jsx`, `moves.js`, dan `world/`.
 
 | Modul (Confluence) | Status | Jenis | Nama desain | Dokumen |
 | --- | --- | --- | --- | --- |
@@ -174,7 +174,7 @@ src/experience/modules/
   kit/glyphs.js          set glyph resmi (konten hanya memilih kunci)
   LiveModule.jsx         sambungan arena ↔ modul (payload, peta live)
   modules.css            token visual kedua modul
-  spatial/               engine.js · terrain.js · paint.js · hex.js · Theatre.jsx · MapLayers.jsx · Entities.jsx · Panels.jsx
+  spatial/               engine.js · terrain.js · moves.js · Board.jsx · Overlay.jsx · world/ (field · ground · props · models · world)
   pipe/                  engine.js · layout.js · Plant.jsx · Parts.jsx · Skins.jsx · Ground.jsx · plant.css
 src/experience/content/  paket konten mock (spatial/*, pipe/*) + resolvePack()
 src/pages/Lab.jsx        /lab
