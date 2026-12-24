@@ -30,7 +30,7 @@ const WORLD_VOICE = {
   answer: { by: 'radio', pri: 1, delay: 300 },
 };
 
-export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = false, baseMs = BASE_MS }) {
+export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = false, baseMs = BASE_MS, keys = true, captioned = false }) {
   const [state, setState] = useState(init);
   const [paused, setPaused] = useState(true);
   const [speed, setSpeed] = useState(1);
@@ -38,8 +38,8 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = f
   const [notice, setNotice] = useState(null);
   const ref = useRef(state);
   const lastCrisis = useRef(null);
-  const cb = useRef({ onEvent, onState, tick, apply, hush });
-  cb.current = { onEvent, onState, tick, apply, hush };
+  const cb = useRef({});
+  cb.current = { onEvent, onState, tick, apply, hush, captioned };
 
   const publish = useCallback((s) => {
     ref.current = s;
@@ -62,7 +62,7 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = f
     // wide-screen rail), so any other line carries its words in the speaker chip.
     if (line && !(line.opts.pri >= 2 && cb.current.hush?.())) {
       const shown = assist && !s.ended && !opening && assist.text === line.text;
-      voice.say(line.text, { ...line.opts, caption: shown ? true : 'full' });
+      voice.say(line.text, { ...line.opts, caption: cb.current.captioned ? false : shown ? true : 'full' });
     }
     // a crisis (world-model interrupt) stops the world until the player answers
     if (opening) {
@@ -115,6 +115,7 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = f
 
   // Keyboard: space = pause, 1/2/3 = speed. Ignored inside text fields.
   useEffect(() => {
+    if (!keys) return undefined;
     const onKey = (e) => {
       if (e.target?.closest?.('input, textarea, [contenteditable="true"]')) return;
       if (ref.current.crisis) return; // the crisis dock owns the keyboard
@@ -127,7 +128,7 @@ export function useRuntime({ init, tick, apply, onEvent, onState, hush, hold = f
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [togglePause]);
+  }, [togglePause, keys]);
 
   /** Answer the open crisis: an option id applies its orders; null is what happens when nobody answers. Time goes on either way. */
   const choose = useCallback(

@@ -92,13 +92,13 @@ export default {
   ],
   ops: OPS,
   units: [
-    { id: 'p1', name: 'P1', side: 'player', glyph: 'triangle', at: 'a1', ops: ['rebut', 'kerjasama', 'intai', 'bangun'], speed: 24, sensor: 150 },
+    { id: 'p1', name: 'P1', side: 'player', glyph: 'triangle', at: 'a1', ops: ['rebut', 'kerjasama', 'bangun', 'bertahan'], speed: 24, sensor: 150 },
     { id: 'p2', name: 'P2', side: 'player', glyph: 'diamond', at: 'c2', ops: ['serang', 'bertahan', 'rebut'], speed: 22, range: 80, sensor: 130 },
     { id: 'l1', name: 'L1', side: 'enemy', glyph: 'triangle', power: 0.7, at: 'e1', ops: ['rebut', 'serang'], behaviour: { kind: 'expand' }, speed: 20 },
     { id: 'l2', name: 'L2', side: 'enemy', glyph: 'diamond', power: 0.7, at: 'e2', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 18, range: 80 },
     { id: 'n1', name: 'N1', side: 'npc', glyph: 'square', at: 'b1', ops: [], behaviour: { kind: 'trade', sites: ['b1', 'b2', 'd1', 'a2'] }, speed: 16 },
   ],
-  pool: [{ id: 'p3', name: 'P3', glyph: 'octagon', cost: 80, ops: ['rebut', 'bertahan', 'kumpulkan'], speed: 22 }],
+  pool: [{ id: 'p3', name: 'P3', glyph: 'octagon', cost: 80, ops: ['rebut', 'bertahan', 'serang'], speed: 22 }],
   relations: [{ type: 'alliance', a: 'b1', b: 'f2', label: 'Terikat' }],
   doctrine: {
     when: [

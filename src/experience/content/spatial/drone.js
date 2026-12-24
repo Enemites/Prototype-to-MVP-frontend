@@ -88,15 +88,15 @@ export default {
   ],
   ops: OPS,
   units: [
-    { id: 'e1', name: 'Elang-1', side: 'player', glyph: 'plane', at: 'elang', mobility: 'air', ops: ['intai', 'jamming'], speed: 26, sensor: 200, range: 120 },
-    { id: 'e2', name: 'Elang-2', side: 'player', glyph: 'crosshair', at: 'radar', mobility: 'air', ops: ['serang', 'kawal'], speed: 24, sensor: 140, range: 110 },
+    { id: 'e1', name: 'Elang-1', side: 'player', glyph: 'plane', at: 'elang', mobility: 'air', ops: ['amankan', 'jamming', 'kawal'], speed: 26, sensor: 200, range: 120 },
+    { id: 'e2', name: 'Elang-2', side: 'player', glyph: 'crosshair', at: 'radar', mobility: 'air', ops: ['serang', 'kawal', 'amankan'], speed: 24, sensor: 140, range: 110 },
     { id: 'regu', name: 'Regu Darat', side: 'player', glyph: 'users', at: 'elang', ops: ['amankan', 'koridor', 'kawal', 'pulih', 'relay'], speed: 32, sensor: 110 },
     { id: 'm1', name: 'Kawanan Merah', side: 'enemy', glyph: 'plane', power: 0.6, at: 'merah', mobility: 'air', ops: ['serang'], behaviour: { kind: 'raid' }, speed: 22, range: 100 },
     { id: 'm2', name: 'Regu Merah', side: 'enemy', glyph: 'users', power: 0.6, at: 'sam', ops: ['amankan', 'serang'], behaviour: { kind: 'expand' }, speed: 18 },
     { id: 'n1', name: 'Kapal nelayan', side: 'npc', glyph: 'ship', at: 'nelayan', ops: [], behaviour: { kind: 'trade', sites: ['nelayan', 'mercu', 'desa'] }, speed: 14 },
   ],
   pool: [
-    { id: 'e3', name: 'Elang-3', glyph: 'plane', cost: 90, mobility: 'air', ops: ['serang', 'intai'], speed: 26, sensor: 170, range: 110 },
+    { id: 'e3', name: 'Elang-3', glyph: 'plane', cost: 90, mobility: 'air', ops: ['serang', 'amankan'], speed: 26, sensor: 170, range: 110 },
     { id: 'regu2', name: 'Regu Teknik', glyph: 'battery', cost: 50, ops: ['amankan', 'pulih', 'kawal', 'relay'], speed: 30 },
   ],
   relations: [

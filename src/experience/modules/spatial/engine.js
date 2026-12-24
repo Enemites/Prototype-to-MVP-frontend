@@ -618,6 +618,7 @@ export function tickSpatial(pack, prev, opts = {}) {
           const was = target.owner;
           target.owner = null;
           target.strength = 20;
+          u.plan = u.plan.filter((q) => q.op !== u.task.op || q.target !== target.id); // no paying to press an empty place
           ev(T('siteDown', '{target} lepas dari {side}.', { target: target.name, side: sideName(pack, was) }), u.side === 'player' ? 'good' : 'bad', { at: target.id, sound: 'thud', burst: target.id, warn: was === 'player' });
         }
         u.task = null;
@@ -844,7 +845,7 @@ function refresh(pack, s, { quiet, cheap } = {}) {
   s.fog = pack.fog !== false;
   s.night = nightOf(pack, s.t);
   const land = geographyOf(pack).land;
-  s.views = cheap && s.views ? s.views : computeViews(pack, s);
+  s.views = !s.fog ? [] : cheap && s.views ? s.views : computeViews(pack, s);
   const vis = {};
   for (const e of Object.values(s.units)) {
     if (e.side === 'player' || e.dead) continue;

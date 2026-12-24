@@ -99,17 +99,17 @@ export default {
   ],
   ops: OPS,
   units: [
-    { id: 'eks', name: 'Tim Ekspansi', side: 'player', glyph: 'briefcase', at: 'hubraya', ops: ['buka', 'akuisisi', 'riset', 'gudang'], speed: 26, sensor: 150 },
+    { id: 'eks', name: 'Tim Ekspansi', side: 'player', glyph: 'briefcase', at: 'hubraya', ops: ['buka', 'akuisisi', 'gudang', 'kontrak'], speed: 26, sensor: 150 },
     { id: 'promo', name: 'Tim Promo', side: 'player', glyph: 'megaphone', at: 'kotaraya', ops: ['promo', 'kontrak', 'buka'], speed: 24, range: 80, sensor: 130 },
-    { id: 'kurir', name: 'Armada Kurir', side: 'player', glyph: 'truck', at: 'karang', ops: ['tagih', 'kontrak', 'riset'], speed: 30, sensor: 120 },
+    { id: 'kurir', name: 'Armada Kurir', side: 'player', glyph: 'truck', at: 'karang', ops: ['buka', 'kontrak', 'gudang'], speed: 30, sensor: 120 },
     { id: 'g1', name: 'Ekspansi Gudangku', side: 'enemy', glyph: 'briefcase', power: 0.7, at: 'hubtimur', ops: ['buka', 'akuisisi', 'promo'], behaviour: { kind: 'expand' }, speed: 24 },
     { id: 'g2', name: 'Promo Gudangku', side: 'enemy', glyph: 'megaphone', power: 0.7, at: 'kotatimur', ops: ['promo'], behaviour: { kind: 'raid' }, speed: 20, range: 80 },
     { id: 'n1', name: 'Truk distributor', side: 'npc', glyph: 'truck', at: 'koperasi', ops: [], behaviour: { kind: 'trade', sites: ['koperasi', 'muara', 'simpang', 'karang'] }, speed: 18 },
     { id: 'n2', name: 'Truk pasar', side: 'npc', glyph: 'truck', at: 'desabukit', ops: [], behaviour: { kind: 'trade', sites: ['desabukit', 'kotatimur', 'simpang'] }, speed: 16 },
   ],
   pool: [
-    { id: 'eks2', name: 'Tim Ekspansi II', glyph: 'briefcase', cost: 90, ops: ['buka', 'akuisisi', 'riset'], speed: 26 },
-    { id: 'kurir2', name: 'Armada Kurir II', glyph: 'truck', cost: 60, ops: ['tagih', 'kontrak'], speed: 30 },
+    { id: 'eks2', name: 'Tim Ekspansi II', glyph: 'briefcase', cost: 90, ops: ['buka', 'akuisisi', 'promo'], speed: 26 },
+    { id: 'kurir2', name: 'Armada Kurir II', glyph: 'truck', cost: 60, ops: ['buka', 'kontrak'], speed: 30 },
   ],
   relations: [
     { type: 'alliance', a: 'pasarlama', b: 'hubtimur', label: 'Pemasok Gudangku' },
