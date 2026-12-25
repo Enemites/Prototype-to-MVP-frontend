@@ -1,0 +1,67 @@
+/* PLATFORM · shared look of the Lab's new surfaces: one dark room, one lamp,
+   ivory things you can touch. Only a change is coloured. */
+.nv { height: 100%; overflow: hidden; position: relative; background: radial-gradient(90% 60% at 50% 46%, #2b241d 0%, #191512 55%, #0f0e0d 100%); transition: background 0.5s; }
+.nv-in { width: 100%; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); position: relative; }
+.nv button { -webkit-tap-highlight-color: transparent; }
+.nv-q { flex: none; font-family: var(--xp-serif); font-size: 23px; line-height: 1.17; text-align: center; }
+.nv-q button { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 auto; max-width: 760px; text-align: center; text-wrap: balance; font: inherit; }
+.nv-foot { flex: none; display: flex; justify-content: center; padding-top: 8px; min-height: 60px; }
+.nv-foot > * { width: 100%; max-width: 440px; }
+
+/* the caption: always the same place, always the same height */
+.nv-cap { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 560px; min-height: 58px; margin: 6px auto 0; padding: 4px 8px; text-align: center; position: relative; font-size: 16px; line-height: 1.32; color: var(--xp-ink); }
+.nv-cap-text > span { display: block; text-wrap: balance; }
+.nv-cap small { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--xp-caution); margin-bottom: 1px; }
+.nv-cap[data-by] { text-align: left; }
+.nv-cap[data-by] .nv-cap-text > span { text-wrap: wrap; }
+.nv-cap[data-tone='bad'] .nv-cap-text > span { color: #ff9a72; }
+.nv-cap[data-tone='good'] .nv-cap-text > span { color: var(--xp-stable); }
+.nv-cap-dots { position: absolute; bottom: -3px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; }
+.nv-cap-dots u { width: 14px; height: 2.5px; border-radius: 2px; background: var(--xp-line-3); }
+.nv-cap-dots u[data-on] { background: var(--xp-ink-2); }
+
+/* rings */
+.nv-rings { flex: none; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 104px)); justify-content: center; gap: 4px; margin-top: 10px; }
+.nv-ring { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; color: var(--xp-ink); }
+.nv-ring svg { width: 66px; height: 66px; overflow: visible; }
+.nv-ring > span { font-size: 13px; line-height: 1.15; color: var(--xp-ink-2); max-width: 100%; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nv-track { stroke: rgba(237, 232, 221, 0.11); }
+.nv-fill { stroke: #d9d0bd; transition: stroke-dasharray 0.45s var(--xp-ease), stroke 0.3s; }
+.nv-diff { transition: stroke-dasharray 0.3s var(--xp-ease), stroke-dashoffset 0.3s var(--xp-ease); }
+.nv-edge { stroke: #14110f; stroke-width: 12; }
+.nv-letter { font: 600 20px var(--xp-serif); fill: currentColor; }
+.nv-ring[data-bad] { color: var(--xp-signal); }
+.nv-ring[data-bad] .nv-fill { stroke: var(--xp-signal); }
+.nv-ring[data-bad] svg { animation: nv-beat 1.1s infinite; }
+.nv-ring[data-d='up'] .nv-diff { stroke: var(--xp-stable); animation: nv-blink 0.8s infinite alternate; }
+.nv-ring[data-d='down'] .nv-diff { stroke: var(--xp-signal); animation: nv-blink 0.42s infinite alternate; }
+.nv-ring[data-d] > span { color: var(--xp-ink); }
+.nv-ring[data-hit='up'] svg { animation: nv-pop 0.5s var(--xp-ease); filter: drop-shadow(0 0 10px var(--xp-stable)); }
+.nv-ring[data-hit='down'] svg { animation: nv-shake 0.4s; filter: drop-shadow(0 0 10px var(--xp-signal)); }
+@keyframes nv-blink { from { opacity: 1; } to { opacity: 0.45; } }
+@keyframes nv-beat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.07); } 24% { transform: scale(1.01); } }
+@keyframes nv-pop { 40% { transform: scale(1.16); } }
+@keyframes nv-shake { 20% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+
+.nv-print { display: inline-flex; align-items: center; justify-content: space-between; height: 18px; }
+.nv-print i { display: grid; place-items: center; flex: 0 1 16px; height: 18px; }
+.nv-print i::before { content: ''; width: calc(16px * var(--k)); height: calc(16px * var(--k)); border-radius: 50%; background: rgba(26, 25, 21, 0.24); }
+.nv-print i[data-d='up']::before { background: #12905c; }
+.nv-print i[data-d='down']::before { background: #dd4a12; }
+
+/* ivory card */
+.nv-paper { background: linear-gradient(175deg, #f6f0e2, #e3dac6); color: var(--xp-paper-ink); box-shadow: 0 1px 0 #fffaf0 inset, 0 10px 22px rgba(0, 0, 0, 0.42); }
+
+@media (min-width: 900px) {
+  .nv-in { padding-top: 20px; }
+  .nv-q { font-size: 28px; }
+  .nv-cap { font-size: 17.5px; max-width: 680px; }
+  .nv-ring svg { width: 76px; height: 76px; }
+  .nv-ring > span { font-size: 14px; }
+}
+@media (max-height: 700px) {
+  .nv-in { padding-top: 8px; }
+  .nv-ring svg { width: 54px; height: 54px; }
+  .nv-q { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .nv *, .nv { animation: none !important; } }

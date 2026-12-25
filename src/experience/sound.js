@@ -153,6 +153,7 @@ export const sfx = {
 
 export const haptic = (pattern = 8) => {
   try {
+    if (navigator.userActivation?.hasBeenActive === false) return; // browsers refuse it before the first touch
     navigator.vibrate?.(pattern);
   } catch {
     /* not supported */

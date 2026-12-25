@@ -19,9 +19,10 @@ import '../experience/modules/modules.css';
 
 // one lazy component per module, created once
 const CACHE = new Map();
-const componentOf = (mod) => {
-  if (!CACHE.has(mod.id)) CACHE.set(mod.id, lazy(mod.load));
-  return CACHE.get(mod.id);
+const componentOf = (mod, next) => {
+  const key = next ? `${mod.id}+` : mod.id;
+  if (!CACHE.has(key)) CACHE.set(key, lazy(next ? mod.loadNext : mod.load));
+  return CACHE.get(key);
 };
 
 // one picture per module, so the gallery is scanned and not read
@@ -60,9 +61,12 @@ export default function Lab() {
   const [result, setResult] = useState(null);
   const [ending, setEnding] = useState(null);
   const json = useMemo(() => JSON.stringify(pack, (k, v) => (k === 'variants' ? undefined : v), 2), [pack]);
-  const Comp = componentOf(mod);
-  const go = (m, p) => {
-    setQ(p ? { m, p } : { m });
+  // some modules carry a new version that only lives here; the old one stays one tap away
+  const old = q.get('v') === 'lama';
+  const isNext = !!mod.loadNext && !old;
+  const Comp = componentOf(mod, isNext);
+  const go = (m, p, v = old) => {
+    setQ({ m, ...(p && { p }), ...(v && { v: 'lama' }) });
     setRun((r) => r + 1);
     setResult(null);
     setEnding(null);
@@ -131,6 +135,12 @@ export default function Lab() {
             })}
           </div>
           <div className="xs-lab-act">
+            {mod.loadNext && (
+              <button type="button" className="xs-lab-ver" role="switch" aria-checked={isNext} aria-label="Versi baru" title={isNext ? 'Lihat versi lama' : 'Lihat versi baru'} onClick={() => go(mod.id, pack.id, !old)} data-testid="version">
+                <span data-on={isNext || undefined}>Baru</span>
+                <span data-on={!isNext || undefined}>Lama</span>
+              </button>
+            )}
             <button type="button" className="xp-btn xp-btn-ghost xp-icon-btn" onClick={() => setDrawer(true)} aria-label="Tentang modul ini" title="Tentang modul ini">
               <Info className="h-5 w-5" />
             </button>
@@ -140,7 +150,7 @@ export default function Lab() {
         <main className="flex-1 min-h-0">
           <Suspense fallback={<p className="h-full grid place-items-center text-[14px]" style={{ color: 'var(--xp-ink-2)' }}>Memuat modul…</p>}>
             <StageFooter.Provider value={!result}>
-              <Comp key={`${mod.id}-${pack.id}-${run}`} pack={pack} mode="lab" onComplete={finish} />
+              <Comp key={`${mod.id}-${pack.id}-${run}-${isNext}`} pack={pack} mode="lab" onComplete={finish} />
             </StageFooter.Provider>
           </Suspense>
         </main>
@@ -203,7 +213,7 @@ export default function Lab() {
                 >
                   <Icon className="h-5 w-5" aria-hidden />
                   <span>
-                    <b>{m.label}</b>
+                    <b>{m.label}{m.loadNext && <mark>Baru</mark>}</b>
                     <small>{m.summary}</small>
                     <Progress packs={m.packs} />
                   </span>

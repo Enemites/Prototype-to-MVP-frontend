@@ -33,5 +33,6 @@ export default {
   ],
   packs: [platform, maritim, riset],
   load: () => import('./Surface.jsx'),
+  loadNext: () => import('./Next.jsx'), // Lab only, until it is approved for the arena
   dock: true,
 };

@@ -7,6 +7,7 @@
 //     label (Confluence name, the only name shown on screen), name (design name, for docs), summary,
 //     confluence: { title, url }, doc, platform: [..], content: [..],
 //     packs: [content packs — pure data], load: () => import(component),
+//     loadNext?: () => import(component) // a new version tried out in the Lab only; the arena keeps `load`
 //     dock?: true  // the component can also sit in the arena's decision dock }
 // The registry finds manifests by itself, so adding a module never touches
 // a shared file. The Lab, the content resolver and the arena read from here.
