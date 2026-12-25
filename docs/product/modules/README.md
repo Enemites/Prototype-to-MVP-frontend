@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-10
-version: 3
+last_updated: 2026-12-25
+version: 4
 sources:
   - name: "Function Flow Modules"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354370/Function+Flow+Modules
@@ -29,6 +29,28 @@ Bila dokumen per modul berbeda dengan daftar ini, daftar ini yang benar.
 - **Imbalan tidak menunggu akhir.** Realm asli tidak diketahui kapan selesai, jadi tidak ada hitungan babak dan tidak ada nilai yang baru keluar di ujung.
 - **Mengetuk benda selalu memajukan pekerjaan.** Contoh: mengetuk orang di Manual Assignment langsung mengangkat tugas yang bermasalah.
 - **Peta wilayah (Spatial)**: tarik tim ke tempat, atau ketuk tempatnya. Petanya diorama 3D (three.js). Kodenya di `src/experience/modules/spatial/`: `Board.jsx`, `Overlay.jsx`, `moves.js`, dan `world/`.
+
+## Versi baru yang sedang dicoba di Lab
+
+Enam modul punya versi baru yang **hanya ada di Lab**. Tombol **Baru | Lama** di kanan atas menggantinya, dan alamatnya bisa dibagikan (`/lab?m=selection&v=lama`). Realm tetap memakai versi lama.
+
+| Modul | Versi baru | Rujukan |
+| --- | --- | --- |
+| Selection | Kartu di tangan, didorong ke meja | Slay the Spire, Hearthstone |
+| Crisis Interrupt | Roda pilihan; waktu melambat selama disentuh | Roda senjata di game aksi |
+| Stake Wager | Berjalan di papan di atas jurang, sejauh keyakinanmu | Papan titian |
+| Bot Council | Berjalan ke samping orang yang kamu setujui | Memilih kubu dengan berpindah tempat |
+| Manual Assignment | Orang memikul bebannya di atas kepala | Tetris, tumpukan barang |
+| Data | Gambar dulu dugaanmu, baru garis aslinya lewat | "You Draw It" (The New York Times) |
+
+Aturan bersamanya:
+
+- **Keadaan ditunjukkan lewat benda.** Cincin penuh berarti aman, dan bagian yang akan hilang atau bertambah menyala sebelum kamu memutuskan.
+- **Satu kalimat dalam satu waktu, di satu tempat.** Teks sepanjang apa pun dipotong otomatis, jadi panjang isi dari backend tidak mengubah tata letak. Ketuk kalimatnya untuk lanjut, ketuk judulnya untuk mengulang latar.
+- **Sentuh untuk melihat akibatnya, sentuh lagi atau dorong untuk melakukannya.**
+- **Keluarannya sama dengan versi lama** karena memakai `model.js` yang sama. Data menambah satu bidang opsional, `action_data.guess`.
+
+Kodenya: `modules/<id>/Next.jsx` + `next.css`, bagian bersamanya di `modules/native/`. Manifest mendaftarkannya lewat `loadNext`. Untuk memakainya di realm, arahkan `load` ke `Next.jsx` lalu hapus `loadNext`.
 
 | Modul (Confluence) | Status | Jenis | Nama desain | Dokumen |
 | --- | --- | --- | --- | --- |

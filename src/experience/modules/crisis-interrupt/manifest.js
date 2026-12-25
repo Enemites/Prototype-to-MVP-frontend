@@ -36,4 +36,5 @@ export default {
   ],
   packs: [platform, reviewer, longsor],
   load: () => import('./Surface.jsx'),
+  loadNext: () => import('./Next.jsx'), // Lab only, until it is approved for the arena
 };

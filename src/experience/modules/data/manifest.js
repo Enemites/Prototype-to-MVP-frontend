@@ -18,4 +18,5 @@ export default {
   content: ['Data point: judul, mode tampil, nilai/seri, satuan, delta', 'state_label, source, freshness, catatan', 'visibility_rule, judul, konteks'],
   packs: [platform, startup, sungai],
   load: () => import('./Surface.jsx'),
+  loadNext: () => import('./Next.jsx'), // Lab only, until it is approved for the arena
 };
