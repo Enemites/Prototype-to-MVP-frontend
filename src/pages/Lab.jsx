@@ -114,7 +114,7 @@ export default function Lab() {
 
   return (
     <div className="xp-root" style={{ height: '100dvh', overflow: 'clip' }}>
-      <div className="mod-root h-full flex flex-col">
+      <div className="mod-root h-full flex flex-col relative">
         <header className="xs-lab">
           <Link to="/realms" className="xp-btn xp-btn-ghost xp-icon-btn" aria-label="Kembali ke realms">
             <ArrowLeft className="h-5 w-5" />
@@ -156,8 +156,8 @@ export default function Lab() {
         </main>
         {/* finished: the module keeps the screen, what followed rises under it */}
         {result && (
-          <section key={scene} className="xs-lab-done" data-tone={ending?.tone} data-testid="lab-done" aria-live="polite">
-            {ending && (
+          <section key={scene} className="xs-lab-done" data-next={isNext || undefined} data-tone={ending?.tone} data-testid="lab-done" aria-live="polite">
+            {ending && !isNext && (
               // the verdict on a face, read long before the sentence is
               <span className="xs-lab-face" aria-hidden>
                 <Person who={WITNESS[mod.id.length % WITNESS.length]} mood={MOOD[ending.tone] ?? 0} react={ending.tone === 'bad' ? 'shake' : 'nod'} size={72} round />
