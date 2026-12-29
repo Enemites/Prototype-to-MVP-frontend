@@ -36,21 +36,27 @@ Enam modul punya versi baru yang **hanya ada di Lab**. Tombol **Baru | Lama** di
 
 | Modul | Versi baru | Rujukan |
 | --- | --- | --- |
-| Selection | Kartu di tangan, didorong ke meja | Slay the Spire, Hearthstone |
-| Crisis Interrupt | Roda pilihan; waktu melambat selama disentuh | Roda senjata di game aksi |
+| Selection | Kartu di tikar meja, didorong ke tempatnya | Slay the Spire, Hearthstone |
+| Crisis Interrupt | Tuas di panel mesin; lampunya padam satu per satu, melambat selama disentuh | Roda senjata di game aksi, panel kendali |
 | Stake Wager | Berjalan di papan di atas jurang, sejauh keyakinanmu | Papan titian |
-| Bot Council | Berjalan ke samping orang yang kamu setujui | Memilih kubu dengan berpindah tempat |
-| Manual Assignment | Orang memikul bebannya di atas kepala | Tetris, tumpukan barang |
-| Data | Gambar dulu dugaanmu, baru garis aslinya lewat | "You Draw It" (The New York Times) |
+| Bot Council | Papan permainan; bidakmu berdiri di samping orang yang kamu setujui | Memilih kubu dengan berpindah tempat |
+| Manual Assignment | Orang memikul balok di atas kepala; papan di belakangnya setinggi kapasitasnya | Tetris, tumpukan barang |
+| Data | Gambar dulu dugaanmu dengan spidol, baru garis aslinya ditancapkan | "You Draw It" (The New York Times) |
 
 Aturan bersamanya:
 
-- **Keadaan ditunjukkan lewat benda.** Cincin penuh berarti aman, dan bagian yang akan hilang atau bertambah menyala sebelum kamu memutuskan.
+- **Semuanya benda di atas meja, siang hari**: kayu, kain, kertas, cat, baja, batu. Dunianya memenuhi layar. Yang dihitung ada di tepi atas, yang ditanyakan di tepi bawah.
+- **Tidak ada** latar gelap kosong, cahaya menyala, huruf serif, ikon garis, orang datar, atau benda yang bergerak sendiri. Benda bergerak karena didorong tangan atau jatuh.
+- **Keadaan ditunjukkan lewat benda.** Metrik dihitung dengan sempoa: manik merah berarti di bawah batas aman, dan manik yang akan bertambah (hijau) atau hilang (merah) bergeser sebelum kamu memutuskan.
 - **Satu kalimat dalam satu waktu, di satu tempat.** Teks sepanjang apa pun dipotong otomatis, jadi panjang isi dari backend tidak mengubah tata letak. Ketuk kalimatnya untuk lanjut, ketuk judulnya untuk mengulang latar.
 - **Sentuh untuk melihat akibatnya, sentuh lagi atau dorong untuk melakukannya.**
 - **Keluarannya sama dengan versi lama** karena memakai `model.js` yang sama. Data menambah satu bidang opsional, `action_data.guess`.
 
-Kodenya: `modules/<id>/Next.jsx` + `next.css`, bagian bersamanya di `modules/native/`. Manifest mendaftarkannya lewat `loadNext`. Untuk memakainya di realm, arahkan `load` ke `Next.jsx` lalu hapus `loadNext`.
+Kodenya: `modules/<id>/Next.jsx` (keadaan dan tombol) + `scene.js` (bendanya, three.js). Bagian bersamanya di `modules/native/`: `World.jsx` (bingkai layar), `stage.js` (kamera, cahaya, gerak), `matter.js` (bahan dan cetakan), `abacus.js` (sempoa), `doll.js` (boneka). Tanpa 3D, Lab menyarankan versi lama.
+
+Bahan dari luar: `native/assets/room.exr` dari Poly Haven ("Lebombo", CC0) untuk pantulan cahaya, dan bentuk ikon di `native/stamps.js` dari Phosphor Icons (MIT).
+
+Manifest mendaftarkannya lewat `loadNext`. Untuk memakainya di realm, arahkan `load` ke `Next.jsx` lalu hapus `loadNext`.
 
 | Modul (Confluence) | Status | Jenis | Nama desain | Dokumen |
 | --- | --- | --- | --- | --- |

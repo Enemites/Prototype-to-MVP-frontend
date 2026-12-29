@@ -1,7 +1,7 @@
 ---
 untuk: agen AI yang melanjutkan pekerjaan ini di sesi baru
 bukan_untuk: pengembangan, spesifikasi, atau dokumentasi produk
-terakhir_diperbarui: 2026-12-26
+terakhir_diperbarui: 2026-12-27
 ---
 
 # Konteks kerja untuk agen berikutnya
@@ -20,16 +20,18 @@ Baca sampai habis sebelum bekerja, supaya user tidak perlu menjelaskan ulang.
 
 Contoh: "ubah di Lab saja" (25 Des) menimpa "Lab dan realm harus sama" (24 Des) untuk versi eksperimen. Arah "buat seintuitif mungkin" (23 Des) tetap berlaku untuk keduanya.
 
-## 2. Status saat ini (26 Des 2026)
+## 2. Status saat ini (27 Des 2026)
 
-- Enam modul punya **versi baru yang hanya ada di Lab**: Selection, Crisis Interrupt, Stake Wager, Bot Council, Manual Assignment, Data. Sudah masuk `main` (PR #7) dan tampil di web utama.
-- **User belum menilai enam versi baru itu.** Itu yang sedang ditunggu.
+- Enam modul punya **versi baru yang hanya ada di Lab**: Selection, Crisis Interrupt, Stake Wager, Bot Council, Manual Assignment, Data. Interaksinya sudah masuk `main` (PR #7).
+- **Penilaian user atas enam versi itu: interaksinya sudah cukup sukses, tetapi tampilannya "slop"**, kecuali Spatial. Optimasi UX ditunda, kata user "nanti".
+- Karena itu **rupanya diganti total** menjadi benda di atas meja (27 Des, di branch kerja; cek apakah sudah masuk `main`). Interaksi dan keluarannya sengaja tidak diubah.
+- **User belum menilai rupa yang baru.** Itu yang sedang ditunggu.
 - **Spatial Interaction: jangan diubah dulu.** User suka hasilnya ("pertama kali saya merasakan spatial seru dan intuitif"), tetapi sedang menulis sendiri rincian penyesuaiannya.
 - Tidak ada pekerjaan yang setengah jadi.
 
 ### Langkah berikutnya
 
-1. Minta atau terima penilaian user atas enam versi baru, lalu perbaiki berdasarkan itu.
+1. Terima penilaian user atas rupa baru, lalu perbaiki berdasarkan itu. Sesudahnya baru optimasi UX keenam modul.
 2. Kalau rincian Spatial dari user sudah datang, kerjakan.
 3. Kalau user minta lanjut ke modul lain, pakai arah di bagian 4. Jumlah kata di layar pertama sebelum diubah, sebagai petunjuk mana yang paling berat dibaca: Visual Mission Board 102, Drag and Drop 96, Constraint Switchboard 95, Auto Assignment 82, Flow 82, Swipe 81, Technical Pipe Operation 78, Implication 76, Alternate Timeline 74, Prompt Suggestion Popup 68, Adjustable Bar 66, Voting 66, Text Input 60, Pulse Lock 46, Fast Implication 41, Consequence Domino 33.
 4. Pindahkan versi baru ke realm **hanya kalau user memintanya** (caranya di `docs/product/modules/README.md`).
@@ -69,6 +71,8 @@ Contoh: "ubah di Lab saja" (25 Des) menimpa "Lab dan realm harus sama" (24 Des) 
 
 ### Hilangkan AI slop
 - Hindari tampilan generik (judul, paragraf, lalu tumpukan kartu), kata-kata puitis, dan hiasan tanpa arti. User menyebut peta Spatial lama "jelek/jadul" dan meminta rujukan seperti Rise of Kingdoms dan Clash of Clans, tanpa menirunya langsung.
+- **Slop yang dimaksud user (27 Des)**: tampilannya terasa seperti **video short yang dibuat LLM memakai kode motion graphics**. Aset dan animasinya boleh beda, tetapi "vibes"-nya sama, dan manusia mengenalinya dalam beberapa detik. User tidak bisa merinci bagian mana yang salah, jadi **agen yang harus mendiagnosis sendiri**, bukan bertanya.
+- User meminta agen mencari skill anti-slop terbaru dan rujukan dari game atau software terdepan, lalu memilih sendiri mana yang relevan. Rujukan bukan untuk ditiru karena produknya tidak konvensional.
 
 ## 5. Pola yang sudah dipakai dan bisa diteruskan
 
@@ -77,7 +81,9 @@ Ini pilihan rancangan agen, bukan perintah user. Boleh diganti kalau ada yang le
 - Keadaan ditunjukkan lewat benda, bukan kalimat.
 - Satu kalimat dalam satu waktu, di satu tempat. Teks panjang dipotong otomatis.
 - Sentuh untuk melihat akibatnya, sentuh lagi atau dorong untuk melakukannya.
-- Satu perumpamaan fisik per modul: kartu di tangan, roda pilihan, papan di atas jurang, berdiri di samping orang, memikul beban, menggambar dugaan.
+- Satu perumpamaan fisik per modul: kartu di meja, tuas darurat, papan di atas jurang, bidak di samping orang, memikul balok, menggambar dugaan.
+- **Diagnosis agen soal "vibe video AI"**: judul dan teks di tengah, diagram kecil di ruang gelap yang kosong, tombol di bawah, dan susunan itu sama di semua modul; aksen jingga di atas hitam, kartu krem, huruf serif; ikon garis, orang vektor datar, cincin infografik; semuanya menyala, memantul, dan muncul perlahan.
+- **Lawannya**: satu set permainan papan sungguhan di meja, siang hari. Benda berbahan nyata memenuhi layar, tulisan rata kiri di tepi, ikon padat seperti dicetak, pemain selalu biru, dan benda diam sampai disentuh.
 - Bagian bersamanya di `src/experience/modules/native/`. Versi baru didaftarkan lewat `loadNext` di manifest, dan hanya Lab yang membacanya. Tombol **Baru | Lama** membandingkan keduanya.
 
 ## 6. Perjalanan sejauh ini
@@ -92,6 +98,7 @@ Ini pilihan rancangan agen, bukan perintah user. Boleh diganti kalau ada yang le
 | 24 Des | Nama modul harus sesuai Confluence | Nama dikembalikan (PR #6) |
 | 25 Des | Kurangi biaya baca, boleh ubah besar-besaran, di Lab saja | Enam modul versi baru (PR #7) |
 | 26 Des | Buat file konteks ini | File ini |
+| 27 Des | Tampilan enam versi baru terasa seperti video buatan AI, hindari itu | Rupanya diganti total menjadi benda di meja; interaksi tetap |
 
 Kata di layar pertama, sebelum → sesudah: Selection 92 → 43, Crisis Interrupt 69 → 29, Stake Wager 84 → 11, Bot Council 90 → 33, Manual Assignment 95 → 36, Data 70 → 20.
 
@@ -114,7 +121,7 @@ Kata di layar pertama, sebelum → sesudah: Selection 92 → 43, Crisis Interrup
 ## 9. Yang belum beres atau belum pasti
 
 - Belum pernah diuji di ponsel sungguhan, hanya di simulasi browser.
-- Ikon metrik di versi baru ditebak dari namanya, jadi bisa meleset untuk isi baru. Lebih aman kalau backend mengirim ikonnya.
+- Versi baru memakai 3D (three.js). Di ponsel lambat, ketajamannya turun saat benda bergerak lalu kembali saat diam. Ini baru diuji di simulasi tanpa GPU.
 - Di ponsel, balok tugas Manual Assignment hanya berupa ikon. Namanya muncul saat disentuh.
 - `PROJECT.md` di root membahas prototipe Spatial lama bergaya cyberpunk, jadi bukan arah sekarang.
 
