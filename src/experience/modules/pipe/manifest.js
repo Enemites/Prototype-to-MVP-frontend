@@ -4,6 +4,9 @@ import grid from '../../content/pipe/grid';
 import credit from '../../content/pipe/credit';
 import integrasi from '../../content/pipe/integrasi';
 import chip from '../../content/pipe/chip';
+import ponsel from '../../content/pipe/ponsel';
+import mobil from '../../content/pipe/mobil';
+import polos from '../../content/pipe/polos';
 
 export default {
   id: 'pipe',
@@ -43,5 +46,7 @@ export default {
       'Opsional `board` (nama, proses, revisi, label rel) untuk motif papan; `design` (blok judul) dan `timing` (skala slack) untuk motif skematik; `kind` tiap aliran (data/clock/power)',
     ],
   packs: [platform, grid, credit, integrasi, chip],
+  packsNext: [ponsel, mobil, polos],
+  loadNext: () => import('./next/Next.jsx'), // Lab only, until it is approved for the arena
   load: () => import('./Plant').then((m) => ({ default: m.Plant })),
 };

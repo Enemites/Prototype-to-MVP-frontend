@@ -1,2 +1,21 @@
-/* PLATFORM · Bot Council, new Lab version */
-.rm-track { font-style: normal; font-weight: 500; font-size: 13.5px; color: var(--ink2); }
+.rm { position: absolute; left: 0; right: 0; z-index: 4; overflow: hidden; }
+.rm-who { position: absolute; left: 0; overflow: hidden; transition: transform 0.32s var(--glide), width 0.32s var(--glide); text-align: left; }
+.rm-who svg { transition: width 0.32s var(--glide), margin 0.32s var(--glide), transform 0.3s var(--spring); transform-origin: 50% 100%; }
+.rm-name { position: absolute; left: 0; right: 0; top: 0; z-index: 1; padding: 12px 6px 0 10px; font-size: 16px; color: #fff; font-variation-settings: 'wdth' 80; }
+.rm-who[data-thin] .rm-name { font-size: 13px; padding: 12px 0 0 5px; font-variation-settings: 'wdth' 76; }
+.rm-who[data-on] .rm-name { font-size: 25px; }
+.rm-knot { position: absolute; left: 0; top: 0; z-index: 5; width: 54px; height: 54px; border-radius: 99px; display: grid; place-items: center; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 5px #fff; transition: transform 0.32s var(--glide), box-shadow 0.14s; }
+.rm-knot svg { width: 30px; height: 30px; position: relative; }
+.rm-knot::before, .rm-knot::after { content: ''; position: absolute; top: 24px; right: 58px; width: var(--l); height: 6px; background: #fff; border-radius: 9px 0 0 9px; }
+.rm-knot::after { right: auto; left: 58px; border-radius: 0 9px 9px 0; }
+.rm-knot[data-on] { box-shadow: 0 0 0 6px var(--kun); }
+.rm-knot[data-on]::before, .rm-knot[data-on]::after { background: var(--kun); }
+.rm-doors { position: absolute; left: 0; right: 0; display: flex; background: var(--fd); }
+.rm-door { flex: 1; color: #fff; font: 800 16px/1 var(--display); font-variation-settings: 'wdth' 84; }
+.rm-door + .rm-door { box-shadow: inset 2px 0 0 #3a355c; }
+.rm-door[data-on] { color: var(--ink); background: var(--kun); }
+.rm-me { position: absolute; left: 0; top: 0; z-index: 6; width: 74px; transition: transform 0.32s var(--spring); }
+.rm-me[data-hint] path { animation: rm-hop 1.3s ease-in-out infinite; }
+.rm[data-done] .rm-me path { animation: rm-hop 0.5s; }
+.rm-track { font-style: normal; font-size: 13.5px; font-weight: 650; color: var(--ink2); }
+@keyframes rm-hop { 30% { transform: translateY(-9px); } 60% { transform: none; } }

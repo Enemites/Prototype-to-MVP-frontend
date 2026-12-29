@@ -42,7 +42,7 @@ const WITNESS = [
 const MOOD = { good: 0.9, mixed: -0.1, bad: -0.8 };
 
 /** Where a visit starts: the first module this browser has not finished yet. */
-const firstNew = () => LAB_PATH.find((m) => !m.packs.some((p) => foundIn(p.id).length)) ?? LAB_PATH[0];
+const firstNew = () => LAB_PATH.find((m) => !(m.packsNext ?? m.packs).some((p) => foundIn(p.id).length)) ?? LAB_PATH[0];
 
 /**
  * Lab: every interaction module on its own, with several contents. The same
@@ -53,7 +53,9 @@ export default function Lab() {
   const [start] = useState(firstNew);
   const mod = moduleById(q.get('m')) ?? start;
   // real content first; the bare placeholder pack is for whoever writes content
-  const packs = useMemo(() => [...mod.packs].sort((a, b) => a.id.endsWith('platform') - b.id.endsWith('platform')), [mod]);
+  // a new version may ask for contents of its own shape
+  const wantNext = !!mod.loadNext && q.get('v') !== 'lama';
+  const packs = useMemo(() => [...((wantNext && mod.packsNext) || mod.packs)].sort((a, b) => a.id.endsWith('platform') - b.id.endsWith('platform')), [mod, wantNext]);
   const pack = packs.find((p) => p.id === q.get('p')) ?? packs[0];
   const [run, setRun] = useState(0);
   const [drawer, setDrawer] = useState(false);
@@ -215,7 +217,7 @@ export default function Lab() {
                   <span>
                     <b>{m.label}{m.loadNext && <mark>Baru</mark>}</b>
                     <small>{m.summary}</small>
-                    <Progress packs={m.packs} />
+                    <Progress packs={m.packsNext ?? m.packs} />
                   </span>
                 </button>
                 );

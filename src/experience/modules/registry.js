@@ -8,6 +8,7 @@
 //     confluence: { title, url }, doc, platform: [..], content: [..],
 //     packs: [content packs — pure data], load: () => import(component),
 //     loadNext?: () => import(component) // a new version tried out in the Lab only; the arena keeps `load`
+//     packsNext?: [content packs]        // when the new version reads another shape
 //     dock?: true  // the component can also sit in the arena's decision dock }
 // The registry finds manifests by itself, so adding a module never touches
 // a shared file. The Lab, the content resolver and the arena read from here.
@@ -17,7 +18,7 @@ const found = import.meta.glob('./*/manifest.js', { eager: true });
 export const MODULES = Object.values(found)
   .map((m) => m.default)
   .filter(Boolean)
-  .map((m) => ({ ...m, packs: (m.packs ?? []).map((p) => ({ ...p, module: p.module ?? m.id })) }))
+  .map((m) => ({ ...m, packs: (m.packs ?? []).map((p) => ({ ...p, module: p.module ?? m.id })), ...(m.packsNext && { packsNext: m.packsNext.map((p) => ({ ...p, module: p.module ?? m.id })) }) }))
   .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.label.localeCompare(b.label));
 
 export const moduleById = (id) => MODULES.find((m) => m.id === id) ?? null;

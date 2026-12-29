@@ -1,0 +1,29 @@
+.wd.cr { background: var(--fd); }
+.cr-pad { position: absolute; z-index: 5; left: 0; right: 0; top: 0; touch-action: none; cursor: grab; overflow: hidden; }
+.cr-pad[data-over] { cursor: default; }
+.cr-light { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cr-light[data-over] circle { transition: cx 0.42s var(--glide), cy 0.42s var(--glide), r 0.42s var(--glide); }
+.cr-light line { transition: stroke 0.14s, opacity 0.2s; }
+.cr-purse { position: absolute; left: 0; right: 0; background: var(--fd); display: flex; justify-content: center; gap: 22px; align-items: center; padding: 0 14px 8px; color: #fff; }
+.cr-purse span { display: flex; align-items: center; gap: 5px; }
+.cr-purse em { font-style: normal; font-size: 14.5px; font-weight: 650; font-variation-settings: 'wdth' 88; margin-right: 3px; }
+.cr-purse svg { width: 20px; height: 20px; transition: transform 0.28s var(--spring); }
+.cr-purse .cr-gone { transform: translateY(5px) scale(0.86); }
+.cr-plate { position: absolute; left: 0; top: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; padding: 8px 16px 8px 13px; border-radius: 15px; background: linear-gradient(270deg, #d3cee2 9px, #fff 9px); text-align: left; transition: transform 0.36s var(--spring), background 0.14s, opacity 0.2s; pointer-events: none; }
+.cr-plate svg { width: 38px; height: 38px; }
+.cr-plate .wd-name { font-size: 16px; font-variation-settings: 'wdth' 80; overflow-wrap: break-word; hyphens: auto; min-width: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cr-plate[data-look] { background: linear-gradient(270deg, #eba70c 9px, #ffc629 9px); }
+.cr-plate[data-look] svg path { fill: var(--ink); }
+.cr-plate[data-off] { background: #a89aa0; opacity: 0.75; }
+.cr-plate[data-off] svg path { fill: #6d5a61; }
+.cr-plate[data-no] { animation: hc-no 0.26s; }
+.cr-plate[data-out] { opacity: 0; }
+.cr-knob { position: absolute; left: 0; top: 0; z-index: 3; display: grid; place-items: center; transition: transform 0.24s var(--spring); pointer-events: none; }
+.cr-knob[data-held] { transition: none; }
+.cr-knob > i { position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(90deg, #ffd65c 50%, #ffc629 50%); }
+.cr-knob > svg { position: relative; width: 58%; height: 58%; }
+.cr-knob[data-on] > * { animation: cr-land 0.4s var(--spring); }
+.cr-knob[data-shake] > * { animation: cr-shake 0.5s; }
+@keyframes cr-land { from { transform: scale(3); } }
+@keyframes cr-shake { 15%, 55% { transform: translateX(-7px) rotate(-5deg); } 35%, 75% { transform: translateX(7px) rotate(5deg); } }
+@keyframes hc-no { 30% { translate: -7px 0; } 70% { translate: 7px 0; } }
