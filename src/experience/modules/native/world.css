@@ -1,68 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..110,600..900&display=swap');
-/* PLATFORM · Dua Sisi (docs/product/BRAND.md): one room, one colour; every
-   thing has a lit side and a shaded one; yellow means "touch this". */
-.wd { --ink: #1b1830; --ink2: #56526e; --sheet: #fff; --rule: #dcd9e6; --kun: #ffc629; --kun-lo: #eba70c; --up: #1fb57a; --down: #f0402f; --display: 'Anybody', var(--xp-sans); --spring: cubic-bezier(0.25, 1.45, 0.45, 1); --glide: cubic-bezier(0.3, 0.9, 0.3, 1); height: 100%; overflow: hidden; position: relative; isolation: isolate; background: var(--f); color: var(--ink); font-family: var(--xp-sans); user-select: none; -webkit-user-select: none; }
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap');
+/* PLATFORM · Satu Garis (docs/product/BRAND.md): one quiet page, one muted tile,
+   one line that does the work. Ink is what is there, blue is you. */
+.wd { --page: #f4f5f6; --sheet: #fff; --soft: #e8eaed; --rule: #d3d6db; --ink: #15171a; --ink2: #5c626b; --you: #3a5fd9; --you2: #dfe6fa; --up: #27835f; --down: #c84a38; --sans: 'Geist', 'SF Pro Text', system-ui, sans-serif; --spring: cubic-bezier(0.3, 1.25, 0.5, 1); --glide: cubic-bezier(0.25, 0.9, 0.3, 1); height: 100%; overflow: hidden; position: relative; isolation: isolate; background: var(--page); color: var(--ink); font-family: var(--sans); font-feature-settings: 'tnum'; user-select: none; -webkit-user-select: none; -webkit-font-smoothing: antialiased; }
 .wd-in { position: relative; width: 100%; overflow: hidden; }
+.wd-tile { position: absolute; z-index: 4; overflow: hidden; border-radius: 28px; background: var(--f); transition: height 0.32s var(--glide); }
+.wd-tile[data-bare] { background: none; border-radius: 0; }
 .wd button { -webkit-tap-highlight-color: transparent; }
-.wd-name { font-family: var(--display); font-weight: 800; font-variation-settings: 'wdth' 84; line-height: 1.04; letter-spacing: -0.005em; }
+.wd-name { font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
 
-/* the rods */
-.rds { position: absolute; top: 0; left: 0; right: 0; z-index: 6; background: var(--fd); display: flex; justify-content: center; }
+/* people */
+.fc-turn { transform-origin: 100px 0; transition: transform 0.36s var(--glide); }
+.fc-head { transition: transform 0.3s var(--spring); }
+.fc-line { stroke-dasharray: 1 1; animation: fc-draw 0.9s var(--glide) backwards; }
+.fc-talk { animation: fc-talk 1.1s ease-in-out infinite; }
+@keyframes fc-draw { from { stroke-dashoffset: 1; } }
+@keyframes fc-talk { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+/* the scales */
+.rds { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; justify-content: center; }
 .rds > div { position: relative; }
 .rd { position: absolute; left: 0; right: 0; display: flex; align-items: center; text-align: left; }
-.rd-name { flex: none; padding: 0 8px 0 14px; font-size: 14.5px; font-weight: 650; line-height: 1; color: #fff; font-variation-settings: 'wdth' 88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rd[data-long] .rd-name { font-size: 13px; font-variation-settings: 'wdth' 76; }
+.rd-name { flex: none; padding: 0 6px 0 16px; font-size: 14px; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd[data-long] .rd-name { font-size: 12.5px; letter-spacing: -0.02em; }
 .rd-rail { flex: none; position: relative; height: 100%; }
-.rd-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #fff; opacity: 0.2; }
-.rd-rail b { position: absolute; left: 0; top: 50%; height: 66%; margin-top: -8.5px; border-radius: 99px; background: linear-gradient(90deg, #fff 50%, #cfcadf 50%); transition: transform 0.42s var(--glide), background-color 0.2s; }
-.rd-rail b[data-c='off'] { background: #fff; opacity: 0.17; }
-.rd-rail b[data-c='bad'], .rd-rail b[data-c='down'] { background: linear-gradient(90deg, #ff6a59 50%, #d5301f 50%); }
-.rd-rail b[data-c='up'] { background: linear-gradient(90deg, #45d69a 50%, #1ba56e 50%); }
-.rd-mark { position: absolute; top: 1px; bottom: 1px; width: 3px; background: #ff6a59; }
+.rd-rail b { position: absolute; top: 50%; width: 2.5px; height: 13px; margin-top: -6.5px; border-radius: 2px; background: var(--ink); transition: background-color 0.22s, transform 0.3s var(--spring); }
+.rd-rail b[data-c='off'] { background: var(--rule); transform: scaleY(0.46); }
+.rd-rail b[data-c='bad'] { background: var(--down); }
+.rd-rail b[data-c='down'] { background: var(--down); transform: scaleY(0.62); }
+.rd-rail b[data-c='up'] { background: var(--up); transform: scaleY(1.3); }
+.rd-mark { position: absolute; top: 50%; width: 5px; height: 5px; margin: 7.5px 0 0 -1.5px; border-radius: 9px; background: var(--down); }
 
-/* question, sentence, button */
-.wd-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; }
-.wd-sheet { display: flex; flex-direction: column; background: var(--sheet); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+@keyframes wd-no { 30% { translate: -6px 0; } 70% { translate: 6px 0; } }
+
+/* question, sentence, button: on the page itself */
+.wd-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--page); }
+.wd-sheet { display: flex; flex-direction: column; padding: 16px 20px calc(14px + env(safe-area-inset-bottom)); }
 .wd-text { min-width: 0; }
-.wd-dock h1 { font-family: var(--display); font-size: 20px; font-weight: 800; line-height: 1.1; letter-spacing: -0.005em; font-variation-settings: 'wdth' 88; }
-.wd-dock h1 button { font: inherit; letter-spacing: inherit; font-variation-settings: inherit; text-align: left; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.wd-say { display: block; width: 100%; min-height: 42px; margin-top: 6px; text-align: left; font-size: 16px; line-height: 1.32; color: var(--ink2); position: relative; padding-right: 18px; }
-.wd-say b { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; font-weight: 700; }
-.wd-say[data-tone='bad'] > span { color: #c3271a; }
-.wd-say[data-tone='good'] > span { color: #0c7a4e; }
-.wd-say > i { position: absolute; right: 2px; bottom: 5px; border: 5px solid transparent; border-top: 7px solid var(--ink2); border-bottom: 0; }
-.wd-foot { margin-top: 10px; }
-.wd-foot .xp-commit { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 6px 16px; border-radius: 14px; font: 800 18px/1.1 var(--display); font-variation-settings: 'wdth' 90; text-align: center; background: var(--kun); color: var(--ink); cursor: pointer; transition: transform 0.14s var(--spring), background-color 0.14s; }
-.wd-foot .xp-commit:active:not([aria-disabled='true']) { transform: scale(0.97); background: var(--kun-lo); }
-.wd-foot .xp-commit:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.wd-foot .xp-commit[aria-disabled='true'] { background: #efedf5; color: var(--ink2); font: 600 16px/1.1 var(--xp-sans); cursor: default; }
-.wd-foot .xp-commit[data-quiet]:not([aria-disabled='true']) { background: var(--ink); color: #fff; }
+.wd-dock h1 { font-size: 22px; font-weight: 600; line-height: 1.14; letter-spacing: -0.03em; }
+.wd-dock h1 button { font: inherit; letter-spacing: inherit; text-align: left; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.wd-say { display: block; width: 100%; min-height: 42px; margin-top: 5px; text-align: left; font-size: 16px; line-height: 1.34; letter-spacing: -0.008em; color: var(--ink2); position: relative; padding-right: 18px; }
+.wd-say b { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; font-weight: 600; }
+.wd-say[data-tone='bad'] > span { color: #b03a2a; }
+.wd-say[data-tone='good'] > span { color: #1f7556; }
+.wd-say > i { position: absolute; right: 3px; bottom: 8px; width: 7px; height: 7px; border: solid var(--ink2); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+.wd-foot { margin-top: 12px; }
+.wd-foot .xp-commit { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 6px 20px; border-radius: 99px; font: 600 17px/1.15 var(--sans); letter-spacing: -0.015em; text-align: center; background: var(--ink); color: #fff; cursor: pointer; transition: transform 0.16s var(--spring), background-color 0.2s, color 0.2s; }
+.wd-foot .xp-commit:active:not([aria-disabled='true']) { transform: scale(0.975); }
+.wd-foot .xp-commit:focus-visible { outline: 3px solid var(--you); outline-offset: 2px; }
+.wd .wd-foot .xp-commit[aria-disabled='true'] { box-shadow: none; background: var(--soft); color: var(--ink2); font-weight: 500; font-size: 16px; cursor: default; }
+.wd-foot .xp-commit[data-quiet]:not([aria-disabled='true']) { background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .wd-foot .xp-commit-ink { display: none; }
 .wd-foot > * { max-width: none; }
-.wd :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+.wd :focus-visible { outline: 3px solid var(--you); outline-offset: 2px; border-radius: 12px; }
 
 /* two or three answers instead of one button */
 .wd-opts { display: grid; gap: 7px; }
-.wd-opts button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 15px; border-radius: 14px; font-size: 16px; font-weight: 700; line-height: 1.15; text-align: left; color: var(--ink); background: var(--kun); transition: transform 0.14s var(--spring); }
-.wd-opts button:active { transform: scale(0.98); }
-.wd-opts button[data-right] { background: #0f8a59; color: #fff; }
-.wd-opts button[data-off] { color: var(--ink2); background: #efedf5; }
+.wd-opts button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; padding: 7px 18px; border-radius: 17px; font-size: 16px; font-weight: 500; line-height: 1.2; letter-spacing: -0.012em; text-align: left; color: var(--ink); background: var(--sheet); transition: transform 0.16s var(--spring), background-color 0.2s, color 0.2s; }
+.wd-opts button:active { transform: scale(0.985); }
+.wd-opts button[data-right] { background: var(--up); color: #fff; }
+.wd-opts button[data-off] { color: var(--ink2); background: var(--soft); }
 .wd-opts svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
-.wd-plain { width: 100%; min-height: 48px; border-radius: 14px; font-size: 16px; font-weight: 650; color: var(--ink); background: #efedf5; }
+.wd-plain { width: 100%; min-height: 50px; border-radius: 99px; font-size: 16px; font-weight: 500; letter-spacing: -0.012em; color: var(--ink); background: var(--soft); }
 
 @media (min-width: 760px) {
-  .wd-sheet { flex-direction: row; align-items: center; justify-content: center; gap: 6px 36px; padding: 18px 32px; }
-  .wd-text { flex: 0 1 640px; }
+  .wd-sheet { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px 40px; padding: 18px 34px 22px; max-width: 1240px; margin: 0 auto; }
+  .wd-text { flex: 0 1 680px; }
   .wd-foot { flex: 0 0 280px; margin: 0; }
-  .wd-dock h1 { font-size: 24px; }
+  .wd-dock h1 { font-size: 26px; }
   .wd-say { min-height: 44px; }
 }
 @media (max-height: 640px) and (max-width: 759px) {
-  .wd-sheet { padding: 10px 14px 10px; }
-  .wd-dock h1 { font-size: 17.5px; }
+  .wd-tile { border-radius: 22px; }
+  .wd-sheet { padding: 10px 16px 10px; }
+  .wd-dock h1 { font-size: 18.5px; }
   .wd-say { font-size: 15px; min-height: 40px; margin-top: 3px; }
-  .wd-foot { margin-top: 6px; }
+  .wd-foot { margin-top: 7px; }
   .wd-foot .xp-commit { min-height: 46px; }
 }
-@media (prefers-reduced-motion: reduce) { .wd *, .wd *::before { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }
 @media (min-width: 760px) { .wd-br { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wd *, .wd *::before { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }

@@ -46,15 +46,15 @@ Tujuh modul punya versi baru yang **hanya ada di Lab**. Tombol **Baru | Lama** d
 
 Aturan bersamanya:
 
-- **Rupanya dua dimensi dan mengikuti [BRAND.md](../BRAND.md)** ("Dua Sisi"): tiap benda separuh terang separuh teduh, satu ruang satu warna, dan kuning hanya untuk yang bisa disentuh.
-- **Keadaan ditunjukkan lewat benda.** Metrik dihitung dengan manik: merah berarti di bawah batas aman, dan yang akan bertambah (hijau) atau hilang (merah) sudah terlihat sebelum kamu memutuskan.
+- **Rupanya dua dimensi dan mengikuti [BRAND.md](../BRAND.md)** ("Satu Garis"): halaman tenang, satu ubin berwarna redam, satu garis yang bekerja, dan biru hanya untuk kamu.
+- **Keadaan ditunjukkan lewat benda.** Metrik dibaca dari garis takar: merah berarti di bawah batas aman, dan yang akan bertambah (hijau) atau hilang (merah) sudah terlihat sebelum kamu memutuskan.
 - **Satu kalimat dalam satu waktu, di satu tempat.** Teks sepanjang apa pun dipotong otomatis, jadi panjang isi dari backend tidak mengubah tata letak. Ketuk kalimatnya untuk lanjut, ketuk judulnya untuk mengulang latar.
 - **Sentuh untuk melihat akibatnya, sentuh lagi atau dorong untuk melakukannya.**
 - **Keluarannya sama dengan versi lama.** Enam modul pertama memakai `model.js` yang sama; Data menambah satu bidang opsional, `action_data.guess`. Technical Pipe Operation punya model baru, tetapi keluarannya tetap `tech_pipe_operation`.
 
-Kodenya: `modules/<id>/Next.jsx` + `next.css` (untuk Technical Pipe Operation di `modules/pipe/next/`). Bagian bersamanya di `modules/native/`: `World.jsx` (bingkai layar), `Face.jsx` (orang), `Stamp.jsx` + `stamps.js` (ikon), `Rods.jsx` (manik metrik), `kit.js` (gestur dan ukuran). Semuanya SVG dan CSS, tanpa three.js.
+Kodenya: `modules/<id>/Next.jsx` + `next.css` (untuk Technical Pipe Operation di `modules/pipe/next/`). Bagian bersamanya di `modules/native/`: `World.jsx` (bingkai layar), `Face.jsx` (orang), `Stamp.jsx` + `stamps.js` (ikon), `Rods.jsx` (garis takar metrik), `kit.js` (gestur dan ukuran). Semuanya SVG dan CSS, tanpa three.js.
 
-Bahan dari luar: bentuk ikon di `native/stamps.js` dari Phosphor Icons (MIT), dan huruf Anybody dari Google Fonts (OFL).
+Bahan dari luar: bentuk ikon di `native/stamps.js` dari Phosphor Icons (MIT), dan huruf Geist dari Google Fonts (OFL).
 
 Manifest mendaftarkannya lewat `loadNext`. Kalau versi barunya butuh isi yang berbeda, daftarkan di `packsNext`; Lab memakainya selama tombolnya di **Baru**. Untuk memakai versi baru di realm, arahkan `load` ke `Next.jsx` (dan `packs` ke isi `packsNext` kalau ada), lalu hapus `loadNext` dan `packsNext`.
 

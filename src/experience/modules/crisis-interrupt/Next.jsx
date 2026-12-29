@@ -1,11 +1,12 @@
-// PLATFORM · Crisis Interrupt, new Lab version: the lever.
+// PLATFORM · Crisis Interrupt, new Lab version: lean towards an answer.
 //
 // Reading against a clock is the worst thing to ask of anyone, so the clock
-// yields: while a finger rests on the room the world runs in slow motion. The
-// trouble itself is the knob in the middle, an answer lies at the end of every
-// slot. Lean it towards one and the rods show where that leads; push it all the
-// way, or touch the plate again, and it is done. Time is the light: it closes in
-// on the answer that happens by itself. Same model and output as Surface.jsx.
+// yields: while a finger rests on the tile the world runs in slow motion. The
+// trouble itself is the black disc in the middle, tied to every answer by a
+// thin line. Lean it towards one and the scales show where that leads; push it
+// all the way, or touch the answer again, and it is done. Time is the light: it
+// closes in on the answer that happens by itself. Same model and output as
+// Surface.jsx.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sfx, haptic } from '../../sound';
@@ -15,7 +16,7 @@ import World from '../native/World';
 import { actionData, fmtVal, normalize, pressureAt, valuesWith } from './model';
 import './next.css';
 
-const ROOM = ['#EF4B35', '#CB3221', '#4F0D16'];
+const ROOM = ['#dccec7', '#b9a59c', '#1c1e22'];
 const SLOW = 0.1;
 
 export default function Next({ pack, onComplete }) {
@@ -153,7 +154,7 @@ export default function Next({ pack, onComplete }) {
   return (
     <World room={ROOM} items={items} ghost={ghost} words={words} title={m.title ?? m.event.title} about={m.event.body} cap={cap} className="cr">
       {(api) => {
-        const purse = m.resources.length ? 34 : 0;
+        const purse = m.resources.length ? 44 : 0;
         const q = (geo.current = layout(api, purse, m.options.length));
         const aim = did ?? look;
         const ai = aim ? m.options.findIndex((x) => x.id === aim) : -1;
@@ -162,25 +163,28 @@ export default function Next({ pack, onComplete }) {
         const k = did ? 1 : burn;
         const to = did ? q.at[ai] : end;
         const eye = { x: q.cx + (to.x - q.cx) * k ** 1.6, y: q.cy + (to.y - q.cy) * k ** 1.6, r: q.far * (1 - k) + q.pw * 0.62 * k };
+        const dusk = [0, api.w].some((x) => [0, api.h].some((y) => Math.hypot(x - eye.x, y - eye.y) > eye.r + 26)); // the dark has reached a corner
         let knob = { x: q.cx, y: q.cy };
         if (ai >= 0) {
           const p = q.at[ai], dx = p.x - q.cx, dy = p.y - q.cy, len = Math.hypot(dx, dy);
           const stop = Math.max(0.3, 1 - Math.min((q.pw / 2 + q.kr * 0.8) / Math.abs(dx || 1e-3), (q.ph / 2 + q.kr * 0.8) / Math.abs(dy || 1e-3))); // it never covers the words
           const t = pull ? Math.max(0.1, Math.min(stop, ((pull.x - q.cx) * dx + (pull.y - q.cy) * dy) / len / len)) : 0.24;
           // once chosen it settles into the answer, on its icon: the words stay readable
-          knob = did ? { x: p.x - q.pw / 2 + 32, y: p.y, k: 26 / q.kr } : { x: q.cx + dx * t, y: q.cy + dy * t };
+          knob = did ? { x: p.x - q.pw / 2 + 32, y: p.y, k: 20 / q.kr } : { x: q.cx + dx * t, y: q.cy + dy * t };
         }
         return (
-          <div className="cr-pad" data-pad data-over={!!did || undefined} style={{ bottom: api.bottom }} onPointerDown={down} onPointerMove={move} onPointerUp={up}
+          <div className="cr-pad" data-pad data-over={!!did || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up}
             onPointerCancel={() => { g.current = null; setHeld(false); setPull(null); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse' && !g.current && !did) see(null); }}>
             <svg className="cr-light" data-over={!!did || undefined} aria-hidden>
-              <circle style={{ cx: eye.x, cy: eye.y, r: eye.r + 34 }} fill={ROOM[1]} />
+              {dusk && <rect width="100%" height="100%" fill={ROOM[2]} />}
+              <circle style={{ cx: eye.x, cy: eye.y, r: eye.r + 26 }} fill={ROOM[1]} />
               <circle style={{ cx: eye.x, cy: eye.y, r: eye.r }} fill={ROOM[0]} />
-              {q.at.map((p, i) => <line key={i} x1={q.cx} y1={q.cy} x2={p.x} y2={p.y} stroke={i === ai ? '#FFC629' : '#A3231B'} strokeWidth={q.kr * 0.62} strokeLinecap="round" style={{ opacity: on ? 1 : 0 }} />)}
+              {q.at.map((p, i) => <line key={i} x1={q.cx} y1={q.cy} x2={p.x} y2={p.y} data-on={i === ai || undefined} style={{ opacity: on ? 1 : 0 }} />)}
+              <circle cx={q.cx} cy={q.cy} r="6" className="cr-pivot" />
             </svg>
             {purse > 0 && (
-              <div className="cr-purse" style={{ top: api.top, height: purse }} aria-label={m.resources.map((r) => `${r.label} ${r.have}`).join(', ')}>
-                {m.resources.map((r) => <span key={r.id}><em>{r.label}</em>{Array.from({ length: Math.min(8, r.have) }, (_, i) => <Stamp key={i} id={r.glyph} lit={i >= r.have - (use[r.id] ?? 0) ? '#FF6A59' : '#fff'} dim={null} className={i >= r.have - (use[r.id] ?? 0) ? 'cr-gone' : undefined} />)}</span>)}
+              <div className="cr-purse" style={{ height: purse }} aria-label={m.resources.map((r) => `${r.label} ${r.have}`).join(', ')}>
+                {m.resources.map((r) => <span key={r.id}><em>{r.label}</em>{Array.from({ length: Math.min(8, r.have) }, (_, i) => <Stamp key={i} id={r.glyph} className={i >= r.have - (use[r.id] ?? 0) ? 'cr-gone' : undefined} />)}</span>)}
               </div>
             )}
             {m.options.map((x, i) => {
@@ -190,13 +194,13 @@ export default function Next({ pack, onComplete }) {
                   style={{ width: q.pw, height: q.ph, transform: on ? `translate(${p.x - q.pw / 2}px, ${p.y - q.ph / 2}px)` : `translate(${q.cx - q.pw / 2}px, ${q.cy - q.ph / 2}px) scale(0.2)`, transitionDelay: did ? '0s' : `${i * 45}ms` }}
                   aria-label={`${x.label}. ${x.disabled ?? x.description}${x.id === m.defaultId ? ' Ini yang terjadi kalau waktunya habis.' : ''}`}
                   onFocus={(e) => e.currentTarget.matches(':focus-visible') && see(x.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(x.id); } }}>
-                  <Stamp id={x.glyph} lit={ROOM[0]} dim={ROOM[1]} />
+                  <Stamp id={x.glyph} />
                   <span className="wd-name" lang="id">{x.label}</span>
                 </button>
               );
             })}
             <div className="cr-knob" data-held={!!pull || undefined} data-on={on || undefined} data-shake={worse || undefined} key={`k${worse}`} style={{ width: q.kr * 2, height: q.kr * 2, transform: `translate(${knob.x - q.kr}px, ${knob.y - q.kr}px) scale(${knob.k ?? 1})` }} aria-hidden>
-              <i /><Stamp id={m.event.glyph} lit="#1B1830" dim={null} />
+              <i /><Stamp id={m.event.glyph} />
             </div>
           </div>
         );
@@ -206,12 +210,12 @@ export default function Next({ pack, onComplete }) {
 }
 
 /** The trouble in the middle, the answers around it. */
-function layout({ w, h, top, bottom }, purse, n) {
-  const y0 = top + purse, y1 = h - bottom, H = y1 - y0;
+function layout({ w, h }, purse, n) {
+  const y0 = purse, y1 = h, H = y1 - y0;
   const cx = w / 2, cy = (y0 + y1) / 2;
   const wide = w > 700;
-  const pw = Math.min(wide ? 250 : 172, (w - 30) / 2), ph = Math.min(wide ? 104 : 96, H * 0.27);
-  const X = wide ? Math.min(w * 0.33, 400) : w / 2 - pw / 2 - 11, Y = H / 2 - ph / 2 - (wide ? 24 : 14);
+  const pw = Math.min(wide ? 250 : 172, (w - 34) / 2), ph = Math.min(wide ? 100 : 92, H * 0.27);
+  const X = wide ? Math.min(w * 0.33, 400) : w / 2 - pw / 2 - 12, Y = H / 2 - ph / 2 - (wide ? 28 : purse ? 12 : 14);
   const spots = {
     1: [[0, -Y]], 2: wide ? [[-X, 0], [X, 0]] : [[0, -Y], [0, Y]], 3: [[-X, -Y], [X, -Y], [0, Y]], 4: [[-X, -Y], [X, -Y], [-X, Y], [X, Y]],
     5: [[-X, -Y], [X, -Y], [-X, Y], [X, Y], [0, wide ? Y : -Y - 0]],

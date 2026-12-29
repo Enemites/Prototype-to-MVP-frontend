@@ -1,20 +1,21 @@
-// PLATFORM · every number of the world, countable at a glance.
+// PLATFORM · every number of the world, readable at a glance.
 //
-// Twenty beads on a rod. Those on the left are what is left, a mark on the rod
-// says where it becomes dangerous. While a choice is in the hand, the beads it
-// would take slide away in red and the ones it would bring come in green.
+// A row of fine marks, like the scale on an instrument. The dark ones are what
+// is left; a taller red one says where it becomes dangerous. While a choice is
+// in the hand, the marks it would take turn red and the ones it would bring
+// stand up in green.
 
 import { memo, useEffect, useRef } from 'react';
 import { sfx, haptic } from '../../sound';
 
-const N = 20;
+const N = 32;
 export const rodsSize = (w, h, n) => {
-  const row = h < 620 ? 22 : 26;
-  return { W: Math.min(w, 660), row, H: n * row + 18 };
+  const row = h < 560 ? 21 : 25;
+  return { W: Math.min(w, 580), row, H: n * row + (h < 560 ? 12 : 18) };
 };
 const count = (h) => Math.round(Math.max(0, Math.min(1, h)) * N);
 
-/** Beads that moved are heard, one row after the other. */
+/** Ticks that moved are heard, one row after the other. */
 function useClicks(items) {
   const last = useRef({});
   useEffect(() => {
@@ -28,30 +29,29 @@ function useClicks(items) {
   }, [items]);
 }
 
-function Rod({ m, then, i, size, tell }) {
+function Rod({ m, then, i, size, tell, items }) {
   const { W, row } = size;
-  const lab = Math.round(Math.min(156, W * 0.35));
-  const ww = W - lab - 14;
-  const pitch = ww / (N + 2.4);
+  const lab = Math.round(Math.min(176, W * 0.38));
+  const long = items.some((x) => x.label.length * 7 > lab - 20); // one size for the whole group
+  const ww = W - lab - 22;
+  const pitch = ww / N;
   const have = count(m.health);
   let to = then == null ? have : count(then);
   // a small change is still a change
   if (then != null && to === have && Math.abs(then - m.health) > 0.004) to = Math.max(0, Math.min(N, have + Math.sign(then - m.health)));
   const bad = m.danger != null && (then ?? m.health) <= m.danger + 0.001;
   return (
-    <button type="button" className="rd" style={{ top: 9 + i * row, height: row }} onClick={() => tell(m.id)} data-bad={bad || undefined} data-long={m.label.length > 16 || undefined}
+    <button type="button" className="rd" style={{ top: 6 + i * row, height: row }} onClick={() => tell(m.id)} data-bad={bad || undefined} data-long={long || undefined}
       aria-label={`${m.label}: ${m.now ?? `${Math.round(m.health * 100)}%`}${m.danger != null && m.health <= m.danger ? ', dalam bahaya' : ''}`}>
       <span className="rd-name" style={{ width: lab }}>{m.label}</span>
       <span className="rd-rail" style={{ width: ww }} aria-hidden>
-        {m.danger != null && <i className="rd-mark" style={{ left: pitch * m.danger * N - 1.5 }} />}
         {Array.from({ length: N }, (_, j) => {
-          const left = j < have;
-          let x = left ? j * pitch : ww - (N - j) * pitch;
-          let c = left ? m.coat ?? (bad ? 'bad' : 'have') : 'off';
-          if (j >= to && j < have) { c = 'down'; x += pitch * 0.9; }
-          if (j >= have && j < to) { c = 'up'; x = j * pitch + pitch * 0.9; }
-          return <b key={j} data-c={c} style={{ width: pitch - 1.5, transform: `translateX(${x.toFixed(1)}px)`, transitionDelay: `${Math.min(12, Math.abs(j - have)) * 12}ms` }} />;
+          let c = j < have ? m.coat ?? (bad ? 'bad' : 'have') : 'off';
+          if (j >= to && j < have) c = 'down';
+          if (j >= have && j < to) c = 'up';
+          return <b key={j} data-c={c} style={{ left: (j + 0.5) * pitch - 1.25, transitionDelay: `${Math.min(10, Math.abs(j - have)) * 14}ms` }} />;
         })}
+        {m.danger != null && <i className="rd-mark" style={{ left: pitch * m.danger * N - 1 }} />}
       </span>
     </button>
   );
@@ -62,7 +62,7 @@ function Rods({ items, ghost, size, tell }) {
   return (
     <div className="rds" style={{ height: size.H }}>
       <div style={{ width: size.W }}>
-        {items.map((m, i) => <Rod key={m.id} m={m} i={i} then={ghost?.[m.id]} size={size} tell={tell} />)}
+        {items.map((m, i) => <Rod key={m.id} m={m} i={i} then={ghost?.[m.id]} size={size} tell={tell} items={items} />)}
       </div>
     </div>
   );

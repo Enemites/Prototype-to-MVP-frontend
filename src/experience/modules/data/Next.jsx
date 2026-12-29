@@ -1,8 +1,8 @@
 // PLATFORM · Data, new Lab version: draw it before you see it.
 //
 // A dashboard answers questions nobody asked yet. Here one figure fills the
-// room and hides its ending: you draw what you think happened in yellow, then
-// the truth climbs up in white, point by point, and you hear it rise or fall.
+// tile and hides its ending: you draw what you think happened in blue, then the
+// truth climbs up in black, point by point, and you hear it rise or fall.
 // The gap between the two is the lesson, without a word. The other figures wait
 // as tabs. Same output as Surface.jsx (plus the guess).
 
@@ -146,7 +146,7 @@ export default function Next({ pack, onComplete }) {
   const show = at ?? (isOpen ? run : from);
 
   return (
-    <World room={['#2F55E6', '#2443BF', '#101C5C']} title={asked && q ? q.ask : pack.title} about={pack.context} cap={cap} className="dd" still
+    <World room={['#dad7ca', '#c2bda8', '#5a512f']} title={asked && q ? q.ask : pack.title} about={pack.context} cap={cap} className="dd" still
       aboveDock={points.length > 1 && (
         <div className="dd-tabs" style={{ '--n': points.length }}>
           {points.map((p) => <button key={p.id} type="button" onClick={() => pick(p)} data-on={p.id === on || undefined} data-tone={p.state_label} aria-label={`${p.title}: ${p.value ?? ''}`}><span>{p.title}</span></button>)}
@@ -154,7 +154,7 @@ export default function Next({ pack, onComplete }) {
       )}
       foot={!ready
         ? <button type="button" className="wd-plain dd-skip" onClick={() => { setOn(star.id); setOpen((o) => ({ ...o, [star.id]: true })); }}>Langsung lihat</button>
-        : !asked ? <div style={{ height: 46 }} />
+        : !asked ? <div style={{ height: 50 }} />
           : q ? (
             <div className="wd-opts dd-ask">
               {q.options.map((o) => (
@@ -166,16 +166,16 @@ export default function Next({ pack, onComplete }) {
           ) : <CommitBar ready label="Lanjut" onCommit={() => finish(null)} />}
     >
       {(api) => {
-        const g = (geo.current = frame({ w: api.w, h: api.h - api.bottom - api.over }, d, line));
+        const g = (geo.current = frame({ w: api.w, h: api.h - api.over }, d, line));
         const v = line && (isOpen || !guessed) ? s[show].value : null;
         return (
           <>
-            <Figure g={g} base={api.bottom + api.over} d={d} line={line} open={isOpen} from={from} run={run} mine={mine} gap={gap} drawing={drawing} fresh={line && !guessed} />
+            <Figure g={g} base={0} d={d} line={line} open={isOpen} from={from} run={run} mine={mine} gap={gap} drawing={drawing} fresh={line && !guessed} />
             {line && (
-              <div className="dd-chart" style={{ bottom: api.bottom + api.over }} role="img" aria-label={`${d.title}: dari ${num(s[0].value)} ke ${isOpen ? num(s.at(-1).value) : 'belum diketahui'} ${d.unit ?? ''}`}
+              <div className="dd-chart" role="img" aria-label={`${d.title}: dari ${num(s[0].value)} ke ${isOpen ? num(s.at(-1).value) : 'belum diketahui'} ${d.unit ?? ''}`}
                 onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); pen.current = true; if (!isOpen) setDrawing(true); put(e); }} onPointerMove={(e) => pen.current && put(e)} onPointerUp={lift} onPointerCancel={() => { pen.current = false; setDrawing(false); }} />
             )}
-            {v != null && <span className="dd-slip wd-name" style={{ left: Math.max(34, Math.min(api.w - 34, g.X(show))), top: g.Y(v) - 17 }}>{num(v)}</span>}
+            {v != null && <span className="dd-slip wd-name" style={{ left: Math.max(34, Math.min(api.w - 34, g.X(show))), top: g.Y(v) - 18 }}>{num(v)}</span>}
           </>
         );
       }}

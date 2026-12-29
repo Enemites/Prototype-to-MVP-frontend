@@ -1,9 +1,9 @@
 // PLATFORM · Selection, new Lab version: a hand of cards.
 //
-// The options are cards in your hand, the world is the rods above them. Slide a
-// thumb along the cards: the one under it is lifted and the beads show what it
-// would do. Push it up (or touch it again) and it is played. Card names sit in
-// the upper left corner, as on real cards, so an overlapped hand still reads.
+// The options are cards in your hand, the world is the scales above them. Slide
+// a thumb along the cards: the one under it is lifted and the scales show what
+// it would do. Push it up (or touch it again) and it is played. Card names sit
+// in the upper left corner, as on real cards, so an overlapped hand still reads.
 // Same model and output as Surface.jsx.
 
 import { useMemo, useRef, useState } from 'react';
@@ -15,7 +15,7 @@ import World from '../native/World';
 import { actionData, clampV, effectsFor, fmt, normalize, slotWeight, withOption } from './model';
 import './next.css';
 
-const ROOM = ['#1F9D78', '#17805F', '#0B3F32'];
+const ROOM = ['#cbd5cf', '#b9c6be', '#2e4f43'];
 const PUSH = 52; // px a card has to rise to be played
 
 export default function Next({ pack, onComplete }) {
@@ -154,7 +154,7 @@ export default function Next({ pack, onComplete }) {
         const next = ids.length >= m.max ? m.max - 1 : ids.length;
         return (
           <>
-            {g.slots.map((s, i) => <span key={i} className="hc-slot" data-on={(over && i === next) || undefined} style={{ left: s.x - (g.cw * s.k) / 2, top: s.y - (g.ch * s.k) / 2, width: g.cw * s.k, height: g.ch * s.k, borderRadius: g.cw * s.k * 0.12 }} aria-hidden />)}
+            {g.slots.map((s, i) => <span key={i} className="hc-slot" data-on={(over && i === next) || undefined} style={{ left: s.x - (g.cw * s.k) / 2, top: s.y - (g.ch * s.k) / 2, width: g.cw * s.k, height: g.ch * s.k, borderRadius: g.cw * s.k * 0.15 }} aria-hidden />)}
             {m.options.map((o) => {
               const i = hand.indexOf(o.id), j = ids.indexOf(o.id), lifted = up === o.id && i >= 0;
               const p = j >= 0 ? { ...g.slots[j], r: 0 } : { ...g.homes[i], k: 1 };
@@ -162,16 +162,16 @@ export default function Next({ pack, onComplete }) {
               if (lifted && pull) { p.x += pull.dx; p.y += pull.dy; p.r = pull.tilt; }
               return (
                 <div key={o.id} className="hc-card" data-up={lifted || undefined} data-held={(lifted && !!pull) || undefined} data-off={!!o.disabled || undefined} data-no={no === o.id || undefined} data-down={j >= 0 || undefined}
-                  style={{ width: g.cw, height: g.ch, zIndex: lifted ? 4 : j >= 0 ? 1 : 2, borderRadius: g.cw * 0.12, fontSize: Math.max(12.5, g.cw / 8.6), transform: `translate(${(p.x - g.cw / 2).toFixed(1)}px, ${(p.y - g.ch / 2).toFixed(1)}px) rotate(${p.r}deg) scale(${p.k})` }} aria-hidden>
+                  style={{ width: g.cw, height: g.ch, zIndex: lifted ? 4 : j >= 0 ? 1 : 2, borderRadius: g.cw * 0.15, fontSize: Math.max(12.5, g.cw / 8.6), transform: `translate(${(p.x - g.cw / 2).toFixed(1)}px, ${(p.y - g.ch / 2).toFixed(1)}px) rotate(${p.r}deg) scale(${p.k})` }} aria-hidden>
                   <b className="wd-name" lang="id" style={{ width: lifted || j >= 0 ? undefined : g.see, fontSize: fit(o.label, g) }}>{o.label}</b>
                   <span className="hc-art">
-                    <Stamp id={o.glyph} lit="#fff" dim="#FFC3B2" />
-                    <i>{marksOf(o).map((d, k) => <u key={k} data-d={Math.sign(d)} style={{ height: `${Math.round(Math.abs(d) * 48)}%` }} />)}</i>
+                    <Stamp id={o.glyph} />
+                    <i>{marksOf(o).map((d, k) => <u key={k} data-d={Math.sign(d)} style={{ height: `${Math.round(Math.abs(d) * 44)}%` }} />)}</i>
                   </span>
                 </div>
               );
             })}
-            <div className="hc-hand" style={{ top: g.handTop, bottom: api.bottom }} role="group" aria-label="Kartu di tanganmu"
+            <div className="hc-hand" style={{ top: g.handTop, bottom: 0 }} role="group" aria-label="Kartu di tanganmu"
               onPointerDown={down} onPointerMove={move} onPointerUp={upEv} onPointerCancel={() => { grip.current = null; setPull(null); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse' && !grip.current) setUp(null); }}>
               {hand.map((id) => (
                 <button key={id} type="button" className="sr-only" data-card={id} aria-disabled={!!opt(id).disabled || undefined} aria-label={`${opt(id).label}. ${opt(id).disabled ?? opt(id).description}`}
@@ -190,21 +190,21 @@ export default function Next({ pack, onComplete }) {
 }
 
 /** Where the slots and the cards lie. The hand sinks behind the sheet when the screen is short. */
-function layout({ w, h, top, bottom, room }, m, n, all) {
-  const floor = h - bottom;
+function layout({ w, h }, m, n, all) {
+  const floor = h, room = h;
   const ks = Array.from({ length: m.max }, (_, i) => (m.mode === 'ranked' ? 0.72 + 0.28 * (slotWeight(m, i) / slotWeight(m, 0)) : 1));
   const sum = ks.reduce((s, k) => s + k, 0);
-  const cw = Math.min(172, w * 0.31, Math.max(96, (w - 16) / (1 + (all - 1) * 0.8)), (w - 32 - 12 * (m.max - 1)) / sum, (room - 34) / 2.62);
+  const cw = Math.min(172, w * 0.31, Math.max(96, (w - 16) / (1 + (all - 1) * 0.8)), (w - 32 - 12 * (m.max - 1)) / sum, (room - 34) / 3.02);
   const ch = cw * 1.42;
   const gap = Math.min(22, cw * 0.14);
   const sink = Math.max(0, ch * 2 + 46 - room); // what does not fit slides under the sheet
   const mid = Math.max(0, (room - ch * 2 - 46) / 3);
   let x = (w - sum * cw - gap * (m.max - 1)) / 2;
-  const slots = ks.map((k) => { const s = { x: x + (k * cw) / 2, y: top + 14 + mid + ch / 2, k }; x += k * cw + gap; return s; });
+  const slots = ks.map((k) => { const s = { x: x + (k * cw) / 2, y: 14 + mid + ch / 2, k }; x += k * cw + gap; return s; });
   const step = n > 1 ? Math.min(cw + 14, (w - cw - 14) / (n - 1)) : cw;
   const fan = step < cw ? 1 : 0.35;
   const homes = Array.from({ length: n }, (_, i) => { const t = n > 1 ? i - (n - 1) / 2 : 0; return { x: w / 2 + t * step, y: floor - ch / 2 - 10 - mid + Math.min(sink, ch * 0.34) + t * t * 2.6 * fan, r: t * 3 * fan }; });
   return { cw, ch, slots, homes, see: Math.min(cw, step), rise: ch * 0.13 + Math.min(sink, ch * 0.34) * 0.8, grow: 1.12, handTop: floor - ch - 18 - mid + Math.min(sink, ch * 0.34) };
 }
 /** The longest word decides the size of a name: no word is ever broken in two for the sake of a bigger letter. */
-const fit = (label, g) => Math.max(11.5, Math.min(Math.max(12.5, g.cw / 8.6), g.see / (Math.max(...label.split(/[\s-]+/).map((x) => x.length)) * 0.56 + 1.32)));
+const fit = (label, g) => Math.max(11, Math.min(Math.max(12.5, g.cw / 8.6), g.see / (Math.max(...label.split(/[\s-]+/).map((x) => x.length)) * 0.55 + 1.3)));

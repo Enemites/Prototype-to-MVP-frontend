@@ -2,7 +2,7 @@
 //
 // One idea runs through all of them: content can be long, short, good or bad,
 // and the player must never have to read all of it to know what is going on.
-//   · State is an object you see (beads on a rod, a plank that bends).
+//   · State is an object you see (ticks on a gauge, a plank that bends).
 //   · Words come one sentence at a time, always in the same place.
 //   · Touch shows what would happen. A second touch, or a push, does it.
 // Nothing here knows a domain: it only gets labels, numbers and directions.

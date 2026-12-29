@@ -1,24 +1,24 @@
 // PLATFORM · Manual Assignment, new Lab version: people carry their work.
 //
 // A load is a thing with a weight. Everybody carries their tasks on their head;
-// a block is as tall as it is heavy, and the board behind them is as tall as
-// what they can carry. What rises over the board turns red and the face under
-// it says the rest. Nobody has to read "12/8". Pick a block up and whoever
-// cannot take it looks away. A block's name is said while you hold it. Same
+// a block is as tall as it is heavy, and the pale column behind it is as tall as
+// what they can carry. What rises over it turns red, and the line in the head
+// under it tangles up. Nobody has to read "12/8". Pick a block up and whoever
+// cannot take it turns away. A block's name is said while you hold it. Same
 // model and output as Surface.jsx.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sfx, haptic } from '../../sound';
 import { CommitBar } from '../kit/Frame';
 import { useCalm, useCaption } from '../native/kit';
-import Face, { deal } from '../native/Face';
+import Face, { deal, tallOf } from '../native/Face';
 import Stamp, { inkOf } from '../native/Stamp';
 import World from '../native/World';
 import { actionData, derive, fmt, normalize, tryMove, trySplit } from './model';
 import './next.css';
 
-const ROOM = ['#CABDF2', '#B1A1E6', '#33256B'];
-const COATS = ['#D94A34', '#17806A', '#2C4FC9', '#7A3FB8', '#0E6F86', '#C23A78'];
+const ROOM = ['#d5d0df', '#bbb4c9', '#4a3b66'];
+const press = (st) => Math.min(1, Math.max(0, st.util - 0.55) * 1.2); // how deep a head sinks
 
 export default function Next({ pack, onComplete }) {
   const m = useMemo(() => normalize(pack), [pack]);
@@ -90,7 +90,7 @@ export default function Next({ pack, onComplete }) {
     cap.tell('Terbelah dua.');
   };
 
-  const local = (e) => { const r = document.querySelector('.mc .wd-in').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const local = (e) => { const r = document.querySelector('.mc .wd-tile').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const actorAt = (e) => { const [x, y] = local(e), g = geo.current; return y > g.floor ? 'floor' : m.actors[Math.floor((x - g.x0) / g.col)]?.id ?? null; };
   const point = (e) => { const [x, y] = local(e); return { x, y: y - 30 }; };
   const down = (e, p) => {
@@ -159,17 +159,16 @@ export default function Next({ pack, onComplete }) {
     <World room={ROOM} title={m.title} about={m.prompt} cap={cap} className="mc"
       foot={<CommitBar ready={d.ready && !done} hint={wait} label="Selesai dibagi" onCommit={commit} quiet={d.over.length > 0} />}>
       {(api) => {
-        const g = (geo.current = layout(api, m, d));
+        const g = (geo.current = layout(api, m, d, cast));
         const onto = hover && hover !== 'floor' && may?.[hover]?.next ? hover : null;
         return (
-          <div className="mc-box" style={{ height: api.h - api.bottom }} data-done={done || undefined} onPointerDown={() => held && !grip.current && setHeld(null)}>
-            <div className="mc-ground" style={{ top: g.floor, bottom: 0 }} />
+          <div className="mc-box" data-done={done || undefined} onPointerDown={() => held && !grip.current && setHeld(null)}>
+            <div className="mc-ground" style={{ top: g.floor }} />
             {m.actors.map((a, i) => {
               const st = d.stats[a.id], x = g.x0 + i * g.col;
               const ask = movable ? may?.[a.id] : null; // undefined: the one who holds it now
               const can = !!ask?.next, cannot = !!movable && !!ask && !ask.next;
               const over = st.status === 'over' || st.hard;
-              const press = Math.min(1, Math.max(0, st.util - 0.55) * 1.2);
               const mood = no === a.id ? -1 : cannot ? -0.6 : over ? -1 : st.status === 'full' ? -0.25 : can ? 0.55 : 0.35;
               const after = can && (onto === a.id) ? ask.preview.stats[a.id].load : null;
               return (
@@ -180,8 +179,8 @@ export default function Next({ pack, onComplete }) {
                   <span className="mc-board" style={{ bottom: 34 + g.tops[i], height: Math.max(5, a.capacity * g.u), width: g.bw + 12 }} />
                   {after != null && <span className="mc-then" data-bad={after > a.capacity || undefined} style={{ bottom: 34 + g.tops[i] + st.load * g.u, height: (after - st.load) * g.u, width: g.bw }} />}
                   {a.kind === 'person'
-                    ? <Face i={cast[i]} coat={COATS[i % COATS.length]} mood={mood} load={press} gaze={cannot ? (i % 2 ? 1 : -1) : 0} style={{ position: 'absolute', left: '50%', bottom: 34, width: g.face, marginLeft: -g.face / 2 }} />
-                    : <span className="mc-thing" data-over={over || undefined} style={{ width: g.wides[i], height: g.tops[i], bottom: 34 }}><Stamp fit id={a.glyph} lit={cannot ? '#8F80C4' : COATS[i % COATS.length]} dim={cannot ? '#7C6DB2' : shade(COATS[i % COATS.length])} style={{ width: '100%', height: '100%' }} /></span>}
+                    ? <Face i={cast[i]} mood={mood} load={press(st)} line={ROOM[0]} way={(i < m.actors.length / 2 ? 1 : -1) * (cannot ? -1 : 1)} style={{ position: 'absolute', left: '50%', bottom: 34, width: g.face, marginLeft: -g.face / 2 }} />
+                    : <span className="mc-thing" data-over={over || undefined} style={{ width: g.wides[i], height: g.tops[i], bottom: 34 }}><Stamp fit id={a.glyph} style={{ width: '100%', height: '100%' }} /></span>}
                   <span className="wd-name mc-name">{a.name}</span>
                 </button>
               );
@@ -197,13 +196,13 @@ export default function Next({ pack, onComplete }) {
                   style={{ width: r.w, height: r.h, transform: `translate(${(r.x - r.w / 2).toFixed(1)}px, ${(r.y - r.h / 2).toFixed(1)}px) rotate(${r.a ?? 0}deg)`, zIndex: on ? 40 : 10, pointerEvents: on && hand ? 'none' : undefined }}
                   onPointerDown={(e) => down(e, p)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (on) setHeld(null); else if (movable && p.at && p.at !== hp.at) put(held, { type: 'actor', id: p.at }); else lift(p); } }} disabled={done}
                   aria-label={`${t.label}, ${fmt(p.load)} ${m.unit}, ${a ? `dipikul ${a.name}` : 'belum dipikul siapa pun'}`}>
-                  <Stamp id={lock ? 'lock' : t.glyph} lit={lock ? '#CABDF2' : red ? '#fff' : '#1B1830'} dim={null} style={{ width: Math.max(13, Math.min(r.h * 0.74, r.w * 0.52, 44)) }} />
+                  <Stamp id={lock ? 'lock' : t.glyph} style={{ width: Math.max(13, Math.min(r.h * 0.74, r.w * 0.52, 44)) }} />
                 </button>
               );
             })}
             {splits && (() => {
               const r = g.at[held];
-              return <button type="button" className="mc-cut" style={{ left: Math.min(api.w - 56, Math.max(56, r.x)), top: Math.max(28, r.y - r.h / 2 - 38) }} onPointerDown={(e) => e.stopPropagation()} onClick={() => cut(held)} aria-label={`Belah ${m.task[hp.aid].label} jadi dua`}><Stamp id="scissors" lit="#fff" dim={null} />Belah</button>;
+              return <button type="button" className="mc-cut" style={{ left: Math.min(api.w - 60, Math.max(60, r.x)), top: Math.max(28, r.y - r.h / 2 - 38) }} onPointerDown={(e) => e.stopPropagation()} onClick={() => cut(held)} aria-label={`Belah ${m.task[hp.aid].label} jadi dua`}><Stamp id="scissors" />Belah</button>;
             })()}
           </div>
         );
@@ -211,19 +210,18 @@ export default function Next({ pack, onComplete }) {
     </World>
   );
 }
-const shade = (h) => `#${[1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.74).toString(16).padStart(2, '0')).join('')}`;
 
 /** One scale for everybody: a unit of load is as tall on one head as on another. */
-function layout({ w, h, bottom }, m, d) {
-  const n = m.actors.length, end = h - bottom;
+function layout({ w, h }, m, d, cast) {
+  const n = m.actors.length, end = h;
   const W = Math.min(w, 190 * n + 40), x0 = (w - W) / 2, col = W / n;
-  const pool = h < 620 ? 56 : 74, floor = end - pool - 34;
-  const face = Math.min(col * 1.02, floor * 0.3, 128), headTop = face * 1.2 * 0.83, bw = Math.min(col * 0.8, 112);
+  const pool = h < 420 ? 56 : 74, floor = end - pool - 34;
+  const face = Math.min(col * 0.94, floor * 0.3, 132), headTop = face * 1.09, bw = Math.min(col * 0.8, 112);
   // a person carries on the head, a truck on its roof
   const wides = m.actors.map((a) => { if (a.kind === 'person') return face; const k = inkOf(a.glyph); return Math.min(bw + 4, (headTop * k.w) / k.h); });
-  const tops = m.actors.map((a, i) => { if (a.kind === 'person') return headTop; const k = inkOf(a.glyph); return (wides[i] * k.h) / k.w + 1; });
+  const tops = m.actors.map((a, i) => { if (a.kind === 'person') return face * (tallOf(cast[i]) - press(d.stats[a.id]) * 0.065) - 4; const k = inkOf(a.glyph); return (wides[i] * k.h) / k.w + 1; });
   const tall = Math.max(...m.actors.map((a) => Math.max(a.capacity, d.stats[a.id].load)), ...m.assignables.map((t) => t.load), 1);
-  const u = Math.min(46, (floor - headTop - 26) / tall);
+  const u = Math.min(46, (floor - headTop - 20) / tall);
   const at = {};
   m.actors.forEach((a, i) => {
     const st = d.stats[a.id], cx = x0 + (i + 0.5) * col;
