@@ -1,9 +1,10 @@
-// PLATFORM · the frame of every new Lab surface: one room, one colour.
+// PLATFORM · the frame of every new Lab surface: one calm page, one tile.
 //
-// What is counted lies along the top edge (the rods), what is asked and said
-// lies along the bottom edge next to the thumb: question, one sentence, one
-// button. Between them there is only the thing itself, drawn by the module in
-// plain SVG and DOM. `children(api)` gets the free rectangle to draw in.
+// The page is the same quiet grey everywhere. What is counted stands on top of
+// it as fine scales, what is asked and said stands at the bottom next to the
+// thumb: question, one sentence, one button. Between them lies a single rounded
+// tile in one muted colour, and that is the world. `children(api)` draws inside
+// the tile and only knows the tile: 0,0 is its corner.
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useReadAloud, useSayOnShow } from '../../voice/useVoice';
@@ -21,8 +22,8 @@ export function Say({ cap, right }) {
   );
 }
 
-/** room: [lit, shade, deep] */
-export default function World({ room, items, ghost, words, title, about, cap, right, foot, children, className = '', aboveDock, still = false }) {
+/** room: [tile, its darker tone, its deepest] · bare: the module lays its own tiles */
+export default function World({ room, items, ghost, words, title, about, cap, right, foot, children, className = '', aboveDock, still = false, bare = false }) {
   const root = useRef(null);
   const dock = useRef(null);
   const keep = useRef(still); // true: a dock that grows never squeezes the scene
@@ -53,7 +54,8 @@ export default function World({ room, items, ghost, words, title, about, cap, ri
     return () => ro.disconnect();
   }, []);
 
-  const top = rods?.H ?? 0;
+  const pad = dim.w >= 760 ? 16 : 10, top = rods?.H ?? 4;
+  const w = dim.w - 2 * pad, h = Math.max(0, dim.h - top - dim.b);
   const tell = useRef(null);
   tell.current = (id) => cap?.tell(words?.(id) ?? items.find((m) => m.id === id).label);
   const say = useMemo(() => (id) => tell.current(id), []);
@@ -61,7 +63,11 @@ export default function World({ room, items, ghost, words, title, about, cap, ri
     <div ref={root} className={`wd ${className}`} style={{ '--f': room[0], '--fs': room[1], '--fd': room[2] }}>
       <div className="wd-in" style={{ height: dim.h || '100%' }}>
         {rods && <Rods items={items} ghost={ghost} size={rods} tell={say} />}
-        {dim.w > 0 && children?.({ w: dim.w, h: dim.h, top, bottom: dim.b, over: dim.over, room: dim.h - top - dim.b })}
+        {dim.w > 0 && dim.b > 0 && (
+          <div className="wd-tile" data-bare={bare || undefined} style={{ left: pad, top, width: w, height: h - dim.over }}>
+            {children?.({ w, h, over: dim.over })}
+          </div>
+        )}
         <div className="wd-dock" ref={dock}>
           {aboveDock}
           <div className="wd-sheet">

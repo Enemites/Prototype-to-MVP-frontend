@@ -1,7 +1,6 @@
-// PLATFORM · a pictogram with two sides: lit on the left, shaded on the right.
-// The silhouettes are Phosphor's (stamps.js); the light is ours.
+// PLATFORM · a pictogram in one flat colour. The silhouettes are Phosphor's (stamps.js).
 
-import { memo, useId } from 'react';
+import { memo } from 'react';
 import { STAMPS } from './stamps';
 
 /** The part of the grid a silhouette really covers, measured once. */
@@ -21,16 +20,8 @@ export function inkOf(id) {
 }
 
 /** fit: cropped to its own ink, so it can stand on something and carry something */
-function Stamp({ id, lit = '#fff', dim = '#D9D5E8', fit, className, style }) {
-  const c = useId();
-  const d = STAMPS[id] ?? STAMPS.dot;
+function Stamp({ id, lit = 'currentColor', fit, className, style }) {
   const b = fit ? inkOf(id) : { x: 0, y: 0, w: 256, h: 256 };
-  return (
-    <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} className={className} style={style} aria-hidden focusable="false">
-      <clipPath id={c}><rect x={b.x + b.w / 2} width="256" height="256" /></clipPath>
-      <path d={d} fill={lit} />
-      {dim && <path d={d} fill={dim} clipPath={`url(#${c})`} />}
-    </svg>
-  );
+  return <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} className={className} style={style} aria-hidden focusable="false"><path d={STAMPS[id] ?? STAMPS.dot} fill={lit} /></svg>;
 }
 export default memo(Stamp);

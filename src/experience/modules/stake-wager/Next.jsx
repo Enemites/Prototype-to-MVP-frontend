@@ -1,11 +1,12 @@
 // PLATFORM · Stake Wager, new Lab version: how far out do you walk?
 //
 // Confidence is a feeling before it is a percentage, and everybody already owns
-// the feeling of standing on a plank over a drop. Evidence is the weight that
-// holds the plank down on the near side; what speaks against you hangs off the
-// far end. You walk out as far as you dare: two rods on top, one for being
-// right and one for being wrong, fill up with every step on one scale. Past what
-// the evidence can hold, the plank starts to tip, and the water below has company. Same model and output as Surface.jsx.
+// the feeling of standing on a plank over a drop. The plank is one thin line.
+// Evidence is the weight that holds it down on the near side; what speaks
+// against you hangs off the far end. You walk out as far as you dare: two scales
+// on top, one for being right and one for being wrong, fill up with every step.
+// Past what the evidence can hold, the line starts to tip, and the water below
+// has company. Same model and output as Surface.jsx.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfx, haptic } from '../../sound';
@@ -16,7 +17,8 @@ import World from '../native/World';
 import { actionData, fmt, normalize, wager } from './model';
 import './next.css';
 
-const ROOM = ['#6CCBEE', '#4FB4DC', '#0F3D66'];
+const ROOM = ['#ccd5e0', '#a9b7c8', '#2b4163'];
+const YOU = '#3a5fd9';
 const WEIGHT = { strong: 3, medium: 2, weak: 1, against: 2 };
 
 /** How far the evidence can carry you: 0..1 of the plank. */
@@ -126,7 +128,7 @@ export default function Next({ pack, onComplete }) {
         return (
           <>
             <Pool q={q} hung={(id) => m.evidence.findIndex((e) => e.id === id) < landed} tiers={m.tiers.slice(1).map((t) => 0.06 + ((t.conf[0] - m.conf.min) / (m.conf.max - m.conf.min)) * 0.86)} fins={moved ? Math.ceil(over * 3) : 0} />
-            <div className="pw-box" style={{ top: api.top, bottom: api.bottom, cursor: out ? 'default' : 'ew-resize' }}
+            <div className="pw-box" style={{ cursor: out ? 'default' : 'ew-resize' }}
               onPointerDown={(e) => { if (out) return; e.currentTarget.setPointerCapture?.(e.pointerId); grip.current = true; from(e); }}
               onPointerMove={(e) => grip.current && from(e)}
               onPointerUp={() => { grip.current = false; }}
@@ -135,24 +137,16 @@ export default function Next({ pack, onComplete }) {
               onKeyDown={(e) => { const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (d) { e.preventDefault(); set(c + d); } }}
             />
             <div className="pw-me" data-out={out || undefined} data-walk={moved ? Math.round(k * 24) % 2 : undefined} style={{ width: S, height: S * 1.9, transform: `translate(${me.x - S / 2}px, ${me.y - S * 1.9 + 3}px) rotate(${me.a * 0.35}deg)` }} aria-hidden>
-              <svg viewBox="0 0 100 80" className="pw-body">
-                <path d="M30 40 h16 v40 h-16 Z" fill="#33406B" className="pw-l1" /><path d="M54 40 h16 v40 h-16 Z" fill="#232C4D" className="pw-l2" />
-                <path d="M2 0 H98 L88 48 H12 Z" fill="#FFC629" /><path d="M50 0 H98 L88 48 H50 Z" fill="#EBA70C" />
-              </svg>
-              <i style={{ transform: `rotate(${20 + fear * 118}deg)` }} /><i style={{ transform: `rotate(${-20 - fear * 118}deg)` }} />
-              <Face i={6} coat="#FFC629" shade="#EBA70C" mood={0.5 - fear * 1.5} gaze={moved ? 0.6 : 1} talk={fear > 0.7} />
+              <svg viewBox="0 0 100 120" className="pw-body"><g fill="none" stroke={YOU} strokeWidth="11.5" strokeLinecap="round"><path d="M38 72V114" className="pw-l1" /><path d="M59 72V114" className="pw-l2" /></g><path d="M33 0H61V6C74 8 81 14 82 26L74 76Q73 82 67 82H31Q25 82 24 76L13 26C14 14 21 8 33 6Z" fill={YOU} /></svg>
+              <i style={{ transform: `rotate(${16 + fear * 122}deg)` }} /><i style={{ transform: `rotate(${-16 - fear * 122}deg)` }} />
+              <Face i={0} fill={YOU} bust={false} mood={0.5 - fear * 1.5} talk={fear > 0.7} className="pw-head" />
             </div>
-            {!moved && <svg className="pw-hint" viewBox="0 0 64 20" style={{ left: me.x + S * 0.62, top: me.y - S * 0.75 }} aria-hidden><path d="M0 6 H40 V0 L64 10 L40 20 V14 H0 Z" fill="#FFC629" /></svg>}
+            {!moved && <svg className="pw-hint" viewBox="0 0 44 24" style={{ left: me.x + S * 0.6, top: me.y - S * 0.92 }} aria-hidden><path d="M3 12H40M30 3L40 12L30 21" /></svg>}
             {m.evidence.map((e, i) => {
               const p = q.w[e.id], con = e.strength === 'against', here = i < landed;
               return (
                 <button key={e.id} type="button" data-rock className="pw-rock" data-lit={lit === e.id || undefined} data-con={con || undefined} disabled={!here} onClick={() => rock(e)} aria-label={`${e.label}. ${e.detail}`}
                   style={{ width: p.w, height: p.h, transform: `translate(${p.x - p.w / 2}px, ${here ? p.y : p.y - (con ? -260 : 460)}px) rotate(${con ? 0 : p.a}deg)`, transitionDuration: here && !moved ? undefined : '0.12s' }}>
-                  <svg viewBox="0 0 60 50" preserveAspectRatio="none" aria-hidden>
-                    <path d="M20 14 a10 10 0 0 1 20 0 h-6 a4 4 0 0 0 -8 0 Z" fill={con ? '#C22D1E' : '#232C4D'} />
-                    <path d="M14 13 H46 Q50 13 51 17 L59 45 Q60 50 55 50 H5 Q0 50 1 45 L9 17 Q10 13 14 13 Z" fill={con ? '#F0523F' : '#4C5C94'} />
-                    <path d="M30 13 H46 Q50 13 51 17 L59 45 Q60 50 55 50 H30 Z" fill={con ? '#C22D1E' : '#364373'} />
-                  </svg>
                 </button>
               );
             })}
@@ -166,7 +160,8 @@ export default function Next({ pack, onComplete }) {
 const SIZE = { strong: 1, medium: 0.8, weak: 0.62, against: 0.72 };
 
 /** The board turns around the edge of the deck; everything on it follows. */
-function layout({ w, h, top, bottom, room }, m, k, over) {
+function layout({ w, h }, m, k, over) {
+  const top = 0, room = h;
   const wide = w > 700;
   const x0 = wide ? w * 0.27 : w * 0.3, L = wide ? w * 0.56 : w * 0.61, near = wide ? Math.min(260, w * 0.18) : x0 - 6;
   const y = top + room * (wide ? 0.5 : 0.52), sea = top + room * 0.78;
@@ -178,60 +173,41 @@ function layout({ w, h, top, bottom, room }, m, k, over) {
   const U = Math.min(wide ? 92 : 62, near * 0.62, room * 0.17), out = {};
   let row = 0, lift = 0, tall = 0;
   [...m.evidence].filter((e) => e.strength !== 'against').sort((a, b) => SIZE[b.strength] - SIZE[a.strength]).forEach((e) => {
-    const ww = U * SIZE[e.strength], hh = ww * 0.84;
+    const ww = U * SIZE[e.strength], hh = ww * 0.78;
     if (row && row + ww > near) { row = 0; lift += tall; tall = 0; }
     const p = back(near - row - ww / 2);
     out[e.id] = { x: p.x, y: p.y - lift - hh - 1, a: p.a, w: ww, h: hh };
     row += ww + 2; tall = Math.max(tall, hh);
   });
   m.evidence.filter((e) => e.strength === 'against').forEach((e, i) => {
-    const p = on(0.985 - i * 0.16), ww = U * 0.8, rope = 20 + (i % 2) * 14;
-    out[e.id] = { x: p.x, y: p.y + rope, a: 0, w: ww, h: ww * 0.84, rope: [p.x, p.y, rope + 4, e.id] };
+    const p = on(0.985 - i * 0.16), ww = U * 0.8, rope = 24 + (i % 2) * 14;
+    out[e.id] = { x: p.x, y: p.y + rope, a: 0, w: ww, h: ww * 0.78, rope: [p.x, p.y, rope, e.id] };
   });
-  return { x0, L, y, sea, top, floor: h - bottom, near, S, on, back, ropes: Object.values(out).filter((o) => o.rope).map((o) => o.rope), wide, room, w: out, W: w };
+  return { x0, L, y, sea, top, floor: h, near, S, on, back, ropes: Object.values(out).filter((o) => o.rope).map((o) => o.rope), wide, room, w: out, W: w };
 }
 
-/** A flat afternoon by the water: sky, one house, the deck, the board, the pool. */
+/** A block to stand on, one line, and water. */
 function Pool({ q, tiers, fins, hung }) {
-  const { x0, y, sea, floor, W, top, near, on, back, room, wide } = q;
+  const { x0, y, sea, floor, W, near, on, back, wide } = q;
   const a = back(near), p = on(0), c = on(0.5), z = on(1);
   const ctl = { x: 2 * c.x - (p.x + z.x) / 2, y: 2 * c.y - (p.y + z.y) / 2 };
-  const T = 9;
-  const hx = W * (wide ? 0.56 : 0.62), hw = W - hx + 10, hh = room * 0.2;
-  const waves = [[0.08, 0.3, 40], [0.44, 0.24, 54], [0.8, 0.36, 36], [0.24, 0.62, 58], [0.62, 0.66, 44], [0.92, 0.74, 50]];
-  const depth = floor - sea;
+  const depth = floor - sea, r = wide ? 26 : 20;
+  const swell = (dy, amp) => { const n = wide ? 6 : 3, l = W / n; return `M0 ${sea + dy}` + Array.from({ length: n }, () => `q${l / 4} ${-amp} ${l / 2} 0t${l / 2} 0`).join(''); };
   return (
     <svg className="pw-pool" aria-hidden>
-      <rect x="0" y={top} width={W} height={sea - top} fill={ROOM[0]} />
-      {/* one house, two palms */}
-      <g>
-        <path d={`M${hx - 26} ${sea - hh - 9} H${W} V${sea - hh} H${hx - 26} Z`} fill="#fff" />
-        <rect x={hx} y={sea - hh} width={hw} height={hh} fill="#F7A893" />
-        <rect x={hx + hw * 0.2} y={sea - hh * 0.74} width={hw * 0.46} height={hh * 0.74} fill="#2E6F9E" />
-        <path d={`M${hx + hw * 0.43} ${sea - hh * 0.74} h${hw * 0.23} v${hh * 0.74} h${-hw * 0.23} Z`} fill="#24587F" />
-        <rect x={hx - 10} y={sea - 8} width={W - hx + 10} height="8" fill="#FBE3D8" />
-      </g>
-      {[[hx - 36, 1], [hx - 66, 0.72]].map(([px, s], i) => {
-        const H = room * 0.42 * s, cy = sea - H;
-        return <g key={i} fill="#1E7F62"><path d={`M${px - 3} ${cy} L${px + 3} ${cy} L${px + 5} ${sea} L${px - 4} ${sea} Z`} fill="#8E5B4A" />{[-160, -125, -55, -20, 18, 162].map((r) => <path key={r} d={`M0 0 Q${20 * s} ${-10 * s} ${42 * s} ${2 * s} Q${20 * s} ${2 * s} 0 0 Z`} transform={`translate(${px} ${cy}) rotate(${r})`} fill={Math.abs(r) < 90 ? '#15644D' : undefined} />)}</g>;
-      })}
-      <rect x="0" y={sea} width={W} height={depth} fill="#1C86CC" />
-      <rect x="0" y={sea + depth * 0.52} width={W} height={depth} fill="#1570B4" />
-      {waves.map(([wx, wy, ww], i) => <path key={i} d={`M${W * wx - ww / 2} ${sea + depth * wy} q${ww / 4} -6 ${ww / 2} 0 t${ww / 2} 0`} fill="none" stroke="#A8E2F7" strokeWidth="3.5" strokeLinecap="round" />)}
+      <path d={`${swell(0, 7)}V${floor}H0Z`} fill={ROOM[2]} />
+      <path d={swell(depth * 0.42, 6)} className="pw-wave" /><path d={swell(depth * 0.74, 6)} className="pw-wave" />
       {[0.5, 0.76, 0.33].map((fx, i) => (
-        <g key={i} className="pw-fin" data-on={i < fins || undefined} style={{ transform: `translate(${x0 + (W - x0) * fx}px, ${sea + depth * (0.3 + i * 0.13)}px) ${i < fins ? '' : 'translateY(46px) scaleY(0)'}` }}>
-          <g><path d="M-22 0 Q-6 -8 6 -36 Q12 -12 26 0 Z" fill="#50607F" /><path d="M6 -36 Q12 -12 26 0 H8 Q10 -18 6 -36 Z" fill="#35425E" /><path d="M-32 1 H36" stroke="#A8E2F7" strokeWidth="4" strokeLinecap="round" /></g>
+        <g key={i} className="pw-fin" data-on={i < fins || undefined} style={{ transform: `translate(${x0 + (W - x0) * fx}px, ${sea + depth * (0.34 + i * 0.13)}px) ${i < fins ? '' : 'translateY(46px) scaleY(0)'}` }}>
+          <path d="M-20 0C-6 -6 2 -18 6 -34C14 -24 20 -12 24 0Z" fill={ROOM[0]} />
         </g>
       ))}
-      {/* the deck */}
-      <rect x="0" y={y + T} width={x0} height={floor - y} fill="#F2735A" />
-      <rect x={x0 - Math.min(34, x0 * 0.24)} y={y + T} width={Math.min(34, x0 * 0.24)} height={floor - y} fill="#CE5440" />
-      <rect x="0" y={y + T} width={x0} height="10" fill="#FBE3D8" />
-      {q.ropes.map(([rx, ry, len, id], i) => !hung(id) ? null : <path key={i} d={`M${rx} ${ry} v${len}`} stroke="#1B1830" strokeWidth="3" />)}
-      {/* the board */}
-      <path d={`M${a.x} ${a.y} L${p.x} ${p.y} Q${ctl.x} ${ctl.y} ${z.x} ${z.y} v${T} Q${ctl.x} ${ctl.y + T} ${p.x} ${p.y + T} L${a.x} ${a.y + T} Z`} fill="#C9C3DA" />
-      <path d={`M${a.x} ${a.y} L${p.x} ${p.y} Q${ctl.x} ${ctl.y} ${z.x} ${z.y}`} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
-      {tiers.map((t, i) => { const n = on(t); return <path key={i} d={`M${n.x} ${n.y - 3} v${T + 3}`} stroke="#1B1830" strokeWidth="3" />; })}
+      {/* solid ground */}
+      <path d={`M0 ${y + 5}H${x0 - r}Q${x0} ${y + 5} ${x0} ${y + 5 + r}V${floor}H0Z`} fill="#fff" />
+      {q.ropes.map(([rx, ry, len, id], i) => !hung(id) ? null : <path key={i} d={`M${rx} ${ry} v${len}`} stroke="#15171a" strokeWidth="2" />)}
+      {tiers.map((t, i) => { const n = on(t); return <path key={i} d={`M${n.x} ${n.y} v13`} stroke="#15171a" strokeWidth="2.5" strokeLinecap="round" />; })}
+      {/* the line */}
+      <path d={`M${a.x} ${a.y} L${p.x} ${p.y} Q${ctl.x} ${ctl.y} ${z.x} ${z.y}`} fill="none" stroke="#15171a" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

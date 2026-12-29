@@ -10,7 +10,7 @@ import { BlockArt, Screen } from './Art';
 import { capOf, flowOf } from './model';
 import { draw, middle, near, router } from './route';
 
-const WIRE = ['#2C4FC9', '#7A3FB8', '#0B7F8C', '#B4501E'];
+const WIRE = ['#9db8f2', '#8fcfc0', '#c5b2ea', '#e2b795']; // one soft light per kind of signal
 const ORDER = [3, 8, 0, 5, 9, 2, 6, 1, 7, 4]; // which of ten grains is dirty first
 const GAP = 13;
 export const BAND = 52;
@@ -27,7 +27,7 @@ function layout(w, h, m, count) {
   const wide = w >= 760, W = wide ? Math.min(w, 1180) : w, x0 = (w - W) / 2;
   const src = m.nodes.filter((n) => n.role === 'source'), snk = m.nodes.filter((n) => n.role === 'sink'), nb = m.nodes.filter((n) => n.role === 'block').length;
   const cross = Math.max(2, Math.ceil(count / 2)), rect = {}, spots = [];
-  const A = { x: x0, y: BAND, w: W, h: h - BAND };
+  const A = { x: x0, y: BAND, w: W, h: h - BAND - (w >= 760 ? 0 : 6) };
   const place = (layer, c) => spots.push({ layer, c });
   for (let i = 0; i < Math.min(nb, cross); i++) place(0, nb === 1 ? Math.floor((cross - 1) / 2) : Math.round((i * (cross - 1)) / (Math.min(nb, cross) - 1)));
   for (const layer of [1, 0]) for (let c = 0; c < cross; c++) if (!spots.some((q) => q.layer === layer && q.c === c)) place(layer, c);
@@ -50,7 +50,7 @@ function layout(w, h, m, count) {
 
 export default function Floor({ api, geo, m, s, r, plan, pr, spots, grab, carry, sel, can, no, news, slash, night, cast, done, cheer, culprit, teach, on, tap, cutWire, speed }) {
   const el = useRef(null);
-  const h = api.h - api.bottom;
+  const h = api.h;
   const L = useMemo(() => layout(api.w, h, m, m.nodes.filter((n) => n.role === 'block').length + m.shelf.length), [api.w, h, m]);
   const rects = useMemo(() => ({ ...L.rect, ...Object.fromEntries(Object.entries(spots).filter(([id]) => s.nodes[id]).map(([id, i]) => [id, L.spots[i]])) }), [L, spots, s.nodes]);
   const box = useMemo(() => ({ ...L.A, cell: L.wide ? 17 : 13 }), [L]);
@@ -107,7 +107,7 @@ export default function Floor({ api, geo, m, s, r, plan, pr, spots, grab, carry,
             <g key={w.id} fill="none" strokeLinecap="round">
               <path d={d} stroke={col(w.from)} strokeWidth={5 + Math.min(4, vol) * 1.9} style={{ transition: 'stroke-width .28s' }} />
               {g && <path d={d} stroke="#fff" strokeWidth="4.6" strokeDasharray={g.dash} className="ps-dots" style={{ '--o': g.off, '--z': g.off - GAP * 10, animationDuration: `${t.toFixed(2)}s` }} />}
-              {b && <path d={d} stroke="#1B1830" strokeWidth="5.6" strokeDasharray={b.dash} className="ps-dots" style={{ '--o': b.off, '--z': b.off - GAP * 10, animationDuration: `${t.toFixed(2)}s` }} />}
+              {b && <path d={d} stroke="#15171a" strokeWidth="5.6" strokeDasharray={b.dash} className="ps-dots" style={{ '--o': b.off, '--z': b.off - GAP * 10, animationDuration: `${t.toFixed(2)}s` }} />}
             </g>
           );
         })}
@@ -128,26 +128,26 @@ export default function Floor({ api, geo, m, s, r, plan, pr, spots, grab, carry,
         }
         if (n.role === 'source') {
           const d = Math.round((1 - n.purity) * 10);
-          return <button key={n.id} {...common} aria-label={`${n.name}, sumber`}><Stamp id={n.icon} lit={n.down ? '#8A84A0' : '#fff'} dim={n.down ? '#746E8C' : '#C9C3DC'} /><span><b className="wd-name">{n.name}</b><i className="ps-dirt">{ORDER.map((o, i) => <u key={i} data-bad={o >= 0 && ORDER.indexOf(i) < d || undefined} />)}</i></span>{!n.down && <em className="ps-knob" />}</button>;
+          return <button key={n.id} {...common} aria-label={`${n.name}, sumber`}><Stamp id={n.icon} /><span><b className="wd-name">{n.name}</b><i className="ps-dirt">{ORDER.map((o, i) => <u key={i} data-bad={o >= 0 && ORDER.indexOf(i) < d || undefined} />)}</i></span>{!n.down && <em className="ps-knob" />}</button>;
         }
         const a = q.at[n.id], hot = s.hot[n.id] > 0, heat = hot ? 1 : s.heat[n.id] ?? 0, busy = capOf(st, st.nodes[n.id] ?? n) > 0 ? a?.strain ?? 0 : 0;
         return (
           <button key={n.id} {...common} data-hot={hot || undefined} data-over={busy > 1.02 || undefined} data-turbo={s.turbo[n.id] || undefined} aria-label={`${n.name}${n.down ? ', mati' : hot ? ', kepanasan' : busy > 1.02 ? ', kewalahan' : ''}. ${n.hint}`}>
-            {!n.cools && <i className="ps-heat" style={{ height: `${(heat * 100).toFixed(0)}%` }} />}
-            <BlockArt art={n.art} load={n.down ? 0 : Math.min(1, busy)} color={hot ? '#fff' : busy > 1.02 ? '#F0402F' : col(n.id)} off={n.down} />
+            {!n.cools && <i className="ps-heat" style={{ '--h': `${(100 - heat * 100).toFixed(0)}%` }} />}
+            <BlockArt art={n.art} load={n.down ? 0 : Math.min(1, busy)} color={hot ? '#fff' : busy > 1.02 ? '#f0917f' : col(n.id)} off={n.down} />
             <span className="wd-name">{n.name}</span>
-            {s.turbo[n.id] && <Stamp id="bolt" lit="#FFC629" dim="#EBA70C" className="ps-bolt" />}
-            {n.down && <Stamp id="ban" lit="#F0402F" dim="#C3271A" className="ps-bolt" />}
-            {s.ready[n.id] > 0 && <Stamp id="hourglass" lit="#1B1830" dim={null} className="ps-bolt" />}
+            {s.turbo[n.id] && <Stamp id="bolt" className="ps-bolt" />}
+            {n.down && <Stamp id="ban" className="ps-bolt" />}
+            {s.ready[n.id] > 0 && <Stamp id="hourglass" className="ps-bolt" />}
             {!n.down && !n.cools && <em className="ps-knob" />}
           </button>
         );
       })}
-      {lesson && teach && !grab && !sel && <span className="ps-hand" style={{ offsetPath: `path('${lesson}')` }}><Stamp id="point" lit="#fff" dim="#D5CFE4" /></span>}
+      {lesson && teach && !grab && !sel && <span className="ps-hand" style={{ offsetPath: `path('${lesson}')` }}><Stamp id="point" lit="#fff" /></span>}
       {grab && <span className="ps-end" style={{ left: grab.x, top: grab.y }} />}
-      {plug && <span className="ps-carry" style={{ left: carry.x, top: carry.y, width: L.spots[0].w, height: L.spots[0].h }}><BlockArt art={plug.art} load={0.5} color="#1B1830" /><span className="wd-name">{plug.name}</span></span>}
-      {cutAt && <button type="button" className="ps-act" style={{ left: lim(cutAt[0], 62, api.w - 62), top: cutAt[1] }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={() => cutWire(sel.wire)}><Stamp id="scissors" lit="#1B1830" dim={null} />Potong</button>}
-      {sel?.node && s.nodes[sel.node]?.role === 'block' && !s.nodes[sel.node].down && !s.nodes[sel.node].cools && !(s.hot[sel.node] > 0) && (() => { const p = rects[sel.node]; return <button type="button" className="ps-act" style={{ left: lim(p.x + p.w / 2, 72, api.w - 72), top: p.y + p.h + 20 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={() => speed(sel.node)}><Stamp id="bolt" lit="#1B1830" dim={null} />{s.turbo[sel.node] ? 'Pelankan' : 'Percepat'}</button>; })()}
+      {plug && <span className="ps-carry" style={{ left: carry.x, top: carry.y, width: L.spots[0].w, height: L.spots[0].h }}><BlockArt art={plug.art} load={0.5} color="#fff" rest="rgba(255,255,255,.35)" /><span className="wd-name">{plug.name}</span></span>}
+      {cutAt && <button type="button" className="ps-act" style={{ left: lim(cutAt[0], 62, api.w - 62), top: cutAt[1] }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={() => cutWire(sel.wire)}><Stamp id="scissors" />Potong</button>}
+      {sel?.node && s.nodes[sel.node]?.role === 'block' && !s.nodes[sel.node].down && !s.nodes[sel.node].cools && !(s.hot[sel.node] > 0) && (() => { const p = rects[sel.node]; return <button type="button" className="ps-act" style={{ left: lim(p.x + p.w / 2, 72, api.w - 72), top: p.y + p.h + 20 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={() => speed(sel.node)}><Stamp id="bolt" />{s.turbo[sel.node] ? 'Pelankan' : 'Percepat'}</button>; })()}
     </div>
   );
 }

@@ -24,7 +24,8 @@ import { actionData, allOk, blame, boost, canWire, connect, cut, happen, joyOf, 
 import { crosses, near } from './route';
 import './next.css';
 
-const ROOM = ['#F7A8C4', '#EC8AAF', '#5A1438'];
+const ROOM = ['#1c1e22', '#2b2e35', '#15171a'];
+const DUSK = ['#2c2321', '#3f332f', '#15171a']; // a hot day
 const SLOW = 0.15; // the world while a finger is on the chip
 const PATIENCE = 26;
 const WRONG = { none: 'belum tersambung.', volume: 'belum terisi penuh.', purity: 'masih kotor.', speed: 'terlambat.' };
@@ -260,7 +261,7 @@ export default function Next({ pack, onComplete }) {
   const can = from ? Object.fromEntries(Object.keys(s.nodes).filter((id) => id !== from).map((id) => [id, grab?.via.includes(id) || canWire(m, base, from, id).ok])) : null;
 
   return (
-    <World room={s.sun ? ['#FF9E6B', '#EE8350', ROOM[2]] : ROOM} title={m.title} about={m.prompt} cap={cap} className="ps"
+    <World room={s.sun ? DUSK : ROOM} title={m.title} about={m.prompt} cap={cap} className="ps"
       foot={day.state === 'end'
         ? <CommitBar ready={!done} hint="" label={m.finish} onCommit={commit} />
         : (
@@ -273,9 +274,9 @@ export default function Next({ pack, onComplete }) {
                   aria-label={`${b.name}. ${b.hint} Bahan ${b.cost}.${b.state === 'locked' ? ` Perlu izin ${b.approval.by}.` : ''}`}>
                   {b.state !== 'used' && (
                     <>
-                      <BlockArt art={b.art} load={0.5} color="#1B1830" off={b.state !== 'free'} style={{ height: 20 }} />
+                      <BlockArt art={b.art} load={0.5} color="#15171a" rest="#c9cdd3" off={b.state !== 'free'} style={{ height: 20 }} />
                       <span className="ps-iname">{b.name}</span>
-                      <span className="ps-cost">{b.state === 'locked' ? <><Stamp id="lock" lit="#1B1830" dim={null} />Minta izin</> : b.state === 'asked' ? <><Stamp id="hourglass" lit="#56526e" dim={null} />{b.approval.by}</> : b.state === 'denied' ? 'Ditolak' : Array.from({ length: b.cost }, (_, i) => <i key={i} />)}</span>
+                      <span className="ps-cost">{b.state === 'locked' ? <><Stamp id="lock" />Minta izin</> : b.state === 'asked' ? <><Stamp id="hourglass" />{b.approval.by}</> : b.state === 'denied' ? 'Ditolak' : Array.from({ length: b.cost }, (_, i) => <i key={i} />)}</span>
                     </>
                   )}
                 </button>
@@ -287,9 +288,9 @@ export default function Next({ pack, onComplete }) {
         <>
           <div className="ps-band">
             <div className="ps-line">
-              <Face i={cast[0]} coat="#1F9D78" mood={mood} gaze={0.6} style={{ width: 58 }} />
+              <Face i={cast[0]} fill="#d5d0df" line="#1c1e22" mood={mood} style={{ width: 47 }} />
               <div className="ps-day" role="img" aria-label={`Kejadian ${Math.max(1, day.k + 1)} dari ${s.day.length}`}>
-                {s.day.map((_, i) => { const o = day.res[i]; return <span key={i} data-r={o ? (o.ok ? 'ok' : 'miss') : i === day.k ? 'now' : undefined}>{o ? <Stamp id={o.ok ? 'check' : 'ban'} lit="#fff" dim={null} /> : i === day.k && <i data-low={day.left < 0.3 || undefined} style={{ transform: `scaleX(${day.left.toFixed(3)})` }} />}</span>; })}
+                {s.day.map((_, i) => { const o = day.res[i]; return <span key={i} data-r={o ? (o.ok ? 'ok' : 'miss') : i === day.k ? 'now' : undefined}>{o ? <Stamp id={o.ok ? 'check' : 'ban'} /> : i === day.k && <i data-low={day.left < 0.3 || undefined} style={{ transform: `scaleX(${day.left.toFixed(3)})` }} />}</span>; })}
               </div>
             </div>
           </div>

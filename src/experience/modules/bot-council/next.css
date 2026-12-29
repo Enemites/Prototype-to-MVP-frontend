@@ -1,21 +1,25 @@
-.rm { position: absolute; left: 0; right: 0; z-index: 4; overflow: hidden; }
-.rm-who { position: absolute; left: 0; overflow: hidden; transition: transform 0.32s var(--glide), width 0.32s var(--glide); text-align: left; }
-.rm-who svg { transition: width 0.32s var(--glide), margin 0.32s var(--glide), transform 0.3s var(--spring); transform-origin: 50% 100%; }
-.rm-name { position: absolute; left: 0; right: 0; top: 0; z-index: 1; padding: 12px 6px 0 10px; font-size: 16px; color: #fff; font-variation-settings: 'wdth' 80; }
-.rm-who[data-thin] .rm-name { font-size: 13px; padding: 12px 0 0 5px; font-variation-settings: 'wdth' 76; }
-.rm-who[data-on] .rm-name { font-size: 25px; }
-.rm-knot { position: absolute; left: 0; top: 0; z-index: 5; width: 54px; height: 54px; border-radius: 99px; display: grid; place-items: center; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 5px #fff; transition: transform 0.32s var(--glide), box-shadow 0.14s; }
-.rm-knot svg { width: 30px; height: 30px; position: relative; }
-.rm-knot::before, .rm-knot::after { content: ''; position: absolute; top: 24px; right: 58px; width: var(--l); height: 6px; background: #fff; border-radius: 9px 0 0 9px; }
-.rm-knot::after { right: auto; left: 58px; border-radius: 0 9px 9px 0; }
-.rm-knot[data-on] { box-shadow: 0 0 0 6px var(--kun); }
-.rm-knot[data-on]::before, .rm-knot[data-on]::after { background: var(--kun); }
-.rm-doors { position: absolute; left: 0; right: 0; display: flex; background: var(--fd); }
-.rm-door { flex: 1; color: #fff; font: 800 16px/1 var(--display); font-variation-settings: 'wdth' 84; }
-.rm-door + .rm-door { box-shadow: inset 2px 0 0 #3a355c; }
-.rm-door[data-on] { color: var(--ink); background: var(--kun); }
-.rm-me { position: absolute; left: 0; top: 0; z-index: 6; width: 74px; transition: transform 0.32s var(--spring); }
-.rm-me[data-hint] path { animation: rm-hop 1.3s ease-in-out infinite; }
-.rm[data-done] .rm-me path { animation: rm-hop 0.5s; }
-.rm-track { font-style: normal; font-size: 13.5px; font-weight: 650; color: var(--ink2); }
-@keyframes rm-hop { 30% { transform: translateY(-9px); } 60% { transform: none; } }
+.rm { position: absolute; inset: 0; }
+.rm-who { position: absolute; left: 0; top: 0; overflow: hidden; border-radius: 26px; background: var(--t); color: var(--d); text-align: left; transition: transform 0.36s var(--glide), width 0.36s var(--glide), background-color 0.3s, color 0.3s; }
+.rm-who[data-on] { background: var(--d); color: #fff; }
+.rm-who > svg { transition: width 0.36s var(--glide), margin 0.36s var(--glide); }
+.rm-who path { transition: fill 0.3s, stroke 0.3s; }
+.rm-name { position: absolute; left: 0; right: 0; top: 0; z-index: 1; padding: 15px 6px 0 14px; font-size: 15.5px; overflow-wrap: anywhere; transition: font-size 0.3s var(--glide); }
+.rm-who[data-thin] .rm-name { font-size: 12.5px; padding: 15px 0 0 8px; letter-spacing: -0.035em; }
+.rm-who[data-on] .rm-name { font-size: 25px; letter-spacing: -0.035em; padding: 15px 10px 0 17px; }
+.rm-knot { position: absolute; z-index: 5; height: 44px; transition: left 0.36s var(--glide), width 0.36s var(--glide); }
+.rm-knot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rm-knot path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.2s; }
+.rm-knot rect { fill: #fff; transition: fill 0.2s; }
+.rm-knot[data-on] rect { fill: var(--you); }
+.rm-knot[data-on] path { stroke: #fff; }
+.rm-doors { position: absolute; left: 0; right: 0; display: flex; gap: 6px; }
+.rm-door { flex: 1; border-radius: 99px; background: var(--soft); color: var(--ink); font-size: 16px; font-weight: 500; letter-spacing: -0.012em; transition: background-color 0.2s, color 0.2s; }
+.rm-door[data-on] { background: var(--you2); }
+/* you */
+.rm-me { position: absolute; left: 0; top: 0; z-index: 6; width: 58px; height: 34px; display: grid; place-items: center; border-radius: 99px; background: var(--you); color: #fff; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; cursor: grab; touch-action: none; transition: transform 0.36s var(--spring); }
+.rm-me i { font-style: normal; }
+.rm-me::before { content: ''; position: absolute; inset: -8px; }
+.rm-me[data-hint] i { animation: rm-hop 1.6s ease-in-out infinite; }
+.rm[data-done] .rm-me i { animation: rm-hop 0.5s; }
+.rm-track { font-style: normal; font-size: 13.5px; font-weight: 500; color: var(--ink2); }
+@keyframes rm-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-3px); } }

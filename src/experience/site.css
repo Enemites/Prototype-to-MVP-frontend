@@ -148,22 +148,49 @@
 .xs-lab-go { flex: none; display: flex; gap: 8px; }
 .xs-lab-go .xp-btn { min-height: 48px; font-size: 15px; white-space: nowrap; }
 @keyframes xs-rise { from { transform: translateY(24px); opacity: 0; } }
-/* under a new surface: the same printed sheet as its dock, a strip of colour for the verdict.
-   Not quite opaque on purpose: without a GPU, Chromium shifts a WebGL canvas that is partly behind an opaque box. */
-.xs-lab-done[data-next] { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; color: #1b1830; border-top: 9px solid #9a95b5; animation-duration: 0.28s; }
+/* a new surface sits on a light page (docs/product/BRAND.md), and so does everything around it */
+.xp-root[data-lab='next'] {
+  --xp-bg: #f4f5f6; --xp-bg-2: #fff; --xp-bg-3: #e8eaed; --xp-bg-4: #fff; --xp-line: transparent; --xp-line-2: rgba(21, 23, 26, 0.12); --xp-line-3: rgba(21, 23, 26, 0.24);
+  --xp-ink: #15171a; --xp-ink-2: #5c626b; --xp-ink-3: #5c626b; --xp-ink-4: #6b717a; --xp-signal: #c84a38; --xp-stable: #27835f; --xp-caution: #3a5fd9; --xp-info: #3a5fd9;
+  --xp-serif: 'Geist', system-ui, sans-serif; --xp-sans: 'Geist', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+}
+.xp-root[data-lab='next']::before, .xp-root[data-lab='next']::after { display: none; }
+[data-lab='next'] .mod-root { color: var(--xp-ink); }
+[data-lab='next'] .xs-lab-pick { font-weight: 600; letter-spacing: -0.02em; border-radius: 99px; }
+[data-lab='next'] .xs-lab-packs button { min-height: 36px; padding: 0 14px; font-weight: 500; letter-spacing: -0.01em; border-radius: 99px; }
+[data-lab='next'] .xs-lab-ver { font-weight: 500; }
+[data-lab='next'] .xs-lab-ver span { padding: 6px 11px; }
+[data-lab='next'] .xs-lab-ver span:first-child { border-radius: 99px 0 0 99px; }
+[data-lab='next'] .xs-lab-ver span:last-child { border-radius: 0 99px 99px 0; }
+[data-lab='next'] .xs-lab-ver span[data-on] { border-radius: 99px; background: #fff; color: #15171a; box-shadow: inset 0 0 0 2px #e8eaed; }
+.xs-lab .xp-menu { right: 0; }
+[data-lab='next'] .xp-menu { border-radius: 22px; border-color: transparent; padding: 6px 18px; box-shadow: 0 12px 40px rgba(21, 23, 26, 0.16); }
+[data-lab='next'] .xp-switch { background: #c3c8cf; }
+[data-lab='next'] .xp-switch[data-on] { background: #3a5fd9; }
+[data-lab='next'] .xp-switch::after, [data-lab='next'] .xp-switch[data-on]::after { background: #fff; }
+[data-lab='next'] .xp-menu-seg { background: #e8eaed; border-radius: 99px; }
+[data-lab='next'] .xp-menu-seg button { border-radius: 99px; font-weight: 500; }
+[data-lab='next'] .xs-lab-group mark { background: #dfe6fa; color: #2b48ab; }
+[data-lab='next'] .xs-lab-group button { border-radius: 18px; border-color: transparent; background: #f4f5f6; }
+[data-lab='next'] .xs-lab-group button:hover { background: #e8eaed; }
+[data-lab='next'] .xs-lab-group button[aria-current] { background: #15171a; color: #fff; }
+.xs-lab-done[data-next] { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 26px 20px calc(14px + env(safe-area-inset-bottom)); background: #fff; color: #15171a; border: 0; border-radius: 28px 28px 0 0; animation-duration: 0.32s; }
 .mod-root:has(.xs-lab-done[data-next]) .wd-dock { transform: translateY(102%); transition: transform 0.28s ease-in; }
-.xs-lab-done[data-next][data-tone='good'] { border-top-color: #1fb57a; }
-.xs-lab-done[data-next][data-tone='mixed'] { border-top-color: #ff9a57; }
-.xs-lab-done[data-next][data-tone='bad'] { border-top-color: #f0402f; }
-.xs-lab-done[data-next]::before { display: none; }
+/* the verdict: one short line in its colour */
+.xs-lab-done[data-next]::before { inset: 12px auto auto 20px; width: 44px; height: 4px; border-radius: 9px; opacity: 1; background: #c4c8cf; animation: xs-line 0.5s 0.15s cubic-bezier(0.25, 0.9, 0.3, 1) backwards; }
+.xs-lab-done[data-next][data-tone='good']::before { background: #27835f; }
+.xs-lab-done[data-next][data-tone='mixed']::before { background: #c9973b; }
+.xs-lab-done[data-next][data-tone='bad']::before { background: #c84a38; }
+@keyframes xs-line { from { width: 0; } }
 .xs-lab-done[data-next] .xs-lab-after { grid-column: 1 / -1; }
-.xs-lab-done[data-next] .xs-lab-say { font-family: 'Anybody', var(--xp-sans); font-size: 21px; font-weight: 800; line-height: 1.12; font-variation-settings: 'wdth' 88; }
-.xs-lab-done[data-next] .xs-lab-why, .xs-lab-done[data-next] .xs-lab-found { color: #56526e; }
-.xs-lab-done[data-next] .xs-lab-found i { background: #d5d1e2; box-shadow: none; }
-.xs-lab-done[data-next] .xs-lab-found i[data-on] { background: #1b1830; }
-.xs-lab-done[data-next] .xs-lab-found i[data-now] { background: #ffc629; box-shadow: 0 0 0 3px #1b1830; }
-.xs-lab-done[data-next] .xs-lab-go .xp-btn { border-radius: 14px; border: 0; background: #efedf5; color: #1b1830; box-shadow: none; font-weight: 700; }
-.xs-lab-done[data-next] .xs-lab-go .xp-btn-solid { background: #ffc629; color: #1b1830; }
+.xs-lab-done[data-next] .xs-lab-say { font-size: 22px; font-weight: 600; line-height: 1.16; letter-spacing: -0.03em; text-wrap: balance; }
+.xs-lab-done[data-next] .xs-lab-why { font-size: 16px; line-height: 1.36; letter-spacing: -0.008em; margin-top: 5px; }
+.xs-lab-done[data-next] .xs-lab-found i { width: 14px; height: 4px; border-radius: 9px; background: #d3d6db; box-shadow: none; }
+.xs-lab-done[data-next] .xs-lab-found i[data-on] { background: #15171a; }
+.xs-lab-done[data-next] .xs-lab-found i[data-now] { background: #3a5fd9; }
+.xs-lab-done[data-next] .xs-lab-go .xp-btn { min-height: 52px; border-radius: 99px; border: 0; background: #e8eaed; color: #15171a; box-shadow: none; font-size: 16px; font-weight: 500; letter-spacing: -0.012em; }
+.xs-lab-done[data-next] .xs-lab-go .xp-btn-solid { background: #15171a; color: #fff; font-weight: 600; }
+@media (min-width: 761px) { .xs-lab-done[data-next] { padding: 30px 34px 26px; } .xs-lab-done[data-next]::before { left: 34px; top: 14px; } .xs-lab-done[data-next] .xs-lab-say { font-size: 26px; } }
 @media (prefers-reduced-motion: reduce) { .xs-lab-done, .xs-lab-done::before, .xs-lab-face { animation: none; } }
 .xs-lab-group + .xs-lab-group { margin-top: 20px; }
 .xs-lab-group h3, .xs-lab-h { font-size: 15px; font-weight: 700; }
