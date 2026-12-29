@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-12-25
-version: 4
+last_updated: 2026-12-29
+version: 5
 sources:
   - name: "Function Flow Modules"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/39354370/Function+Flow+Modules
@@ -32,31 +32,31 @@ Bila dokumen per modul berbeda dengan daftar ini, daftar ini yang benar.
 
 ## Versi baru yang sedang dicoba di Lab
 
-Enam modul punya versi baru yang **hanya ada di Lab**. Tombol **Baru | Lama** di kanan atas menggantinya, dan alamatnya bisa dibagikan (`/lab?m=selection&v=lama`). Realm tetap memakai versi lama.
+Tujuh modul punya versi baru yang **hanya ada di Lab**. Tombol **Baru | Lama** di kanan atas menggantinya, dan alamatnya bisa dibagikan (`/lab?m=selection&v=lama`). Realm tetap memakai versi lama.
 
 | Modul | Versi baru | Rujukan |
 | --- | --- | --- |
-| Selection | Kartu di tikar meja, didorong ke tempatnya | Slay the Spire, Hearthstone |
-| Crisis Interrupt | Tuas di panel mesin; lampunya padam satu per satu, melambat selama disentuh | Roda senjata di game aksi, panel kendali |
-| Stake Wager | Berjalan di papan di atas jurang, sejauh keyakinanmu | Papan titian |
-| Bot Council | Papan permainan; bidakmu berdiri di samping orang yang kamu setujui | Memilih kubu dengan berpindah tempat |
+| Selection | Kartu di tangan, didorong ke tempatnya | Balatro, Slay the Spire |
+| Crisis Interrupt | Tuas ditarik ke salah satu jawaban; terangnya menyempit ke yang akan terjadi sendiri, melambat selama disentuh | Reigns, roda senjata di game aksi |
+| Stake Wager | Berjalan di papan loncat di atas kolam, sejauh keyakinanmu | Hockney, *A Bigger Splash* |
+| Bot Council | Berdiri di samping orang yang kamu setujui, atau di antara dua orang untuk jalan tengah | Reigns, memilih kubu dengan berpindah tempat |
 | Manual Assignment | Orang memikul balok di atas kepala; papan di belakangnya setinggi kapasitasnya | Tetris, tumpukan barang |
-| Data | Gambar dulu dugaanmu dengan spidol, baru garis aslinya ditancapkan | "You Draw It" (The New York Times) |
+| Data | Gambar dulu dugaanmu dengan pensil, baru garis aslinya muncul | "You Draw It" (The New York Times) |
+| Technical Pipe Operation | Merancang chip: tarik jalur dari sumber lewat blok ke layar, sementara kebutuhan pemakainya berganti | Mini Metro, SHENZHEN I/O, KLayout |
 
 Aturan bersamanya:
 
-- **Semuanya benda di atas meja, siang hari**: kayu, kain, kertas, cat, baja, batu. Dunianya memenuhi layar. Yang dihitung ada di tepi atas, yang ditanyakan di tepi bawah.
-- **Tidak ada** latar gelap kosong, cahaya menyala, huruf serif, ikon garis, orang datar, atau benda yang bergerak sendiri. Benda bergerak karena didorong tangan atau jatuh.
-- **Keadaan ditunjukkan lewat benda.** Metrik dihitung dengan sempoa: manik merah berarti di bawah batas aman, dan manik yang akan bertambah (hijau) atau hilang (merah) bergeser sebelum kamu memutuskan.
+- **Rupanya dua dimensi dan mengikuti [BRAND.md](../BRAND.md)** ("Dua Sisi"): tiap benda separuh terang separuh teduh, satu ruang satu warna, dan kuning hanya untuk yang bisa disentuh.
+- **Keadaan ditunjukkan lewat benda.** Metrik dihitung dengan manik: merah berarti di bawah batas aman, dan yang akan bertambah (hijau) atau hilang (merah) sudah terlihat sebelum kamu memutuskan.
 - **Satu kalimat dalam satu waktu, di satu tempat.** Teks sepanjang apa pun dipotong otomatis, jadi panjang isi dari backend tidak mengubah tata letak. Ketuk kalimatnya untuk lanjut, ketuk judulnya untuk mengulang latar.
 - **Sentuh untuk melihat akibatnya, sentuh lagi atau dorong untuk melakukannya.**
-- **Keluarannya sama dengan versi lama** karena memakai `model.js` yang sama. Data menambah satu bidang opsional, `action_data.guess`.
+- **Keluarannya sama dengan versi lama.** Enam modul pertama memakai `model.js` yang sama; Data menambah satu bidang opsional, `action_data.guess`. Technical Pipe Operation punya model baru, tetapi keluarannya tetap `tech_pipe_operation`.
 
-Kodenya: `modules/<id>/Next.jsx` (keadaan dan tombol) + `scene.js` (bendanya, three.js). Bagian bersamanya di `modules/native/`: `World.jsx` (bingkai layar), `stage.js` (kamera, cahaya, gerak), `matter.js` (bahan dan cetakan), `abacus.js` (sempoa), `doll.js` (boneka). Tanpa 3D, Lab menyarankan versi lama.
+Kodenya: `modules/<id>/Next.jsx` + `next.css` (untuk Technical Pipe Operation di `modules/pipe/next/`). Bagian bersamanya di `modules/native/`: `World.jsx` (bingkai layar), `Face.jsx` (orang), `Stamp.jsx` + `stamps.js` (ikon), `Rods.jsx` (manik metrik), `kit.js` (gestur dan ukuran). Semuanya SVG dan CSS, tanpa three.js.
 
-Bahan dari luar: `native/assets/room.exr` dari Poly Haven ("Lebombo", CC0) untuk pantulan cahaya, dan bentuk ikon di `native/stamps.js` dari Phosphor Icons (MIT).
+Bahan dari luar: bentuk ikon di `native/stamps.js` dari Phosphor Icons (MIT), dan huruf Anybody dari Google Fonts (OFL).
 
-Manifest mendaftarkannya lewat `loadNext`. Untuk memakainya di realm, arahkan `load` ke `Next.jsx` lalu hapus `loadNext`.
+Manifest mendaftarkannya lewat `loadNext`. Kalau versi barunya butuh isi yang berbeda, daftarkan di `packsNext`; Lab memakainya selama tombolnya di **Baru**. Untuk memakai versi baru di realm, arahkan `load` ke `Next.jsx` (dan `packs` ke isi `packsNext` kalau ada), lalu hapus `loadNext` dan `packsNext`.
 
 | Modul (Confluence) | Status | Jenis | Nama desain | Dokumen |
 | --- | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ Manifest mendaftarkannya lewat `loadNext`. Untuk memakainya di realm, arahkan `l
 
 "Adaptor" berarti komponen arena yang sudah ada dibungkus agar menerima skema Confluence dan menghasilkan keluaran Confluence. Komponennya tidak dibangun ulang.
 
-Semua modul memakai register visual yang sama dengan Pabrik Hidup: meja gelap hangat, kartu krem, judul serif, angka mono, benda bergambar yang hidup, satu gestur komit (sekali ketuk), dan pratinjau akibat sebelum komit.
+**Versi lama** semua modul memakai register visual yang sama dengan Pabrik Hidup: meja gelap hangat, kartu krem, judul serif, angka mono, benda bergambar yang hidup, satu gestur komit (sekali ketuk), dan pratinjau akibat sebelum komit.
 
 ## 1. Prinsip utama: tiga lapisan yang tidak boleh tercampur
 

@@ -1,7 +1,7 @@
 ---
 created: 2026-11-06
-last_updated: 2026-11-11
-version: 7
+last_updated: 2026-12-29
+version: 8
 sources:
   - name: "Technical Pipe Operation"
     url: https://novaxarena.atlassian.net/wiki/spaces/KAN/pages/55967746/Technical+Pipe+Operation
@@ -16,6 +16,42 @@ sources:
 > Satu pabrik aliran untuk pipeline data, jaringan energi, aliran dana, talenta, atau rantai pasok. Ketegangan intinya selalu sama: **kecepatan × kualitas**, di bawah kebutuhan yang terus digeser dunia.
 
 Nama sebelumnya: *Pabrik Skematik* (v1–v2). Logika, gestur, dan kontrak data tetap; yang berubah adalah wujudnya (§0).
+
+## Versi baru di Lab: merancang chip (Desember 2026)
+
+Hanya di Lab, tombol **Baru**. Realm masih memakai Pabrik Hidup yang dijelaskan di bawah bagian ini.
+
+**Yang dilakukan pemain.** Menarik satu goresan dari sumber sinyal, lewat blok, sampai ke layar pemakainya. Layar itu langsung menunjukkan hasilnya: foto berbintik, game yang separuh tergambar, atau panggilan yang tersendat.
+
+**Kenapa tetap teknis.** Ketiga ukurannya berasal dari rancangan Confluence (volume, kemurnian, kecepatan), dan pilihannya sama dengan yang dihadapi perancang chip: blok pengolah gambar cepat tapi kurang bersih, blok AI paling bersih tapi lama, mempercepat blok membuatnya panas, dan membagi beban butuh bahan lebih.
+
+**Kenapa terbaca tanpa istilah.**
+
+| Ukuran | Terlihat sebagai |
+| --- | --- |
+| Volume | gambar yang belum terisi penuh, dan tebal jalur |
+| Kemurnian | bintik di gambar, dan titik kotor yang berjalan di jalur |
+| Kecepatan | tanda tunggu di atas gambar |
+| Kesibukan blok | sel yang menyala di dalamnya |
+| Panas | blok yang terisi merah dari bawah |
+| Penyebab masalah | blok bercincin merah, ditambah satu kalimat pendek |
+
+**Kenapa tidak berulang.** Satu hari berisi 4 sampai 6 kejadian. Tiap kejadian dipilih acak dari beberapa kemungkinan dan bisa membidik rancangan pemain sendiri (`@busiest` = blok yang paling diandalkan). Rancangan yang tadinya cukup harus diubah karena kebutuhannya berganti, bukan karena levelnya diganti.
+
+**Gestur.** Tarik untuk menyambung. Sapu melintang atau ketuk jalur lalu **Potong** untuk memutus; bahannya kembali. Seret blok dari laci ke lantai atau ke tengah jalur. Ketuk blok lalu **Percepat**. Selama jari menempel, waktu melambat sampai 0,15 kali. Semuanya juga bisa dengan papan ketik.
+
+**Isi yang dikirim backend** (contoh lengkap: `src/experience/content/pipe/ponsel.js`):
+
+- `nodes`: `role: 'source'` (`flow`, `rate`, `purity`), `role: 'block'` (`capacity`, `clean`, `delay`, `art`), `role: 'sink'` (`view`, `takes`, `need`, `words`).
+- `shelf`: blok yang bisa ditambahkan, dengan `cost` dan `approval` bila perlu izin.
+- `moments`: daftar kejadian. Satu butir berupa array berarti "pilih salah satu".
+- `budget`, `costs.wire`, `owner`, `finish`, `after`.
+
+**Keluaran.** Tetap `tech_pipe_operation` dengan `action_data.actions` (`connect`, `disconnect`, `bend`, `overclock`, dan seterusnya) dan `confirmed`. Tambahannya opsional: `served`, `total`, `moments`.
+
+**Kode.** `modules/pipe/next/`: `model.js` (aturan, fungsi murni), `route.js` (mencari jalan jalur), `Floor.jsx` (lantai chip dan gestur), `Art.jsx` (gambar blok dan layar), `Next.jsx` (jalannya hari).
+
+**Diuji dengan** 709 hari simulasi pemain ceroboh yang tidak pernah membatalkan langkah: 6 hari buntu di satu kejadian. Rata-rata 0,4 sampai 2,3 langkah per kejadian.
 
 ## Penilaian & peningkatan (revisi 6)
 

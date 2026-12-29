@@ -1,10 +1,10 @@
 // PLATFORM · Data, new Lab version: draw it before you see it.
 //
-// A dashboard answers questions nobody asked yet. Here one figure lies on the
-// table and hides its ending: you draw what you think happened with the blue
-// marker, then the real pins come down over it and you hear them rise or fall.
-// The hatching between the two is the lesson, without a word. The other figures
-// wait as tabs. Same output as Surface.jsx (plus the guess).
+// A dashboard answers questions nobody asked yet. Here one figure fills the
+// room and hides its ending: you draw what you think happened in yellow, then
+// the truth climbs up in white, point by point, and you hear it rise or fall.
+// The gap between the two is the lesson, without a word. The other figures wait
+// as tabs. Same output as Surface.jsx (plus the guess).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { audioContext, sfx, sfxBus, haptic } from '../../sound';
@@ -12,7 +12,7 @@ import { CommitBar } from '../kit/Frame';
 import { useCalm, useCaption } from '../native/kit';
 import World from '../native/World';
 import { STAMPS } from '../native/stamps';
-import { buildScene } from './scene';
+import Figure, { frame } from './Figure';
 import './next.css';
 
 const num = (x) => Number(x).toLocaleString('id-ID', { maximumFractionDigits: 1 });
@@ -47,7 +47,7 @@ export default function Next({ pack, onComplete }) {
   const sent = useRef(false);
   const d = points.find((p) => p.id === on);
   const line = isLine(d);
-  const world = useRef(null);
+  const geo = useRef(null);
   const pen = useRef(false);
   const [drawing, setDrawing] = useState(false);
   const [all, setAll] = useState({}); // what you drew, per figure
@@ -110,7 +110,7 @@ export default function Next({ pack, onComplete }) {
 
   const put = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const p = world.current.scene.read(on, e.clientX - r.left, e.clientY - r.top);
+    const p = geo.current.read(e.clientX - r.left, e.clientY - r.top);
     if (!p) return;
     if (isOpen) {
       const j = Math.max(0, Math.min(s.length - 1, p.i));
@@ -137,7 +137,6 @@ export default function Next({ pack, onComplete }) {
     if (line && !isOpen && full) opened(guessed[s.length - 1], s.at(-1).value, span.hi - span.lo);
   };
   const gap = line && isOpen && mine.length > 1 && run === s.length - 1;
-  const state = useMemo(() => ({ on, open: isOpen, run, mine, gap, drawing }), [on, isOpen, run, mine, gap, drawing]);
   const [asked, setAsked] = useState(false); // the question waits until the last pin is in
   useEffect(() => {
     if (!ready || asked) return undefined;
@@ -147,7 +146,7 @@ export default function Next({ pack, onComplete }) {
   const show = at ?? (isOpen ? run : from);
 
   return (
-    <World make={(stage) => buildScene(stage, { points, isLine })} state={state} title={asked && q ? q.ask : pack.title} about={pack.context} cap={cap} className="dd" still
+    <World room={['#2F55E6', '#2443BF', '#101C5C']} title={asked && q ? q.ask : pack.title} about={pack.context} cap={cap} className="dd" still
       aboveDock={points.length > 1 && (
         <div className="dd-tabs" style={{ '--n': points.length }}>
           {points.map((p) => <button key={p.id} type="button" onClick={() => pick(p)} data-on={p.id === on || undefined} data-tone={p.state_label} aria-label={`${p.title}: ${p.value ?? ''}`}><span>{p.title}</span></button>)}
@@ -167,14 +166,16 @@ export default function Next({ pack, onComplete }) {
           ) : <CommitBar ready label="Lanjut" onCommit={() => finish(null)} />}
     >
       {(api) => {
-        world.current = api;
-        if (!line) return null;
-        const v = isOpen || !guessed ? s[show].value : null;
+        const g = (geo.current = frame({ w: api.w, h: api.h - api.bottom - api.over }, d, line));
+        const v = line && (isOpen || !guessed) ? s[show].value : null;
         return (
           <>
-            <div className="dd-chart" style={{ position: 'absolute', inset: 0, bottom: api.bottom, zIndex: 3, touchAction: 'none', cursor: 'crosshair' }} role="img" aria-label={`${d.title}: dari ${num(s[0].value)} ke ${isOpen ? num(s.at(-1).value) : 'belum diketahui'} ${d.unit ?? ''}`}
-              onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); pen.current = true; if (!isOpen) setDrawing(true); put(e); }} onPointerMove={(e) => pen.current && put(e)} onPointerUp={lift} onPointerCancel={() => { pen.current = false; setDrawing(false); }} />
-            {v != null && <span className="wd-slip" style={(() => { const p = api.px(api.scene.at(on, show)); return { left: p.left, top: p.top - 14 }; })()}>{num(v)}</span>}
+            <Figure g={g} base={api.bottom + api.over} d={d} line={line} open={isOpen} from={from} run={run} mine={mine} gap={gap} drawing={drawing} fresh={line && !guessed} />
+            {line && (
+              <div className="dd-chart" style={{ bottom: api.bottom + api.over }} role="img" aria-label={`${d.title}: dari ${num(s[0].value)} ke ${isOpen ? num(s.at(-1).value) : 'belum diketahui'} ${d.unit ?? ''}`}
+                onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); pen.current = true; if (!isOpen) setDrawing(true); put(e); }} onPointerMove={(e) => pen.current && put(e)} onPointerUp={lift} onPointerCancel={() => { pen.current = false; setDrawing(false); }} />
+            )}
+            {v != null && <span className="dd-slip wd-name" style={{ left: Math.max(34, Math.min(api.w - 34, g.X(show))), top: g.Y(v) - 17 }}>{num(v)}</span>}
           </>
         );
       }}

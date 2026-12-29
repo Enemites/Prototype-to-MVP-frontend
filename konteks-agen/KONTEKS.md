@@ -1,7 +1,7 @@
 ---
 untuk: agen AI yang melanjutkan pekerjaan ini di sesi baru
 bukan_untuk: pengembangan, spesifikasi, atau dokumentasi produk
-terakhir_diperbarui: 2026-12-27
+terakhir_diperbarui: 2026-12-29
 ---
 
 # Konteks kerja untuk agen berikutnya
@@ -20,20 +20,20 @@ Baca sampai habis sebelum bekerja, supaya user tidak perlu menjelaskan ulang.
 
 Contoh: "ubah di Lab saja" (25 Des) menimpa "Lab dan realm harus sama" (24 Des) untuk versi eksperimen. Arah "buat seintuitif mungkin" (23 Des) tetap berlaku untuk keduanya.
 
-## 2. Status saat ini (27 Des 2026)
+## 2. Status saat ini (29 Des 2026)
 
-- Enam modul punya **versi baru yang hanya ada di Lab**: Selection, Crisis Interrupt, Stake Wager, Bot Council, Manual Assignment, Data. Interaksinya sudah masuk `main` (PR #7).
-- **Penilaian user atas enam versi itu: interaksinya sudah cukup sukses, tetapi tampilannya "slop"**, kecuali Spatial. Optimasi UX ditunda, kata user "nanti".
-- Karena itu **rupanya diganti total** menjadi benda di atas meja (27 Des, di branch kerja; cek apakah sudah masuk `main`). Interaksi dan keluarannya sengaja tidak diubah.
-- **User belum menilai rupa yang baru.** Itu yang sedang ditunggu.
-- **Spatial Interaction: jangan diubah dulu.** User suka hasilnya ("pertama kali saya merasakan spatial seru dan intuitif"), tetapi sedang menulis sendiri rincian penyesuaiannya.
+- **Tujuh modul punya versi baru yang hanya ada di Lab**: Selection, Crisis Interrupt, Stake Wager, Bot Council, Manual Assignment, Data, dan Technical Pipe Operation.
+- Rupa ketujuhnya **dua dimensi**, mengikuti brand "Dua Sisi" di `docs/product/BRAND.md`. Ini menggantikan rupa 3D dari 27 Des, yang dinilai user masih slop.
+- **Technical Pipe Operation dirancang ulang** menjadi merancang chip: tarik jalur dari sumber lewat blok ke layar pemakainya, dan kebutuhannya terus berganti.
+- **User belum menilai rupa 2D dan Technical Pipe Operation yang baru.** Itu yang sedang ditunggu.
+- **Spatial Interaction: jangan diubah dulu.** User suka hasilnya ("pertama kali saya merasakan spatial seru dan intuitif"), tetapi sedang menulis sendiri rincian penyesuaiannya. Peta 3D-nya tetap.
 - Tidak ada pekerjaan yang setengah jadi.
 
 ### Langkah berikutnya
 
-1. Terima penilaian user atas rupa baru, lalu perbaiki berdasarkan itu. Sesudahnya baru optimasi UX keenam modul.
+1. Terima penilaian user atas rupa 2D dan Technical Pipe Operation, lalu perbaiki berdasarkan itu. Sesudahnya baru optimasi UX keenam modul lain (kata user: "nanti").
 2. Kalau rincian Spatial dari user sudah datang, kerjakan.
-3. Kalau user minta lanjut ke modul lain, pakai arah di bagian 4. Jumlah kata di layar pertama sebelum diubah, sebagai petunjuk mana yang paling berat dibaca: Visual Mission Board 102, Drag and Drop 96, Constraint Switchboard 95, Auto Assignment 82, Flow 82, Swipe 81, Technical Pipe Operation 78, Implication 76, Alternate Timeline 74, Prompt Suggestion Popup 68, Adjustable Bar 66, Voting 66, Text Input 60, Pulse Lock 46, Fast Implication 41, Consequence Domino 33.
+3. Kalau user minta lanjut ke modul lain, pakai arah di bagian 4 dan brand di `BRAND.md`. Jumlah kata di layar pertama sebelum diubah, sebagai petunjuk mana yang paling berat dibaca: Visual Mission Board 102, Drag and Drop 96, Constraint Switchboard 95, Auto Assignment 82, Flow 82, Swipe 81, Implication 76, Alternate Timeline 74, Prompt Suggestion Popup 68, Adjustable Bar 66, Voting 66, Text Input 60, Pulse Lock 46, Fast Implication 41, Consequence Domino 33.
 4. Pindahkan versi baru ke realm **hanya kalau user memintanya** (caranya di `docs/product/modules/README.md`).
 
 ## 3. Apa yang sedang dibuat, dari sudut pandang user
@@ -72,7 +72,15 @@ Contoh: "ubah di Lab saja" (25 Des) menimpa "Lab dan realm harus sama" (24 Des) 
 ### Hilangkan AI slop
 - Hindari tampilan generik (judul, paragraf, lalu tumpukan kartu), kata-kata puitis, dan hiasan tanpa arti. User menyebut peta Spatial lama "jelek/jadul" dan meminta rujukan seperti Rise of Kingdoms dan Clash of Clans, tanpa menirunya langsung.
 - **Slop yang dimaksud user (27 Des)**: tampilannya terasa seperti **video short yang dibuat LLM memakai kode motion graphics**. Aset dan animasinya boleh beda, tetapi "vibes"-nya sama, dan manusia mengenalinya dalam beberapa detik. User tidak bisa merinci bagian mana yang salah, jadi **agen yang harus mendiagnosis sendiri**, bukan bertanya.
+- **3D setengah jadi juga slop (29 Des).** Kata user: 3D-nya "setengah-setengah" dan "tidak berkualitas", dan tidak semuanya harus 3D. Software dan game terkenal banyak yang tetap 2D. 3D boleh untuk beberapa bagian, dengan syarat asetnya dibuat dulu sampai bagus. "Semuanya kayu" juga termasuk slop.
+- **Berpikir spesifik, bukan umum (29 Des).** Sebelum menggambar, tetapkan brand, tema, vibes, warna, dan gaya, lalu rujuk software atau game yang nyata. Tujuannya keluar dari gaya rata-rata yang dihasilkan AI.
 - User meminta agen mencari skill anti-slop terbaru dan rujukan dari game atau software terdepan, lalu memilih sendiri mana yang relevan. Rujukan bukan untuk ditiru karena produknya tidak konvensional.
+
+### Dinamis, teknis, dan tetap intuitif (29 Des)
+Diminta untuk Technical Pipe Operation, dan layak dipakai saat menilai modul lain:
+- Interaksinya **tidak berulang** seperti game atau software statis.
+- Informasinya boleh terus berubah, asalkan tetap langsung terbaca karena memakai bias dan pengetahuan bawaan manusia.
+- Harus **menempel pada sesuatu yang teknis** (contoh user: merancang chip), jadi tidak dangkal.
 
 ## 5. Pola yang sudah dipakai dan bisa diteruskan
 
@@ -81,9 +89,10 @@ Ini pilihan rancangan agen, bukan perintah user. Boleh diganti kalau ada yang le
 - Keadaan ditunjukkan lewat benda, bukan kalimat.
 - Satu kalimat dalam satu waktu, di satu tempat. Teks panjang dipotong otomatis.
 - Sentuh untuk melihat akibatnya, sentuh lagi atau dorong untuk melakukannya.
-- Satu perumpamaan fisik per modul: kartu di meja, tuas darurat, papan di atas jurang, bidak di samping orang, memikul balok, menggambar dugaan.
+- Satu perumpamaan fisik per modul: kartu di tangan, tuas darurat, papan loncat di atas kolam, berdiri di samping orang, memikul balok, menggambar dugaan, merancang chip.
 - **Diagnosis agen soal "vibe video AI"**: judul dan teks di tengah, diagram kecil di ruang gelap yang kosong, tombol di bawah, dan susunan itu sama di semua modul; aksen jingga di atas hitam, kartu krem, huruf serif; ikon garis, orang vektor datar, cincin infografik; semuanya menyala, memantul, dan muncul perlahan.
-- **Lawannya**: satu set permainan papan sungguhan di meja, siang hari. Benda berbahan nyata memenuhi layar, tulisan rata kiri di tepi, ikon padat seperti dicetak, pemain selalu biru, dan benda diam sampai disentuh.
+- **Lawannya, brand "Dua Sisi"** (`docs/product/BRAND.md`): 2D datar seperti poster, tiap benda separuh terang separuh teduh, satu ruang satu warna penuh, dan kuning hanya untuk yang bisa disentuh. Percobaan sebelumnya, set permainan papan 3D dari kayu, ditolak user.
+- **Dinamis tanpa membingungkan** (Technical Pipe Operation): yang berubah hanya kebutuhannya, aturannya tetap; kejadian dipilih acak dan bisa membidik rancangan pemain; akibatnya tampil di gambar yang sudah dikenal (foto, game, panggilan video); waktu melambat selama jari menempel.
 - Bagian bersamanya di `src/experience/modules/native/`. Versi baru didaftarkan lewat `loadNext` di manifest, dan hanya Lab yang membacanya. Tombol **Baru | Lama** membandingkan keduanya.
 
 ## 6. Perjalanan sejauh ini
@@ -98,7 +107,8 @@ Ini pilihan rancangan agen, bukan perintah user. Boleh diganti kalau ada yang le
 | 24 Des | Nama modul harus sesuai Confluence | Nama dikembalikan (PR #6) |
 | 25 Des | Kurangi biaya baca, boleh ubah besar-besaran, di Lab saja | Enam modul versi baru (PR #7) |
 | 26 Des | Buat file konteks ini | File ini |
-| 27 Des | Tampilan enam versi baru terasa seperti video buatan AI, hindari itu | Rupanya diganti total menjadi benda di meja; interaksi tetap |
+| 27 Des | Tampilan enam versi baru terasa seperti video buatan AI, hindari itu | Rupanya diganti total menjadi benda 3D di meja; interaksi tetap (PR #9) |
+| 29 Des | 3D-nya setengah-setengah, pakai 2D dengan brand yang jelas. Technical Pipe Operation harus dinamis, teknis, dan tetap intuitif | Brand "Dua Sisi", enam modul digambar ulang 2D, Technical Pipe Operation versi baru (merancang chip) |
 
 Kata di layar pertama, sebelum → sesudah: Selection 92 → 43, Crisis Interrupt 69 → 29, Stake Wager 84 → 11, Bot Council 90 → 33, Manual Assignment 95 → 36, Data 70 → 20.
 
@@ -121,12 +131,13 @@ Kata di layar pertama, sebelum → sesudah: Selection 92 → 43, Crisis Interrup
 ## 9. Yang belum beres atau belum pasti
 
 - Belum pernah diuji di ponsel sungguhan, hanya di simulasi browser.
-- Versi baru memakai 3D (three.js). Di ponsel lambat, ketajamannya turun saat benda bergerak lalu kembali saat diam. Ini baru diuji di simulasi tanpa GPU.
+- Technical Pipe Operation versi baru baru dimainkan oleh skrip dan simulasi, belum oleh orang. Yang perlu diperhatikan: apakah batas waktunya (sekitar 26 detik per kejadian) terasa pas, dan apakah menyapu jalur untuk memutus mudah ditemukan.
 - Di ponsel, balok tugas Manual Assignment hanya berupa ikon. Namanya muncul saat disentuh.
 - `PROJECT.md` di root membahas prototipe Spatial lama bergaya cyberpunk, jadi bukan arah sekarang.
 
 ## 10. Kalau perlu rincian
 
+- Rupa versi baru: `docs/product/BRAND.md`
 - Modul dan aturannya: `docs/product/modules/README.md`
 - Realm focused: `docs/product/FOCUSED_REALMS.md`
 - Orang dan suara: `docs/product/PEOPLE.md`, `docs/product/VOICE.md`
